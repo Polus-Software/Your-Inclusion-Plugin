@@ -978,16 +978,16 @@ MicAccessTool.prototype.setActiveButton = function (activeButtonId, isActive = n
     const button = document.getElementById(activeButtonId);
 
     if (button) {
-        
+        // Determine the new state
         const newState = isActive !== null ? isActive : button.dataset.active !== 'true';
 
         if (newState) {
             // Activate the button
-            button.style.backgroundColor = 'rgba(52, 88, 185, 1)'; // Active state
+            button.classList.add('active-button'); // Add active class
             button.dataset.active = 'true'; 
         } else {
             // Deactivate the button
-            button.style.backgroundColor = 'rgba(255, 255, 255, 0.3)'; // Default state
+            button.classList.remove('active-button'); // Remove active class
             button.dataset.active = 'false'; 
         }
     }
