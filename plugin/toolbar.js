@@ -1791,44 +1791,48 @@ MicAccessTool.prototype.createSettingsPopup = function () {
         });
     });
 
-    // Change background color of toolbox buttons
-    const toolboxButtons = document.querySelectorAll('.toolbox-body .toolbox-btn, .toolbox-button');
-    toolboxButtons.forEach(button => {
-        button.style.backgroundColor = selectedColor;
-        button.style.borderColor = selectedColor;
-        button.style.color = selectedColor;
-    });
-    const root = document.documentElement;
-    root.style.setProperty('--bg-color', selectedColor, 'important');
+  // Change background color of toolbox buttons
+  const toolboxButtons = document.querySelectorAll(
+    '.toolbox-body .toolbox-btn, .toolbox-button, .font-popup-btn, ' +
+    ' #font-popup-reset'
+);
+toolboxButtons.forEach(button => {
+    button.style.backgroundColor = selectedColor;
+    button.style.borderColor = selectedColor;
+    button.style.color = selectedColor;
+});
+const root = document.documentElement;
+root.style.setProperty('--bg-color', selectedColor, 'important');
 
-     // Dynamically update the CSS for .font-popup-btn and .reset-popup-btn
+// Dynamically update the CSS for .font-popup-btn and .reset-popup-btn
 const styleSheet = document.styleSheets[0]; // Use the first stylesheet or dynamically create one
 
 const updateCSSRule = (selector, property, value) => {
-    let ruleFound = false;
+let ruleFound = false;
 
-    // Check if the rule exists and update it
-    for (let i = 0; i < styleSheet.cssRules.length; i++) {
-        const rule = styleSheet.cssRules[i];
-        if (rule.selectorText === selector) {
-            rule.style.setProperty(property, value, 'important');
-            ruleFound = true;
-            break;
-        }
+// Check if the rule exists and update it
+for (let i = 0; i < styleSheet.cssRules.length; i++) {
+    const rule = styleSheet.cssRules[i];
+    if (rule.selectorText === selector) {
+        rule.style.setProperty(property, value, 'important');
+        ruleFound = true;
+        break;
     }
+}
 
-    // If the rule doesn't exist, add it dynamically
-    if (!ruleFound) {
-        styleSheet.insertRule(
-            `${selector} { ${property}: ${value} !important; }`,
-            styleSheet.cssRules.length
-        );
-    }
+// If the rule doesn't exist, add it dynamically
+if (!ruleFound) {
+    styleSheet.insertRule(
+        `${selector} { ${property}: ${value} !important; }`,
+        styleSheet.cssRules.length
+    );
+}
 };
 
 // Update background color for .font-popup-btn and .reset-popup-btn
 updateCSSRule('.font-popup-btn', 'background-color', selectedColor);
 updateCSSRule('.reset-popup-btn', 'background-color', selectedColor);
+
     
 
     // Ensure elements using the variable have the important class

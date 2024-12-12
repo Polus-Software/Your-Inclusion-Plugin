@@ -242,7 +242,7 @@
   }
 
   button {
-    background: #444;
+    background: var(--bg-color);
     color: #393636;
     border: none;
     padding: 5px 10px;
@@ -999,7 +999,7 @@ button:active {
 }
 
 .reset-popup-btn {
-    background-color: #007bff;
+    background-color:var(--bg-color);;
     color: white !important;
     border: none;
     border-radius: 8px; /* Match modern button style */
@@ -1010,7 +1010,7 @@ button:active {
 }
 
 .reset-popup-btn:hover {
-    background-color: #0056b3;
+    background-color: var(--bg-color);;
 }
 
 
@@ -1035,7 +1035,7 @@ button:active {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background-color:  var(--bg-color);; 
+    background-color:  var(--bg-color);
     color: white; 
     padding: 10px;
     border-radius: 15px 15px 0 0; 
@@ -1082,9 +1082,6 @@ button:active {
     transition: background-color 0.3s ease;
 }
 
-.font-popup-btn:hover {
-    background-color: #555;
-}
 
 .font-popup-display {
     font-size: 16px;
@@ -1098,7 +1095,7 @@ button:active {
 }
 
 .reset-popup-btn {
-    background-color: #393636;
+    background-color: var(--bg-color);
     color: white;
     border: none;
     border-radius: 8px; /* Match modern button style */
