@@ -1,0 +1,155 @@
+$heading-colour: #4E4746;
+$paragraph-colour: #000000;
+
+.sp-container {
+    background: linear-gradient(-90deg, var(--background-color) 75%, #D49F9C 100%);
+}
+
+.sp-parent-content {
+    margin: 0;
+    width: 100%;
+    height: auto;
+    position: relative;
+}
+
+.sp-home-parent {
+    max-height: 100vh;
+}
+
+.sp-home-child-left {
+    padding: 0 50px 50px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    h1 {
+        font-size: 72px;
+        color: $heading-colour;
+    }
+
+    p {
+        font-size: 20px;
+        color: $paragraph-colour;
+    }
+
+    .sp-buttons-list {
+        display: flex;
+        align-items: center;
+        gap: 48px;
+
+        button {
+            background-color: var(--primary-color);
+            color: var(--text-color-button);
+            border: none;
+            padding: 10px;
+
+            &:hover {
+                background-color: var(--hover-color);
+            }
+        }
+
+        a {
+            color: var(--secondary-color);
+            font-size: 16px;
+            text-decoration: none;
+        }
+    }
+
+    .sp-ellipse-left {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 10%;
+    }
+}
+
+.sp-home-child-right {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+
+    .sp-ellipse-right {
+        position: absolute;
+        right: 0;
+        top: 20px;
+        width: 15%;
+    }
+
+    .sp-home-screen-image {
+        width: 100%;
+        height: 100%;
+        max-width: 80%;
+        object-fit: cover;
+        object-position: center;
+    }
+}
+
+.sp-main-heading {
+    max-width: 90%;
+    padding-top: 60px;
+}
+
+@media (max-width: 600px) {
+    .sp-home-child-left {
+        h1 {
+            font-size: 32px;
+        }
+
+        p {
+            font-size: 16px;
+        }
+    }
+
+    .sp-ellipse-left,
+    .sp-ellipse-right {
+        display: none;
+    }
+
+    .sp-main-heading {
+        padding-top: 30px;
+    }
+
+    .sp-buttons-list {
+
+        button {
+            padding: 7px !important;
+        }
+
+        a {
+            font-size: 14px !important;
+        }
+    }
+
+}
+
+
+@media (max-width: 1024px) and (orientation: portrait) {
+    .sp-parent-content {
+        padding-top: 65px;
+    }
+
+    .sp-home-parent {
+        display: flex;
+        align-items: stretch;
+    }
+
+    .sp-home-child-left,
+    .sp-home-child-right {
+        width: 100%;
+    }
+
+    .sp-home-child-left {
+        padding: 0 25px;
+    }
+
+    .sp-home-screen-image {
+        max-width: 100%;
+    }
+
+    .sp-ellipse-left,
+    .sp-ellipse-right {
+        display: none !important;
+    }
+}

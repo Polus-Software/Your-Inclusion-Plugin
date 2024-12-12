@@ -1,0 +1,28 @@
+<div class="sp-card-parent">
+    <div class="container sp-card-content">
+        <div class="row sp-card-child mt-4" [ngClass]="{'reverse-layout': swapLayout}">
+            <div class="col-lg-3 col-md-4 col-sm-12 text-center mb-3">
+                <img class="img-fluid" [src]="imageSrc" alt="info-card-image">
+            </div>
+            <div class="col-lg-9 col-md-8 col-sm-12">
+                <div class="sp-mini-heading d-flex align-items-center">
+                    <span class="sp-rectangle me-2">
+                        <img src="assets/Images/Rectangle.png" alt="Rectangle">
+                    </span>
+                    <p>{{heading}}</p>
+                </div>
+                <div>
+                    <p class="fw-semibold sp-heading">
+                        {{title}}
+                    </p>
+                    <p class="fw-normal sp-content">
+                        {{description}}
+                    </p>
+                </div>
+                <button class="fw-semibold mt-4 sp-card-button">
+                    {{buttonText}}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

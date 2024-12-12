@@ -1,0 +1,76 @@
+// Navbar container styles
+.container.sp-navbar-container {
+    max-width: 95%;
+}
+
+// Navbar link styles
+.nav-link {
+    color: var(--secondary-color);
+    font-size: 16px;
+    font-weight: var(--nav-font-weight);
+    margin-right: 20px;
+    transition: color 0.3s ease;
+
+    &:hover {
+        color: var(--primary-color);
+    }
+}
+
+// Sign In button styles
+.btn-signin {
+    background-color: var(--primary-color);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-weight: var(--btn-font-weight);
+    text-decoration: none;
+
+    &:hover {
+        background-color: var(--hover-color);
+        color: #fff;
+    }
+}
+
+@media (max-width: 500px) {
+    .container.sp-navbar-container {
+        width: 100%;
+    }
+
+    .navbar>.container {
+        flex-wrap: nowrap;
+    }
+}
+
+@media (max-width: 992px) {
+    .nav-link {
+        margin-right: 0;
+    }
+
+    .btn-signin {
+        display: inline-block;
+        margin-top: 10px;
+    }
+}
+
+@media (max-width: 1024px) and (max-width: 1366px) {
+    .navbar-collapse {
+        background: rgb(255, 255, 255);
+        position: fixed;
+        top: 70px;
+        left: 0;
+        right: 0;
+        z-index: 1030;
+        height: auto;
+        overflow-y: auto;
+    }
+
+    .navbar-collapse ul {
+        display: flex;
+        flex-direction: column;
+        margin-top: 20px;
+    }
+
+    .navbar-collapse ul li {
+        margin: 10px 0;
+    }
+}

@@ -1,0 +1,17 @@
+<div class="sp-pricing-section">
+    <p class="sp-m-3 sp-fw-semibold">Pricing</p>
+    <h1 class="sp-fw-semibold">Choose Your Accessibility Plan</h1>
+    <p class="sp-fw-normal">Unlock the full potential of digital accessibility with flexible pricing options tailored to your website</p>
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-4 col-md-6 col-sm-12 d-flex justify-content-center" *ngFor="let card of cards">
+                <app-pricing-card
+                    [title]="card.title"
+                    [price]="card.price"
+                    [buttonText]="card.buttonText"
+                    [descriptions]="card.descriptions">
+                </app-pricing-card>
+            </div>
+        </div>
+    </div>
+</div>

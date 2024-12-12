@@ -1,0 +1,45 @@
+.sp-card-content {
+    max-width: 90%;
+}
+
+.sp-card-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+}
+
+.sp-card-child img {
+    max-width: 100%;
+}
+
+.sp-mini-heading p {
+    font-size: 1rem;
+    margin: 0;
+}
+
+.sp-heading {
+    font-size: 1.5rem;
+    margin-top: 1rem;
+}
+
+.sp-content {
+    font-size: 1rem;
+    margin-top: 1rem;
+}
+
+.sp-card-button {
+    border: none;
+    background-color: var(--primary-color);
+    color: var(--text-color-button);
+    font-size: 1rem;
+    padding: 10px;
+
+    &:hover {
+        background-color: var(--hover-color);
+    }
+}
+
+.reverse-layout {
+    flex-direction: row-reverse;
+}
