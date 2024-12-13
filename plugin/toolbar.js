@@ -1,7 +1,7 @@
 
 'use strict';
 
-function MicAccessTool(init) {
+function YourInclusion(init) {
     this.init = init || {};
     this.removedImages = [];
     this.imagesHidden = false;
@@ -12,9 +12,9 @@ function MicAccessTool(init) {
     this.initializeAccessibilityToolbox();
     this.initBlueFilter();
     this.initRemoveImages();
+    this.addFontSizePopup();
     // this.initAudioRemoval();
     // this.initReadAloud();
-    this.initFontSizeAdjustment();
     // this.initHighlightButtons();
     // this.initStopAnimationsButton();
     // this.initZoomToggleFeature();
@@ -26,14 +26,13 @@ function MicAccessTool(init) {
     // this.initAccessibleFontToggle();
     this.initResetFeature();
     this.initContrastFeature();
-    this.initSaveFeature();
-    this.addFontSizePopup();
+    this.initSaveFeature();   
     this.addSettingsButtonListener();
 
 }
 
 // Load FontAwesome
-function loadFontAwesome() {
+YourInclusion.prototype.loadFontAwesome = function () {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css';
@@ -44,7 +43,8 @@ function loadFontAwesome() {
 }
 
 // Generic Element Creator
-function createElement(tag, attributes = {}, innerText = '') {
+
+    YourInclusion.prototype.createEle = function (tag, attributes = {}, innerText = '') {
     const element = document.createElement(tag);
 
     for (const [key, value] of Object.entries(attributes)) {
@@ -59,10 +59,11 @@ function createElement(tag, attributes = {}, innerText = '') {
 }
 
 // Specific Element Creators
-function createButton(id, text, icon = '') {
+
+    YourInclusion.prototype.createButton = function(id, text, icon = ''){
     // Create the button element
     const button = document.createElement('button');
-    button.className = 'toolbox-button';
+    button.className = 'yi-toolbox-button';
     button.id = id;
 
     // Create a wrapper div for the icon
@@ -108,34 +109,33 @@ function createButton(id, text, icon = '') {
 }
 
 
-
-
-
-function createDiv(className, id = '') {
+    YourInclusion.prototype.createDiv = function(className, id = ''){
     const attributes = { class: className };
     if (id) attributes.id = id;
-    return createElement('div', attributes);
+    return this.createEle('div', attributes);
 }
 
-function createImage(src, alt, className) {
-    return createElement('img', { src: src, alt: alt, class: className });
+
+    YourInclusion.prototype.createImage = function (src, alt, className) {
+    return this.createEle('img', { src: src, alt: alt, class: className });
 }
 
-function createHeading(level, text, className = '') {
-    return createElement(`h${level}`, { class: className }, text);
+
+    YourInclusion.prototype.createHeading = function (level, text, className = '') {
+    return this.createEle(`h${level}`, { class: className }, text);
 }
 
 // Create Toolbox
-MicAccessTool.prototype.createToolbox = function () {
-    const toolbox = createDiv('toolbox hidden', 'toolbox');
-    const imageContainer = createDiv('toolbox-image-container');
+YourInclusion.prototype.createToolbox = function () {
+    const toolbox = this.createDiv('yi-toolbox hidden', 'yi-toolbox');
+    const imageContainer = this.createDiv('yi-toolbox-image-container');
    
     toolbox.appendChild(imageContainer);
    // Header Section
-   const header = createDiv('toolbox-header');
+   const header = this.createDiv('yi-toolbox-header');
 
    // Left Buttons
-const headerLeft = createDiv('toolbox-header-left');
+const headerLeft = this.createDiv('yi-toolbox-header-left');
 
 const settingsButton = document.createElement('button');
 settingsButton.id = 'settings-btn';
@@ -155,14 +155,14 @@ headerLeft.appendChild(resetButton);
 const logo = document.createElement('img');
 logo.src = 'https://your-inclusion.s3.ap-south-1.amazonaws.com/Your_Inclusion/icons/image.png';
 logo.alt = 'Logo';
-logo.className = 'toolbox-logo';
+logo.className = 'yi-toolbox-logo';
 
 const title = document.createElement('h2');
-title.className = 'toolbox-title';
+title.className = 'yi-toolbox-title';
 title.textContent = 'Site Point Eye Assistant';
 
 // Right Buttons
-const headerRight = createDiv('toolbox-header-right');
+const headerRight = this.createDiv('yi-toolbox-header-right');
 
 const infoButton = document.createElement('button');
 infoButton.id = 'info-btn';
@@ -188,15 +188,17 @@ header.appendChild(title);
 header.appendChild(headerRight);
 
 // Dedicated close function for the close button
-function closeToolboxFromButton() {
-    const toolbox = document.querySelector('.toolbox');
-    if (toolbox) {
+YourInclusion.prototype.closeToolboxFromButton = function () {
+    const toolbox = document.querySelector('.yi-toolbox');
+    if (toolbox) { // Corrected the variable reference
         toolbox.classList.remove('visible');
     }
-}
+};
 
 // Link the function to the close button
-closeButton.addEventListener('click', closeToolboxFromButton);
+closeButton.addEventListener('click', () => {
+    this.closeToolboxFromButton();
+});
 
 // Reset Button - Reuse Existing Reset Functionality
 resetButton.addEventListener('click', function () {
@@ -205,18 +207,18 @@ resetButton.addEventListener('click', function () {
 
     const buttons = [
         { id: 'blue-filter-btn', text: 'Blue Filter', iconClass: './assests/BlueFilter-1.svg'  },
-        { id: 'font-size-btn', text: 'Font Size', iconClass: './assests/fontsize.svg' },
-        { id: 'remove-images-btn', text: 'Remove Images', iconClass: './assests/image-off.svg' },
-        { id: 'night-mode-btn', text: 'Night Mode', iconClass: './assests/mode-night.svg' },
         { id: 'contrast-btn', text: 'Contrast Modes', iconClass: './assests/contrast.svg' },
+        { id: 'remove-images-btn', text: 'Remove Images', iconClass: './assests/image-off.svg' },
+        { id: 'font-size-btn', text: 'Font Size', iconClass: './assests/fontsize.svg' },
+        { id: 'night-mode-btn', text: 'Night Mode', iconClass: './assests/mode-night.svg' },
         { id: 'text-spacing-btn', text: 'Text Spacing', iconClass: '<i class="fas fa-text-width"></i>' },
-        { id: 'line-height-btn', text: 'Line Height', iconClass: '<i class="fas fa-text-height"></i>' }, 
-        { id: 'remove-audio-btn', text: 'Remove Audio', iconClass: '<i class="fas fa-microphone-slash"></i>' }, 
+        { id: 'line-height-btn', text: 'Line Height', iconClass: '<i class="fas fa-text-height"></i>' },   
+        { id: 'remove-audio-btn', text: 'Remove Audio', iconClass: '<i class="fas fa-microphone-slash"></i>' },
         { id: 'highlight-links-btn', text: 'Highlight Links', iconClass: '<i class="fas fa-link"></i>' },
         { id: 'highlight-headers-btn', text: 'Highlight Headers', iconClass: '<i class="fas fa-heading"></i>' },
         { id: 'stop-animations-btn', text: 'Stop Animations', iconClass: '<i class="fas fa-ban"></i>' },
         { id: 'zoom-toggle-btn', text: 'Zoom', iconClass: '<i class="fas fa-search"></i>' },
-        { id: 'cursor-size-btn', text: 'Change Cursor Size', iconClass: '<i class="fas fa-mouse-pointer"></i>' },     
+        { id: 'cursor-size-btn', text: 'Change Cursor Size', iconClass: '<i class="fas fa-mouse-pointer"></i>' },
         { id: 'accessible-font-btn', text: 'Accessible Font', iconClass: '<i class="fas fa-font"></i>' },
         { id: 'read-aloud-btn', text: 'Read Aloud', iconClass: './assests/read-aloud.svg' },
         // { id: 'keyboard-navigation-btn', text: 'Keyboard Navigation', iconClass: '<i class="fas fa-keyboard"></i>' },
@@ -224,7 +226,7 @@ resetButton.addEventListener('click', function () {
         { id: 'save-settings-btn', text: 'Save', iconClass: '<i class="fas fa-save"></i>' },
     ];
     
-    const body = createDiv('toolbox-body');
+    const body = this.createDiv('yi-toolbox-body');
 
 buttons.forEach(({ id, text, iconClass }) => {
     // Create a div and set its class name to the button's name (id or text)
@@ -232,7 +234,7 @@ buttons.forEach(({ id, text, iconClass }) => {
     buttonDiv.className = id || text.replace(/\s+/g, '-').toLowerCase(); 
 
     // Create the button and append it to the div
-    const button = createButton(id, text, iconClass);
+    const button = this.createButton(id, text, iconClass);
     buttonDiv.appendChild(button);
 
     // Append the button div to the body
@@ -247,9 +249,9 @@ this.resetButtonStates();
 
 };
 
-MicAccessTool.prototype.createSideButton = function () {
-    const sideButton = createDiv('side-button', 'openToolboxButton');
-    const buttonImage = createImage(
+YourInclusion.prototype.createSideButton = function () {
+    const sideButton = this.createDiv('side-button', 'openToolboxButton');
+    const buttonImage = this.createImage(
         'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmaznO2w-h9n4bz-pEGtsiqy0J1JGh-wlMCw&s',
         'Open Toolbox',
         'side-button-image'
@@ -286,7 +288,7 @@ document.addEventListener('mousemove', (e) => {
         sideButton.style.left = `${x}px`;
         sideButton.style.top = `${y}px`;
 
-        const toolbox = document.getElementById('toolbox');
+        const toolbox = document.getElementById('yi-toolbox');
 
         // Toolbox should follow the side button
         let toolboxLeft = x + sideButton.offsetWidth / 2 - toolbox.offsetWidth / 2;
@@ -321,7 +323,7 @@ document.addEventListener('mousemove', (e) => {
         
 
          // Update popup positions
-         updatePopupPositions(isToolboxOnLeft);
+         this.updatePopupPositions(isToolboxOnLeft);
         }
     });
 document.addEventListener('mouseup', () => {
@@ -339,9 +341,11 @@ document.addEventListener('mouseup', () => {
  * Updates the positions of all popups dynamically based on the toolbox location.
  * @param {boolean} isToolboxOnLeft 
  */
-function updatePopupPositions(isToolboxOnLeft) {
+
+    YourInclusion.prototype.updatePopupPositions = function (isToolboxOnLeft) {
+
     const popupConfigs = [
-        { selector: '.font-size-popup', left: isToolboxOnLeft ? '27%' : '72%' },
+        { selector: '.font-size-popup', left: isToolboxOnLeft ? '25%' : '74%' },
         { selector: '.settings-popup', left: isToolboxOnLeft ? '28%' : '72%' },
         { selector: '.contrast-popup', left: isToolboxOnLeft ? '30%' : '70%' },
     ];
@@ -356,11 +360,11 @@ function updatePopupPositions(isToolboxOnLeft) {
 
 
 
-MicAccessTool.prototype.initializeAccessibilityToolbox = function () {
+YourInclusion.prototype.initializeAccessibilityToolbox = function () {
     this.createToolbox();
     this.createSideButton();
 
-    const toolbox = document.getElementById('toolbox');
+    const toolbox = document.getElementById('yi-toolbox');
     const sideButton = document.getElementById('openToolboxButton');
 
     // Open/close toolbox on side button click
@@ -376,14 +380,20 @@ MicAccessTool.prototype.initializeAccessibilityToolbox = function () {
         toolbox.classList.toggle('visible');
     });
 
-    document.addEventListener('click', (event) => {
-        if (
-            !toolbox.contains(event.target) && 
-            !sideButton.contains(event.target)
-        ) {
-            toolbox.classList.remove('visible');
-        }
-    });
+    // document.addEventListener('click', (event) => {
+    //     // Check if any popup is currently active by ensuring it exists and is visible
+    //     const popups = ['.font-size-popup', '.settings-popup', '.contrast-popup', '.read-aloud-popup'];
+    //     const isPopupActive = popups.some(selector => {
+    //         const popup = document.querySelector(selector);
+    //         return popup && (popup.style.display === 'block' || popup.classList.contains('visible'));
+    //     });
+    
+    //     // Only close the toolbox if no popup is active
+    //     if (!isPopupActive && !toolbox.contains(event.target) && !sideButton.contains(event.target)) {
+    //         toolbox.classList.remove('visible');
+    //     }
+    // });
+    
 };
 
 
@@ -392,7 +402,7 @@ MicAccessTool.prototype.initializeAccessibilityToolbox = function () {
 
 
 // Blue Filter
-MicAccessTool.prototype.initBlueFilter = function () {
+YourInclusion.prototype.initBlueFilter = function () {
     const blueFilterButton = document.getElementById('blue-filter-btn');
 
     if (blueFilterButton) {
@@ -405,7 +415,7 @@ MicAccessTool.prototype.initBlueFilter = function () {
                 this.setActiveButton('blue-filter-btn', false);
             } else {
                
-                const newBlueOverlay = createDiv('blue-overlay');
+                const newBlueOverlay = this.createDiv('blue-overlay');
                 document.body.appendChild(newBlueOverlay);
                 newBlueOverlay.classList.add('active');
                 this.setActiveButton('blue-filter-btn', true); 
@@ -418,7 +428,7 @@ MicAccessTool.prototype.initBlueFilter = function () {
 
 
 // Remove images
-MicAccessTool.prototype.initRemoveImages = function () {
+YourInclusion.prototype.initRemoveImages = function () {
     const removeImageButton = document.getElementById('remove-images-btn');
     if (removeImageButton) {
         removeImageButton.addEventListener('click', () => {
@@ -428,27 +438,20 @@ MicAccessTool.prototype.initRemoveImages = function () {
     }
 };
 
-MicAccessTool.prototype.toggleImages = function () {
+YourInclusion.prototype.toggleImages = function () {
+    // Select all images except the toolbar-related side image
+    const images = document.querySelectorAll('img:not(.yi-toolbox-image):not(.side-button-image)');
+
+    // Toggle visibility based on the state
     if (this.imagesHidden) {
-       
-        this.removedImages.forEach(({ img, parent, nextSibling }) => {
-            if (nextSibling) {
-                parent.insertBefore(img, nextSibling);
-            } else {
-                parent.appendChild(img);
-            }
-        });
-        this.removedImages = []; 
-    } else {
-        // Remove images and store their details
-        const images = document.querySelectorAll('img:not(.toolbox-image):not(.side-button-image)');
+        // Remove the hidden-image class to make images visible again
         images.forEach(img => {
-            this.removedImages.push({
-                img: img,
-                parent: img.parentNode,
-                nextSibling: img.nextSibling,
-            });
-            img.parentNode.removeChild(img);
+            img.classList.remove('hidden-image');
+        });
+    } else {
+        // Add the hidden-image class to hide the images
+        images.forEach(img => {
+            img.classList.add('hidden-image');
         });
     }
 
@@ -458,316 +461,26 @@ MicAccessTool.prototype.toggleImages = function () {
 
 
 
-// Read Aloud
-// Initialize Read Aloud Feature
-MicAccessTool.prototype.initReadAloud = function () {
-    const readAloudBtn = document.getElementById('read-aloud-btn');
-    if (readAloudBtn) {
-        readAloudBtn.addEventListener('click', () => {
-            this.toggleReadAloud('read-aloud-btn');
+//Button Click Color change
+
+document.addEventListener('DOMContentLoaded', () => {
+   
+    const buttons = document.querySelectorAll('.yi-toolbox-button');
+
+    buttons.forEach(button => {
+        button.addEventListener('click', () => {
+            
+            buttons.forEach(btn => (btn.style.backgroundColor = "rgba(255, 255, 255, 0.3)"));
+
+            button.style.backgroundColor = "rgba(52, 88, 185, 1)";
         });
-    }
-
-    // Check if Read Aloud was previously active (e.g., stored state)
-    const isReadAloudActive = localStorage.getItem('readAloudActive') === 'true';
-    if (isReadAloudActive) {
-        this.enableDefaultClickToRead();
-        this.createReadAloudToolbar(); 
-        this.setActiveButton('read-aloud-btn', true);
-    }
-};
-
-MicAccessTool.prototype.toggleReadAloud = function (buttonId) {
-    const toolbar = document.getElementById('read-aloud-toolbar');
-    const isActive = this.isReadAloudActive || false; 
-
-    if (isActive) {
-        // Deactivate Read Aloud
-        this.disableDefaultClickToRead();
-        this.stopReadAloud();
-        if (toolbar) toolbar.classList.add('hidden'); 
-        this.setActiveButton(buttonId, false); 
-        this.isReadAloudActive = false; 
-        localStorage.setItem('readAloudActive', false);
-        console.log('Read Aloud deactivated.');
-    } else {
-        // Activate Read Aloud
-        if (!toolbar) {
-            this.createReadAloudToolbar();
-        } else {
-            toolbar.classList.remove('hidden'); 
-        }
-        this.enableDefaultClickToRead();
-        this.setActiveButton(buttonId, true); 
-        this.isReadAloudActive = true; 
-        localStorage.setItem('readAloudActive', true);
-        console.log('Read Aloud activated.');
-    }
-};
-
-
-// Create the Read Aloud Toolbar
-MicAccessTool.prototype.createReadAloudToolbar = function () {
-    const toolbar = createDiv('read-aloud-toolbar', 'read-aloud-toolbar');
-
-    // Toolbar Header
-    const header = createDiv('toolbar-header');
-    const title = createHeading(2, 'Read Aloud Settings', 'toolbar-title');
-    const closeButton = createButton('close-toolbar', '✖');
-    closeButton.addEventListener('click', () => {
-        toolbar.remove();
-        this.disableDefaultClickToRead();
     });
-    header.appendChild(title);
-    header.appendChild(closeButton);
-    toolbar.appendChild(header);
-
-    // Toolbar Controls
-    const controls = createDiv('toolbar-controls');
-
-    // Cursor Read Aloud Button
-    const cursorButton = createButton('cursor-read-btn', 'Cursor Read Aloud');
-    cursorButton.innerHTML = `<i class="fas fa-mouse-pointer"></i> Cursor Read Aloud`;
-    cursorButton.addEventListener('click', this.enableCursorReadAloud.bind(this));
-
-    // Previous Line Button
-     const previousButton = createButton('previous-line-btn', 'Previous Line');
-     previousButton.innerHTML = `<i class="fas fa-arrow-left"></i> `;
-     previousButton.addEventListener('click', this.readPreviousLine.bind(this));
-
-    // Play Button
-    const playButton = createButton('play-read-btn', '▶');
-    playButton.innerHTML = `<i class="fas fa-play"></i>`;
-    playButton.addEventListener('click', this.playReadAloud.bind(this));
-
-    // Stop Button
-    const stopButton = createButton('stop-read-btn', '⏹');
-    stopButton.innerHTML = `<i class="fas fa-stop"></i>`;
-    stopButton.addEventListener('click', this.stopReadAloud.bind(this));
- 
-// Next Line Button
-const nextButton = createButton('next-line-btn', 'Next Line');
-nextButton.innerHTML = `<i class="fas fa-arrow-right"></i> `;
-nextButton.addEventListener('click', this.readNextLine.bind(this));
-
-// Create Volume and Speed Container
-const slidersContainer = document.createElement('div');
-slidersContainer.className = 'sliders-container';
-
-// Create Volume Slider
-const volumeWrapper = document.createElement('div');
-volumeWrapper.className = 'slider-wrapper';
-
-const volumeLabel = document.createElement('label');
-volumeLabel.setAttribute('for', 'volume-slider');
-volumeLabel.textContent = 'Volume:';
-volumeWrapper.appendChild(volumeLabel);
-
-const volumeSlider = document.createElement('input');
-volumeSlider.type = 'range';
-volumeSlider.id = 'volume-slider';
-volumeSlider.min = '0';
-volumeSlider.max = '1';
-volumeSlider.step = '0.1';
-volumeSlider.value = this.currentVolume || 1;
-
-volumeSlider.addEventListener('input', (e) => {
-this.currentVolume = parseFloat(e.target.value);
-console.log(`Volume updated to: ${this.currentVolume}`);
 });
-volumeWrapper.appendChild(volumeSlider);
-
-// Create Speed Slider
-const speedWrapper = document.createElement('div');
-speedWrapper.className = 'slider-wrapper';
-
-const speedLabel = document.createElement('label');
-speedLabel.setAttribute('for', 'speed-slider');
-speedLabel.textContent = 'Speed:';
-speedWrapper.appendChild(speedLabel);
-
-const speedSlider = document.createElement('input');
-speedSlider.type = 'range';
-speedSlider.id = 'speed-slider';
-speedSlider.min = '0.5';
-speedSlider.max = '2';
-speedSlider.step = '0.1';
-speedSlider.value = this.currentSpeed || 1;
-
-speedSlider.addEventListener('input', (e) => {
-this.currentSpeed = parseFloat(e.target.value);
-console.log(`Speed updated to: ${this.currentSpeed}`);
-});
-speedWrapper.appendChild(speedSlider);
-
-// Add sliders to sliders container
-slidersContainer.appendChild(volumeWrapper);
-slidersContainer.appendChild(speedWrapper);
-
-speedWrapper.appendChild(speedSlider);
-    // Append Buttons and Controls
-    controls.appendChild(cursorButton);
-    controls.appendChild(previousButton);
-    controls.appendChild(playButton);
-    controls.appendChild(stopButton);
-    controls.appendChild(nextButton);
-    controls.appendChild(slidersContainer);
-    toolbar.appendChild(controls);
-
-    // Add Toolbar to Document Body
-    document.body.appendChild(toolbar);
-};
-
-// Helper Function to Highlight Text
-MicAccessTool.prototype.highlightText = function (element, start, length) {
-    const text = element.dataset.originalText || element.innerText || '';
-    const before = text.slice(0, start);
-    const highlight = text.slice(start, start + length);
-    const after = text.slice(start + length);
-
-    element.innerHTML = `${before}<span style="background-color: yellow;">${highlight}</span>${after}`;
-};
-
-
-// Enable Default Click-to-Read
-MicAccessTool.prototype.enableDefaultClickToRead = function () {
-    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, a, button');
-    elements.forEach(element => {
-        element.addEventListener('click', this.readElementContent.bind(this));
-    });
-};
-
-// Disable Default Click-to-Read
-MicAccessTool.prototype.disableDefaultClickToRead = function () {
-    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, a, button');
-    elements.forEach(element => {
-        element.removeEventListener('click', this.readElementContent.bind(this));
-    });
-};
-
-// Read Element Content with Highlighting
-MicAccessTool.prototype.readElementContent = function (event) {
-    const element = event.target;
-    const text = element.innerText || element.value || '';
-    const msg = new SpeechSynthesisUtterance(text);
-    msg.volume = this.currentVolume || 1;
-    msg.rate = this.currentSpeed || 1;
-
-    const words = text.split(' ');
-    let wordIndex = 0;
-
-    msg.onboundary = (boundaryEvent) => {
-        if (boundaryEvent.name === 'word') {
-            const wordStart = boundaryEvent.charIndex;
-            const wordLength = words[wordIndex]?.length || 0;
-            this.highlightText(element, wordStart, wordLength);
-            wordIndex++;
-        }
-    };
-
-    msg.onend = () => {
-        this.clearHighlight(element); 
-    };
-
-    speechSynthesis.speak(msg);
-};
-
-MicAccessTool.prototype.clearHighlight = function (element) {
-    if (element.dataset.originalText) {
-        element.innerHTML = element.dataset.originalText;
-    }
-};
-
-
-
-// Play Entire Page Read Aloud with Highlighting
-MicAccessTool.prototype.playReadAloud = function () {
-    if (!this.isReadAloudActive) {
-        console.log('Read Aloud is not active. Please enable it first.');
-        return;
-    }
-
-    const paragraphs = document.querySelectorAll('p');
-
-    if (!paragraphs.length) {
-        console.log('No paragraphs found to read.');
-        return;
-    }
-
-    // Initialize paragraph index and start reading
-    this.currentParagraphIndex = 0;
-    this.readCurrentLine();
-};
-
-
-
-// Font Size
-
-// Initialize font size adjustment limits
-MicAccessTool.prototype.initFontSizeAdjustment = function () {
-    const increaseTextButton = document.getElementById('increase-text-btn');
-    const decreaseTextButton = document.getElementById('decrease-text-btn');
-
-    // Add event listeners to buttons
-    if (increaseTextButton) {
-        increaseTextButton.addEventListener('click', () => {
-            this.adjustFontSize('increase');
-            this.setActiveButton('increase-text-btn', true); // Highlight the "Increase Text" button
-            this.setActiveButton('decrease-text-btn', false); // Remove highlight from the "Decrease Text" button
-        });
-    }
-    if (decreaseTextButton) {
-        decreaseTextButton.addEventListener('click', () => {
-            this.adjustFontSize('decrease');
-            this.setActiveButton('decrease-text-btn', true); // Highlight the "Decrease Text" button
-            this.setActiveButton('increase-text-btn', false); // Remove highlight from the "Increase Text" button
-        });
-    }
-};
-
-
-// Adjust font size with limits
-MicAccessTool.prototype.adjustFontSize = function (action) {
-    const minFontSize = 12;
-    const maxFontSize = 36;
-    const allElements = document.querySelectorAll('body *:not(.toolbox):not(.toolbox *)');
-
-    let fontSizeUpdated = false;
-
-    allElements.forEach((element) => {
-        const computedStyle = window.getComputedStyle(element);
-        const currentFontSize = parseFloat(computedStyle.fontSize);
-
-        let newFontSize = currentFontSize;
-
-        if (action === 'increase' && currentFontSize < maxFontSize) {
-            newFontSize = Math.min(currentFontSize + 2, maxFontSize);
-            fontSizeUpdated = true;
-        } else if (action === 'decrease' && currentFontSize > minFontSize) {
-            newFontSize = Math.max(currentFontSize - 2, minFontSize);
-            fontSizeUpdated = true;
-        }
-
-        if (fontSizeUpdated) {
-            element.style.fontSize = `${newFontSize}px`;
-        }
-    });
-
-    if (fontSizeUpdated) {
-        const fontSizeDisplay = document.getElementById('font-size-display');
-        if (fontSizeDisplay) {
-            const bodyStyle = window.getComputedStyle(document.body);
-            fontSizeDisplay.textContent = `Font Size: ${parseFloat(bodyStyle.fontSize)}px`;
-        }
-    } else {
-        console.log('Font size adjustment limit reached.');
-    }
-};
 
 // Font size setting PopuP
-MicAccessTool.prototype.addFontSizePopup = function () {
+YourInclusion.prototype.addFontSizePopup = function () {
     const fontSizeDiv = document.querySelector('.font-size-btn'); // Font Size button
-    const toolbox = document.querySelector('.toolbox-body'); // Toolbox container
+    const toolbox = document.querySelector('.yi-toolbox-body'); // Toolbox container
 
     if (!fontSizeDiv || !toolbox) {
         console.error('Font Size button or toolbox not found.');
@@ -791,7 +504,7 @@ MicAccessTool.prototype.addFontSizePopup = function () {
                 </div>
                 <div class="font-popup-content">
                     <button id="decrease-font-btn" class="font-popup-btn">-</button>
-                    <span id="font-size-display" class="font-popup-display">Font Size: 16px</span>
+                    <span id="font-size-display" class="font-popup-display">0</span>
                     <button id="increase-font-btn" class="font-popup-btn">+</button>
                 </div>
                 <div class="font-popup-reset">
@@ -814,28 +527,53 @@ MicAccessTool.prototype.addFontSizePopup = function () {
             const fontSizeDisplay = fontSizePopup.querySelector('#font-size-display');
             const closeButton = fontSizePopup.querySelector('#close-font-popup');
 
-            let fontSize = 16;
+            // Track font size adjustment relative to original
+            let fontSizeChange = 0;
+
+            // Save original font sizes
+            const originalFontSizes = new Map();
+            const allElements = document.body.querySelectorAll('*:not(.yi-toolbox):not(.yi-toolbox *)');
+            allElements.forEach((element) => {
+                const computedStyle = window.getComputedStyle(element);
+                originalFontSizes.set(element, computedStyle.fontSize);
+            });
+
+            // Function to update font size for all elements
+            const applyFontSizeChange = (change) => {
+                allElements.forEach((element) => {
+                    const originalSize = parseFloat(originalFontSizes.get(element));
+                    const newSize = originalSize + change;
+                    element.style.fontSize = `${newSize}px`;
+                });
+            };
+
+            const updateFontSizeDisplay = () => {
+                fontSizeDisplay.textContent = fontSizeChange > 0 ? `+${fontSizeChange}` : `${fontSizeChange}`;
+            };
 
             decreaseButton.addEventListener('click', () => {
-                if (fontSize > 10) {
-                    fontSize -= 2;
-                    fontSizeDisplay.textContent = `Font Size: ${fontSize}px`;
-                    document.body.style.fontSize = `${fontSize}px`; // Adjust font size globally
+                if (fontSizeChange > -6) { // Limit decrease to -6
+                    fontSizeChange -= 1;
+                    applyFontSizeChange(fontSizeChange);
+                    updateFontSizeDisplay();
                 }
             });
 
             increaseButton.addEventListener('click', () => {
-                if (fontSize < 30) {
-                    fontSize += 2;
-                    fontSizeDisplay.textContent = `Font Size: ${fontSize}px`;
-                    document.body.style.fontSize = `${fontSize}px`; // Adjust font size globally
+                if (fontSizeChange < 6) { // Limit increase to +6
+                    fontSizeChange += 1;
+                    applyFontSizeChange(fontSizeChange);
+                    updateFontSizeDisplay();
                 }
             });
 
             resetButton.addEventListener('click', () => {
-                fontSize = 16;
-                fontSizeDisplay.textContent = `Font Size: ${fontSize}px`;
-                document.body.style.fontSize = `${fontSize}px`; // Reset font size globally
+                // Reset all elements to their original font size
+                allElements.forEach((element) => {
+                    element.style.fontSize = originalFontSizes.get(element);
+                });
+                fontSizeChange = 0; // Reset the change
+                updateFontSizeDisplay(); // Reset display to 0
             });
 
             closeButton.addEventListener('click', () => {
@@ -854,22 +592,8 @@ MicAccessTool.prototype.addFontSizePopup = function () {
 };
 
 
-MicAccessTool.prototype.initZoomToggleFeature = function () {
-    this.zoomStates = [1, 1.25, 1.5, 1.75]; 
-    this.zoomIndex = 0; 
-
-    
-    const zoomToggleButton = document.getElementById('zoom-toggle-btn');
-    if (zoomToggleButton) {
-        zoomToggleButton.addEventListener('click', this.toggleZoom.bind(this));
-    }
-
-    this.restoreZoomState();
-};
-
-
 // Night Mode Feature
-MicAccessTool.prototype.initNightModeFeature = function () {
+YourInclusion.prototype.initNightModeFeature = function () {
     const nightModeButton = document.getElementById('night-mode-btn');
     if (nightModeButton) {
         nightModeButton.addEventListener('click', () => {
@@ -883,9 +607,22 @@ MicAccessTool.prototype.initNightModeFeature = function () {
     this.setActiveButton('night-mode-btn', isNightModeEnabled);
 };
 
-MicAccessTool.prototype.toggleNightMode = function () {
-    const isNightModeEnabled = document.body.classList.toggle('night-mode'); 
+YourInclusion.prototype.toggleNightMode = function () {
+    // Select all elements on the page except buttons, inputs, and the toolbar (including its children)
+    const allElements = document.querySelectorAll(':not(button):not(input):not(.yi-toolbox):not(.yi-toolbox *)');
+
+    // Toggle night mode state
+    const isNightModeEnabled = document.body.classList.toggle('night-mode');
     localStorage.setItem('nightMode', isNightModeEnabled);
+
+    // Add or remove the `night-mode` class for each element individually, excluding the toolbar
+    allElements.forEach(element => {
+        if (isNightModeEnabled) {
+            element.classList.add('night-mode');
+        } else {
+            element.classList.remove('night-mode');
+        }
+    });
 
     // Update button state explicitly based on the current mode
     this.setActiveButton('night-mode-btn', isNightModeEnabled);
@@ -895,8 +632,11 @@ MicAccessTool.prototype.toggleNightMode = function () {
 
 
 
+
+
+
 // Text Spacing Feature
-MicAccessTool.prototype.initTextSpacingFeature = function () {
+YourInclusion.prototype.initTextSpacingFeature = function () {
     const textSpacingButton = document.getElementById('text-spacing-btn');
     if (textSpacingButton) {
         textSpacingButton.addEventListener('click', () => {
@@ -906,8 +646,8 @@ MicAccessTool.prototype.initTextSpacingFeature = function () {
 };
 
 // Toggle Text Spacing with Active State Management
-MicAccessTool.prototype.toggleTextSpacing = function (buttonId) {
-    const elementsToAdjust = document.querySelectorAll('body *:not(.toolbox):not(.toolbox *)');
+YourInclusion.prototype.toggleTextSpacing = function (buttonId) {
+    const elementsToAdjust = document.querySelectorAll('body *:not(.yi-toolbox):not(.yi-toolbox *)');
     const spacingStates = ['normal', '0.1em', '0.2em', '0.3em'];
 
     // Initialize the spacing index if not already set
@@ -933,7 +673,7 @@ MicAccessTool.prototype.toggleTextSpacing = function (buttonId) {
 
 
 // Line Height Feature
-MicAccessTool.prototype.initLineHeightFeature = function () {
+YourInclusion.prototype.initLineHeightFeature = function () {
     const lineHeightButton = document.getElementById('line-height-btn');
     if (lineHeightButton) {
         lineHeightButton.addEventListener('click', () => {
@@ -943,8 +683,8 @@ MicAccessTool.prototype.initLineHeightFeature = function () {
 };
 
 // Toggle Line Height with Active State Management
-MicAccessTool.prototype.toggleLineHeight = function (buttonId) {
-    const elementsToAdjust = document.querySelectorAll('body *:not(.toolbox):not(.toolbox *)');
+YourInclusion.prototype.toggleLineHeight = function (buttonId) {
+    const elementsToAdjust = document.querySelectorAll('body *:not(.yi-toolbox):not(.yi-toolbox *)');
     const lineHeightStates = ['normal', '1.5', '2', '2.5'];
 
     // Initialize the line height index if not already set
@@ -974,7 +714,7 @@ MicAccessTool.prototype.toggleLineHeight = function (buttonId) {
 
 // Button Active
 
-MicAccessTool.prototype.setActiveButton = function (activeButtonId, isActive = null) {
+YourInclusion.prototype.setActiveButton = function (activeButtonId, isActive = null) {
     const button = document.getElementById(activeButtonId);
 
     if (button) {
@@ -993,8 +733,10 @@ MicAccessTool.prototype.setActiveButton = function (activeButtonId, isActive = n
     }
 };
 
-MicAccessTool.prototype.resetButtonStates = function () {
-    const buttons = document.querySelectorAll('.toolbox-button');
+
+
+YourInclusion.prototype.resetButtonStates = function () {
+    const buttons = document.querySelectorAll('.yi-toolbox-button');
     buttons.forEach((button) => {
         button.style.backgroundColor = 'rgba(255, 255, 255, 0.3)'; 
         button.dataset.active = 'false'; 
@@ -1004,7 +746,7 @@ MicAccessTool.prototype.resetButtonStates = function () {
 
 // Reset Function
 
-MicAccessTool.prototype.initResetFeature = function () {
+YourInclusion.prototype.initResetFeature = function () {
     
     const resetButtons = document.querySelectorAll('#reset-btn, #reset-btn1');
 
@@ -1017,24 +759,24 @@ MicAccessTool.prototype.initResetFeature = function () {
 }
 
 
-MicAccessTool.prototype.resetToolbox = function () {
+YourInclusion.prototype.resetToolbox = function () {
     // Remove highlights added by the toolbox
     document.querySelectorAll('.highlight-links, .highlight-headers, .highlight-images').forEach(el => {
         el.classList.remove('highlight-links', 'highlight-headers', 'highlight-images');
     });
 
-   // Restore only toolbox-specific font size, spacing, and transforms, excluding popups and toolbox
-   document.querySelectorAll('[data-toolbox-modified]').forEach(el => {
-    if (!el.closest('.font-size-popup') && !el.closest('.toolbox')) { // Exclude popups and toolbox
-        el.style.fontSize = ''; 
-        el.style.letterSpacing = '';
-        el.style.lineHeight = ''; 
-        el.style.transform = ''; 
-        el.style.transformOrigin = ''; 
-        el.style.width = ''; 
-        el.removeAttribute('data-toolbox-modified'); // Remove the marker attribute
-    }
-});
+    // Restore only toolbox-specific font size, spacing, and transforms, excluding popups and toolbox
+    document.querySelectorAll('[data-toolbox-modified]').forEach(el => {
+        if (!el.closest('.font-size-popup') && !el.closest('.yi-toolbox')) { // Exclude popups and toolbox
+            el.style.fontSize = ''; 
+            el.style.letterSpacing = '';
+            el.style.lineHeight = ''; 
+            el.style.transform = ''; 
+            el.style.transformOrigin = ''; 
+            el.style.width = ''; 
+            el.removeAttribute('data-toolbox-modified'); // Remove the marker attribute
+        }
+    });
 
     // Remove blue filter if applied by the toolbox
     const blueOverlay = document.querySelector('.blue-overlay');
@@ -1076,7 +818,7 @@ MicAccessTool.prototype.resetToolbox = function () {
     this.resetContrast();
 
     // Click the reset button in the settings popup if it exists
-    const settingsResetButton = document.querySelector('.settings-popup .reset-popup-btn, .settings-popup .popup-reset');
+const settingsResetButton = document.querySelector('.settings-popup .reset-popup-btn, .settings-popup .popup-reset');
 if (settingsResetButton) {
     settingsResetButton.click();
     console.log('Settings popup reset triggered.');
@@ -1089,6 +831,7 @@ if (fontSizeResetButton) {
     console.log('Font size popup reset triggered.');
 }
 
+
    // Clear toolbox-specific local storage settings
    localStorage.removeItem('animationsDisabled');
    localStorage.removeItem('nightMode');
@@ -1099,7 +842,7 @@ if (fontSizeResetButton) {
    this.applyZoom(1);
 
    // Reset text spacing, excluding toolbox and popups
-   const elementsToAdjust = document.querySelectorAll('body *:not(.toolbox):not(.toolbox *):not(.font-size-popup):not(.font-size-popup *)');
+   const elementsToAdjust = document.querySelectorAll('body *:not(.yi-toolbox):not(.yi-toolbox *):not(.font-size-popup):not(.font-size-popup *)');
    elementsToAdjust.forEach(element => {
        element.style.letterSpacing = 'normal';
        element.style.lineHeight = 'normal';
@@ -1113,25 +856,25 @@ if (fontSizeResetButton) {
     this.resetButtonStates();
 
     console.log('Toolbox reset to the original state.');
-};
+}
 
 
 
 // Contrast Mode
 
 // Initialize Contrast Feature
-MicAccessTool.prototype.initContrastFeature = function () {
+YourInclusion.prototype.initContrastFeature = function () {
     const contrastButton = document.getElementById('contrast-btn');
     if (contrastButton) {
         contrastButton.addEventListener('click', () => {
-            this.toggleContrastPopup();
+            this.createContrastPopup();
             this.setActiveButton('contrast-btn');
         });
     }
 };
 
 // Toggle Contrast Popup
-MicAccessTool.prototype.toggleContrastPopup = function () {
+YourInclusion.prototype.createContrastPopup = function () {
     this.closeAllPopups();
     const existingPopup = document.getElementById('contrast-popup');
     if (existingPopup) {
@@ -1139,7 +882,7 @@ MicAccessTool.prototype.toggleContrastPopup = function () {
         return;
     }
 
-    // Create the popup
+    // Create the popup container
     const popup = document.createElement('div');
     popup.id = 'contrast-popup';
     popup.className = 'contrast-popup';
@@ -1148,7 +891,7 @@ MicAccessTool.prototype.toggleContrastPopup = function () {
     popup.style.position = 'absolute';
     popup.style.top = '19%'; // Fixed top position
 
-    const toolbox = document.querySelector('.toolbox');
+    const toolbox = document.querySelector('.yi-toolbox');
     const toolboxRect = toolbox.getBoundingClientRect();
     const windowWidth = window.innerWidth;
     const isToolboxOnLeft = toolboxRect.left < windowWidth / 2;
@@ -1157,27 +900,48 @@ MicAccessTool.prototype.toggleContrastPopup = function () {
     popup.style.left = isToolboxOnLeft ? '30%' : '70%';
 
     // Popup Header
-    const header = document.createElement('div');
-    header.className = 'contrast-popup-header';
-
-    const title = document.createElement('h3');
-    title.className = 'contrast-popup-title';
-    title.textContent = 'Contrast Settings';
-    header.appendChild(title);
-
-    const closeButton = document.createElement('button');
-    closeButton.className = 'contrast-popup-close';
-    closeButton.textContent = '✖';
-    closeButton.addEventListener('click', () => popup.remove());
-    header.appendChild(closeButton);
-
+    const header = this.createPopupHeader('Contrast Settings', () => popup.remove());
     popup.appendChild(header);
 
     // Popup Body
     const body = document.createElement('div');
     body.className = 'contrast-popup-body';
 
-    // Preset Modes
+    // Add preset modes
+    this.addPresetModes(body);
+
+    // Add custom color controls
+    this.addCustomColorControls(body);
+
+    // Add Reset Button
+    const resetButton = document.createElement('button');
+    resetButton.id = 'reset-contrast-btn';
+    resetButton.className = 'contrast-reset-button';
+    resetButton.textContent = 'Reset Contrast';
+    resetButton.addEventListener('click', () => this.resetContrast());
+    body.appendChild(resetButton);
+
+    popup.appendChild(body);
+    document.body.appendChild(popup);
+};
+YourInclusion.prototype.createPopupHeader = function (titleText, closeCallback) {
+    const header = document.createElement('div');
+    header.className = 'contrast-popup-header';
+
+    const title = document.createElement('h3');
+    title.className = 'contrast-popup-title';
+    title.textContent = titleText;
+    header.appendChild(title);
+
+    const closeButton = document.createElement('button');
+    closeButton.className = 'contrast-popup-close';
+    closeButton.textContent = '✖';
+    closeButton.addEventListener('click', closeCallback);
+    header.appendChild(closeButton);
+
+    return header;
+};
+YourInclusion.prototype.addPresetModes = function (container) {
     const modes = [{ id: 'grayscale', text: 'Uncolored Display' }];
 
     modes.forEach(({ id, text }) => {
@@ -1186,19 +950,18 @@ MicAccessTool.prototype.toggleContrastPopup = function () {
         modeButton.className = 'contrast-mode-button';
         modeButton.textContent = text;
         modeButton.addEventListener('click', (e) => this.toggleContrastMode(id, e.target));
-        body.appendChild(modeButton);
+        container.appendChild(modeButton);
     });
-    
-
-    // Custom Colors Section
+};
+YourInclusion.prototype.addCustomColorControls = function (container) {
     const customColorsSection = document.createElement('div');
     customColorsSection.className = 'contrast-custom-colors';
 
     const predefinedColors = ['#FFFFFF', '#000000', '#F0E68C', '#ADD8E6', '#FFB6C1'];
 
-    // Background Color Section
+    // Background Section
     const bgLabel = document.createElement('label');
-    bgLabel.textContent = 'Background Color:';
+    bgLabel.textContent = 'Background:';
 
     const bgColorContainer = document.createElement('div');
     bgColorContainer.className = 'color-picker-container';
@@ -1207,16 +970,24 @@ MicAccessTool.prototype.toggleContrastPopup = function () {
         const colorButton = document.createElement('button');
         colorButton.className = 'color-button';
         colorButton.style.backgroundColor = color;
-        colorButton.addEventListener('click', () => this.applyCustomColors(color, null));
+
+        colorButton.addEventListener('click', () => {
+            this.applyBackgroundColor(color);
+        });
+
         bgColorContainer.appendChild(colorButton);
     });
 
     const bgColorPicker = document.createElement('input');
     bgColorPicker.type = 'color';
     bgColorPicker.id = 'bg-color-picker';
-    bgColorPicker.addEventListener('input', () => this.applyCustomColors(bgColorPicker.value, null));
-    bgColorContainer.appendChild(bgColorPicker);
 
+    bgColorPicker.addEventListener('input', () => {
+        const selectedColor = bgColorPicker.value;
+        this.applyBackgroundColor(selectedColor);
+    });
+
+    bgColorContainer.appendChild(bgColorPicker);
     customColorsSection.appendChild(bgLabel);
     customColorsSection.appendChild(bgColorContainer);
 
@@ -1238,53 +1009,106 @@ MicAccessTool.prototype.toggleContrastPopup = function () {
     const textColorPicker = document.createElement('input');
     textColorPicker.type = 'color';
     textColorPicker.id = 'text-color-picker';
+
     textColorPicker.addEventListener('input', () => this.applyCustomTextColor(textColorPicker.value));
     textColorContainer.appendChild(textColorPicker);
 
     customColorsSection.appendChild(textLabel);
     customColorsSection.appendChild(textColorContainer);
 
-    body.appendChild(customColorsSection);
+    container.appendChild(customColorsSection);
+};
+YourInclusion.prototype.applyBackgroundColor = function (color) {
+    // Select all elements except buttons, inputs, toolbox, and popups
+    const elements = document.querySelectorAll(
+        '*:not(button):not(input):not(.yi-toolbox):not(.yi-toolbox *):not(.contrast-popup):not(.contrast-popup *)'
+    );
 
-    // Reset button
-    const resetButton = document.createElement('button');
-    resetButton.id = 'reset-contrast-btn';
-    resetButton.className = 'contrast-reset-button';
-    resetButton.textContent = 'Reset Contrast';
-    resetButton.addEventListener('click', () => this.resetContrast());
-    body.appendChild(resetButton);
+    elements.forEach((element) => {
+        // Apply the background color
+        element.style.background = color;
+        element.style.backgroundColor = color;
+    });
 
-    popup.appendChild(body);
-    document.body.appendChild(popup);
+    console.log(`Background applied to all elements: ${color}`);
 };
 
 
+
+
+YourInclusion.prototype.applyCustomTextColor = function (color) {
+    if (color) {
+        // Dynamically exclude elements inside toolbox and popup
+        const excludeToolbarAndPopup = (element) => {
+            return (
+                !element.closest('.yi-toolbox') && // Exclude if the element or its ancestors are inside toolbox
+                !element.closest('.contrast-popup') // Exclude if the element or its ancestors are inside contrast-popup
+            );
+        };
+
+        // Select all relevant text elements
+        const textElements = document.querySelectorAll(
+            'p, h1, h2, h3, h4, h5, h6, span, li, a, div, label, input, textarea'
+        );
+
+        textElements.forEach((element) => {
+            if (excludeToolbarAndPopup(element)) {
+                element.style.color = color; // Apply color to allowed elements only
+            } else {
+                console.log('Excluded element:', element); // Debug excluded elements
+            }
+        });
+
+        this.customTextColor = color; // Store the applied color
+    }
+};
+
+
+
+
+
+
+
+
+
 // Reset Contrast
-MicAccessTool.prototype.resetContrast = function () {
+YourInclusion.prototype.resetContrast = function () {
     // Remove all contrast classes from the body
     document.body.classList.remove('bright-contrast', 'reverse-contrast', 'grayscale');
-    
-    // Reset body styles
-    document.body.style.backgroundColor = '';
-    document.body.style.color = '';
 
-    // Reset all text elements' color styles
-    const textElements = document.querySelectorAll(
-        'p, h1, h2, h3, h4, h5, h6, span, li, a, div, label, button, input, textarea'
+    // Reset body styles
+    document.body.style.background = '';
+    document.body.style.backgroundColor = '';
+    document.body.style.color = ''; // Reset body text color
+
+    // Reset all elements' background and text color styles
+    const allElements = document.querySelectorAll(
+        '*:not(.yi-toolbox):not(.yi-toolbox *):not(.contrast-popup):not(.contrast-popup *)'
     );
-    textElements.forEach((element) => {
-        element.style.color = ''; 
+    allElements.forEach((element) => {
+        // Reset background properties
+        element.style.background = '';
+        element.style.backgroundColor = '';
+        
+        // Reset text color, but ensure to remove any color-related classes
+        element.style.color = '';  // Remove inline style
+        
+        // Optionally, reset class-based colors (if classes like "bright-contrast" are applied)
+        element.classList.remove('bright-contrast', 'reverse-contrast', 'grayscale');
     });
 
     console.log('Contrast settings reset to original.');
 };
 
 
+
 // Apply Custom Text Color
-MicAccessTool.prototype.applyCustomTextColor = function (color) {
+YourInclusion.prototype.applyCustomTextColor = function (color) {
     if (color) {
+        // Select text elements but exclude toolbox and popup
         const textElements = document.querySelectorAll(
-            'p, h1, h2, h3, h4, h5, h6, span, li, a, div, label, button, input, textarea'
+            'p, h1, h2, h3, h4, h5, h6, span, li, a, div, label, button, input, textarea' +
+            ':not(.yi-toolbox):not(.contrast-popup):not(.yi-toolbox *):not(.contrast-popup *)'
         );
 
         textElements.forEach((element) => {
@@ -1292,12 +1116,13 @@ MicAccessTool.prototype.applyCustomTextColor = function (color) {
         });
     
         this.customTextColor = color;
-}
+    }
 };
 
 
+
 // Apply Custom Colors
-MicAccessTool.prototype.applyCustomColors = function (bgColor, textColor) {
+YourInclusion.prototype.applyCustomColors = function (bgColor, textColor) {
     if (bgColor) {
         document.body.style.backgroundColor = bgColor;
         this.customBackgroundColor = bgColor; // Store the custom background color
@@ -1316,7 +1141,7 @@ MicAccessTool.prototype.applyCustomColors = function (bgColor, textColor) {
 
 
 // Toggle Contrast Modes
-MicAccessTool.prototype.toggleContrastMode = function (mode, button) {
+YourInclusion.prototype.toggleContrastMode = function (mode, button) {
     const bodyClassList = document.body.classList;
 
     // Check if the mode is currently active
@@ -1338,7 +1163,7 @@ MicAccessTool.prototype.toggleContrastMode = function (mode, button) {
 };
 
 // Update Contrast Button States
-MicAccessTool.prototype.updateContrastButtonStates = function (clickedButton, isActive) {
+YourInclusion.prototype.updateContrastButtonStates = function (clickedButton, isActive) {
     const buttons = document.querySelectorAll('.contrast-mode-button');
     buttons.forEach((button) => {
         if (button === clickedButton && !isActive) {
@@ -1350,7 +1175,7 @@ MicAccessTool.prototype.updateContrastButtonStates = function (clickedButton, is
 };
 
 // Set the Contrast Mode
-MicAccessTool.prototype.setContrastMode = function (savedState) {
+YourInclusion.prototype.setContrastMode = function (savedState) {
     if (!savedState) return;
 
     const { contrastMode, bgColor, textColor } = savedState;
@@ -1383,7 +1208,7 @@ MicAccessTool.prototype.setContrastMode = function (savedState) {
 // Save Function
 
 // Save Toolbar State
-MicAccessTool.prototype.saveToolbarState = function () {
+YourInclusion.prototype.saveToolbarState = function () {
     const state = {
         blueFilterActive: document.querySelector('.blue-overlay')?.classList.contains('active') || false,
         imagesHidden: this.imagesHidden || false,
@@ -1414,7 +1239,7 @@ MicAccessTool.prototype.saveToolbarState = function () {
 
 
 // Load Toolbar State
-MicAccessTool.prototype.loadToolbarState = function () {
+YourInclusion.prototype.loadToolbarState = function () {
     const savedState = JSON.parse(localStorage.getItem('toolbarState')) || null;
 
     if (!savedState) {
@@ -1507,7 +1332,7 @@ MicAccessTool.prototype.loadToolbarState = function () {
            
             let blueOverlay = document.querySelector('.blue-overlay');
             if (!blueOverlay) {
-                blueOverlay = createDiv('blue-overlay');
+                blueOverlay = this.createDiv('blue-overlay');
                 document.body.appendChild(blueOverlay);
                 blueOverlay.classList.add('active');
             }
@@ -1590,8 +1415,8 @@ if (savedState.customBackgroundColor) {
 
 
 // Helper Functions
-MicAccessTool.prototype.getCurrentFontSize = function () {
-    const allElements = document.querySelectorAll('body *:not(.toolbox):not(.toolbox *)');
+YourInclusion.prototype.getCurrentFontSize = function () {
+    const allElements = document.querySelectorAll('body *:not(.yi-toolbox):not(.yi-toolbox *)');
     let totalFontSize = 0;
     let count = 0;
 
@@ -1612,17 +1437,17 @@ MicAccessTool.prototype.getCurrentFontSize = function () {
 };
 
 
-MicAccessTool.prototype.getContrastMode = function () {
+YourInclusion.prototype.getContrastMode = function () {
     if (document.body.classList.contains('grayscale')) return 'grayscale';
     return null;
 };
 
-MicAccessTool.prototype.getActiveButtons = function () {
-    const buttons = Array.from(document.querySelectorAll('.toolbox-button[data-active="true"]'));
+YourInclusion.prototype.getActiveButtons = function () {
+    const buttons = Array.from(document.querySelectorAll('.yi-toolbox-button[data-active="true"]'));
     return buttons.map(button => button.id);
 };
 
-MicAccessTool.prototype.initSaveFeature = function () {
+YourInclusion.prototype.initSaveFeature = function () {
     const saveButton = document.getElementById('save-settings-btn');
     if (saveButton) {
         saveButton.addEventListener('click', () => {
@@ -1633,7 +1458,7 @@ MicAccessTool.prototype.initSaveFeature = function () {
         console.error('Save button not found.');
     }
 };
-MicAccessTool.prototype.getHighlightedButtons = function () {
+YourInclusion.prototype.getHighlightedButtons = function () {
     const highlighted = [];
     if (document.querySelectorAll('.highlight-links.active').length > 0) {
         highlighted.push('highlight-links-btn');
@@ -1645,11 +1470,11 @@ MicAccessTool.prototype.getHighlightedButtons = function () {
 };
 
 
-MicAccessTool.prototype.initializeAccessibilityToolbox = function () {
+YourInclusion.prototype.initializeAccessibilityToolbox = function () {
     this.createToolbox();
     this.createSideButton();
 
-    const toolbox = document.getElementById('toolbox');
+    const toolbox = document.getElementById('yi-toolbox');
     const sideButton = document.getElementById('openToolboxButton');
 
     // Open/close toolbox on side button click
@@ -1658,26 +1483,45 @@ MicAccessTool.prototype.initializeAccessibilityToolbox = function () {
         toolbox.classList.toggle('visible');
     });
 
-    document.addEventListener('click', (event) => {
-        if (!toolbox.contains(event.target) && !sideButton.contains(event.target)) {
-            toolbox.classList.remove('visible');
-        }
-    });
+    // document.addEventListener('click', (event) => {
+    //     // Check if any popup is currently active
+    //     const isPopupActive = document.querySelector(
+    //         '.font-size-popup[style*="display: block"], ' +
+    //         '.settings-popup[style*="display: block"], ' +
+    //         '.contrast-popup[style*="display: block"], ' +
+    //         '.read-aloud-popup[style*="display: block"], ' +
+    //         '.font-size-popup.visible, ' +
+    //         '.settings-popup.visible, ' +
+    //         '.contrast-popup.visible, ' +
+    //         '.read-aloud-popup.visible'
+    //     );
+    
+    //     // Only close the toolbox if no popup is active
+    //     if (!isPopupActive && !toolbox.contains(event.target) && !sideButton.contains(event.target)) {
+    //         toolbox.classList.remove('visible');
+    //     }
+    // });
+    
+    
 
     // Load saved state
     this.loadToolbarState();
 };
 
-MicAccessTool.prototype.resetSettings = function () {
+YourInclusion.prototype.resetSettings = function () {
     localStorage.removeItem('toolbarState');
     this.resetToolbox();
     console.log('Toolbar state reset.');
 };
 
+// Color Change Helper
+
+
+
 // Setting button functions
 
 // Add the event listener for the settings button
-MicAccessTool.prototype.addSettingsButtonListener = function () {
+YourInclusion.prototype.addSettingsButtonListener = function () {
     const settingsButton = document.getElementById('settings-btn'); 
     if (settingsButton) {
         settingsButton.addEventListener('click', () => {
@@ -1688,7 +1532,7 @@ MicAccessTool.prototype.addSettingsButtonListener = function () {
     }
 };
 
-MicAccessTool.prototype.createSettingsPopup = function () {
+YourInclusion.prototype.createSettingsPopup = function () {
     this.closeAllPopups();
     // Check if the popup already exists
     if (document.querySelector('.settings-popup')) return;
@@ -1702,7 +1546,7 @@ MicAccessTool.prototype.createSettingsPopup = function () {
     popup.style.top = '19%';
 
     // Dynamically determine if the toolbox is on the left
-    const toolbox = document.querySelector('.toolbox');
+    const toolbox = document.querySelector('.yi-toolbox');
     const toolboxRect = toolbox.getBoundingClientRect();
     const windowWidth = window.innerWidth;
     const isToolboxOnLeft = toolboxRect.left < windowWidth / 2;
@@ -1770,7 +1614,7 @@ MicAccessTool.prototype.createSettingsPopup = function () {
     header.style.backgroundColor = selectedColor;
 
     // Change toolbox header background color
-    const toolboxHeaders = document.querySelectorAll('.toolbox-header, .settings-popup-header');
+    const toolboxHeaders = document.querySelectorAll('.yi-toolbox-header, .settings-popup-header');
 
     // Iterate over the NodeList and apply the background color with !important
     toolboxHeaders.forEach(header => {
@@ -1778,7 +1622,7 @@ MicAccessTool.prototype.createSettingsPopup = function () {
     });
     
     // Change SVG and inner elements' fill and stroke color
-    const toolboxIcons = document.querySelectorAll('.toolbox-body svg');
+    const toolboxIcons = document.querySelectorAll('.yi-toolbox-body svg');
     toolboxIcons.forEach(svg => {
         svg.style.fill = selectedColor;
         svg.style.stroke = selectedColor;
@@ -1791,42 +1635,42 @@ MicAccessTool.prototype.createSettingsPopup = function () {
         });
     });
 
-  // Change background color of toolbox buttons
-  const toolboxButtons = document.querySelectorAll(
-    '.toolbox-body .toolbox-btn, .toolbox-button, .font-popup-btn, ' +
-    ' #font-popup-reset'
-);
-toolboxButtons.forEach(button => {
-    button.style.backgroundColor = selectedColor;
-    button.style.borderColor = selectedColor;
-    button.style.color = selectedColor;
-});
-const root = document.documentElement;
-root.style.setProperty('--bg-color', selectedColor, 'important');
+    // Change background color of toolbox buttons
+    const toolboxButtons = document.querySelectorAll(
+        '.yi-toolbox-body .yi-toolbox-btn, .yi-toolbox-button, .font-popup-btn, ' +
+        ' #font-popup-reset'
+    );
+    toolboxButtons.forEach(button => {
+        button.style.backgroundColor = selectedColor;
+        button.style.borderColor = selectedColor;
+        button.style.color = selectedColor;
+    });
+    const root = document.documentElement;
+    root.style.setProperty('--bg-color', selectedColor, 'important');
 
-// Dynamically update the CSS for .font-popup-btn and .reset-popup-btn
+    // Dynamically update the CSS for .font-popup-btn and .reset-popup-btn
 const styleSheet = document.styleSheets[0]; // Use the first stylesheet or dynamically create one
 
 const updateCSSRule = (selector, property, value) => {
-let ruleFound = false;
+    let ruleFound = false;
 
-// Check if the rule exists and update it
-for (let i = 0; i < styleSheet.cssRules.length; i++) {
-    const rule = styleSheet.cssRules[i];
-    if (rule.selectorText === selector) {
-        rule.style.setProperty(property, value, 'important');
-        ruleFound = true;
-        break;
+    // Check if the rule exists and update it
+    for (let i = 0; i < styleSheet.cssRules.length; i++) {
+        const rule = styleSheet.cssRules[i];
+        if (rule.selectorText === selector) {
+            rule.style.setProperty(property, value, 'important');
+            ruleFound = true;
+            break;
+        }
     }
-}
 
-// If the rule doesn't exist, add it dynamically
-if (!ruleFound) {
-    styleSheet.insertRule(
-        `${selector} { ${property}: ${value} !important; }`,
-        styleSheet.cssRules.length
-    );
-}
+    // If the rule doesn't exist, add it dynamically
+    if (!ruleFound) {
+        styleSheet.insertRule(
+            `${selector} { ${property}: ${value} !important; }`,
+            styleSheet.cssRules.length
+        );
+    }
 };
 
 // Update background color for .font-popup-btn and .reset-popup-btn
@@ -1841,7 +1685,6 @@ updateCSSRule('.reset-popup-btn', 'background-color', selectedColor);
         element.style.setProperty('background-color', `var(--bg-color)`, 'important');
     });
    
-    
 });
 
     // Add a Reset button
@@ -1855,10 +1698,10 @@ updateCSSRule('.reset-popup-btn', 'background-color', selectedColor);
         headerTitle.style.color = 'white';
         colorInput.value = defaultSettings.color;
 
-        const toolboxHeader = document.querySelector('.toolbox-header');
+        const toolboxHeader = document.querySelector('.yi-toolbox-header');
         if (toolboxHeader) toolboxHeader.style.backgroundColor = defaultSettings.color;
 
-        const toolboxIcons = document.querySelectorAll('.toolbox-body svg');
+        const toolboxIcons = document.querySelectorAll('.yi-toolbox-body svg');
         toolboxIcons.forEach(svg => {
             svg.style.fill = defaultSettings.color;
             svg.style.stroke = defaultSettings.color;
@@ -1868,10 +1711,9 @@ updateCSSRule('.reset-popup-btn', 'background-color', selectedColor);
                 inner.style.fill = defaultSettings.color;
                 inner.style.stroke = defaultSettings.color;
             });
-
-            // Reset buttons in toolbox and popups to default color
+             // Reset buttons in toolbox and popups to default color
             const buttonsToReset = document.querySelectorAll(
-                '.toolbox-body .toolbox-btn, .toolbox-button, .font-popup-btn, .reset-popup-btn'
+                '.yi-toolbox-body .yi-toolbox-btn, .yi-toolbox-button, .font-popup-btn, .reset-popup-btn'
             );
 
             buttonsToReset.forEach(button => {
@@ -1880,19 +1722,18 @@ updateCSSRule('.reset-popup-btn', 'background-color', selectedColor);
                 button.style.setProperty('color', 'white', 'important'); // Set text color to white
             });
         });
+
         
 
-        const toolboxButtons = document.querySelectorAll('.toolbox-body .toolbox-btn, .toolbox-button');
+        const toolboxButtons = document.querySelectorAll('.yi-toolbox-body .yi-toolbox-btn, .yi-toolbox-button');
         toolboxButtons.forEach(button => {
             button.style.backgroundColor = defaultSettings.color;
             button.style.borderColor = defaultSettings.color;
             button.style.color = defaultSettings.color;
         });
 
-        
-
+        languageDropdown.value = defaultSettings.language; // Reset language
         document.documentElement.style.setProperty('--bg-color', defaultSettings.color, 'important');
-        languageDropdown.value = defaultSettings.language; 
     });
 
     // Add a close button
@@ -1918,14 +1759,14 @@ updateCSSRule('.reset-popup-btn', 'background-color', selectedColor);
 
 
 // Popup Close
-MicAccessTool.prototype.closeAllPopups = function (excludeSelector) {
+YourInclusion.prototype.closeAllPopups = function (excludeSelector) {
     const popupSelectors = ['.settings-popup', '.contrast-popup', '.font-size-popup']; 
     popupSelectors.forEach((selector) => {
         if (selector !== excludeSelector) {
             const popup = document.querySelector(selector);
             if (popup) {
                 // Prevent affecting the toolbox explicitly
-                if (!popup.matches('.toolbox-body') && !popup.closest('.toolbox-body')) {
+                if (!popup.matches('.yi-toolbox-body') && !popup.closest('.yi-toolbox-body')) {
                     if (selector === '.font-size-popup') {
                         // Special handling for font-size popup
                         const closeButton = popup.querySelector('#close-font-popup');
@@ -1946,8 +1787,13 @@ MicAccessTool.prototype.closeAllPopups = function (excludeSelector) {
 };
 
 
+
+
+
+
+
 // Initialize on Page Load
 document.addEventListener('DOMContentLoaded', () => {
-    new MicAccessTool();
-    loadFontAwesome();
+    const inclusionInstance = new YourInclusion();
+    inclusionInstance.loadFontAwesome(); 
 });
