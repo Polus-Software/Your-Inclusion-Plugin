@@ -1,4 +1,3 @@
-
 'use strict';
 
 function YourInclusion(init) {
@@ -26,13 +25,14 @@ function YourInclusion(init) {
     // this.initAccessibleFontToggle();
     this.initResetFeature();
     this.initContrastFeature();
-    this.initSaveFeature();   
+    // this.initSaveFeature();   
     this.addSettingsButtonListener();
+    this.addDevelopmentAlerts();
 
 }
 
-// Load FontAwesome
-YourInclusion.prototype.loadFontAwesome = function () {
+// Load Script
+function loadScript() {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css';
@@ -249,6 +249,52 @@ this.resetButtonStates();
 
 };
 
+YourInclusion.prototype.arePopupsInactive = function () {
+    // Check the status of each popup flag
+    const allInactive = !this.isFontSizePopupActive && !this.isSettingsPopupActive && !this.isContrastPopupActive;
+
+    console.log(`Are all popups inactive? ${allInactive}`);
+    return allInactive; // Return true only if all flags are false
+};
+
+
+
+YourInclusion.prototype.initializeAccessibilityToolbox = function () {
+    this.createToolbox();
+    this.createSideButton();
+
+    const toolbox = document.getElementById('yi-toolbox');
+    const sideButton = document.getElementById('openToolboxButton');
+
+    // Open/close toolbox on side button click
+    sideButton.addEventListener('click', (event) => {
+        event.stopPropagation();
+        toolbox.classList.toggle('visible');
+    });
+
+    document.addEventListener('click', (event) => {
+        const isToolboxActive = toolbox.classList.contains('visible');
+    
+        // Check if the toolbox is active and all popups are inactive
+        if (isToolboxActive) {
+            if (this.arePopupsInactive()) {
+                // Close the toolbox only if all popups are inactive and the click is outside the toolbox and sideButton
+                if (!toolbox.contains(event.target) && !sideButton.contains(event.target)) {
+                    toolbox.classList.remove('visible');
+                    console.log('Toolbox closed as all popups are inactive.');
+                }
+            } else {
+                console.log('Toolbox remains open because a popup is active.');
+            }
+        }
+    });
+    
+
+    // Load saved state
+    this.loadToolbarState();
+};
+
+
 YourInclusion.prototype.createSideButton = function () {
     const sideButton = this.createDiv('side-button', 'openToolboxButton');
     const buttonImage = this.createImage(
@@ -360,45 +406,6 @@ document.addEventListener('mouseup', () => {
 
 
 
-YourInclusion.prototype.initializeAccessibilityToolbox = function () {
-    this.createToolbox();
-    this.createSideButton();
-
-    const toolbox = document.getElementById('yi-toolbox');
-    const sideButton = document.getElementById('openToolboxButton');
-
-    // Open/close toolbox on side button click
-    sideButton.addEventListener('click', (event) => {
-        event.stopPropagation(); 
-        
-        // Get the position of the side button
-        const buttonRect = sideButton.getBoundingClientRect();
-        
-        // Position the toolbox at the side button location
-        toolbox.style.left = `${buttonRect.left + buttonRect.width}px`;  
-        toolbox.style.top = `${buttonRect.top}px`;  
-        toolbox.classList.toggle('visible');
-    });
-
-    // document.addEventListener('click', (event) => {
-    //     // Check if any popup is currently active by ensuring it exists and is visible
-    //     const popups = ['.font-size-popup', '.settings-popup', '.contrast-popup', '.read-aloud-popup'];
-    //     const isPopupActive = popups.some(selector => {
-    //         const popup = document.querySelector(selector);
-    //         return popup && (popup.style.display === 'block' || popup.classList.contains('visible'));
-    //     });
-    
-    //     // Only close the toolbox if no popup is active
-    //     if (!isPopupActive && !toolbox.contains(event.target) && !sideButton.contains(event.target)) {
-    //         toolbox.classList.remove('visible');
-    //     }
-    // });
-    
-};
-
-
-
-
 
 
 // Blue Filter
@@ -440,7 +447,7 @@ YourInclusion.prototype.initRemoveImages = function () {
 
 YourInclusion.prototype.toggleImages = function () {
     // Select all images except the toolbar-related side image
-    const images = document.querySelectorAll('img:not(.yi-toolbox-image):not(.side-button-image)');
+    const images = document.querySelectorAll('img:not(.yi-toolbox-image):not(.side-button-image):not(.yi-toolbox-logo)');
 
     // Toggle visibility based on the state
     if (this.imagesHidden) {
@@ -458,7 +465,6 @@ YourInclusion.prototype.toggleImages = function () {
     // Toggle the state of imagesHidden
     this.imagesHidden = !this.imagesHidden;
 };
-
 
 
 //Button Click Color change
@@ -584,9 +590,11 @@ YourInclusion.prototype.addFontSizePopup = function () {
         // Toggle popup visibility
         if (fontSizePopup.style.display === 'block') {
             fontSizePopup.style.display = 'none';
+            this.isFontSizePopupActive = false; 
         } else {
             this.closeAllPopups(); // Close other popups
             fontSizePopup.style.display = 'block'; // Show font size popup
+            this.isFontSizePopupActive = true;
         }
     });
 };
@@ -629,6 +637,7 @@ YourInclusion.prototype.toggleNightMode = function () {
 
     console.log(`Night Mode ${isNightModeEnabled ? 'enabled' : 'disabled'}.`);
 };
+
 
 
 
@@ -783,17 +792,12 @@ YourInclusion.prototype.resetToolbox = function () {
     if (blueOverlay) blueOverlay.classList.remove('active');
 
     // Restore images hidden by the toolbox
-    if (this.imagesHidden) {
-        this.removedImages.forEach(({ img, parent, nextSibling }) => {
-            if (nextSibling) {
-                parent.insertBefore(img, nextSibling);
-            } else {
-                parent.appendChild(img);
-            }
-        });
-        this.removedImages = [];
-        this.imagesHidden = false;
+    const removeImageButton = document.getElementById('remove-images-btn');
+    if (this.imagesHidden && removeImageButton) {
+        removeImageButton.click();
+        console.log('Remove Images button triggered via reset.');
     }
+
 
     // Unmute audio/video elements muted by the toolbox
     const soundElements = document.querySelectorAll('[data-toolbox-muted]');
@@ -803,7 +807,10 @@ YourInclusion.prototype.resetToolbox = function () {
     });
 
     // Disable night mode introduced by the toolbox
-    document.body.classList.remove('night-mode');
+    const nightModeButton = document.getElementById('night-mode-btn');
+    if (document.body.classList.contains('night-mode') && nightModeButton) {
+        nightModeButton.click(); // Trigger the Night Mode button
+    }
 
     // Reset cursor size to default
     document.documentElement.style.cursor = 'auto';
@@ -852,12 +859,16 @@ if (fontSizeResetButton) {
    // Reset font size
    this.currentFontSize = null;
 
+    //Reset Language and Default color    
+   languageDropdown.value = defaultSettings.language; // Reset language
+    document.documentElement.style.setProperty('--bg-color', defaultSettings.color, 'important');
+    
+
     // Reset button states controlled by the toolbox
     this.resetButtonStates();
 
     console.log('Toolbox reset to the original state.');
 }
-
 
 
 // Contrast Mode
@@ -875,68 +886,99 @@ YourInclusion.prototype.initContrastFeature = function () {
 
 // Toggle Contrast Popup
 YourInclusion.prototype.createContrastPopup = function () {
-    this.closeAllPopups();
+    this.closeAllPopups(); // Close any other active popups
+
+    // Check if the popup already exists
     const existingPopup = document.getElementById('contrast-popup');
     if (existingPopup) {
         existingPopup.remove();
+        this.isContrastPopupActive = false;
         return;
     }
 
     // Create the popup container
     const popup = document.createElement('div');
     popup.id = 'contrast-popup';
-    popup.className = 'contrast-popup';
+    popup.className = 'contrast-popup'; // Ensure this class is styled in your CSS
 
-    // Position the popup dynamically
-    popup.style.position = 'absolute';
-    popup.style.top = '19%'; // Fixed top position
-
-    const toolbox = document.querySelector('.yi-toolbox');
-    const toolboxRect = toolbox.getBoundingClientRect();
-    const windowWidth = window.innerWidth;
-    const isToolboxOnLeft = toolboxRect.left < windowWidth / 2;
-
-    // Set the left position based on toolbox location
-    popup.style.left = isToolboxOnLeft ? '30%' : '70%';
-
-    // Popup Header
-    const header = this.createPopupHeader('Contrast Settings', () => popup.remove());
+    // Attach the header using the createPopupHeader function
+    const header = this.createPopupHeader('Contrast Settings', () => {
+        popup.remove(); // Remove the popup when closed
+        this.isContrastPopupActive = false;
+    });
     popup.appendChild(header);
 
-    // Popup Body
+    // Create the body content
     const body = document.createElement('div');
     body.className = 'contrast-popup-body';
 
-    // Add preset modes
+    // Add buttons, controls, or other elements to the body
     this.addPresetModes(body);
-
-    // Add custom color controls
     this.addCustomColorControls(body);
 
-    // Add Reset Button
+    // Add a reset button to the body
     const resetButton = document.createElement('button');
-    resetButton.id = 'reset-contrast-btn';
     resetButton.className = 'contrast-reset-button';
     resetButton.textContent = 'Reset Contrast';
     resetButton.addEventListener('click', () => this.resetContrast());
     body.appendChild(resetButton);
 
     popup.appendChild(body);
-    document.body.appendChild(popup);
-};
-YourInclusion.prototype.createPopupHeader = function (titleText, closeCallback) {
-    const header = document.createElement('div');
-    header.className = 'contrast-popup-header';
 
+    // Position the popup dynamically relative to the toolbox
+    const toolbox = document.querySelector('.yi-toolbox');
+    if (!toolbox) {
+        console.error('Toolbox element not found!');
+        return;
+    }
+
+    const toolboxRect = toolbox.getBoundingClientRect(); // Get the position of the toolbox
+    const popupWidth = 400; // Match the width defined in your CSS
+
+     
+
+    // Position the popup to the right or left of the toolbox
+    popup.style.position = 'absolute';
+    popup.style.top = `${toolboxRect.top + window.scrollY}px`; // Account for scrolling
+    if (toolboxRect.left < window.innerWidth / 2) {
+        // Place popup to the right of the toolbox
+        popup.style.left = `${toolboxRect.right + 10}px`; // Add spacing
+    } else {
+        // Place popup to the left of the toolbox
+        popup.style.left = `${toolboxRect.left - popupWidth - 10}px`; // Subtract width and spacing
+    }
+    
+
+    // Add the popup to the document body
+    document.body.appendChild(popup);
+
+    this.isContrastPopupActive = true; // Update the active state
+};
+
+
+YourInclusion.prototype.createPopupHeader = function (titleText, closeCallback) {
+    // Create the header container
+    const header = document.createElement('div');
+    header.className = 'contrast-popup-header'; // Ensure this class is styled in your CSS
+
+    // Create the title element
     const title = document.createElement('h3');
-    title.className = 'contrast-popup-title';
+    title.className = 'contrast-popup-title'; // Ensure this class is styled in your CSS
     title.textContent = titleText;
     header.appendChild(title);
 
+
+
+    // Create the close button
     const closeButton = document.createElement('button');
-    closeButton.className = 'contrast-popup-close';
-    closeButton.textContent = '✖';
-    closeButton.addEventListener('click', closeCallback);
+    closeButton.className = 'contrast-popup-close'; // Ensure this class is styled in your CSS
+    closeButton.textContent = '✖'; // Close icon
+    closeButton.setAttribute('aria-label', 'Close'); // Accessibility: screen reader-friendly
+    closeButton.addEventListener('click', () => {
+        if (typeof closeCallback === 'function') {
+            closeCallback(); // Call the callback to handle the close action
+        }
+    });
     header.appendChild(closeButton);
 
     return header;
@@ -1786,7 +1828,32 @@ YourInclusion.prototype.closeAllPopups = function (excludeSelector) {
     });
 };
 
+// Alert for buttons
 
+YourInclusion.prototype.addDevelopmentAlerts = function () {
+    const buttonIds = [
+        'remove-audio-btn',
+        'highlight-links-btn',
+        'highlight-headers-btn',
+        'stop-animations-btn',
+        'zoom-toggle-btn',
+        'cursor-size-btn',
+        'accessible-font-btn',
+        'read-aloud-btn',
+        'save-settings-btn'
+    ];
+
+    buttonIds.forEach((id) => {
+        const button = document.getElementById(id);
+        if (button) {
+            button.addEventListener('click', () => {
+                alert("Function under development.");
+            });
+        } else {
+            console.warn(`Button with ID '${id}' not found.`);
+        }
+    });
+};
 
 
 
@@ -1794,6 +1861,7 @@ YourInclusion.prototype.closeAllPopups = function (excludeSelector) {
 
 // Initialize on Page Load
 document.addEventListener('DOMContentLoaded', () => {
-    const inclusionInstance = new YourInclusion();
-    inclusionInstance.loadFontAwesome(); 
+    new YourInclusion();
+    loadScript();
 });
+
