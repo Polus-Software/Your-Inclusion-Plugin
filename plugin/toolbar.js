@@ -382,7 +382,16 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
 };
 
 
+/***
+ * Create Side Button
+ */
 YourInclusion.prototype.createSideButton = function () {
+    const sideButton = this.createSideButtonElement();
+    this.makeSideButtonDraggable(sideButton);
+    document.body.appendChild(sideButton);
+};
+
+YourInclusion.prototype.createSideButtonElement = function () {
     const sideButton = this.createDiv('side-button', 'openToolboxButton');
     const buttonImage = this.createImage(
         'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmaznO2w-h9n4bz-pEGtsiqy0J1JGh-wlMCw&s',
@@ -390,84 +399,73 @@ YourInclusion.prototype.createSideButton = function () {
         'side-button-image'
     );
     sideButton.appendChild(buttonImage);
+    return sideButton;
+};
 
+YourInclusion.prototype.makeSideButtonDraggable = function (sideButton) {
+    let isDragging = false;
+    let offsetX, offsetY;
 
- // Make the side button draggable
-let isDragging = false;
-let offsetX, offsetY;
+    sideButton.addEventListener('mousedown', (e) => this.startDragging(e, sideButton));
+    document.addEventListener('mousemove', (e) => this.dragSideButton(e, sideButton));
+    document.addEventListener('mouseup', () => this.stopDragging());
+};
 
-sideButton.addEventListener('mousedown', (e) => {
-    isDragging = true;
-    offsetX = e.clientX - sideButton.offsetLeft;
-    offsetY = e.clientY - sideButton.offsetTop;
+YourInclusion.prototype.startDragging = function (event, sideButton) {
+    this.isDragging = true;
+    this.offsetX = event.clientX - sideButton.offsetLeft;
+    this.offsetY = event.clientY - sideButton.offsetTop;
     document.body.style.cursor = 'move';
-});
+};
 
-document.addEventListener('mousemove', (e) => {
-    if (isDragging) {
-        let x = e.clientX - offsetX;
-        let y = e.clientY - offsetY;
+YourInclusion.prototype.dragSideButton = function (event, sideButton) {
+    if (!this.isDragging) return;
 
-        const windowWidth = window.innerWidth;
+    let x = event.clientX - this.offsetX;
+    let y = event.clientY - this.offsetY;
+    const windowWidth = window.innerWidth;
 
-       
-        if (x + sideButton.offsetWidth / 2 < windowWidth / 2) {
-            x = 10; 
-        } else {
-            x = windowWidth - sideButton.offsetWidth - 20; 
-        }
+    // Snap side button to left or right based on the screen center
+    x = x + sideButton.offsetWidth / 2 < windowWidth / 2
+        ? 10 // Align to the left edge
+        : windowWidth - sideButton.offsetWidth - 20; // Align to the right edge
 
-      
-        sideButton.style.left = `${x}px`;
-        sideButton.style.top = `${y}px`;
+    // Apply the position to the side button
+    sideButton.style.left = `${x}px`;
+    sideButton.style.top = `${y}px`;
 
-        const toolbox = document.getElementById('yi-toolbox');
+    // Update the toolbox position
+    this.updateToolboxPosition(x, y, sideButton);
+};
 
-       
-        let toolboxLeft = x + sideButton.offsetWidth / 2 - toolbox.offsetWidth / 2;
-        let toolboxTop = y - toolbox.offsetHeight - 60;
+YourInclusion.prototype.stopDragging = function () {
+    this.isDragging = false;
+    document.body.style.cursor = 'default';
+};
 
-      
-        if (toolboxLeft + toolbox.offsetWidth > windowWidth) {
-            toolboxLeft = windowWidth - toolbox.offsetWidth - 10;
-        }
-        if (toolboxLeft < 10) {
-            toolboxLeft = 10;
-        }
+YourInclusion.prototype.updateToolboxPosition = function (x, y, sideButton) {
+    const toolbox = document.getElementById('yi-toolbox');
+    if (!toolbox) return;
 
-        
-        const windowHeight = window.innerHeight;
+    let toolboxLeft = x + sideButton.offsetWidth / 2 - toolbox.offsetWidth / 2;
+    let toolboxTop = y - toolbox.offsetHeight - 60;
 
-     
-        if (toolboxTop < 10) {
-            toolboxTop = 10;
-        }
+    // Adjust toolbox position to stay within screen bounds
+    const windowWidth = window.innerWidth;
+    const windowHeight = window.innerHeight;
 
-        if (toolboxTop + toolbox.offsetHeight > windowHeight) {
-            toolboxTop = windowHeight - toolbox.offsetHeight - 10;
-        }
+    toolboxLeft = Math.max(10, Math.min(toolboxLeft, windowWidth - toolbox.offsetWidth - 10));
+    toolboxTop = Math.max(10, Math.min(toolboxTop, windowHeight - toolbox.offsetHeight - 10));
 
-        
-        toolbox.style.left = `${toolboxLeft}px`;
-        toolbox.style.top = `${toolboxTop}px`;
+    toolbox.style.left = `${toolboxLeft}px`;
+    toolbox.style.top = `${toolboxTop}px`;
 
-    
-        const isToolboxOnLeft = toolboxLeft < windowWidth / 2;
-        
+    // Adjust side button to stay below the toolbox
+    sideButton.style.top = `${toolboxTop + toolbox.offsetHeight + 10}px`;
 
-   
-         this.updatePopupPositions(isToolboxOnLeft);
-        }
-    });
-document.addEventListener('mouseup', () => {
-    if (isDragging) {
-        isDragging = false;
-        document.body.style.cursor = 'default';
-    }
-});
-
-
-    document.body.appendChild(sideButton);
+    // Update popup positions if needed
+    const isToolboxOnLeft = toolboxLeft < windowWidth / 2;
+    this.updatePopupPositions(isToolboxOnLeft);
 };
 
 /**
