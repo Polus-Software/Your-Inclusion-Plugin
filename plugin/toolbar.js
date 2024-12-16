@@ -61,58 +61,95 @@ function loadScript() {
 /***  Specific Element Creators */
 
 YourInclusion.prototype.createButton = function (id, text, icon = '') {
-    const button = document.createElement('button');
-    button.className = 'yi-toolbox-button';
-    button.id = id;
+    const button = this.createBaseButton(id);
+    const iconWrapper = this.createIconWrapper(icon, text || id);
 
-    // Create icon wrapper
-    const iconWrapper = document.createElement('div');
-    iconWrapper.className = 'icon-wrapper';
-
-    if (icon) {
-        if (icon.startsWith('./') || icon.startsWith('/')) {
-            // Fetch and inline SVG
-            fetch(icon)
-                .then(response => response.text())
-                .then(svgContent => {
-                    const tempDiv = document.createElement('div');
-                    tempDiv.innerHTML = svgContent;
-
-                    const svgElement = tempDiv.querySelector('svg');
-                    if (svgElement) {
-                        svgElement.classList.add('button-icon'); // Add a class for styling
-                        iconWrapper.appendChild(svgElement); // Append inline SVG to the wrapper
-                    }
-                })
-                .catch(error => console.error('Error fetching SVG:', error));
-        } else if (icon.endsWith('.png') || icon.endsWith('.jpg') || icon.endsWith('.jpeg')) {
-            // Handle image files (e.g., PNG, JPG)
-            const imgIcon = document.createElement('img');
-            imgIcon.src = icon;
-            imgIcon.alt = text || id;
-            imgIcon.className = 'button-icon';
-            iconWrapper.appendChild(imgIcon); // Append the image to the wrapper
-        } else {
-            // Add Font Awesome or other class-based icons
-            const fontAwesomeIcon = document.createElement('span');
-            fontAwesomeIcon.innerHTML = icon; // Use the provided Font Awesome HTML
-            fontAwesomeIcon.className = 'font-awesome-icon'; // Add a class for styling
-            iconWrapper.appendChild(fontAwesomeIcon); // Append the Font Awesome icon to the wrapper
-        }
-        button.appendChild(iconWrapper); // Append the wrapper to the button
+    if (iconWrapper) {
+        button.appendChild(iconWrapper); // Add icon wrapper if it exists
     }
 
     if (text) {
-        // Add text wrapper
-        const textWrapper = document.createElement('span');
-        textWrapper.className = 'text-wrapper';
-        textWrapper.textContent = text;
-        button.appendChild(textWrapper);
+        const textWrapper = this.createTextWrapper(text);
+        button.appendChild(textWrapper); // Add text wrapper
     }
 
     return button;
 };
 
+// Function to create a base button
+YourInclusion.prototype.createBaseButton = function (id) {
+    const button = document.createElement('button');
+    button.className = 'yi-toolbox-button';
+    button.id = id;
+    return button;
+};
+
+// Function to create an icon wrapper
+YourInclusion.prototype.createIconWrapper = function (icon, altText) {
+    if (!icon) return null;
+
+    const iconWrapper = document.createElement('div');
+    iconWrapper.className = 'icon-wrapper';
+
+    if (icon.startsWith('./') || icon.startsWith('/')) {
+        // Inline SVG
+        this.fetchAndAppendSVG(icon, iconWrapper);
+    } else if (icon.endsWith('.png') || icon.endsWith('.jpg') || icon.endsWith('.jpeg')) {
+        // Image files
+        const imgIcon = this.createImageIcon(icon, altText);
+        iconWrapper.appendChild(imgIcon);
+    } else {
+        // Font Awesome or other icons
+        const fontAwesomeIcon = this.createFontAwesomeIcon(icon);
+        iconWrapper.appendChild(fontAwesomeIcon);
+    }
+
+    return iconWrapper;
+};
+
+// Function to fetch and append SVG
+YourInclusion.prototype.fetchAndAppendSVG = function (icon, wrapper) {
+    fetch(icon)
+        .then(response => response.text())
+        .then(svgContent => {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = svgContent;
+
+            const svgElement = tempDiv.querySelector('svg');
+            if (svgElement) {
+                svgElement.classList.add('button-icon'); // Add a class for styling
+                wrapper.appendChild(svgElement); // Append inline SVG to the wrapper
+            }
+        })
+        .catch(error => console.error('Error fetching SVG:', error));
+};
+
+// Function to create an image icon
+YourInclusion.prototype.createImageIcon = function (src, alt) {
+    const imgIcon = document.createElement('img');
+    imgIcon.src = src;
+    imgIcon.alt = alt;
+    imgIcon.className = 'button-icon';
+    return imgIcon;
+};
+
+// Function to create a Font Awesome icon
+YourInclusion.prototype.createFontAwesomeIcon = function (icon) {
+    const fontAwesomeIcon = document.createElement('span');
+    fontAwesomeIcon.innerHTML = icon; // Use the provided Font Awesome HTML
+    fontAwesomeIcon.className = 'font-awesome-icon'; // Add a class for styling
+    return fontAwesomeIcon;
+};
+
+// Function to create a text wrapper
+YourInclusion.prototype.createTextWrapper = function (text) {
+    const textWrapper = document.createElement('span');
+    textWrapper.className = 'text-wrapper';
+    textWrapper.textContent = text;
+    return textWrapper;
+};
+
+// Function to create a button with only an icon (e.g., header buttons)
 YourInclusion.prototype.createButtonWithIcon = function (id, iconClass) {
     const button = document.createElement('button');
     button.className = 'header-btn';
@@ -120,10 +157,28 @@ YourInclusion.prototype.createButtonWithIcon = function (id, iconClass) {
 
     const icon = document.createElement('span');
     icon.className = iconClass; // Use Font Awesome class for the icon
-
     button.appendChild(icon);
+
     return button;
+};
+
+
+    YourInclusion.prototype.createDiv = function(className, id = ''){
+    const attributes = { class: className };
+    if (id) attributes.id = id;
+    return this.createEle('div', attributes);
 }
+
+
+    YourInclusion.prototype.createImage = function (src, alt, className) {
+    return this.createEle('img', { src: src, alt: alt, class: className });
+}
+
+
+    YourInclusion.prototype.createHeading = function (level, text, className = '') {
+    return this.createEle(`h${level}`, { class: className }, text);
+}
+
 
     YourInclusion.prototype.createDiv = function(className, id = ''){
     const attributes = { class: className };
