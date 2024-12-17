@@ -1013,6 +1013,17 @@ YourInclusion.prototype.createContrastPopup = function () {
 
     popup.appendChild(body);
 
+     // Add a close button to the body
+     const closeButton = document.createElement('button');
+    closeButton.className = 'contrast-close-button';
+    closeButton.textContent = 'X';
+    closeButton.addEventListener('click', () => { 
+        popup.remove();       
+    });
+     body.appendChild(closeButton);
+ 
+     popup.appendChild(body);
+
     // Position the popup dynamically relative to the toolbox
     const toolbox = document.querySelector('.yi-toolbox');
     if (!toolbox) {
@@ -1053,20 +1064,6 @@ YourInclusion.prototype.createPopupHeader = function (titleText, closeCallback) 
     title.className = 'contrast-popup-title'; // Ensure this class is styled in your CSS
     title.textContent = titleText;
     header.appendChild(title);
-
-
-
-    // Create the close button
-    const closeButton = document.createElement('button');
-    closeButton.className = 'contrast-popup-close'; // Ensure this class is styled in your CSS
-    closeButton.textContent = '✖'; // Close icon
-    closeButton.setAttribute('aria-label', 'Close'); // Accessibility: screen reader-friendly
-    closeButton.addEventListener('click', () => {
-        if (typeof closeCallback === 'function') {
-            closeCallback(); // Call the callback to handle the close action
-        }
-    });
-    header.appendChild(closeButton);
 
     return header;
 };
