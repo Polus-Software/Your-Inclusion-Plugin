@@ -1,19 +1,19 @@
 const CONFIG = {
     // General Styles
-    settings: {
-        backgroundColor: '#393636', 
-        textColor: 'white',      
-        buttonColor: '#393636',
+    SETTINGS: {
+        BACKGROUND_COLOR: '#393636', 
+        TEXT_COLOR: 'white',      
+        BUTTON_COLOR: '#393636',
     },
 
     // Language Strings
-    language: 'en', // Fixed: Ensure 'en' is a string
+    LANGUAGE: 'en', 
 
     // URLs and Endpoints
-    urls: {
-        S3bucket: "https://your-inclusion.s3.ap-south-1.amazonaws.com/Your_Inclusion",
-        apiEndpoint: "https://api.yourinclusion.com",
-        BASEURL: "https://your-inclusion.com",
+    URLS: {
+        S3_BUCKEY: "https://your-inclusion.s3.ap-south-1.amazonaws.com/Your_Inclusion",
+        API_Endpoint: "https://api.yourinclusion.com",
+        BASE_URL: "https://your-inclusion.com",
     },
 };
 

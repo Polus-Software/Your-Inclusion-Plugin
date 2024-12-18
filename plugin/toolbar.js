@@ -495,13 +495,13 @@ YourInclusion.prototype.initBlueFilter = function () {
             if (blueOverlay) {
               
                 blueOverlay.remove();
-                this.setActiveButton('syi-blue-filter-btn', false);
+                this.setActiveButton('blue-filter-btn', false);
             } else {
                
                 const newBlueOverlay = this.createDiv('syi-blue-overlay');
                 document.body.appendChild(newBlueOverlay);
                 newBlueOverlay.classList.add('active');
-                this.setActiveButton('syi-blue-filter-btn', true); 
+                this.setActiveButton('blue-filter-btn', true); 
             }
         });
     } else {
@@ -798,30 +798,32 @@ YourInclusion.prototype.setActiveButton = function (activeButtonId, isActive = n
     const button = document.getElementById(activeButtonId);
 
     if (button) {
-        
+        // Determine the new state: use the provided `isActive` or toggle current state
         const newState = isActive !== null ? isActive : button.dataset.active !== 'true';
 
         if (newState) {
-           
-            button.classList.add('active-button'); 
-            button.dataset.active = 'true'; 
+            button.classList.add('active-button'); // Add active class
+            button.dataset.active = 'true'; // Update active state
         } else {
-         
-            button.classList.remove('active-button'); 
-            button.dataset.active = 'false'; 
+            button.classList.remove('active-button'); // Remove active class
+            button.dataset.active = 'false'; // Update inactive state
         }
     }
 };
-
-
-
+/***
+ * Reset Active button
+ */
 YourInclusion.prototype.resetButtonStates = function () {
     const buttons = document.querySelectorAll('.syi-toolbox-button');
     buttons.forEach((button) => {
-        button.style.backgroundColor = 'rgba(255, 255, 255, 0.3)'; 
-        button.dataset.active = 'false'; 
+        if (button.classList.contains('active-button')) { // Check if the button has the active class
+            button.classList.remove('active-button'); // Remove the active class
+            button.removeAttribute('data-active'); // Clear active state attribute
+            console.log(`Reset active state for button: ${button.id}`); // Log the button ID
+        }
     });
 };
+
 
 
 /*** Reset Function */
@@ -848,7 +850,7 @@ YourInclusion.prototype.resetToolbox = function () {
 
     /*** Restore only toolbox-specific font size, spacing, and transforms, excluding popups and toolbox */
     document.querySelectorAll('[data-toolbox-modified]').forEach(el => {
-        if (!el.closest('.font-size-popup') && !el.closest('.syi-toolbox')) { 
+        if (!el.closest('.syi-font-size-popup') && !el.closest('.syi-toolbox')) { 
             el.style.fontSize = ''; 
             el.style.letterSpacing = '';
             el.style.lineHeight = ''; 
@@ -860,7 +862,7 @@ YourInclusion.prototype.resetToolbox = function () {
     });
 
     /*** Remove blue filter if applied by the toolbox */
-    const blueOverlay = document.querySelector('.blue-overlay');
+    const blueOverlay = document.querySelector('.syi-blue-overlay');
     if (blueOverlay) blueOverlay.classList.remove('active');
 
     /*** Restore images hidden by the toolbox */
@@ -880,7 +882,7 @@ YourInclusion.prototype.resetToolbox = function () {
 
     /*** Disable night mode introduced by the toolbox */
     const nightModeButton = document.getElementById('night-mode-btn');
-    if (document.body.classList.contains('night-mode') && nightModeButton) {
+    if (document.body.classList.contains('syi-night-mode') && nightModeButton) {
         nightModeButton.click(); // Trigger the Night Mode button
     }
 
@@ -904,7 +906,7 @@ if (settingsResetButton) {
 }
 
 /*** Click the reset button in the font size popup if it exists */
-const fontSizeResetButton = document.querySelector('.font-size-popup .reset-popup-btn, .font-size-popup .popup-reset');
+const fontSizeResetButton = document.querySelector('.syi-font-size-popup .reset-popup-btn, .syi-font-size-popup .popup-reset');
 if (fontSizeResetButton) {
     fontSizeResetButton.click();
     console.log('Font size popup reset triggered.');
@@ -920,13 +922,14 @@ if (fontSizeResetButton) {
    /*** Reset zoom level */
    this.applyZoom(1);
 
-   /*** Reset text spacing, excluding toolbox and popups */
-   const elementsToAdjust = document.querySelectorAll('body *:not(.syi-toolbox):not(.syi-toolbox *):not(.font-size-popup):not(.font-size-popup *)');
-   elementsToAdjust.forEach(element => {
-       element.style.letterSpacing = 'normal';
-       element.style.lineHeight = 'normal';
-       element.style.fontSize = '';
-   });
+     /*** Reset text spacing and line height, excluding toolbox and popups */
+     const elementsToAdjust = document.querySelectorAll('body *:not(.syi-toolbox):not(.syi-toolbox *):not(.syi-font-size-popup):not(.syi-font-size-popup *)');
+     elementsToAdjust.forEach(element => {
+         element.style.letterSpacing = 'normal';
+         element.style.lineHeight = 'normal';
+         element.style.fontSize = '';
+         console.log('line  size popup reset triggered.');
+     });
 
 //    /*** Reset font size *
    this.currentFontSize = null;
@@ -935,9 +938,11 @@ if (fontSizeResetButton) {
    languageDropdown.value = defaultSettings.language; 
     document.documentElement.style.setProperty('--bg-color', defaultSettings.color, 'important');
     
+    
 
     /*** Reset button states controlled by the toolbox */
     this.resetButtonStates();
+
 
     console.log('Toolbox reset to the original state.');
 }
