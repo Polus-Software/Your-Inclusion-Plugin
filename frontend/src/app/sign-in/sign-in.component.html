@@ -1,0 +1,25 @@
+<app-header [isVisible]="isSectionVisible" />
+<div class="sp-signin-parent">
+    <div class="form-wrapper">
+        <h2 class="text-center mb-4">Sign In</h2>
+        <button class=" google-button w-100 mb-3 p-3">
+            <img src="assets/Images/google-logo.svg" alt="Google Logo" width="20">
+            Log in with Google
+        </button>
+        <div class="text-center divider">
+            <span>Or log in with your email</span>
+        </div>
+        <form class="mt-3">
+            <div class="mb-3">
+                <input type="email" class="sp-sign-up-input w-100 p-3" placeholder="Email">
+            </div>
+            <div class="mb-3">
+                <input type="password" class="sp-sign-up-input w-100 p-3" placeholder="Password">
+            </div>
+            <button type="submit" class="sp-sign-up-button fw-semibold w-100">Sign In</button>
+        </form>
+    </div>
+    <p class="mt-5 fw-semibold newUser">New to Site Point? <a class="mt-5" [routerLink]="'/registration-page'">Create an
+            account</a></p>
+
+</div>

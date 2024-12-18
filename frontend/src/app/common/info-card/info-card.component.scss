@@ -1,45 +1,68 @@
-.sp-card-content {
-    max-width: 90%;
-}
+.sp-card-parent {
+    padding: 1rem;
+    margin-top: 3rem;
 
-.sp-card-child {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-}
-
-.sp-card-child img {
-    max-width: 100%;
-}
-
-.sp-mini-heading p {
-    font-size: 1rem;
-    margin: 0;
-}
-
-.sp-heading {
-    font-size: 1.5rem;
-    margin-top: 1rem;
-}
-
-.sp-content {
-    font-size: 1rem;
-    margin-top: 1rem;
-}
-
-.sp-card-button {
-    border: none;
-    background-color: var(--primary-color);
-    color: var(--text-color-button);
-    font-size: 1rem;
-    padding: 10px;
-
-    &:hover {
-        background-color: var(--hover-color);
+    @media (max-width: 764px) {
+        padding: 0;
+        margin-top: 0;
     }
-}
 
-.reverse-layout {
-    flex-direction: row-reverse;
+    .sp-card-content {
+        .sp-card-child {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+
+            &.reverse-layout {
+                flex-direction: row-reverse;
+            }
+
+            img {
+                max-width: 100%;
+            }
+
+            .sp-mini-heading {
+                display: flex;
+                align-items: center;
+
+                .sp-rectangle {
+                    width: 12px;
+                    height: 20px;
+                    background-color: var(--primary-color);
+                }
+
+                p {
+                    font-size: 1rem;
+                    margin: 0;
+                }
+            }
+
+            .sp-heading {
+                font-size: 1.5rem;
+                margin-top: 1rem;
+                font-weight: 600;
+            }
+
+            .sp-content {
+                font-size: 1rem;
+                margin-top: 1rem;
+                font-weight: 400;
+            }
+
+            .sp-card-button {
+                border: none;
+                background-color: var(--primary-color);
+                color: var(--text-color-button);
+                font-size: 1rem;
+                padding: 10px;
+                font-weight: 600;
+                margin-top: 1rem;
+
+                &:hover {
+                    background-color: var(--hover-color);
+                }
+            }
+        }
+    }
 }

@@ -2,7 +2,14 @@ $heading-colour: #4E4746;
 $paragraph-colour: #000000;
 
 .sp-container {
-    background: linear-gradient(-90deg, var(--background-color) 75%, #D49F9C 100%);
+    background: linear-gradient(-100deg, var(--background-color) 75%, #D49F9C 100%);
+}
+
+.sp-card-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
 }
 
 .sp-parent-content {
@@ -79,9 +86,9 @@ $paragraph-colour: #000000;
 
     .sp-home-screen-image {
         width: 100%;
-        height: 100%;
+        height: 100vh;
         max-width: 80%;
-        object-fit: cover;
+        object-fit: contain;
         object-position: center;
     }
 }
@@ -91,7 +98,7 @@ $paragraph-colour: #000000;
     padding-top: 60px;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 1000px) and (orientation: portrait) {
     .sp-home-child-left {
         h1 {
             font-size: 32px;
@@ -122,6 +129,11 @@ $paragraph-colour: #000000;
         }
     }
 
+    .sp-home-screen-image {
+        height: auto !important;
+        max-width: 100% !important;
+    }
+
 }
 
 
@@ -139,6 +151,7 @@ $paragraph-colour: #000000;
     .sp-home-child-right {
         width: 100%;
     }
+
 
     .sp-home-child-left {
         padding: 0 25px;

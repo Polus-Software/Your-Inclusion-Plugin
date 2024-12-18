@@ -71,6 +71,17 @@
     align-items: center;
 }
 
+@media (max-width: 1200px) {
+
+    .sp-contact-tele-details-parent,
+    .sp-contact-icon-parent {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+}
+
 @media (max-width: 768px) {
     .sp-contact-container {
         flex-direction: column;

@@ -1,0 +1,57 @@
+.sp-parent-container {
+    display: flex;
+    flex-direction: column;
+    overflow-y: scroll;
+    scroll-snap-type: y mandatory;
+    height: 100vh;
+    scroll-behavior: smooth;
+
+}
+
+.sp-card-background {
+    background: linear-gradient(-90deg, var(--background-color) 75%, #D49F9C 100%);
+
+}
+
+.sp-landing-page,
+.sp-header,
+.sp-card-child,
+.sp-about-page-container,
+.sp-pricing-page-container,
+.sp-contact-me-page,
+.sp-footer-container {
+    scroll-snap-align: start;
+}
+
+.sp-main-heading {
+    padding-top: 100px;
+}
+
+.sp-header {
+    max-width: 90%;
+}
+
+@media (max-width: 764px) {
+    .sp-parent-container {
+        display: flex;
+        flex-direction: column;
+        overflow-y: none;
+        scroll-snap-type: none;
+        height: auto;
+        scroll-behavior: smooth;
+    }
+
+    .sp-landing-page,
+    .sp-header,
+    .sp-card-child,
+    .sp-about-page-container,
+    .sp-pricing-page-container,
+    .sp-contact-me-page,
+    .sp-footer-container {
+        scroll-snap-align: none;
+    }
+
+    .sp-main-heading {
+        padding-top: 10px;
+    }
+}

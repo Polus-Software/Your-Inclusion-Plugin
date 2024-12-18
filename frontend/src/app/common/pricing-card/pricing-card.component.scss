@@ -10,17 +10,17 @@ $white-color: #fff;
     .sp-card-header {
         background-color: $card-header-bg;
         text-align: center;
-        padding: 25px 0;
+        padding: 20px 0;
         font-size: 24px;
     }
 
     .sp-card-body {
-        padding: 50px;
+        padding: 0px 50px 50px 50px;
         text-align: center;
     }
 
     .sp-price {
-        margin-bottom: 20px;
+        margin-top: 15px;
         font-size: 24px;
     }
 

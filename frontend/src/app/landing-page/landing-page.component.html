@@ -9,7 +9,7 @@
                     Digital accessibility: Crucial for many, useful for all!
                 </p>
                 <div class="sp-buttons-list d-flex align-items-center gap-3">
-                    <button>Purchase</button>
+                    <button [routerLink]="'/website-url'">Purchase</button>
                     <a class="fw-semibold" href="">ARRANGE APPOINTMENT <img src="assets/Images/ep_right.svg"
                             alt="arrow-to-right"></a>
                 </div>
@@ -22,14 +22,5 @@
                     alt="Home Screen Image">
             </div>
         </div>
-    </div>
-    <div class="container sp-main-heading">
-        <p class="fw-semibold m-0">Our services</p>
-        <h1 class="fw-semibold">Digital accessibility made easy</h1>
-    </div>
-    <div *ngFor="let card of cards">
-        <app-info-card [heading]="card.heading" [title]="card.title" [description]="card.description"
-            [buttonText]="card.buttonText" [imageSrc]="card.imageSrc" [swapLayout]="card.swapLayout">
-        </app-info-card>
     </div>
 </div>

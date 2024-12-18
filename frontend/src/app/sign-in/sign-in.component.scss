@@ -1,0 +1,92 @@
+.sp-signin-parent {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+    background-color: #f8f9fa;
+
+    .newUser {
+        font-size: 16px;
+
+        a{
+            color: var(--primary-color);
+            cursor: pointer;
+        }
+    }
+}
+
+.form-wrapper {
+    width: 50%;
+    max-width: 600px;
+    min-width: 320px;
+}
+
+.google-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #000000;
+    border-radius: 50px;
+    font-weight: 500;
+    background-color: #ffffff;
+    color: #000000;
+    gap: 0.5rem;
+
+    .google-btn {
+        img {
+            margin-right: 8px;
+        }
+    }
+}
+
+.divider {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-top: 1rem;
+    color: #666666;
+
+    span {
+        padding: 0 10px;
+        z-index: 2;
+    }
+
+    &::before,
+    &::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: #ddd;
+        z-index: 1;
+        margin: 0 3%;
+    }
+}
+
+.sp-sign-up-input {
+    height: 45px;
+    border-radius: 0;
+    border: 1px solid #ccc;
+    transition: none;
+    box-shadow: none;
+
+    &:focus {
+        border-color: #ccc;
+        outline: none;
+        box-shadow: none;
+    }
+}
+
+.sp-sign-up-button {
+    height: 55px;
+    background-color: #991109;
+    border: none;
+    border-radius: 0;
+    color: #ffffff;
+    font-size: 16px;
+
+    &:hover {
+        background-color: #500703;
+    }
+}

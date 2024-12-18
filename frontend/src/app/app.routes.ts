@@ -1,3 +1,16 @@
 import { Routes } from '@angular/router';
+import { RegistrationPageComponent } from './registration-page/registration-page.component';
+import { HomeComponent } from './home/home.component';
+import { ConfigurationUIComponent } from './configuration-ui/configuration-ui.component';
+import { PurchasePlanComponent } from './purchase-plan/purchase-plan.component';
+import { WebsiteUrlComponent } from './website-url/website-url.component';
+import { SignINComponent } from './sign-in/sign-in.component';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+    { path: '', component: HomeComponent },
+    { path: 'sign-IN', component: SignINComponent },
+    { path: 'registration-page', component: RegistrationPageComponent },
+    { path: 'configuration-ui', component: ConfigurationUIComponent },
+    { path: 'purchase-plan', component: PurchasePlanComponent },
+    { path: 'website-url', component: WebsiteUrlComponent }
+];

@@ -1,0 +1,17 @@
+<app-header [isVisible]="isSectionVisible"/>
+<div class="sp-purchase-web-site-url-parent vh-100 d-flex justify-content-center align-items-center flex-column">
+    <div class="sp-purchase-content d-flex justify-content-center align-items-center flex-column">
+        <p class="fw-semibold">Purchase</p>
+        <h1 class="fw-semibold mb-5">Next-gen web accessibility</h1>
+    </div>
+
+    <app-breadcrumb [webSiteURL]="webSiteURL" [configuration]="configuration" [buy]="buy"
+        [isHtmlContent]="isHtmlContent" />
+
+    <div class="sp-purchase-input d-flex flex-column justify-content-start mt-5">
+        <label for="website-url" class="fw-semibold mb-1">Website URL</label>
+        <input id="website-url" class="p-3 w-100" type="text" [(ngModel)]="websiteURL" placeholder="Ex: https://google.com">
+        <p class="mt-2 text-danger fw-semibold" *ngIf = "error" >Please enter your website URL to proceed</p>
+    </div>
+    <button class="mt-5 p-1 sp-next-button" (click)="navigateToConfigration()">Next</button>
+</div>

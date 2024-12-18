@@ -1,0 +1,32 @@
+<app-header [isVisible]="isSectionVisible" />
+<div class="sp-purchase-web-site-url-parent  d-flex justify-content-center align-items-center flex-column">
+    <div class="sp-purchase-content d-flex justify-content-center align-items-center flex-column">
+        <p class="fw-semibold">Purchase</p>
+        <h1 class="fw-semibold mb-5">Next-gen web accessibility</h1>
+    </div>
+
+    <app-breadcrumb [webSiteURL]="webSiteURL" [configuration]="configuration" [buy]="buy"
+        [isHtmlContent]="isHtmlContent" />
+
+    <div class="w-100">
+        <div class="container mt-5">
+            <div class="pricing-options mx-auto">
+                <app-purchase-plan-card [amount]="amountCardOne" [description]="descriptionCardOne"
+                    [duration]="durationCardOne" />
+                <app-purchase-plan-card [amount]="amountCardTwo" [description]="descriptionCardTwo"
+                    [duration]="durationCardTwo" />
+                <div class="position-relative">
+                    <span class="badge bg-success text-light position-absolute popular-badge">
+                        Popular
+                    </span>
+                    <app-purchase-plan-card [amount]="amountCardThree" [description]="descriptionCardThree"
+                        [duration]="durationCardThree" [isLimitedDuration]="isLimitedDuration" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="sp-purchase-configuration-buttons d-flex gap-2">
+        <button class="mt-5 p-1 sp-back-button" [routerLink]="'/configuration-ui'">Back</button>
+        <button class="mt-5 p-1 sp-next-button">Buy Now</button>
+    </div>
+</div>

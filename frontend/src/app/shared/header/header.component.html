@@ -1,7 +1,7 @@
 <div class="sp-navbar">
-    <nav class="navbar navbar-expand-xl bg-transparent fixed-top">
+    <nav class="navbar navbar-expand-xl bg-transparent">
         <div class="container sp-navbar-container">
-            <a class="navbar-brand" href="#">
+            <a class="navbar-brand" (click)="scrollTo('home')" [routerLink]="'/'">
                 <img class="w-75" src="assets/Images/logo.png" alt="Logo">
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
@@ -9,22 +9,22 @@
                 aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <div class="collapse navbar-collapse" id="navbarSupportedContent" *ngIf="isVisible">
                 <ul class="navbar-nav ms-auto mb-2 mb-lg-0 px-4">
                     <li class="nav-item">
-                        <a class="nav-link" href="#">Services</a>
+                        <a class="nav-link" (click)="scrollTo('services')">Services</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#">About us</a>
+                        <a class="nav-link" (click)="scrollTo('about')">About us</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#">Pricing</a>
+                        <a class="nav-link" (click)="scrollTo('pricing')">Pricing</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#">Contact</a>
+                        <a class="nav-link" (click)="scrollTo('contact')">Contact</a>
                     </li>
                     <li class="nav-item">
-                        <a href="#" class="btn btn-signin">Sign In</a>
+                        <a class="btn btn-signin" [routerLink]="'/sign-IN'">Sign In</a>
                     </li>
                 </ul>
             </div>

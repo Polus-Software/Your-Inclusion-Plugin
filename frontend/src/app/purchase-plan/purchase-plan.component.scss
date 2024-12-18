@@ -1,0 +1,81 @@
+.sp-purchase-web-site-url-parent {
+    background: linear-gradient(to bottom left, #F9F9F9 50%, #d49f9c5f 100%);
+    height: 100vh;
+
+    .sp-purchase-content {
+        p {
+            font-size: 16px;
+        }
+
+        h1 {
+            font-size: 46px;
+        }
+    }
+
+    .sp-purchase-configuration-buttons {
+        display: flex;
+        gap: 0.5rem;
+
+        .sp-next-button,
+        .sp-back-button {
+            width: 100px;
+            height: 55px;
+            color: var(--text-color-button);
+            border: none;
+
+            &.sp-next-button {
+                background-color: var(--primary-color);
+
+                &:hover {
+                    background-color: var(--hover-color);
+                }
+            }
+
+            &.sp-back-button {
+                background-color: #929292;
+
+                &:hover {
+                    background-color: #313030;
+                }
+            }
+        }
+    }
+}
+
+.sp-container-fluid {
+    text-align: center;
+    padding: 0;
+}
+
+.popular-badge {
+    position: absolute;
+    top: -10px;
+    left: 40px;
+    font-size: 14px;
+    padding: 6px 12px;
+    border-radius: 50px;
+}
+
+// Pricing Options
+.pricing-options {
+    max-width: 50%;
+}
+
+// Mobile adjustments
+@media (max-width: 767px) {
+    .sp-purchase-web-site-url-parent {
+        height: auto;
+
+        .sp-purchase-content {
+            padding-top: 100px;
+
+            h1 {
+                font-size: 25px;
+            }
+        }
+    }
+
+    .pricing-options {
+        max-width: 100%;
+    }
+}

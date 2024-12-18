@@ -1,0 +1,69 @@
+.sp-purchase-web-site-url-parent {
+    background: linear-gradient(to bottom left, #F9F9F9 70%, #d49f9c83 100%);
+
+    .sp-purchase-content {
+        p {
+            font-size: 16px;
+        }
+
+        h1 {
+            font-size: 46px;
+        }
+    }
+
+    .sp-container-fluid {
+        text-align: center;
+        padding: 0;
+
+    }
+
+    .sp-purchase-input {
+        width: 30%;
+
+        label {
+            font-size: 16px;
+        }
+
+        input {
+            border: #AAAAAA solid 1px;
+            padding: 3px;
+            width: 100%;
+        }
+    }
+
+    .sp-next-button {
+        width: 100px;
+        height: 55px;
+        background-color: #991109;
+        color: #FFFFFF;
+        border: none;
+
+        &:hover {
+            background-color: #500703;
+        }
+    }
+}
+
+/* Mobile adjustments */
+@media (max-width: 767px) {
+    .sp-purchase-web-site-url-parent {
+        .sp-purchase-content {
+            h1 {
+                font-size: 25px;
+            }
+        }
+
+        .sp-purchase-input {
+            width: 75%;
+        }
+
+    }
+}
+
+@media (max-width: 1024px) {
+    .sp-purchase-web-site-url-parent {
+        .sp-purchase-input {
+            width: 75%;
+        }
+    }
+}
