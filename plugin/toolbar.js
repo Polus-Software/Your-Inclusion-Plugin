@@ -726,31 +726,28 @@ YourInclusion.prototype.initTextSpacingFeature = function () {
     }
 };
 
-
 YourInclusion.prototype.toggleTextSpacing = function (buttonId) {
     const elementsToAdjust = document.querySelectorAll('body *:not(.syi-toolbox):not(.syi-toolbox *)');
     const spacingStates = ['normal', '0.1em', '0.2em', '0.3em'];
 
-   
+    // Initialize or cycle through spacing states
     if (this.currentTextSpacingIndex === undefined) {
         this.currentTextSpacingIndex = 0;
     }
-
-    
     this.currentTextSpacingIndex = (this.currentTextSpacingIndex + 1) % spacingStates.length;
     const spacingLevel = spacingStates[this.currentTextSpacingIndex];
 
-    
+    // Apply the selected spacing level
     elementsToAdjust.forEach(element => {
         element.style.letterSpacing = spacingLevel;
     });
 
-    
-    const isActive = spacingLevel !== 'normal';
-    this.setActiveButton(buttonId, isActive); 
+    // Set the button's active state
+    this.setActiveButton(buttonId, spacingLevel !== 'normal');
 
     console.log(`Text spacing set to: ${spacingLevel}`);
 };
+
 
 
 /*** Line Height Feature */
@@ -798,15 +795,15 @@ YourInclusion.prototype.setActiveButton = function (activeButtonId, isActive = n
     const button = document.getElementById(activeButtonId);
 
     if (button) {
-        // Determine the new state: use the provided `isActive` or toggle current state
+        
         const newState = isActive !== null ? isActive : button.dataset.active !== 'true';
 
         if (newState) {
-            button.classList.add('active-button'); // Add active class
-            button.dataset.active = 'true'; // Update active state
+            button.classList.add('active-button'); 
+            button.dataset.active = 'true'; 
         } else {
-            button.classList.remove('active-button'); // Remove active class
-            button.dataset.active = 'false'; // Update inactive state
+            button.classList.remove('active-button'); 
+            button.dataset.active = 'false'; 
         }
     }
 };
@@ -814,15 +811,17 @@ YourInclusion.prototype.setActiveButton = function (activeButtonId, isActive = n
  * Reset Active button
  */
 YourInclusion.prototype.resetButtonStates = function () {
+    // Select all buttons with the class 'syi-toolbox-button'
     const buttons = document.querySelectorAll('.syi-toolbox-button');
     buttons.forEach((button) => {
-        if (button.classList.contains('active-button')) { // Check if the button has the active class
-            button.classList.remove('active-button'); // Remove the active class
-            button.removeAttribute('data-active'); // Clear active state attribute
-            console.log(`Reset active state for button: ${button.id}`); // Log the button ID
-        }
+        // Remove the 'active-button' class and clear the 'data-active' attribute
+        button.classList.remove('active-button'); // Ensures the active class is removed
+        button.removeAttribute('data-active'); // Clears any active state attributes
     });
+
+    console.log('All buttons have been reset to their default state.');
 };
+
 
 
 
@@ -843,20 +842,21 @@ YourInclusion.prototype.initResetFeature = function () {
 
 YourInclusion.prototype.resetToolbox = function () {
     this.closeAllPopups();
+
     /*** Remove highlights added by the toolbox */
-    document.querySelectorAll('.highlight-links, .highlight-headers, .highlight-images').forEach(el => {
+    document.querySelectorAll('.highlight-links, .highlight-headers, .highlight-images').forEach((el) => {
         el.classList.remove('highlight-links', 'highlight-headers', 'highlight-images');
     });
 
     /*** Restore only toolbox-specific font size, spacing, and transforms, excluding popups and toolbox */
-    document.querySelectorAll('[data-toolbox-modified]').forEach(el => {
-        if (!el.closest('.syi-font-size-popup') && !el.closest('.syi-toolbox')) { 
-            el.style.fontSize = ''; 
-            el.style.letterSpacing = '';
-            el.style.lineHeight = ''; 
-            el.style.transform = ''; 
-            el.style.transformOrigin = ''; 
-            el.style.width = ''; 
+    document.querySelectorAll('[data-toolbox-modified]').forEach((el) => {
+        if (!el.closest('.syi-font-size-popup') && !el.closest('.syi-toolbox')) {
+            el.style.fontSize = '';
+            el.style.letterSpacing = 'normal'; // Reset text spacing to 'normal'
+            el.style.lineHeight = 'normal';    // Reset line height to 'normal'
+            el.style.transform = '';
+            el.style.transformOrigin = '';
+            el.style.width = '';
             el.removeAttribute('data-toolbox-modified');
         }
     });
@@ -864,6 +864,7 @@ YourInclusion.prototype.resetToolbox = function () {
     /*** Remove blue filter if applied by the toolbox */
     const blueOverlay = document.querySelector('.syi-blue-overlay');
     if (blueOverlay) blueOverlay.classList.remove('active');
+    this.setActiveButton('blue-filter-btn', false);
 
     /*** Restore images hidden by the toolbox */
     const removeImageButton = document.getElementById('remove-images-btn');
@@ -872,11 +873,10 @@ YourInclusion.prototype.resetToolbox = function () {
         console.log('Remove Images button triggered via reset.');
     }
 
-
     /*** Unmute audio/video elements muted by the toolbox */
     const soundElements = document.querySelectorAll('[data-toolbox-muted]');
-    soundElements.forEach(el => {
-        el.muted = false; 
+    soundElements.forEach((el) => {
+        el.muted = false;
         el.removeAttribute('data-toolbox-muted');
     });
 
@@ -889,7 +889,7 @@ YourInclusion.prototype.resetToolbox = function () {
     /*** Reset cursor size to default */
     document.documentElement.style.cursor = 'auto';
 
-    /***  Reset accessible font settings */
+    /*** Reset accessible font settings */
     document.body.classList.remove('accessible-font');
 
     /*** Re-enable animations if disabled by the toolbox */
@@ -897,60 +897,56 @@ YourInclusion.prototype.resetToolbox = function () {
 
     /*** Trigger resetContrast function to handle contrast settings */
     this.resetContrast();
+    this.setActiveButton('contrast-btn', false);
 
-    /*** Click the reset button in the settings popup if it exists */
-const settingsResetButton = document.querySelector('.syi-settings-popup .reset-popup-btn, .syi-settings-popup .popup-reset');
-if (settingsResetButton) {
-    settingsResetButton.click();
-    console.log('Settings popup reset triggered.');
-}
+    /*** Reset Text Spacing */
+    const elementsToAdjustTextSpacing = document.querySelectorAll(
+        'body *:not(.syi-toolbox):not(.syi-toolbox *)'
+    );
+    elementsToAdjustTextSpacing.forEach((element) => {
+        element.style.letterSpacing = 'normal'; // Explicitly reset text spacing to 'normal'
+    });
+    this.currentTextSpacingIndex = 0; // Reset text spacing index
+    console.log('Text spacing reset to normal.');
+    this.setActiveButton('text-spacing-btn', false);
+    this.setActiveButton('line-height-btn', false);
 
-/*** Click the reset button in the font size popup if it exists */
-const fontSizeResetButton = document.querySelector('.syi-font-size-popup .reset-popup-btn, .syi-font-size-popup .popup-reset');
-if (fontSizeResetButton) {
-    fontSizeResetButton.click();
-    console.log('Font size popup reset triggered.');
-}
+    /*** Reset Line Height */
+    const elementsToAdjustLineHeight = document.querySelectorAll(
+        'body *:not(.syi-toolbox):not(.syi-toolbox *)'
+    );
+    elementsToAdjustLineHeight.forEach((element) => {
+        element.style.lineHeight = 'normal'; // Explicitly reset line height to 'normal'
+    });
+    this.currentLineHeightIndex = 0; // Reset line height index
+    console.log('Line height reset to normal.');
 
+    /*** Clear toolbox-specific local storage settings */
+    localStorage.removeItem('animationsDisabled');
+    localStorage.removeItem('nightMode');
+    localStorage.removeItem('zoomLevel');
+    localStorage.removeItem('toolbarState');
 
-   /*** Clear toolbox-specific local storage settings */
-   localStorage.removeItem('animationsDisabled');
-   localStorage.removeItem('nightMode');
-   localStorage.removeItem('zoomLevel');
-   localStorage.removeItem('toolbarState');
-
-   /*** Reset zoom level */
-   this.applyZoom(1);
-
-     /*** Reset text spacing and line height, excluding toolbox and popups */
-     const elementsToAdjust = document.querySelectorAll('body *:not(.syi-toolbox):not(.syi-toolbox *):not(.syi-font-size-popup):not(.syi-font-size-popup *)');
-     elementsToAdjust.forEach(element => {
-         element.style.letterSpacing = 'normal';
-         element.style.lineHeight = 'normal';
-         element.style.fontSize = '';
-         console.log('line  size popup reset triggered.');
-     });
-
-//    /*** Reset font size *
-   this.currentFontSize = null;
-
-    /***Reset Language and Default color   */
-   languageDropdown.value = defaultSettings.language; 
-    document.documentElement.style.setProperty('--bg-color', defaultSettings.color, 'important');
-    
-    
+    /*** Reset zoom level */
+    this.applyZoom(1);
 
     /*** Reset button states controlled by the toolbox */
-    this.resetButtonStates();
-
+    this.resetButtonStates(); // Remove active-button class from all buttons
+    console.log('All buttons reset.');
+     /*** Explicitly reset specific buttons */
+     this.setActiveButton('blue-filter-btn', false);
+     this.setActiveButton('contrast-btn', false);
+     this.setActiveButton('text-spacing-btn', false);
+     this.setActiveButton('line-height-btn', false);
 
     console.log('Toolbox reset to the original state.');
-}
+};
+
+
+
 
 
 /*** Contrast Mode */
-
-
 // Initialize Contrast Feature
 YourInclusion.prototype.initContrastFeature = function () {
     const contrastButton = document.getElementById('contrast-btn');
