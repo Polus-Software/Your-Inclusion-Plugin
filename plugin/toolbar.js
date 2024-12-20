@@ -10,7 +10,7 @@ function YourInclusion(init) {
     this.isMuted = false;
     this.selectedHeaderColor = CONFIG.SETTINGS.BACKGROUND_COLOR;
     
-    // Initialize the toolbox and other features
+    
     this.initializeAccessibilityToolbox();
     this.initBlueFilter();
     this.initRemoveImages();
@@ -29,7 +29,7 @@ function YourInclusion(init) {
 function loadScript() {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css';
+    link.href = CONFIG.URLS.ICONS;;
     link.type = 'text/css';
 
 
@@ -59,18 +59,18 @@ YourInclusion.prototype.createButton = function (id, text, icon = '') {
     const iconWrapper = this.createIconWrapper(icon, text || id);
 
     if (iconWrapper) {
-        button.appendChild(iconWrapper); // Add icon wrapper if it exists
+        button.appendChild(iconWrapper); 
     }
 
     if (text) {
         const textWrapper = this.createTextWrapper(text);
-        button.appendChild(textWrapper); // Add text wrapper
+        button.appendChild(textWrapper); 
     }
 
     return button;
 };
 
-// Function to create a base button
+
 YourInclusion.prototype.createBaseButton = function (id) {
     const button = document.createElement('button');
     button.className = 'syi-toolbox-button';
@@ -78,28 +78,24 @@ YourInclusion.prototype.createBaseButton = function (id) {
     return button;
 };
 
-// Function to create an icon wrapper
-YourInclusion.prototype.createIconWrapper = function (icon, altText) {
-    if (!icon) return null;
+YourInclusion.prototype.createIconWrapper = function (iconUrl, altText) {
+    if (!iconUrl) return null;
 
     const iconWrapper = document.createElement('div');
     iconWrapper.className = 'icon-wrapper';
 
-    if (icon.startsWith('./') || icon.startsWith('/')) {
-        // Inline SVG
-        this.fetchAndAppendSVG(icon, iconWrapper);
-    } else if (icon.endsWith('.png') || icon.endsWith('.jpg') || icon.endsWith('.jpeg')) {
-        // Image files
-        const imgIcon = this.createImageIcon(icon, altText);
+    // Check if the icon is an SVG and fetch it
+    if (iconUrl.endsWith('.svg')) {
+        this.fetchAndAppendSVG(iconUrl, iconWrapper);
+    } else if (iconUrl.endsWith('.png') || iconUrl.endsWith('.jpg') || iconUrl.endsWith('.jpeg')) {
+        // Handle non-SVG images
+        const imgIcon = this.createImageIcon(iconUrl, altText);
         iconWrapper.appendChild(imgIcon);
-    } else {
-        // Font Awesome or other icons
-        const fontAwesomeIcon = this.createFontAwesomeIcon(icon);
-        iconWrapper.appendChild(fontAwesomeIcon);
     }
 
     return iconWrapper;
 };
+
 
 // Function to fetch and append SVG
 YourInclusion.prototype.fetchAndAppendSVG = function (icon, wrapper) {
@@ -111,14 +107,14 @@ YourInclusion.prototype.fetchAndAppendSVG = function (icon, wrapper) {
 
             const svgElement = tempDiv.querySelector('svg');
             if (svgElement) {
-                svgElement.classList.add('button-icon'); // Add a class for styling
-                wrapper.appendChild(svgElement); // Append inline SVG to the wrapper
+                svgElement.classList.add('button-icon'); 
+                wrapper.appendChild(svgElement); 
             }
         })
         .catch(error => console.error('Error fetching SVG:', error));
 };
 
-// Function to create an image icon
+
 YourInclusion.prototype.createImageIcon = function (src, alt) {
     const imgIcon = document.createElement('img');
     imgIcon.src = src;
@@ -127,15 +123,14 @@ YourInclusion.prototype.createImageIcon = function (src, alt) {
     return imgIcon;
 };
 
-// Function to create a Font Awesome icon
 YourInclusion.prototype.createFontAwesomeIcon = function (icon) {
     const fontAwesomeIcon = document.createElement('span');
-    fontAwesomeIcon.innerHTML = icon; // Use the provided Font Awesome HTML
-    fontAwesomeIcon.className = 'font-awesome-icon'; // Add a class for styling
+    fontAwesomeIcon.innerHTML = icon; 
+    fontAwesomeIcon.className = 'font-awesome-icon'; 
     return fontAwesomeIcon;
 };
 
-// Function to create a text wrapper
+
 YourInclusion.prototype.createTextWrapper = function (text) {
     const textWrapper = document.createElement('span');
     textWrapper.className = 'text-wrapper';
@@ -143,14 +138,14 @@ YourInclusion.prototype.createTextWrapper = function (text) {
     return textWrapper;
 };
 
-// Function to create a button with only an icon (e.g., header buttons)
+
 YourInclusion.prototype.createButtonWithIcon = function (id, iconClass) {
     const button = document.createElement('button');
     button.className = 'header-btn';
     button.id = id;
 
     const icon = document.createElement('span');
-    icon.className = iconClass; // Use Font Awesome class for the icon
+    icon.className = iconClass; 
     button.appendChild(icon);
 
     return button;
@@ -195,18 +190,18 @@ YourInclusion.prototype.createButtonWithIcon = function (id, iconClass) {
 YourInclusion.prototype.createToolbox = function () {
     const toolbox = this.createDiv('syi-toolbox hidden', 'syi-toolbox');
 
-    // Create toolbox sections
-    const header = this.createToolboxHeader(); // Header Section
-    const body = this.createToolboxBody();     // Body Section
+    
+    const header = this.createToolboxHeader(); 
+    const body = this.createToolboxBody();     
 
-    // Append all parts to the toolbox
+   
     toolbox.appendChild(header);
     toolbox.appendChild(body);
 
-    // Add the toolbox to the document
+    
     document.body.appendChild(toolbox);
 
-    // Reset button states after creating the toolbox
+
     this.resetButtonStates();
 };
 
@@ -214,19 +209,12 @@ YourInclusion.prototype.createToolbox = function () {
 // Function to create the toolbox header
 YourInclusion.prototype.createToolboxHeader = function () {
     const header = this.createDiv('syi-toolbox-header');
-
-    // Left Buttons (Settings and Reset)
     const headerLeft = this.createHeaderLeftSection();
-
-    // Center Logo and Title
     const logo = this.createLogo();
     const title = this.createTitle(language[CONFIG.LANGUAGE]['SITE_TITLE']);
-
-
-    // Right Buttons (Info and Close)
     const headerRight = this.createHeaderRightSection();
 
-    // Append all parts to the header
+   
     header.appendChild(headerLeft);
     header.appendChild(logo);
     header.appendChild(title);
@@ -235,18 +223,18 @@ YourInclusion.prototype.createToolboxHeader = function () {
     return header;
 };
 
-// Function to create the left section of the header
+
 YourInclusion.prototype.createHeaderLeftSection = function () {
     const headerLeft = this.createDiv('syi-toolbox-header-left');
     headerLeft.style.position = 'relative';
     headerLeft.style.bottom = '28%';
 
-    // Settings Button with Font Awesome Icon
+    
     const settingsButton = this.createButtonWithIcon('settings-btn', 'fas fa-cog');
     settingsButton.addEventListener('click', () => createSettingsPopup());
     headerLeft.appendChild(settingsButton);
 
-    // Reset Button with Font Awesome Icon
+    
     const resetButton = this.createButtonWithIcon('reset-btn', 'fas fa-undo');
     resetButton.addEventListener('click', () => initResetFeature());
     headerLeft.appendChild(resetButton);
@@ -259,11 +247,11 @@ YourInclusion.prototype.createHeaderRightSection = function () {
     headerRight.style.position = 'relative';
     headerRight.style.bottom = '28%';
 
-    // Info Button 
+     
     const infoButton = this.createButtonWithIcon('info-btn', 'fas fa-info-circle');
     headerRight.appendChild(infoButton);
 
-    // Close Button 
+   
     const closeButton = this.createButtonWithIcon('close-btn', 'fas fa-times');
     closeButton.addEventListener('click', () => this.closeToolboxFromButton());
     headerRight.appendChild(closeButton);
@@ -273,8 +261,7 @@ YourInclusion.prototype.createHeaderRightSection = function () {
 YourInclusion.prototype.closeToolboxFromButton = function () {
     const toolbox = document.querySelector('.syi-toolbox');
     if (toolbox) {
-        toolbox.classList.remove('visible'); // Hide toolbox by removing the 'visible' class
-        console.log('Toolbox has been closed.');
+        toolbox.classList.remove('visible'); 
     }
 };
 
@@ -282,7 +269,7 @@ YourInclusion.prototype.closeToolboxFromButton = function () {
 // Function to create the toolbox logo
 YourInclusion.prototype.createLogo = function () {
     const logo = document.createElement('img');
-    logo.src = 'https://your-inclusion.s3.ap-south-1.amazonaws.com/Your_Inclusion/icons/image.png';
+    logo.src = `${CONFIG.URLS.S3_BUCKET}/icons/image.png`;
     logo.alt = 'Logo';
     logo.className = 'syi-toolbox-logo';
     return logo;
@@ -322,7 +309,6 @@ YourInclusion.prototype.createToolboxBody = function (selectedLanguage = CONFIG.
         { id: 'save-settings-btn', textKey: 'SAVE_SETTINGS', iconClass: './assests/save 1.svg' },
     ];
 
-    // Loop through buttons and create elements dynamically
     buttons.forEach(({ id, textKey, iconClass }) => {
         const buttonDiv = this.createDiv(id || textKey.toLowerCase());
         const buttonText = language[selectedLanguage][textKey] || textKey; // Get text from the language JSON
@@ -340,7 +326,7 @@ YourInclusion.prototype.arePopupsInactive = function () {
     const allInactive = !this.isFontSizePopupActive && !this.isSettingsPopupActive && !this.isContrastPopupActive;
 
     console.log(`Are all popups inactive? ${allInactive}`);
-    return allInactive; // Return true only if all flags are false
+    return allInactive; 
 };
 
 
@@ -389,10 +375,10 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
  */
 YourInclusion.prototype.createSideButton = function () {
 
-    const existingSideButton = document.getElementById('openToolboxButton'); // Check for existing button
+    const existingSideButton = document.getElementById('openToolboxButton'); 
 
     if (existingSideButton) {
-        existingSideButton.remove(); // Remove existing side button to avoid duplicates
+        existingSideButton.remove(); 
     }
     const sideButton = this.createSideButtonElement();
     this.makeSideButtonDraggable(sideButton);
@@ -402,7 +388,7 @@ YourInclusion.prototype.createSideButton = function () {
 YourInclusion.prototype.createSideButtonElement = function () {
     const sideButton = this.createDiv('side-button', 'openToolboxButton');
     const buttonImage = this.createImage(
-        'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmaznO2w-h9n4bz-pEGtsiqy0J1JGh-wlMCw&s',
+        CONFIG.URLS.SIDE_BUTTON,
         'Open Toolbox',
         'side-button-image'
     );
@@ -435,14 +421,14 @@ YourInclusion.prototype.dragSideButton = function (event, sideButton) {
 
     // Snap side button to left or right based on the screen center
     x = x + sideButton.offsetWidth / 2 < windowWidth / 2
-        ? 10 // Align to the left edge
-        : windowWidth - sideButton.offsetWidth - 20; // Align to the right edge
+        ? 10 
+        : windowWidth - sideButton.offsetWidth - 20; 
 
     // Apply the position to the side button
     sideButton.style.left = `${x}px`;
     sideButton.style.top = `${y}px`;
 
-    // Update the toolbox position
+   
     this.updateToolboxPosition(x, y, sideButton);
 };
 
@@ -471,7 +457,7 @@ YourInclusion.prototype.updateToolboxPosition = function (x, y, sideButton) {
     // Adjust side button to stay below the toolbox
     sideButton.style.top = `${toolboxTop + toolbox.offsetHeight + 10}px`;
 
-    // Update popup positions if needed
+    
     const isToolboxOnLeft = toolboxLeft < windowWidth / 2;
     this.updatePopupPositions(isToolboxOnLeft);
 };
@@ -578,24 +564,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /*** Font size setting PopuP */
 YourInclusion.prototype.addFontSizePopup = function () {
-    const fontSizeDiv = document.querySelector('.font-size-btn'); // Font Size button
-    const toolbox = document.querySelector('.syi-toolbox-body'); // Toolbox container
+    const fontSizeDiv = document.querySelector('.font-size-btn'); 
+    const toolbox = document.querySelector('.syi-toolbox-body');
 
     if (!fontSizeDiv || !toolbox) {
         console.error('Font Size button or toolbox not found.');
         return;
     }
 
-    // Add event listener for the Font Size button (execute only when button is clicked)
+  
     fontSizeDiv.addEventListener('click', () => {
-        // Check if the popup already exists
+        
         let fontSizePopup = document.querySelector('.syi-font-size-popup');
         if (!fontSizePopup) {
-            // Create the popup container
+            
             fontSizePopup = document.createElement('div');
             fontSizePopup.className = 'syi-font-size-popup';
 
-            // Add the popup content
+            
             fontSizePopup.innerHTML = `
                 <div class="syi-font-popup-header">
                            <span class="font-popup-title">${language[CONFIG.LANGUAGE]['FONT_SIZE_SETTINGS']}</span>
@@ -611,25 +597,20 @@ YourInclusion.prototype.addFontSizePopup = function () {
                 </div>
             `;
 
-            // Append the popup to the body
+           
             document.body.appendChild(fontSizePopup);
 
-            // Position the popup close to the toolbox
             const toolboxRect = toolbox.getBoundingClientRect();
             fontSizePopup.style.top = `${toolboxRect.top + 20}px`;
             fontSizePopup.style.left = `${toolboxRect.left + 20}px`;
 
-            // Initialize font size logic
             const decreaseButton = fontSizePopup.querySelector('#decrease-font-btn');
             const increaseButton = fontSizePopup.querySelector('#increase-font-btn');
             const resetButton = fontSizePopup.querySelector('#reset-font-btn');
             const fontSizeDisplay = fontSizePopup.querySelector('#font-size-display');
             const closeButton = fontSizePopup.querySelector('#close-font-popup');
 
-            // Track font size adjustment relative to original
             let fontSizeChange = 0;
-
-            // Save original font sizes
             const originalFontSizes = new Map();
             const allElements = document.body.querySelectorAll(
                 '*:not(.syi-toolbox):not(.syi-toolbox *):not(.font-size-popup):not(.syi-font-size-popup *)'
@@ -639,7 +620,6 @@ YourInclusion.prototype.addFontSizePopup = function () {
                 originalFontSizes.set(element, computedStyle.fontSize);
             });
 
-            // Function to update font size for all elements
             const applyFontSizeChange = (change) => {
                 allElements.forEach((element) => {
                     const originalSize = parseFloat(originalFontSizes.get(element));
@@ -653,7 +633,7 @@ YourInclusion.prototype.addFontSizePopup = function () {
             };
 
             decreaseButton.addEventListener('click', () => {
-                if (fontSizeChange > -6) { // Limit decrease to -6
+                if (fontSizeChange > -6) {
                     fontSizeChange -= 1;
                     applyFontSizeChange(fontSizeChange);
                     updateFontSizeDisplay();
@@ -661,7 +641,7 @@ YourInclusion.prototype.addFontSizePopup = function () {
             });
 
             increaseButton.addEventListener('click', () => {
-                if (fontSizeChange < 6) { // Limit increase to +6
+                if (fontSizeChange < 6) {
                     fontSizeChange += 1;
                     applyFontSizeChange(fontSizeChange);
                     updateFontSizeDisplay();
@@ -669,12 +649,12 @@ YourInclusion.prototype.addFontSizePopup = function () {
             });
 
             resetButton.addEventListener('click', () => {
-                // Reset all elements to their original font size
+                
                 allElements.forEach((element) => {
                     element.style.fontSize = originalFontSizes.get(element);
                 });
-                fontSizeChange = 0; // Reset the change
-                updateFontSizeDisplay(); // Reset display to 0
+                fontSizeChange = 0; 
+                updateFontSizeDisplay();
             });
 
             closeButton.addEventListener('click', () => {
@@ -682,13 +662,12 @@ YourInclusion.prototype.addFontSizePopup = function () {
             });
         }
 
-        // Toggle popup visibility
         if (fontSizePopup.style.display === 'block') {
             fontSizePopup.style.display = 'none';
             this.isFontSizePopupActive = false;
         } else {
-            this.closeAllPopups(); // Close other popups
-            fontSizePopup.style.display = 'block'; // Show font size popup
+            this.closeAllPopups(); 
+            fontSizePopup.style.display = 'block'; 
             this.isFontSizePopupActive = true;
         }
     });
@@ -747,19 +726,17 @@ YourInclusion.prototype.toggleTextSpacing = function (buttonId) {
     const elementsToAdjust = document.querySelectorAll('body *:not(.syi-toolbox):not(.syi-toolbox *)');
     const spacingStates = ['normal', '0.1em', '0.2em', '0.3em'];
 
-    // Initialize or cycle through spacing states
     if (this.currentTextSpacingIndex === undefined) {
         this.currentTextSpacingIndex = 0;
     }
     this.currentTextSpacingIndex = (this.currentTextSpacingIndex + 1) % spacingStates.length;
     const spacingLevel = spacingStates[this.currentTextSpacingIndex];
 
-    // Apply the selected spacing level
     elementsToAdjust.forEach(element => {
         element.style.letterSpacing = spacingLevel;
     });
 
-    // Set the button's active state
+  
     this.setActiveButton(buttonId, spacingLevel !== 'normal');
 
     console.log(`Text spacing set to: ${spacingLevel}`);
@@ -828,12 +805,12 @@ YourInclusion.prototype.setActiveButton = function (activeButtonId, isActive = n
  * Reset Active button
  */
 YourInclusion.prototype.resetButtonStates = function () {
-    // Select all buttons with the class 'syi-toolbox-button'
+    
     const buttons = document.querySelectorAll('.syi-toolbox-button');
     buttons.forEach((button) => {
-        // Remove the 'active-button' class and clear the 'data-active' attribute
-        button.classList.remove('active-button'); // Ensures the active class is removed
-        button.removeAttribute('data-active'); // Clears any active state attributes
+        
+        button.classList.remove('active-button'); 
+        button.removeAttribute('data-active'); 
     });
 
     console.log('All buttons have been reset to their default state.');
@@ -869,8 +846,8 @@ YourInclusion.prototype.resetToolbox = function () {
     document.querySelectorAll('[data-toolbox-modified]').forEach((el) => {
         if (!el.closest('.syi-font-size-popup') && !el.closest('.syi-toolbox')) {
             el.style.fontSize = '';
-            el.style.letterSpacing = 'normal'; // Reset text spacing to 'normal'
-            el.style.lineHeight = 'normal';    // Reset line height to 'normal'
+            el.style.letterSpacing = 'normal'; 
+            el.style.lineHeight = 'normal';    
             el.style.transform = '';
             el.style.transformOrigin = '';
             el.style.width = '';
@@ -900,7 +877,7 @@ YourInclusion.prototype.resetToolbox = function () {
     /*** Disable night mode introduced by the toolbox */
     const nightModeButton = document.getElementById('night-mode-btn');
     if (document.body.classList.contains('syi-night-mode') && nightModeButton) {
-        nightModeButton.click(); // Trigger the Night Mode button
+        nightModeButton.click(); 
     }
 
     /*** Reset cursor size to default */
@@ -923,7 +900,7 @@ YourInclusion.prototype.resetToolbox = function () {
     elementsToAdjustTextSpacing.forEach((element) => {
         element.style.letterSpacing = 'normal'; 
     });
-    this.currentTextSpacingIndex = 0; // Reset text spacing index
+    this.currentTextSpacingIndex = 0; 
     console.log('Text spacing reset to normal.');
     this.setActiveButton('text-spacing-btn', false);
     this.setActiveButton('line-height-btn', false);
@@ -949,6 +926,7 @@ YourInclusion.prototype.resetToolbox = function () {
 
     /*** Reset button states controlled by the toolbox */
     this.resetButtonStates();
+    this.resetPopupSettings();
     console.log('All buttons reset.');
 
     console.log('Toolbox reset to the original state.');
@@ -959,7 +937,7 @@ YourInclusion.prototype.resetToolbox = function () {
 
 
 /*** Contrast Mode */
-// Initialize Contrast Feature
+
 YourInclusion.prototype.initContrastFeature = function () {
     const contrastButton = document.getElementById('contrast-btn');
     if (contrastButton) {
@@ -970,11 +948,9 @@ YourInclusion.prototype.initContrastFeature = function () {
     }
 };
 
-// Toggle Contrast Popup
 YourInclusion.prototype.createContrastPopup = function () {
-    this.closeAllPopups(); // Close any other active popups
+    this.closeAllPopups(); 
 
-    // Check if the popup already exists
     const existingPopup = document.getElementById('syi-contrast-popup');
     if (existingPopup) {
         existingPopup.remove();
@@ -982,7 +958,6 @@ YourInclusion.prototype.createContrastPopup = function () {
         return;
     }
 
-    // Create the popup container
     const popup = document.createElement('div');
     popup.id = 'syi-contrast-popup';
     popup.className = 'syi-contrast-popup'; 
@@ -1043,7 +1018,7 @@ YourInclusion.prototype.createPopupHeader = function (titleText, closeCallback) 
     const header = document.createElement('div');
     header.className = 'syi-contrast-popup-header'; 
 
-    // Create the title element
+
     const title = document.createElement('h3');
     title.className = 'syi-contrast-popup-title'; 
     title.textContent = titleText;
@@ -1101,7 +1076,6 @@ YourInclusion.prototype.addCustomColorControls = function (container) {
     customColorsSection.appendChild(bgLabel);
     customColorsSection.appendChild(bgColorContainer);
 
-    // Text Color Section
     const textLabel = document.createElement('label');
     textLabel.textContent = language[CONFIG.LANGUAGE]['TEXT_COLOR'];
 
@@ -1129,7 +1103,6 @@ YourInclusion.prototype.addCustomColorControls = function (container) {
     container.appendChild(customColorsSection);
 };
 YourInclusion.prototype.applyBackgroundColor = function (color) {
-    // Select all elements except buttons, inputs, toolbox, and popups
     const elements = document.querySelectorAll(
         '*:not(button):not(input):not(.syi-toolbox):not(.syi-toolbox *):not(.syi-contrast-popup):not(.syi-contrast-popup *)'
     );
@@ -1482,7 +1455,6 @@ YourInclusion.prototype.getCurrentFontSize = function () {
         }
     });
 
-    // Return the average font size or default to 16px
     const averageFontSize = count > 0 ? totalFontSize / count : 16;
     console.log(`Calculated average font size: ${averageFontSize}px`);
     return averageFontSize;
@@ -1528,15 +1500,10 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
 
     const toolbox = document.getElementById('syi-toolbox');
     const sideButton = document.getElementById('openToolboxButton');
-
-    // Open/close toolbox on side button click
     sideButton.addEventListener('click', (event) => {
         event.stopPropagation();
         toolbox.classList.toggle('visible');
     });
-
-
-    // Load saved state
     this.loadToolbarState();
 };
 
@@ -1546,13 +1513,8 @@ YourInclusion.prototype.resetSettings = function () {
     console.log('Toolbar state reset.');
 };
 
-// Color Change Helper
-
-
-
 // Setting button functions
 
-// Add the event listener for the settings button
 YourInclusion.prototype.addSettingsButtonListener = function () {
     const settingsButton = document.getElementById('settings-btn'); 
     if (settingsButton) {
@@ -1588,8 +1550,6 @@ YourInclusion.prototype.createSettingsPopup = function () {
     const isToolboxOnLeft = this.determineToolboxPosition(popup);
     this.updatePopupPositions(isToolboxOnLeft);
 };
-
-// Function to create the popup container
 YourInclusion.prototype.createPopupContainer = function () {
     const popup = this.createDiv('syi-settings-popup');
     popup.style.position = 'absolute';
@@ -1597,7 +1557,6 @@ YourInclusion.prototype.createPopupContainer = function () {
     return popup;
 };
 
-// Function to create the popup header
 YourInclusion.prototype.createPopupHeader = function (titleText) {
     const header = this.createDiv('syi-settings-popup-header');
     const headerTitle = this.createHeading(3, titleText, 'syi-settings-popup-title');
@@ -1605,7 +1564,6 @@ YourInclusion.prototype.createPopupHeader = function (titleText) {
     return header;
 };
 
-// Function to create the language selector
 YourInclusion.prototype.createLanguageSelector = function () {
     const languageSelector = this.createDiv('popup-section');
 
@@ -1617,10 +1575,9 @@ YourInclusion.prototype.createLanguageSelector = function () {
         <option value="de" ${CONFIG.LANGUAGE === 'de' ? 'selected' : ''}>German</option>
     `;
 
-    // Listen for changes to the dropdown
     languageDropdown.addEventListener('change', (event) => {
-        CONFIG.LANGUAGE = event.target.value; // Update the language in CONFIG
-        this.refreshToolboxBody(); // Refresh the toolbox body
+        CONFIG.LANGUAGE = event.target.value;
+        this.refreshToolboxBody();
     });
 
     languageSelector.appendChild(languageLabel);
@@ -1635,7 +1592,6 @@ YourInclusion.prototype.refreshToolboxBody = function () {
         toolbox.removeChild(existingBody); 
     }
 
-    // Remove the existing header
     const existingHeader = toolbox.querySelector('.syi-toolbox-header');
     if (existingHeader) {
         toolbox.removeChild(existingHeader);
@@ -1643,7 +1599,6 @@ YourInclusion.prototype.refreshToolboxBody = function () {
     
     const existingPopup = document.querySelector('.syi-settings-popup');
 
-    // Remove the existing popup if it exists
     if (existingPopup) {
         existingPopup.remove();
     }
@@ -1652,11 +1607,7 @@ YourInclusion.prototype.refreshToolboxBody = function () {
         fontSizePopup.remove();
     }
 
-    // Recreate the settings popup
     this.createSettingsPopup();
-    
-    
-      // Create and append a new header
     const newHeader = this.createToolboxHeader();
     toolbox.appendChild(newHeader);
     const newBody = this.createToolboxBody(); 
@@ -1702,14 +1653,31 @@ YourInclusion.prototype.createPopupResetButton = function (header, colorPicker) 
 
 // Function to reset the popup settings
 YourInclusion.prototype.resetPopupSettings = function (header, colorPicker) {
-    const defaultSettings = { color: this.selectedHeaderColor, language: LANGUAGE };
+    const defaultSettings = { 
+        color: this.selectedHeaderColor, 
+        language: CONFIG.LANGUAGE 
+    };
 
-    header.style.backgroundColor = defaultSettings.color;
-    colorPicker.querySelector('#color-picker').value = defaultSettings.color;
+    // Reset the popup header color
+    if (header) {
+        header.style.backgroundColor = defaultSettings.color;
+    }
 
+    // Reset the color picker value
+    if (colorPicker) {
+        const colorPickerInput = colorPicker.querySelector('#color-picker');
+        if (colorPickerInput) {
+            colorPickerInput.value = defaultSettings.color;
+        }
+    }
+
+    // Reset the toolbox header color
     const toolboxHeader = document.querySelector('.syi-toolbox-header');
-    if (toolboxHeader) toolboxHeader.style.backgroundColor = defaultSettings.color;
+    if (toolboxHeader) {
+        toolboxHeader.style.backgroundColor = defaultSettings.color;
+    }
 
+    // Reset the icons' colors
     const toolboxIcons = document.querySelectorAll('.syi-toolbox-body svg');
     toolboxIcons.forEach(svg => {
         svg.style.fill = defaultSettings.color;
@@ -1722,6 +1690,7 @@ YourInclusion.prototype.resetPopupSettings = function (header, colorPicker) {
         });
     });
 
+    // Reset the toolbox buttons
     const toolboxButtons = document.querySelectorAll('.syi-toolbox-body .syi-toolbox-btn, .syi-toolbox-button');
     toolboxButtons.forEach(button => {
         button.style.backgroundColor = defaultSettings.color;
@@ -1729,11 +1698,16 @@ YourInclusion.prototype.resetPopupSettings = function (header, colorPicker) {
         button.style.color = defaultSettings.color;
     });
 
-    document.getElementById('language-select').value = defaultSettings.language;
+    // Reset the language selector
+    const languageSelect = document.getElementById('language-select');
+    if (languageSelect) {
+        languageSelect.value = defaultSettings.language;
+    }
+
+    // Reset the CSS variable
     document.documentElement.style.setProperty('--bg-color', defaultSettings.color, 'important');
 };
 
-// Function to create the close button
 YourInclusion.prototype.createPopupCloseButton = function (popup) {
     const closeButton = this.createEle('button', { class: 'popup-close' }, 'X');
     closeButton.addEventListener('click', () => popup.remove());
@@ -1789,10 +1763,8 @@ YourInclusion.prototype.closeAllPopups = function (excludeSelector) {
         if (selector !== excludeSelector) {
             const popup = document.querySelector(selector);
             if (popup) {
-                // Prevent affecting the toolbox explicitly
                 if (!popup.matches('.syi-toolbox-body') && !popup.closest('.syi-toolbox-body')) {
                     if (selector === '.syi-font-size-popup') {
-                        // Special handling for font-size popup
                         const closeButton = popup.querySelector('#close-font-popup');
                         if (closeButton) {
                             closeButton.addEventListener('click', (event) => {
