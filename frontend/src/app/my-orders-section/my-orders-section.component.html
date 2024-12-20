@@ -1,0 +1,45 @@
+<app-header [isLoggedIn]="true" class="p-5"/>
+<div class="container sp-my-orders-parent mt-5">
+    <h4 class="text-center fw-bold mb-3">My Orders</h4>
+
+    <div class="sp-my-orders-table shadow-sm mt-5">
+        <table class="table table-hover ">
+            <thead class="text-start">
+                <tr>
+                    <th scope="col">Purchase ID</th>
+                    <th scope="col">Website URL</th>
+                    <th scope="col">Purchase Date</th>
+                    <th scope="col">Expiry Date</th>
+                    <th scope="col">Action</th>
+                </tr>
+            </thead>
+            <tbody class="text-start">
+                <tr *ngFor="let order of paginatedOrders">
+                    <td>{{ order.purchaseId }}</td>
+                    <td>{{ order.websiteUrl }}</td>
+                    <td>{{ order.purchaseDate }}</td>
+                    <td>{{ order.expiryDate }}</td>
+                    <td>
+                        <i class="bi bi-download me-3" role="button" title="Download"></i>
+                        <i class="bi bi-gear" role="button" title="Settings"></i>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <nav aria-label="Orders Pagination" class="sp-pagination mt-3" *ngIf="totalPages.length > 1">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" [class.disabled]="currentPage === 1">
+                <button class="page-link" (click)="previousPage()">Previous</button>
+            </li>
+            <li class="page-item" *ngFor="let page of totalPages; let i = index" [class.active]="currentPage === i + 1">
+                <button class="page-link" (click)="goToPage(i + 1)">{{ i + 1 }}</button>
+            </li>
+            <li class="page-item" [class.disabled]="currentPage === totalPages.length">
+                <button class="page-link" (click)="nextPage()">Next</button>
+            </li>
+        </ul>
+    </nav>
+</div>

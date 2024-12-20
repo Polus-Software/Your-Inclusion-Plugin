@@ -5,6 +5,8 @@ import { ConfigurationUIComponent } from './configuration-ui/configuration-ui.co
 import { PurchasePlanComponent } from './purchase-plan/purchase-plan.component';
 import { WebsiteUrlComponent } from './website-url/website-url.component';
 import { SignINComponent } from './sign-in/sign-in.component';
+import { ScriptGenerationSectionComponent } from './script-generation-section/script-generation-section.component';
+import { MyOrdersSectionComponent } from './my-orders-section/my-orders-section.component';
 
 export const routes: Routes = [
     { path: '', component: HomeComponent },
@@ -12,5 +14,7 @@ export const routes: Routes = [
     { path: 'registration-page', component: RegistrationPageComponent },
     { path: 'configuration-ui', component: ConfigurationUIComponent },
     { path: 'purchase-plan', component: PurchasePlanComponent },
-    { path: 'website-url', component: WebsiteUrlComponent }
+    { path: 'website-url', component: WebsiteUrlComponent },
+    { path: 'generate-script', component: ScriptGenerationSectionComponent },
+    { path: 'my-orders', component: MyOrdersSectionComponent }
 ];

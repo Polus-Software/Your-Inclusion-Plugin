@@ -11,6 +11,7 @@ import { RouterLink } from '@angular/router';
 export class HeaderComponent {
 
   @Input() isVisible: boolean = true;
+  @Input() isLoggedIn: boolean = false;
 
   scrollTo(id: string) {
     const element = document.getElementById(id);
@@ -18,5 +19,20 @@ export class HeaderComponent {
       element.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
+  dropdownOpen = false;
+
+  user = {
+    name: 'John Doe',
+    email: 'john.doe@example.com',
+  };
+
+  toggleDropdown() {
+    this.dropdownOpen = !this.dropdownOpen;
+  }
+
+  logout() {
+    console.log('Logging out...');
+  }
+
 }
 
