@@ -12,13 +12,51 @@
         border: 1px solid #991109;
         box-shadow: 0 3px 5px rgba(153, 17, 9, 0.5);
     }
-    h5{
+
+    h5 {
         font-size: 16px;
     }
-    small{
+
+    small {
         font-size: 16px;
     }
-    span{
+
+    span {
         font-size: 22px;
+    }
+}
+
+.form-check-input {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 25px;
+    height: 25px;
+    background-color: white;
+    border: 2px solid #ccc;
+    border-radius: 50%;
+    outline: none;
+    transition: all 0.3s ease;
+
+    &:focus {
+        outline: none;
+        box-shadow: none;
+    }
+
+    &:checked {
+        border-color: var(--primary-color);
+        background-color: white;
+        position: relative;
+
+        &::after {
+            content: '';
+            width: 10px;
+            height: 10px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
     }
 }
