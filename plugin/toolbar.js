@@ -680,6 +680,7 @@ YourInclusion.prototype.addFontSizePopup = function () {
         console.error('Font Size button or toolbox not found.');
         return;
     }
+    this.isFontSizeChanged = false;
 
   
     fontSizeDiv.addEventListener('click', () => {
@@ -739,12 +740,20 @@ YourInclusion.prototype.addFontSizePopup = function () {
 
             const updateFontSizeDisplay = () => {
                 fontSizeDisplay.textContent = fontSizeChange > 0 ? `+${fontSizeChange}` : `${fontSizeChange}`;
+              
+                 if (fontSizeChange === 0) {
+                    this.isFontSizeChanged = false;
+                } else {
+                    this.isFontSizeChanged = true;
+                }
+                this.checkFontSizeChangeFlag();
             };
 
             decreaseButton.addEventListener('click', () => {
                 if (fontSizeChange > -6) {
                     fontSizeChange -= 1;
                     applyFontSizeChange(fontSizeChange);
+                    this.isFontSizeChanged = true;
                     updateFontSizeDisplay();
                 }
             });
@@ -753,16 +762,19 @@ YourInclusion.prototype.addFontSizePopup = function () {
                 if (fontSizeChange < 6) {
                     fontSizeChange += 1;
                     applyFontSizeChange(fontSizeChange);
+                    this.isFontSizeChanged = true;
                     updateFontSizeDisplay();
                 }
             });
+            
 
             resetButton.addEventListener('click', () => {
                 
                 allElements.forEach((element) => {
                     element.style.fontSize = originalFontSizes.get(element);
                 });
-                fontSizeChange = 0; 
+                fontSizeChange = 0;
+                this.isFontSizeChanged = false; 
                 updateFontSizeDisplay();
             });
 
@@ -781,7 +793,10 @@ YourInclusion.prototype.addFontSizePopup = function () {
         }
     });
 };
-
+/*** Function to check the flag and set the button state  */
+YourInclusion.prototype.checkFontSizeChangeFlag = function () {
+    this.setActiveButton('font-size-btn', this.isFontSizeChanged);
+};
 
 /*** Night Mode Feature */
 YourInclusion.prototype.initNightModeFeature = function () {
@@ -1070,7 +1085,7 @@ YourInclusion.prototype.initContrastFeature = function () {
     if (contrastButton) {
         contrastButton.addEventListener('click', () => {
             this.createContrastPopup();
-            this.setActiveButton('contrast-btn');
+           
         });
     }
 };
@@ -1166,6 +1181,8 @@ YourInclusion.prototype.addPresetModes = function (container) {
         container.appendChild(modeButton);
     });
 };
+YourInclusion.prototype.contrastModeActive = false;
+
 YourInclusion.prototype.addCustomColorControls = function (container) {
     const customColorsSection = document.createElement('div');
     customColorsSection.className = 'syi-contrast-custom-colors';
@@ -1185,6 +1202,7 @@ YourInclusion.prototype.addCustomColorControls = function (container) {
 
         colorButton.addEventListener('click', () => {
             this.applyBackgroundColor(color);
+            this.updateContrastFlag(true);
         });
 
         bgColorContainer.appendChild(colorButton);
@@ -1193,10 +1211,13 @@ YourInclusion.prototype.addCustomColorControls = function (container) {
     const bgColorPicker = document.createElement('input');
     bgColorPicker.type = 'color';
     bgColorPicker.id = 'bg-color-picker';
+    bgColorPicker.style.padding = "0";
+    bgColorPicker.style.width = "revert";
 
     bgColorPicker.addEventListener('input', () => {
         const selectedColor = bgColorPicker.value;
         this.applyBackgroundColor(selectedColor);
+        this.updateContrastFlag(true);
     });
 
     bgColorContainer.appendChild(bgColorPicker);
@@ -1213,15 +1234,24 @@ YourInclusion.prototype.addCustomColorControls = function (container) {
         const colorButton = document.createElement('button');
         colorButton.className = 'color-button';
         colorButton.style.backgroundColor = color;
-        colorButton.addEventListener('click', () => this.applyCustomTextColor(color));
+        colorButton.addEventListener('click', () => {
+            this.applyCustomTextColor(color);
+            this.updateContrastFlag(true);
+        });
         textColorContainer.appendChild(colorButton);
     });
 
     const textColorPicker = document.createElement('input');
     textColorPicker.type = 'color';
     textColorPicker.id = 'text-color-picker';
+    textColorPicker.style.padding = "0";
+    textColorPicker.style.width = "revert";
 
-    textColorPicker.addEventListener('input', () => this.applyCustomTextColor(textColorPicker.value));
+    textColorPicker.addEventListener('input', () => {
+        this.applyCustomTextColor(textColorPicker.value);
+        this.updateContrastFlag(true);
+    });
+
     textColorContainer.appendChild(textColorPicker);
 
     customColorsSection.appendChild(textLabel);
@@ -1229,6 +1259,7 @@ YourInclusion.prototype.addCustomColorControls = function (container) {
 
     container.appendChild(customColorsSection);
 };
+
 YourInclusion.prototype.applyBackgroundColor = function (color) {
     const elements = document.querySelectorAll(
         '*:not(button):not(input):not(.syi-toolbox):not(.syi-toolbox *):not(.syi-contrast-popup):not(.syi-contrast-popup *)'
@@ -1268,56 +1299,46 @@ YourInclusion.prototype.applyCustomTextColor = function (color) {
     }
 };
 
-
-// Reset Contrast
 YourInclusion.prototype.resetContrast = function () {
-    
     document.body.classList.remove('bright-contrast', 'reverse-contrast', 'grayscale');
-
-   
     document.body.style.background = '';
     document.body.style.backgroundColor = '';
     document.body.style.color = '';
 
-  
     const allElements = document.querySelectorAll(
         '*:not(.syi-toolbox):not(.syi-toolbox *):not(.syi-contrast-popup):not(.syi-contrast-popup *)'
     );
     allElements.forEach((element) => {
-        
         element.style.background = '';
         element.style.backgroundColor = '';
-        
-       
-        element.style.color = '';  
-        
-        element.classList.remove('bright-contrast', 'reverse-contrast', 'grayscale');
+        element.style.color = '';
     });
 
+    this.updateContrastFlag(false);
     console.log('Contrast settings reset to original.');
 };
 
-
-// Toggle Contrast Modes
 YourInclusion.prototype.toggleContrastMode = function (mode, button) {
-    const bodyClassList = document.body.classList;
+    const isActive = document.body.classList.contains(mode);
 
-  
-    const isActive = bodyClassList.contains(mode);
+    // Remove all contrast modes
+    document.body.classList.remove('bright-contrast', 'reverse-contrast', 'grayscale');
 
-    
-    bodyClassList.remove('bright-contrast', 'reverse-contrast', 'grayscale');
-
-    
     if (!isActive) {
-        bodyClassList.add(mode);
+        // Activate the selected mode
+        document.body.classList.add(mode);
+        this.updateContrastFlag(true); // Set the contrast flag to active
         console.log(`${mode} mode activated.`);
     } else {
+        // All contrast modes are deactivated
+        this.updateContrastFlag(false); // Set the contrast flag to inactive
         console.log(`${mode} mode deactivated.`);
     }
 
-    this.updateContrastButtonStates(button, isActive);
+    // Update the button states after the mode change
+    this.updateContrastButtonStates(button, !isActive);
 };
+
 
 YourInclusion.prototype.updateContrastButtonStates = function (clickedButton, isActive) {
     const buttons = document.querySelectorAll('.syi-contrast-mode-button');
@@ -1329,6 +1350,16 @@ YourInclusion.prototype.updateContrastButtonStates = function (clickedButton, is
         }
     });
 };
+
+YourInclusion.prototype.updateContrastFlag = function (state) {
+    this.contrastModeActive = state;
+    this.checkContrastFlagAndSetButton();
+};
+
+YourInclusion.prototype.checkContrastFlagAndSetButton = function () {
+    this.setActiveButton('contrast-btn', this.contrastModeActive);
+};
+
 
 YourInclusion.prototype.setContrastMode = function (savedState) {
     if (!savedState) return;
@@ -1355,6 +1386,7 @@ YourInclusion.prototype.setContrastMode = function (savedState) {
         console.log(`Restored text color: ${textColor}`);
     }
 };
+
 
 
 // Save Function
@@ -1845,18 +1877,43 @@ YourInclusion.prototype.createLanguageSelector = function () {
 YourInclusion.prototype.createColorPicker = function (header) {
     const colorPicker = this.createDiv('popup-section');
 
+    // Create label for color picker
     const colorLabel = this.createEle('label', { class: 'color-picker-label' }, language[CONFIG.LANGUAGE]['PICK_COLOR']);
+    
+    // Create container for color picker and color code display
+    const colorPickerContainer = this.createDiv('color-picker-container');
+
+    // Create color input (color picker)
     const colorInput = this.createEle('input', { type: 'color', id: 'color-picker', value: '#393636' });
 
-    colorInput.addEventListener('input', (event) => {
-        this.updateToolboxColor(header, event.target.value);
-        this.saveToolbarState();
+    // Create text input to display the hex code
+    const colorCodeInput = this.createEle('input', { 
+        type: 'text', 
+        id: 'color-code', 
+        value: '#393636', 
+        readonly: true, 
+        class: 'color-code-input' 
     });
 
+    // Add event listener to update both the toolbox and the hex code display
+    colorInput.addEventListener('input', (event) => {
+        const selectedColor = event.target.value;
+        this.updateToolboxColor(header, selectedColor); // Update the toolbox color
+        colorCodeInput.value = selectedColor; // Update the hex code display
+        this.saveToolbarState(); // Save the state
+    });
+
+    // Append color input and color code input to the container
+    colorPickerContainer.appendChild(colorInput);
+    colorPickerContainer.appendChild(colorCodeInput);
+
+    // Append the label and container to the colorPicker section
     colorPicker.appendChild(colorLabel);
-    colorPicker.appendChild(colorInput);
+    colorPicker.appendChild(colorPickerContainer);
+
     return colorPicker;
 };
+
 
 // Function to create the reset button
 YourInclusion.prototype.createPopupResetButton = function (header, colorPicker) {
@@ -2524,17 +2581,19 @@ YourInclusion.prototype.highlightText = function (element, start, length) {
 
 // Enable Default Click-to-Read
 YourInclusion.prototype.enableDefaultClickToRead = function () {
+    this.readElementContentBound = this.readElementContent.bind(this);
     const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, a, button');
     elements.forEach(element => {
-        element.addEventListener('click', this.readElementContent.bind(this));
+        element.addEventListener('click', this.readElementContentBound);
     });
 };
+
 
 // Disable Default Click-to-Read
 YourInclusion.prototype.disableDefaultClickToRead = function () {
     const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, a, button');
     elements.forEach(element => {
-        element.removeEventListener('click', this.readElementContent.bind(this));
+        element.removeEventListener('click', this.readElementContentBound);
     });
 };
 
