@@ -1883,14 +1883,17 @@ YourInclusion.prototype.createColorPicker = function (header) {
     // Create container for color picker and color code display
     const colorPickerContainer = this.createDiv('color-picker-container');
 
+    // Retrieve the saved color from your storage or fallback to default
+    const savedColor = this.getSavedColor() || '#393636';
+
     // Create color input (color picker)
-    const colorInput = this.createEle('input', { type: 'color', id: 'color-picker', value: '#393636' });
+    const colorInput = this.createEle('input', { type: 'color', id: 'color-picker', value: savedColor });
 
     // Create text input to display the hex code
     const colorCodeInput = this.createEle('input', { 
         type: 'text', 
         id: 'color-code', 
-        value: '#393636', 
+        value: savedColor, 
         readonly: true, 
         class: 'color-code-input' 
     });
@@ -1898,9 +1901,9 @@ YourInclusion.prototype.createColorPicker = function (header) {
     // Add event listener to update both the toolbox and the hex code display
     colorInput.addEventListener('input', (event) => {
         const selectedColor = event.target.value;
-        this.updateToolboxColor(header, selectedColor); // Update the toolbox color
-        colorCodeInput.value = selectedColor; // Update the hex code display
-        this.saveToolbarState(); // Save the state
+        this.updateToolboxColor(header, selectedColor); 
+        colorCodeInput.value = selectedColor; 
+        this.saveColor(selectedColor); // Save the selected color
     });
 
     // Append color input and color code input to the container
@@ -1913,6 +1916,17 @@ YourInclusion.prototype.createColorPicker = function (header) {
 
     return colorPicker;
 };
+
+
+YourInclusion.prototype.getSavedColor = function () {
+    return localStorage.getItem('selectedColor'); 
+};
+
+// Method to save the selected color
+YourInclusion.prototype.saveColor = function (color) {
+    localStorage.setItem('selectedColor', color); 
+};
+
 
 
 // Function to create the reset button
@@ -1992,19 +2006,19 @@ YourInclusion.prototype.createPopupCloseButton = function (popup) {
 
 // Function to update toolbox and popup colors dynamically
 YourInclusion.prototype.updateToolboxColor = function (header, color) {
-    if (header) { // Added null check for `header`
-        header.style.backgroundColor = color; // Update header color if it exists
+    if (header) { 
+        header.style.backgroundColor = color;
     }
 
     const toolboxHeaders = document.querySelectorAll('.syi-toolbox-header, .syi-settings-popup-header');
-    if (toolboxHeaders.length > 0) { // Check if elements exist
+    if (toolboxHeaders.length > 0) { 
         toolboxHeaders.forEach(header => {
             header.style.setProperty('background-color', color, 'important');
         });
     }
 
     const toolboxIcons = document.querySelectorAll('.syi-toolbox-body svg');
-    if (toolboxIcons.length > 0) { // Check if elements exist
+    if (toolboxIcons.length > 0) { 
         toolboxIcons.forEach(svg => {
             svg.style.fill = color;
             svg.style.stroke = color;
@@ -2018,7 +2032,7 @@ YourInclusion.prototype.updateToolboxColor = function (header, color) {
     }
 
     const toolboxButtons = document.querySelectorAll('.syi-toolbox-body .syi-toolbox-btn, .syi-toolbox-button');
-    if (toolboxButtons.length > 0) { // Check if elements exist
+    if (toolboxButtons.length > 0) { 
         toolboxButtons.forEach(button => {
             button.style.backgroundColor = color;
             button.style.borderColor = color;
