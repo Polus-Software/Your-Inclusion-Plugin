@@ -8,10 +8,10 @@ function YourInclusion(init) {
     this.removedImages = [];
     this.imagesHidden = false;
     this.isMuted = false;
-    this.selectedHeaderColor = CONFIG.SETTINGS.BACKGROUND_COLOR;
+    // this.selectedHeaderColor = CONFIG.SETTINGS.BACKGROUND_COLOR;
     
     
-    this.initializeAccessibilityToolbox();
+    // this.initializeAccessibilityToolbox();
     this.initBlueFilter();
     this.initRemoveImages();
     this.addFontSizePopup();
@@ -271,11 +271,13 @@ YourInclusion.prototype.createHeaderLeftSection = function () {
 
     
     const settingsButton = this.createButtonWithIcon('settings-btn', 'fas fa-cog');
+    settingsButton.style.fontSize = '14px';
     settingsButton.addEventListener('click', () => createSettingsPopup());
     headerLeft.appendChild(settingsButton);
 
     
     const resetButton = this.createButtonWithIcon('reset-btn', 'fas fa-undo');
+    resetButton.style.fontSize = '14px';
     resetButton.addEventListener('click', () => initResetFeature());
     headerLeft.appendChild(resetButton);
 
@@ -289,10 +291,12 @@ YourInclusion.prototype.createHeaderRightSection = function () {
 
      
     const infoButton = this.createButtonWithIcon('info-btn', 'fas fa-info-circle');
+    infoButton.style.fontSize = '14px'
     headerRight.appendChild(infoButton);
 
    
     const closeButton = this.createButtonWithIcon('close-btn', 'fas fa-times');
+    closeButton.style.fontSize = '14px';
     closeButton.addEventListener('click', () => this.closeToolboxFromButton());
     headerRight.appendChild(closeButton);
 
@@ -702,7 +706,7 @@ YourInclusion.prototype.addFontSizePopup = function () {
                     <span id="font-size-display" class="syi-font-popup-display">0</span>
                     <button id="increase-font-btn" class="syi-font-popup-btn">+</button>
                 </div>
-                <div class="syi-popup-reset">
+                <div class="syi-popup-reset" style="padding: 10px;">
                     <button id="reset-font-btn" class="reset-popup-btn">${language[CONFIG.LANGUAGE]['RESET']}</button>
                 </div>
             `;
@@ -1170,17 +1174,31 @@ YourInclusion.prototype.createPopupHeader = function (titleText, closeCallback) 
 };
 
 YourInclusion.prototype.addPresetModes = function (container) {
-    const modes = [{ id: 'grayscale', text: language[CONFIG.LANGUAGE]['UNCOLORED_DISPLAY'] }];
+    const switchContainer = document.createElement('div');
+    switchContainer.className = 'switch-container';
+    const label = document.createElement('p');
+    label.textContent = 'Uncolored Display';
+    label.style.color = "#333333";
+    label.style.fontWeight = 'bold';
+    switchContainer.appendChild(label);
 
-    modes.forEach(({ id, text }) => {
-        const modeButton = document.createElement('button');
-        modeButton.id = id;
-        modeButton.className = 'syi-contrast-mode-button';
-        modeButton.textContent = text;
-        modeButton.addEventListener('click', (e) => this.toggleContrastMode(id, e.target));
-        container.appendChild(modeButton);
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.className = 'mz-switch-rounded';
+    checkbox.id = 'mz-switch-rounded';
+    const switchLabel = document.createElement('label');
+    switchLabel.setAttribute('for', 'mz-switch-rounded');
+
+    switchContainer.appendChild(checkbox);
+    switchContainer.appendChild(switchLabel);
+    checkbox.addEventListener('change', (e) => {
+        const isChecked = e.target.checked;
+        this.toggleContrastMode(isChecked ? 'grayscale' : 'default', e.target);
     });
+
+    container.appendChild(switchContainer);
 };
+
 YourInclusion.prototype.contrastModeActive = false;
 
 YourInclusion.prototype.addCustomColorControls = function (container) {
@@ -1865,7 +1883,6 @@ YourInclusion.prototype.createLanguageSelector = function () {
     languageDropdown.addEventListener('change', (event) => {
         CONFIG.LANGUAGE = event.target.value; 
         this.updateToolbarLanguage(); 
-        this.saveToolbarState();
     });
 
     languageSelector.appendChild(languageLabel);
@@ -2794,15 +2811,110 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-
-
-
-
-
 // Initialize on Page Load
-document.addEventListener('DOMContentLoaded', () => {
-    new YourInclusion();
+YourInclusion.prototype.fetchAndValidateLicense = async function () {
+    const url = 'http://10.199.100.60:1212/api/PluginDetail/license';
+
+    const payload = {
+        websiteUrl: "https://google.com",
+    };
+
+    try {
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(payload),
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        this.apiJson = data;
+        console.log("API Response:", this.apiJson);
+        return this.apiJson;
+    } catch (error) {
+        console.error("Error fetching license:", error);
+        throw error;
+    }
+};
+
+YourInclusion.prototype.startPlugin = async function () {
+    console.log("Initializing the plugin...");
+    this.initializeAccessibilityToolbox();
     loadScript();
+    const instance = new YourInclusion();
+};
+
+YourInclusion.prototype.validateAndStartPlugin = async function () {
+    let isLicenseValid = false;
+
+    try {
+        let apiJson;
+
+        const storedLicense = localStorage.getItem('pluginLicense');
+        if (storedLicense) {
+          
+            apiJson = JSON.parse(storedLicense);
+            console.log("License loaded from local storage:", apiJson);
+
+            // Check if the license is expired
+            if (new Date(apiJson.expireDate) <= new Date()) {
+                console.log("License is expired. Deleting from local storage and fetching again...");
+                localStorage.removeItem('pluginLicense');
+                apiJson = await this.fetchAndValidateLicense(); 
+            }
+        } else {
+            
+            apiJson = await this.fetchAndValidateLicense();
+        }
+
+        // Store the valid license in local storage
+        if (apiJson.isValid && new Date(apiJson.expireDate) > new Date()) {
+            localStorage.setItem('pluginLicense', JSON.stringify(apiJson));
+            console.log("License stored in local storage.");
+        }
+
+        // Validate the license
+        if (apiJson.isValid && new Date(apiJson.expireDate) > new Date()) {
+            isLicenseValid = true;
+            console.log("License is valid and not expired.");
+        } else {
+            console.error("License is invalid or expired.");
+            alert("The plugin's license is invalid or has expired. Please contact support.");
+        }
+
+        // Start the plugin if the license is valid
+        if (isLicenseValid) {
+            this.startPlugin();
+            this.selectedHeaderColor = apiJson.pluginDetails.colorCode;
+            this.defaultLanguage = apiJson.pluginDetails.language;
+            console.log("Default language:", apiJson.pluginDetails.language);
+        } else {
+            console.log("Plugin will not start as the license is invalid.");
+        }
+    } catch (error) {
+        console.error("Error during license validation:", error);
+        alert("Failed to fetch license details. The plugin will not function.");
+    }
+
+    return isLicenseValid;
+};
+
+
+// Attach to DOMContentLoaded
+document.addEventListener('DOMContentLoaded', async () => {
+    const plugin = new YourInclusion();
+    const isLicenseValid = await plugin.validateAndStartPlugin();
+
+    if (!isLicenseValid) {
+        console.log("Plugin will not function due to invalid license.");
+        
+    }
+    
 });
 
 export default YourInclusion;
