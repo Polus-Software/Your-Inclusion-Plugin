@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, inject, Input } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-header',
@@ -9,6 +10,8 @@ import { RouterLink } from '@angular/router';
   styleUrl: './header.component.scss'
 })
 export class HeaderComponent {
+
+  private authService = inject(AuthService);
 
   @Input() isVisible: boolean = true;
   @Input() isLoggedIn: boolean = false;
@@ -30,8 +33,8 @@ export class HeaderComponent {
     this.dropdownOpen = !this.dropdownOpen;
   }
 
-  logout() {
-    console.log('Logging out...');
+  logout(): void {
+    this.authService.logout();
   }
 
 }

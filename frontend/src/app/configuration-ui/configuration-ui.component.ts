@@ -1,9 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { HeaderComponent } from "../shared/header/header.component";
 import { BreadcrumbComponent } from "../common/breadcrumb/breadcrumb.component";
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-configuration-ui',
@@ -12,6 +13,16 @@ import { BreadcrumbComponent } from "../common/breadcrumb/breadcrumb.component";
   styleUrl: './configuration-ui.component.scss'
 })
 export class ConfigurationUIComponent {
+
+  languages: { id: number; name: string }[] = [];
+  selectedLanguageId: number | null = null;
+
+  private authService = inject(AuthService);
+
+  ngOnInit(): void {
+    this.getlanguage();
+  }
+
   isSectionVisible = false;
 
   webSiteURL = '<img src="assets/Images/icon-check.svg" alt="icon-check">';
@@ -35,4 +46,13 @@ export class ConfigurationUIComponent {
     this.colorDisplay = selectedColor;
     this.colorCode = selectedColor;
   }
+  getlanguage() {
+    this.authService.getuserLanguage().subscribe((data: any) => {
+      this.languages = data;      
+      if (this.languages.length > 0) {
+        this.selectedLanguageId = this.languages[0].id;
+      }
+    });
+  }
+
 }

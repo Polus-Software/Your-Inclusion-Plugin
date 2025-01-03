@@ -34,10 +34,8 @@
         </div>
 
         <label for="website-url" class="fw-semibold mb-1">Select Language</label>
-        <select id="Language" class="p-3 w-100">
-            <option value="English" selected>English</option>
-            <option value="German">German</option>
-            <option value="Latvian">Latvian</option>
+        <select id="Language" class="p-3 w-100" [(ngModel)]="selectedLanguageId">
+            <option *ngFor="let language of languages" [value]="language.id">{{ language.name }}</option>
         </select>
     </div>
 

@@ -9,15 +9,15 @@
         <div class="text-center divider">
             <span>Or log in with your email</span>
         </div>
-        <form class="mt-3">
+        <form class="mt-3" (ngSubmit)="newUserRegistration()">
             <div class="mb-3">
-                <input type="text" class="sp-sign-up-input w-100 p-3" placeholder="Full name">
+                <input type="text" class="sp-sign-up-input w-100 p-3" placeholder="Full Name" [(ngModel)]="user.Username" name="fullName" required>
             </div>
             <div class="mb-3">
-                <input type="email" class="sp-sign-up-input w-100 p-3" placeholder="Email">
+                <input type="email" class="sp-sign-up-input w-100 p-3" placeholder="Email" [(ngModel)]="user.Email" name="email" required>
             </div>
             <div class="mb-3">
-                <input type="password" class="sp-sign-up-input w-100 p-3" placeholder="Password">
+                <input type="password" class="sp-sign-up-input w-100 p-3" placeholder="Password" [(ngModel)]="user.Password" name="password" required>
             </div>
             <button type="submit" class="sp-sign-up-button fw-semibold w-100">Sign Up</button>
         </form>

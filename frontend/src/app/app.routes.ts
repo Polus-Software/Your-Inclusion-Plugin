@@ -7,14 +7,15 @@ import { WebsiteUrlComponent } from './website-url/website-url.component';
 import { SignINComponent } from './sign-in/sign-in.component';
 import { ScriptGenerationSectionComponent } from './script-generation-section/script-generation-section.component';
 import { MyOrdersSectionComponent } from './my-orders-section/my-orders-section.component';
+import { AuthGuardService } from './services/auth-guard.service';
 
 export const routes: Routes = [
     { path: '', component: HomeComponent },
     { path: 'sign-IN', component: SignINComponent },
     { path: 'registration-page', component: RegistrationPageComponent },
-    { path: 'configuration-ui', component: ConfigurationUIComponent },
-    { path: 'purchase-plan', component: PurchasePlanComponent },
-    { path: 'website-url', component: WebsiteUrlComponent },
-    { path: 'generate-script', component: ScriptGenerationSectionComponent },
-    { path: 'my-orders', component: MyOrdersSectionComponent }
+    { path: 'configuration-ui', component: ConfigurationUIComponent, canActivate: [AuthGuardService] },
+    { path: 'purchase-plan', component: PurchasePlanComponent, canActivate: [AuthGuardService] },
+    { path: 'website-url', component: WebsiteUrlComponent, canActivate: [AuthGuardService] },
+    { path: 'generate-script', component: ScriptGenerationSectionComponent, canActivate: [AuthGuardService] },
+    { path: 'my-orders', component: MyOrdersSectionComponent, canActivate: [AuthGuardService] }
 ];

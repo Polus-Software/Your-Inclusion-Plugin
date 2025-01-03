@@ -1,0 +1,9 @@
+{
+    "/api": {
+      "target": "http://10.199.100.60:1212/",
+      "secure": false,
+      "changeOrigin": true,
+      "logLevel": "debug"
+    }
+  }
+  
