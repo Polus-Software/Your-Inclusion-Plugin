@@ -1,0 +1,149 @@
+.sp-purchase-web-site-url-parent {
+    background: linear-gradient(to bottom left, #F9F9F9 50%, #d49f9c5f 100%);
+
+    .sp-purchase-content {
+        p {
+            font-size: 16px;
+        }
+
+        h1 {
+            font-size: 46px;
+        }
+    }
+}
+
+.sp-container-fluid {
+    text-align: center;
+    padding: 0;
+}
+
+
+.sp-purchase-input {
+    width: 30%;
+
+    label {
+        font-size: 16px;
+    }
+
+    input {
+        border: #AAAAAA solid 1px;
+    }
+}
+
+.sp-purchase-theme-configuration {
+    height: 60px;
+    background-color: #ffffff;
+    border: #000000 solid 1px;
+}
+
+.sp-next-button,
+.sp-back-button {
+    width: 100px;
+    height: 55px;
+    background-color: #991109;
+    color: #FFFFFF;
+    border: none;
+
+    &:hover {
+        background-color: #500703;
+    }
+}
+
+.sp-back-button {
+    background-color: #929292;
+
+    &:hover {
+        background-color: #313030;
+    }
+}
+
+/* Wrapper for the color picker */
+.color-picker-wrapper {
+    display: inline-flex;
+    align-items: center;
+    background-color: #e0e0e0;
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    position: relative;
+
+    .color-display {
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+        border: 1px solid white;
+        cursor: pointer;
+        margin-right: 8px;
+    }
+
+    .color-code {
+        color: #393636;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    input[type="color"] {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        opacity: 0;
+        z-index: 1;
+        pointer-events: auto;
+
+        &:focus {
+            outline: none;
+        }
+    }
+}
+
+.form-check-input {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    background-color: white;
+    border: 2px solid #ccc;
+    border-radius: 50%;
+    outline: none;
+    transition: all 0.3s ease;
+
+    &:focus {
+        outline: none;
+        box-shadow: none;
+    }
+
+    &:checked {
+        border-color: var(--primary-color);
+        background-color: white;
+        position: relative;
+
+        &::after {
+            content: '';
+            width: 10px;
+            height: 10px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+    }
+}
+
+@media (max-width: 1024px) {
+    .sp-purchase-input {
+        width: 95%;
+    }
+}
+
+@media (max-width: 767px) {
+    .sp-purchase-web-site-url-parent {
+        .sp-purchase-content {
+            h1 {
+                font-size: 25px;
+            }
+        }
+    }
+}

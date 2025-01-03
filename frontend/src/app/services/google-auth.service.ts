@@ -1,0 +1,55 @@
+import { Injectable } from '@angular/core';
+
+declare global {
+  interface Window {
+    google: any;
+  }
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class GoogleAuthService {
+  private clientId = '403611175600-7q6abgp16ji48kbch77rqiplts4no4j4.apps.googleusercontent.com';
+
+  constructor() { }
+
+  private loadGoogleScript(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      if (window['google']) {
+        resolve();
+      } else {
+        const script = document.createElement('script');
+        script.src = 'https://accounts.google.com/gsi/client';
+        script.async = true;
+        script.defer = true;
+        script.onload = () => resolve();
+        script.onerror = (error) => reject(error);
+        document.head.appendChild(script);
+      }
+    });
+  }
+
+  private initializeGoogleSignIn(): void {
+    window.google.accounts.id.initialize({
+      client_id: this.clientId,
+      callback: this.handleCredentialResponse,
+    });
+  }
+
+  initGoogleButton(elementId: string): Promise<void> {
+    return this.loadGoogleScript().then(() => {
+      this.initializeGoogleSignIn();
+
+      window.google.accounts.id.renderButton(
+        document.getElementById(elementId),
+        { theme: 'outline', size: 'large' }
+      );
+    });
+  }
+
+  private handleCredentialResponse(response: any) {
+    console.log('Encoded JWT ID token:', response.credential);
+  }
+
+}

@@ -1,0 +1,12 @@
+<div class="sp-card mb-3 p-3">
+    <label class="form-check-label w-100 d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-start">
+            <input class="form-check-input me-3" type="radio" name="plan" id="plan2" value="">
+            <div>
+                <h5 class="mb-0 fw-bold">{{duration}}</h5>
+                <small class="fw-normal">{{description}}</small>
+            </div>
+        </div>
+        <span class="fw-bold">${{amount}} <span class="fw-normal" *ngIf="isLimitedDuration">/year</span> </span>
+    </label>
+</div>

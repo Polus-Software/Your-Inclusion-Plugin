@@ -1,0 +1,119 @@
+.sp-script-section-parent {
+    width: 100%;
+    height: 100vh;
+    background: linear-gradient(to bottom left, #F9F9F9 50%, #d49f9cb0 100%);
+    flex-direction: column;
+
+    .sp-script-top-section {
+        padding: 0.5rem 1rem;
+        display: flex;
+        align-items: center;
+
+        p {
+            color: #333333;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        img {
+            width: 20px;
+            height: 20px;
+        }
+
+        @media (max-width: 1024px) {
+            width: 100% !important;
+        }
+
+    }
+
+    .sp-script-title {
+        font-size: 46px;
+        font-weight: 600;
+
+        @media (max-width: 768px) {
+            padding-top: 50px;
+            font-size: 30px;
+
+        }
+
+        @media (max-width: 1024px) {
+            padding-top: 50px;
+
+        }
+    }
+
+    .sp-script-card {
+        background: #fdfdfd;
+        width: 50%;
+        height: 60%;
+        border-radius: 20px;
+        overflow: hidden;
+
+        @media (max-width: 768px) {
+            width: 95%;
+            height: 95%;
+            border-radius: 0;
+        }
+
+        @media (max-width: 1024px) {
+            width: 95%;
+            height: 60%;
+
+        }
+
+        .sp-script-header {
+            .sp-script-copy-btn {
+                border: none;
+                background: transparent;
+                cursor: pointer;
+            }
+        }
+
+        .sp-script-content {
+            flex: 1;
+            background: #fdfdfd;
+            padding: 1rem;
+            overflow-y: auto;
+
+            pre {
+                margin: 0;
+                font-family: monospace;
+                color: #555;
+                font-size: 0.9rem;
+            }
+
+            &::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            &::-webkit-scrollbar-track {
+                background: #f1f1f1;
+            }
+
+            &::-webkit-scrollbar-thumb {
+                background: #bbb;
+                border-radius: 3px;
+            }
+
+            &::-webkit-scrollbar-thumb:hover {
+                background: #888;
+            }
+        }
+    }
+}
+
+.sp-script-footer {
+    padding: 16px;
+
+    .sp-script-footer-btn {
+        background: var(--primary-color);
+        color: #fff;
+        border: none;
+        font-weight: 600;
+        padding: 16px;
+
+        &:hover {
+            background: var(--hover-color);
+        }
+    }
+}

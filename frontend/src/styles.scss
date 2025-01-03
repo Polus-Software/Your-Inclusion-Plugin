@@ -1,1 +1,22 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+    --primary-color: #991109;
+    --secondary-color: #444;
+    --hover-color: #500703;
+    --background-color: #f8f9fa;
+    --text-color-button: #FFFFFF;
+    --text-color: #333333;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Open Sans', sans-serif;
+    position: relative;
+}
+html{
+    scroll-behavior: smooth;
+}

@@ -1,0 +1,186 @@
+// Navbar container styles
+.container.sp-navbar-container {
+    max-width: 95%;
+    padding-bottom: 60px;
+
+    a {
+        cursor: pointer;
+    }
+}
+
+.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1;
+    padding: 10px 0;
+}
+
+// Navbar link styles
+.nav-link {
+    color: var(--secondary-color);
+    font-size: 16px;
+    font-weight: 600;
+    margin-right: 20px;
+    transition: color 0.3s ease;
+
+    &:hover {
+        color: var(--primary-color);
+    }
+}
+
+// Sign In button styles
+.btn-signin {
+    background-color: var(--primary-color);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+        background-color: var(--hover-color);
+        color: #fff;
+    }
+}
+
+.navbar-nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+// Media queries
+@media (max-width: 500px) {
+    .container.sp-navbar-container {
+        width: 100%;
+    }
+
+    .navbar>.container {
+        flex-wrap: nowrap;
+    }
+}
+
+@media (max-width: 992px) {
+    .nav-link {
+        margin-right: 0;
+    }
+
+    .btn-signin {
+        display: inline-block;
+        margin-top: 10px;
+    }
+}
+
+@media (max-width: 1024px) and (max-width: 1366px) {
+    .navbar-collapse {
+        background: rgb(255, 255, 255);
+        position: fixed;
+        top: 70px;
+        left: 0;
+        right: 0;
+        z-index: 1030;
+        height: auto;
+        overflow-y: auto;
+
+        ul {
+            display: flex;
+            flex-direction: column;
+            margin-top: 20px;
+
+            li {
+                margin: 10px 0;
+            }
+        }
+    }
+}
+
+// User profile
+.user-profile {
+    display: inline-block;
+    position: relative;
+    font-family: Arial, sans-serif;
+
+    .profile-info {
+        display: flex;
+        align-items: center;
+        background-color: #f1f1f1;
+        color: #333;
+        padding: 10px 16px;
+        border: 1px solid #ccc;
+        border-radius: 50px;
+        cursor: pointer;
+
+        .profile-image {
+            width: 40px;
+            height: 40px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            margin-right: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+        }
+
+        .profile-name {
+            margin-right: 0.5rem;
+        }
+
+        .dropdown-arrow {
+            font-size: 0.8rem;
+            color: #000000;
+        }
+
+        &:hover {
+            background-color: #bab6b6;
+        }
+    }
+
+    .dropdown {
+        width: 200px;
+        display: block;
+        position: absolute;
+        top: 120%;
+        left: 0;
+        background-color: #fff;
+        border: 1px solid #ccc;
+        border-radius: 10px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        padding: 16px;
+        z-index: 100;
+
+        a {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            color: #000000;
+
+            &:hover {
+                color: var(--primary-color);
+
+                .sp-dropdown-icon-background {
+                    background-color: #ccbebd;
+                    color: #7a0d07;
+                }
+            }
+
+        }
+
+        .sp-dropdown-icon-background {
+            width: 30px;
+            height: 30px;
+            font-size: 14px;
+            background-color: #f3e2e1;
+            color: #9a1109;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    }
+}

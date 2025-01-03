@@ -1,0 +1,82 @@
+.sp-breadcrumb {
+    background-color: transparent;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: nowrap;
+    width: 100%;
+
+    .sp-breadcrumb-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-direction: row;
+        justify-content: center;
+        text-align: center;
+
+        .sp-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 16px;
+            background-color: #D9D9D9;
+            color: #979797;
+        }
+
+        .sp-circle-success {
+            background-color: #1E7E0B;
+            color: #FFFFFF;
+        }
+
+        .sp-circle-danger {
+            background-color: #9A1109;
+            color: #FFFFFF;
+        }
+
+        .sp-breadcrumb-text {
+            font-size: 16px;
+            color: #000000;
+        }
+    }
+
+    .sp-breadcrumb-separator {
+        width: 70px;
+        height: 2px;
+        background-color: #D9D9D9;
+        margin: 0 10px;
+        display: block;
+    }
+
+    @media (max-width: 767px) {
+        justify-content: center;
+        gap: 10px;
+
+        .sp-breadcrumb-item {
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .sp-breadcrumb-separator {
+            width: 40px;
+            margin: 5px 0;
+        }
+
+        .sp-breadcrumb-item .sp-circle {
+            width: 30px;
+            height: 30px;
+            font-size: 14px;
+        }
+
+        .sp-breadcrumb-text {
+            font-size: 14px;
+        }
+    }
+}
