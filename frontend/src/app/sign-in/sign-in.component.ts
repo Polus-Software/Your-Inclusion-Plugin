@@ -16,11 +16,8 @@ export class SignINComponent implements AfterViewInit {
   isSectionVisible = false;
   email: string = '';
   password: string = '';
-  Username: string = "binilbpx2";
-  MemberTypeAlias: string = "EndUser";
-  errorMessage: boolean = false;
+  errorMessage: string = '';
 
-  // constructor(private googleAuthService: GoogleAuthService) { }
   private googleAuthService = inject(GoogleAuthService);
   private authService = inject(AuthService);
   private router = inject(Router);
@@ -31,7 +28,11 @@ export class SignINComponent implements AfterViewInit {
   }
 
   onLogin() {
-    const credentials = { email: this.email, password: this.password, Username: this.Username, MemberTypeAlias: this.MemberTypeAlias };
+    if(!this.email || !this.password) {
+      this.errorMessage = "Signin Failed! Please enter username and password.";
+      return;
+    }
+    const credentials = { email: this.email, password: this.password };
 
     this.authService.signIn(credentials).subscribe({
       next: (response) => {
@@ -40,7 +41,7 @@ export class SignINComponent implements AfterViewInit {
         this.router.navigate(['/my-orders']);
       },
       error: (error) => {
-        this.errorMessage = true;
+        this.errorMessage = "Signin Failed! Incorrect username or password.";
       },
     });
   }

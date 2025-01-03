@@ -33,6 +33,16 @@ export class ConfigurationUIComponent {
   colorDisplay: string = "#393636";
   colorCode: string = "#393636";
 
+  selectedOption: string = 'default';
+  isCustomFieldDisabled: boolean = true;
+
+  onChange() {
+    if (this.selectedOption === 'default') {
+      this.colorDisplay = '#393636';
+      this.colorCode = '#393636';
+    }
+    this.isCustomFieldDisabled = this.selectedOption !== 'custom';
+  }
   openColorPicker(): void {
     document.getElementById('color-input')?.click();
   }
@@ -48,7 +58,7 @@ export class ConfigurationUIComponent {
   }
   getlanguage() {
     this.authService.getuserLanguage().subscribe((data: any) => {
-      this.languages = data;      
+      this.languages = data;
       if (this.languages.length > 0) {
         this.selectedLanguageId = this.languages[0].id;
       }

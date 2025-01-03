@@ -16,7 +16,7 @@ export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
 
-  signIn(credentials: { email: string; password: string; Username: string; MemberTypeAlias: string; }): Observable<any> {
+  signIn(credentials: { email: string; password: string; }): Observable<any> {
     return this.http.post(this.apiUrl, credentials);
   }
 
@@ -26,7 +26,7 @@ export class AuthService {
 
   logout(): void {
     this.clearToken();
-    this.router.navigate(['/sign-IN']);
+    this.router.navigate(['']);
   }
 
   getuserLanguage() {

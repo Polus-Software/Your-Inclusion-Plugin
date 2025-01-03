@@ -23,10 +23,10 @@
                     <li class="nav-item">
                         <a class="nav-link" (click)="scrollTo('contact')">Contact</a>
                     </li>
-                    <li class="nav-item" *ngIf="!isLoggedIn">
+                    <li class="nav-item" *ngIf="!isLoggedIn()">
                         <a class="btn btn-signin" [routerLink]="'/sign-IN'">Sign In</a>
                     </li>
-                    <li *ngIf="isLoggedIn">
+                    <li *ngIf="isLoggedIn()">
                         <div class="user-profile" (click)="toggleDropdown()">
                             <div class="profile-info">
                                 <div class="profile-image">

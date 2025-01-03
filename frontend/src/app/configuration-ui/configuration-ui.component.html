@@ -12,15 +12,15 @@
         <div
             class="sp-purchase-theme-configuration w-100 mb-4 d-flex justify-content-start align-items-center gap-2 p-2">
             <div class="sp-purchase-theme-configuration-input-group d-flex align-items-center gap-1">
-                <input class="form-check-input" type="radio" name="planType" id="" value="" />
-                <label for="" class="pt-1">Default</label>
+                <input class="form-check-input" type="radio" name="planType" id="" value="default" [(ngModel)]="selectedOption" (change)="onChange()" />
+                <label for="" class="pt-1" >Default</label>
             </div>
             <div class="sp-purchase-theme-configuration-input-group d-flex align-items-center gap-1">
-                <input class="form-check-input" type="radio" name="planType" id="" value="" />
+                <input class="form-check-input" type="radio" name="planType" id="" value="custom" [(ngModel)]="selectedOption" (change)="onChange()" />
                 <label for="" class="pt-1">Custom</label>
             </div>
             <div class="sp-purchase-theme-configuration-input-group">
-                <div class="color-picker-wrapper">
+                <div class="color-picker-wrapper" [ngClass]="{ disabled: isCustomFieldDisabled }">
                     <div id="color-display" class="color-display" [style.background-color]="colorDisplay"
                         (click)="openColorPicker()">
                     </div>
@@ -28,7 +28,7 @@
                         {{ colorCode }}
                     </span>
                     <input id="color-input" type="color" class="d-none" [(ngModel)]="colorDisplay"
-                        (input)="updateColor($event)" />
+                        (input)="updateColor($event)"  [disabled]="isCustomFieldDisabled"  [ngClass]="{ disabled: isCustomFieldDisabled }" />
                 </div>
             </div>
         </div>

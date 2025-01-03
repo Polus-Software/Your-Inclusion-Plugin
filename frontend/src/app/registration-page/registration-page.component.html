@@ -20,6 +20,7 @@
                 <input type="password" class="sp-sign-up-input w-100 p-3" placeholder="Password" [(ngModel)]="user.Password" name="password" required>
             </div>
             <button type="submit" class="sp-sign-up-button fw-semibold w-100">Sign Up</button>
+            <div class="mt-1 fw-bold fs-6 text-danger" *ngIf="errorMessage!==''">{{errorMessage}}</div>
         </form>
     </div>
 </div>

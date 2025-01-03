@@ -95,6 +95,11 @@
             outline: none;
         }
     }
+    &.disabled {
+        background-color: #e0e0e07a;
+        pointer-events: none;
+    }
+    
 }
 
 .form-check-input {

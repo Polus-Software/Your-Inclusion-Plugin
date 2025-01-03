@@ -13,8 +13,8 @@ export class HeaderComponent {
 
   private authService = inject(AuthService);
 
+
   @Input() isVisible: boolean = true;
-  @Input() isLoggedIn: boolean = false;
 
   scrollTo(id: string) {
     const element = document.getElementById(id);
@@ -35,6 +35,11 @@ export class HeaderComponent {
 
   logout(): void {
     this.authService.logout();
+  }
+
+  isLoggedIn() {
+    console.log(this.authService.isLoggedIn());
+    return this.authService.isLoggedIn();
   }
 
 }
