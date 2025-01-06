@@ -71,7 +71,7 @@ YourInclusion.prototype.createButton = function (id, text, icon = '') {
     }
 
     // Add the checkmark SVG from your local path
-    const checkmark = this.createCheckmarkFromLocal('./assests/check.svg'); 
+    const checkmark = this.createCheckmarkFromLocal('./assets/check.svg'); 
     button.appendChild(checkmark);
 
     if (text) {
@@ -307,8 +307,13 @@ YourInclusion.prototype.closeToolboxFromButton = function () {
     if (toolbox) {
         toolbox.classList.remove('visible'); 
         this.closeAllPopups();
-
     }
+    const popup = document.getElementById('read-aloud-toolbar');
+    if (popup) {
+        popup.remove(); 
+        console.log('Read Aloud toolbar removed.');
+    }
+    
 };
 
 
@@ -336,28 +341,28 @@ YourInclusion.prototype.createToolboxBody = function (selectedLanguage = CONFIG.
     const body = this.createDiv('syi-toolbox-body');
 
     const buttons = [
-        { id: 'blue-filter-btn', textKey: 'BLUE_FILTER', iconClass: './assests/BlueFilter-1.svg' },
-        { id: 'contrast-btn', textKey: 'CONTRAST_MODES', iconClass: './assests/contrast.svg' },
-        { id: 'remove-images-btn', textKey: 'REMOVE_IMAGES', iconClass: './assests/image-off.svg' },
-        { id: 'font-size-btn', textKey: 'FONT_SIZE', iconClass: './assests/fontsize.svg' },
-        { id: 'night-mode-btn', textKey: 'NIGHT_MODE', iconClass: './assests/mode-night.svg' },
-        { id: 'text-spacing-btn', textKey: 'TEXT_SPACING', iconClass: './assests/ri_text-spacing 2.svg' },
-        { id: 'line-height-btn', textKey: 'LINE_HEIGHT', iconClass: './assests/ri_line-height 1.svg' },
-        { id: 'remove-audio-btn', textKey: 'REMOVE_AUDIO', iconClass: './assests/mdi_mute 1.svg' },
-        { id: 'highlight-links-btn', textKey: 'HIGHLIGHT_LINKS', iconClass: './assests/link 1.svg' },
-        { id: 'highlight-headers-btn', textKey: 'HIGHLIGHT_HEADERS', iconClass: './assests/cil_header 1.svg' },
-        { id: 'stop-animations-btn', textKey: 'STOP_ANIMATIONS', iconClass: './assests/stop 1.svg' },
-        { id: 'zoom-toggle-btn', textKey: 'ZOOM_TOGGLE', iconClass: './assests/zoom 1.svg' },
-        { id: 'cursor-size-btn', textKey: 'CURSOR_SIZE', iconClass: './assests/cursor 1.svg' },
-        { id: 'accessible-font-btn', textKey: 'ACCESSIBLE_FONT', iconClass: './assests/font 1.svg' },
-        { id: 'read-aloud-btn', textKey: 'READ_ALOUD', iconClass: './assests/read-aloud.svg' },
-        { id: 'reset-btn1', textKey: 'RESET', iconClass: './assests/reset 1.svg' },
-        { id: 'save-settings-btn', textKey: 'SAVE_SETTINGS', iconClass: './assests/save 1.svg' },
+        { id: 'blue-filter-btn', textKey: 'BLUE_FILTER', iconClass: './assets/BlueFilter-1.svg' },
+        { id: 'contrast-btn', textKey: 'CONTRAST_MODES', iconClass: './assets/contrast.svg' },
+        { id: 'remove-images-btn', textKey: 'REMOVE_IMAGES', iconClass: './assets/image-off.svg' },
+        { id: 'font-size-btn', textKey: 'FONT_SIZE', iconClass: './assets/fontsize.svg' },
+        { id: 'night-mode-btn', textKey: 'NIGHT_MODE', iconClass: './assets/mode-night.svg' },
+        { id: 'text-spacing-btn', textKey: 'TEXT_SPACING', iconClass: './assets/ri_text-spacing 2.svg' },
+        { id: 'line-height-btn', textKey: 'LINE_HEIGHT', iconClass: './assets/ri_line-height 1.svg' },
+        { id: 'remove-audio-btn', textKey: 'REMOVE_AUDIO', iconClass: './assets/mdi_mute 1.svg' },
+        { id: 'highlight-links-btn', textKey: 'HIGHLIGHT_LINKS', iconClass: './assets/link 1.svg' },
+        { id: 'highlight-headers-btn', textKey: 'HIGHLIGHT_HEADERS', iconClass: './assets/cil_header 1.svg' },
+        { id: 'stop-animations-btn', textKey: 'STOP_ANIMATIONS', iconClass: './assets/stop 1.svg' },
+        { id: 'zoom-toggle-btn', textKey: 'ZOOM_TOGGLE', iconClass: './assets/zoom 1.svg' },
+        { id: 'cursor-size-btn', textKey: 'CURSOR_SIZE', iconClass: './assets/cursor 1.svg' },
+        { id: 'accessible-font-btn', textKey: 'ACCESSIBLE_FONT', iconClass: './assets/font 1.svg' },
+        { id: 'read-aloud-btn', textKey: 'READ_ALOUD', iconClass: './assets/read-aloud.svg' },
+        { id: 'reset-btn1', textKey: 'RESET', iconClass: './assets/reset 1.svg' },
+        { id: 'save-settings-btn', textKey: 'SAVE_SETTINGS', iconClass: './assets/save 1.svg' },
     ];
 
     buttons.forEach(({ id, textKey, iconClass }) => {
         const buttonDiv = this.createDiv(id || textKey.toLowerCase());
-        const buttonText = language[selectedLanguage][textKey] || textKey; // Get text from the language JSON
+        const buttonText = language[selectedLanguage][textKey] || textKey; 
         const button = this.createButton(id, buttonText, iconClass);
         buttonDiv.appendChild(button);
         body.appendChild(buttonDiv);
@@ -403,6 +408,7 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
             
                 if (!toolbox.contains(event.target) && !sideButton.contains(event.target)) {
                     toolbox.classList.remove('visible');
+            
                     console.log('Toolbox closed as all popups are inactive.');
                 }
             } else {
@@ -410,10 +416,16 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
             }
         }
     });
-    
+    const popup = document.getElementById('read-aloud-toolbar');
+    if (popup) {
+        popup.remove(); // Completely remove the toolbar from the DOM
+        console.log('Read Aloud toolbar removed.');
+    }
+
     // Load saved state
     this.loadToolbarState();
 };
+
 
 
 /***
@@ -431,7 +443,7 @@ YourInclusion.prototype.createSideButton = function () {
     const sideButton = this.createSideButtonElement();
 
   // Add a custom checkmark for the side button
-  const checkmark = this.createSideButtonCheckmark('./assests/tick-white.svg');
+  const checkmark = this.createSideButtonCheckmark('./assets/tick-white.svg');
   sideButton.appendChild(checkmark);
 
     // Make the side button draggable
@@ -482,21 +494,20 @@ YourInclusion.prototype.updateSideButtonState = function () {
     const isActive = Array.from(document.querySelectorAll('.syi-toolbox-button'))
         .some(button => button.dataset.active === 'true');
 
-    // Get the side button's checkmark
     const checkmark = sideButton.querySelector('.side-button-checkmark');
 
     if (isActive) {
-        // If any button is active, show the tick mark and add a green border
+      
         if (checkmark) {
-            checkmark.style.visibility = 'visible'; // Show the tick mark
+            checkmark.style.visibility = 'visible'; 
         }
-        sideButton.style.border = '2px solid #28a745'; // Add green border
+        sideButton.style.border = '2px solid #28a745'; 
     } else {
-        // If no buttons are active, hide the tick mark and remove the border
+      
         if (checkmark) {
-            checkmark.style.visibility = 'hidden'; // Hide the tick mark
+            checkmark.style.visibility = 'hidden'; 
         }
-        sideButton.style.border = 'none'; // Remove the border
+        sideButton.style.border = 'none';
     }
 };
 
@@ -1443,7 +1454,7 @@ YourInclusion.prototype.saveToolbarState = function () {
         highlightedLinks: document.querySelector('.highlight-links') !== null,
         highlightedHeaders: document.querySelector('.highlight-headers') !== null,
         selectedHeaderColor: localStorage.getItem('popupHeaderColor') || null,
-        popupLanguage: CONFIG.LANGUAGE || 'en',
+        popupLanguage: CONFIG.LANGUAGE || 'en-US',
         popupColor: document.getElementById('color-picker')?.value || '#393636'
     };
 
@@ -1876,7 +1887,7 @@ YourInclusion.prototype.createLanguageSelector = function () {
     const languageDropdown = this.createEle('select', { id: 'language-select' });
 
     languageDropdown.innerHTML = `
-        <option value="en" ${CONFIG.LANGUAGE === 'en' ? 'selected' : ''}>English</option>
+        <option value="en-US" ${CONFIG.LANGUAGE === 'en-US' ? 'selected' : ''}>English</option>
         <option value="de" ${CONFIG.LANGUAGE === 'de' ? 'selected' : ''}>German</option>
     `;
 
@@ -2287,16 +2298,18 @@ YourInclusion.prototype.toggleZoom = function () {
 
 // Apply Zoom Function
 YourInclusion.prototype.applyZoom = function (zoomLevel) {
-    const elementsToZoom = document.querySelectorAll('body > *:not(#syi-toolbox):not(#openToolboxButton):not(img)');
+    const elementsToZoom = document.querySelectorAll(
+        'body > *:not(#syi-toolbox):not(#openToolboxButton):not(#read-aloud-toolbar):not(#syi-font-size-popup):not(#syi-contrast-popup):not([class*="popup"]):not([class*="modal"]):not(img)'
+    );
 
     elementsToZoom.forEach(element => {
+       
         element.style.transform = `scale(${zoomLevel})`;
         element.style.transformOrigin = '0 0'; 
-        element.style.width = `${100 / zoomLevel}%`; 
+        element.style.width = `${100 / zoomLevel}%`;
     });
 
-    // Save the zoom level to localStorage
-    this.saveZoomState(zoomLevel);
+    
 
     console.log(`Zoom level applied: ${zoomLevel}`);
 };
@@ -2312,7 +2325,7 @@ YourInclusion.prototype.restoreZoomState = function () {
 };
 
 
-// Save Zoom State on Change
+// // Save Zoom State on Change
 YourInclusion.prototype.saveZoomState = function (zoomLevel) {
     localStorage.setItem('zoomLevel', zoomLevel);
     console.log(`Zoom level saved: ${zoomLevel}`);
@@ -2430,7 +2443,7 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
     const button = document.getElementById(buttonId);
     if (button) {
         // Retrieve the icon from the button creation logic
-        const iconClass = './assests/cursor 1.svg'; // Dynamically reference the iconClass value
+        const iconClass = './assets/cursor 1.svg'; // Dynamically reference the iconClass value
         const existingIcon = button.querySelector('img')?.outerHTML || `<img src="${iconClass}" alt="Cursor Icon" style="height: 20px; margin-right: 8px;">`;
     
         // Update button label while preserving the icon
@@ -2466,7 +2479,11 @@ YourInclusion.prototype.toggleReadAloud = function (buttonId) {
         // Deactivate Read Aloud
         this.disableDefaultClickToRead();
         this.stopReadAloud();
-        if (toolbar) toolbar.classList.add('hidden'); 
+        const popup = document.getElementById('read-aloud-toolbar');
+        if (popup) {
+            popup.remove(); // Completely remove the toolbar from the DOM
+            console.log('Read Aloud toolbar removed.');
+        }
         this.setActiveButton(buttonId, false); 
         this.isReadAloudActive = false; 
         localStorage.setItem('readAloudActive', false);
@@ -2489,115 +2506,235 @@ YourInclusion.prototype.toggleReadAloud = function (buttonId) {
 
 // Create the Read Aloud Toolbar
 YourInclusion.prototype.createReadAloudToolbar = function () {
-    const toolbar = this.createDiv('read-aloud-toolbar', 'read-aloud-toolbar');
+    const existingToolbar = document.getElementById('read-aloud-toolbar');
+    if (existingToolbar) {
+        console.log('Toolbar already exists.');
+        return;
+    }
+
+    // Create toolbar wrapper
+    const toolbar = document.createElement('div');
+    toolbar.id = 'read-aloud-toolbar';
+    toolbar.className = 'read-aloud-toolbar';
 
     // Toolbar Header
-    const header = this.createDiv('toolbar-header');
-    const title = this.createHeading(2, 'Read Aloud Settings', 'toolbar-title');
-    const closeButton = this.createButton('close-toolbar', '✖');
+    const header = document.createElement('div');
+    header.className = 'toolbar-header';
+
+    const title = document.createElement('h2');
+    title.className = 'toolbar-title';
+    title.textContent = 'Read Aloud';
+
+    const closeButton = document.createElement('button');
+    closeButton.id = 'close-toolbar';
+    closeButton.textContent = '✖';
     closeButton.addEventListener('click', () => {
         toolbar.remove();
         this.disableDefaultClickToRead();
     });
+
     header.appendChild(title);
     header.appendChild(closeButton);
     toolbar.appendChild(header);
 
     // Toolbar Controls
-    const controls = this.createDiv('toolbar-controls');
+    const controls = document.createElement('div');
+    controls.className = 'toolbar-controls';
 
-    // Cursor Read Aloud Button
-    const cursorButton = this.createButton('cursor-read-btn', 'Cursor Read Aloud');
-    cursorButton.innerHTML = `<i class="fas fa-mouse-pointer"></i> Cursor Read Aloud`;
-    cursorButton.addEventListener('click', this.enableCursorReadAloud.bind(this));
+    // Cursor Read Aloud Section
+    const cursorSection = document.createElement('div');
+    cursorSection.className = 'cursor-section';
 
-    // Previous Line Button
-     const previousButton = this.createButton('previous-line-btn', 'Previous Line');
-     previousButton.innerHTML = `<i class="fas fa-arrow-left"></i> `;
-     previousButton.addEventListener('click', this.readPreviousLine.bind(this));
+    const cursorLabel = document.createElement('span');
+    cursorLabel.className = 'cursor-label';
+    cursorLabel.textContent = 'Cursor Read Aloud';
 
-    // Play Button
-    const playButton = this.createButton('play-read-btn', '▶');
-    playButton.innerHTML = `<i class="fas fa-play"></i>`;
+    const cursorToggleWrapper = document.createElement('div');
+    cursorToggleWrapper.className = 'cursor-toggle-wrapper';
+
+    const cursorInput = document.createElement('input');
+    cursorInput.type = 'checkbox';
+    cursorInput.id = 'cursor-read-aloud';
+    cursorInput.className = 'hidden-toggle';
+    cursorInput.style.visibility ="hidden";
+
+    const cursorSwitch = document.createElement('label');
+    cursorSwitch.htmlFor = 'cursor-read-aloud';
+    cursorSwitch.className = 'switch';
+
+    cursorToggleWrapper.appendChild(cursorInput);
+    cursorToggleWrapper.appendChild(cursorSwitch);
+    cursorSection.appendChild(cursorLabel);
+    cursorSection.appendChild(cursorToggleWrapper);
+
+    // Website Read Aloud Section
+    const websiteSection = document.createElement('div');
+    websiteSection.className = 'website-section';
+
+    const websiteLabel = document.createElement('span');
+    websiteLabel.className = 'website-label';
+    websiteLabel.textContent = 'Website Read Aloud';
+
+    const playbackControls = document.createElement('div');
+    playbackControls.className = 'playback-controls';
+
+    const previousButton = document.createElement('button');
+    previousButton.id = 'previous-line-btn';
+    previousButton.textContent = '⏮';
+    previousButton.addEventListener('click', this.readPreviousLine.bind(this));
+
+    const playButton = document.createElement('button');
+    playButton.id = 'play-read-btn';
+    playButton.textContent = '▶';
     playButton.addEventListener('click', this.playReadAloud.bind(this));
 
-    // Stop Button
-    const stopButton = this.createButton('stop-read-btn', '⏹');
-    stopButton.innerHTML = `<i class="fas fa-stop"></i>`;
-    stopButton.addEventListener('click', this.stopReadAloud.bind(this));
- 
-// Next Line Button
-const nextButton = this.createButton('next-line-btn', 'Next Line');
-nextButton.innerHTML = `<i class="fas fa-arrow-right"></i> `;
-nextButton.addEventListener('click', this.readNextLine.bind(this));
+    const stopButton = document.createElement('button');
+    stopButton.id = 'stop-read-btn';
+    stopButton.textContent = '⏹';
+    stopButton.addEventListener('click', this.stopAllReadAloud.bind(this));
 
-// Create Volume and Speed Container
-const slidersContainer = document.createElement('div');
-slidersContainer.className = 'sliders-container';
+    const nextButton = document.createElement('button');
+    nextButton.id = 'next-line-btn';
+    nextButton.textContent = '⏭';
+    nextButton.addEventListener('click', this.readNextLine.bind(this));
 
-// Create Volume Slider
-const volumeWrapper = document.createElement('div');
-volumeWrapper.className = 'slider-wrapper';
+    playbackControls.appendChild(previousButton);
+    playbackControls.appendChild(playButton);
+    playbackControls.appendChild(stopButton);
+    playbackControls.appendChild(nextButton);
 
-const volumeLabel = document.createElement('label');
-volumeLabel.setAttribute('for', 'volume-slider');
-volumeLabel.textContent = 'Volume:';
-volumeWrapper.appendChild(volumeLabel);
+    websiteSection.appendChild(websiteLabel);
+    websiteSection.appendChild(playbackControls);
 
-const volumeSlider = document.createElement('input');
-volumeSlider.type = 'range';
-volumeSlider.id = 'volume-slider';
-volumeSlider.min = '0';
-volumeSlider.max = '1';
-volumeSlider.step = '0.1';
-volumeSlider.value = this.currentVolume || 1;
+    // Speed Section
+    const speedSection = document.createElement('div');
+    speedSection.className = 'speed-section';
 
-volumeSlider.addEventListener('input', (e) => {
-this.currentVolume = parseFloat(e.target.value);
-console.log(`Volume updated to: ${this.currentVolume}`);
-});
-volumeWrapper.appendChild(volumeSlider);
+    const speedLabel = document.createElement('span');
+    speedLabel.className = 'speed-label';
+    speedLabel.textContent = 'Speed';
 
-// Create Speed Slider
-const speedWrapper = document.createElement('div');
-speedWrapper.className = 'slider-wrapper';
+    const speedWrapper = document.createElement('div');
+    speedWrapper.className = 'speed-wrapper';
 
-const speedLabel = document.createElement('label');
-speedLabel.setAttribute('for', 'speed-slider');
-speedLabel.textContent = 'Speed:';
-speedWrapper.appendChild(speedLabel);
+    const minusButton = document.createElement('button');
+    minusButton.textContent = '-';
+    minusButton.className = 'speed-minus';
+    minusButton.addEventListener('click', () => {
+        this.currentSpeed = Math.max(this.currentSpeed - 0.1, 0.5);
+        speedDisplay.textContent = this.currentSpeed.toFixed(1);
+    });
 
-const speedSlider = document.createElement('input');
-speedSlider.type = 'range';
-speedSlider.id = 'speed-slider';
-speedSlider.min = '0.5';
-speedSlider.max = '2';
-speedSlider.step = '0.1';
-speedSlider.value = this.currentSpeed || 1;
+    const speedDisplay = document.createElement('span');
+    speedDisplay.className = 'speed-display';
+    speedDisplay.textContent = (this.currentSpeed || 1).toFixed(1);
 
-speedSlider.addEventListener('input', (e) => {
-this.currentSpeed = parseFloat(e.target.value);
-console.log(`Speed updated to: ${this.currentSpeed}`);
-});
-speedWrapper.appendChild(speedSlider);
+    const plusButton = document.createElement('button');
+    plusButton.textContent = '+';
+    plusButton.className = 'speed-plus';
+    plusButton.addEventListener('click', () => {
+        this.currentSpeed = Math.min(this.currentSpeed + 0.1, 2);
+        speedDisplay.textContent = this.currentSpeed.toFixed(1);
+    });
 
-// Add sliders to sliders container
-slidersContainer.appendChild(volumeWrapper);
-slidersContainer.appendChild(speedWrapper);
+    speedWrapper.appendChild(minusButton);
+    speedWrapper.appendChild(speedDisplay);
+    speedWrapper.appendChild(plusButton);
+    speedSection.appendChild(speedLabel);
+    speedSection.appendChild(speedWrapper);
 
-speedWrapper.appendChild(speedSlider);
-    // Append Buttons and Controls
-    controls.appendChild(cursorButton);
-    controls.appendChild(previousButton);
-    controls.appendChild(playButton);
-    controls.appendChild(stopButton);
-    controls.appendChild(nextButton);
-    controls.appendChild(slidersContainer);
+    // Volume Section
+    const volumeSection = document.createElement('div');
+    volumeSection.className = 'volume-section';
+
+    const volumeLabel = document.createElement('span');
+    volumeLabel.className = 'volume-label';
+    volumeLabel.textContent = 'Volume';
+
+    const volumeWrapper = document.createElement('div');
+    volumeWrapper.className = 'volume-wrapper';
+
+    const volumeSlider = document.createElement('input');
+    volumeSlider.type = 'range';
+    volumeSlider.min = '0';
+    volumeSlider.max = '1';
+    volumeSlider.step = '0.1';
+    volumeSlider.value = this.currentVolume || 1;
+    volumeSlider.className = 'volume-slider';
+
+    const volumeDisplay = document.createElement('span');
+    volumeDisplay.className = 'volume-display';
+    volumeDisplay.textContent = `${Math.round((this.currentVolume || 1) * 100)}%`;
+
+    volumeSlider.addEventListener('input', (e) => {
+        this.currentVolume = parseFloat(e.target.value);
+        volumeDisplay.textContent = `${Math.round(this.currentVolume * 100)}%`;
+
+        const sliderPercentage = this.currentVolume * 100;
+        volumeSlider.style.background = `linear-gradient(to right, #0078d7 ${sliderPercentage}%, #ddd ${sliderPercentage}%)`;
+    });
+
+    volumeWrapper.appendChild(volumeSlider);
+    volumeWrapper.appendChild(volumeDisplay);
+    volumeSection.appendChild(volumeLabel);
+    volumeSection.appendChild(volumeWrapper);
+
+    // Add Vertical Dividers
+    const divider = () => {
+        const div = document.createElement('div');
+        div.className = 'vertical-divider';
+        return div;
+    };
+
+    // Append All Sections
+    controls.appendChild(cursorSection);
+    controls.appendChild(divider());
+    controls.appendChild(websiteSection);
+    controls.appendChild(divider());
+    controls.appendChild(speedSection);
+    controls.appendChild(divider());
+    controls.appendChild(volumeSection);
     toolbar.appendChild(controls);
 
     // Add Toolbar to Document Body
     document.body.appendChild(toolbar);
 };
+
+
+
+
+
+YourInclusion.prototype.createSliderControl = function (labelText, id, min, max, step, value, onInput) {
+    // Create the wrapper div
+    const wrapper = document.createElement('div');
+    wrapper.className = 'slider-wrapper';
+
+    // Create the label
+    const label = document.createElement('label');
+    label.htmlFor = id;
+    label.className = 'slider-label';
+    label.textContent = labelText;
+
+    // Create the input slider
+    const input = document.createElement('input');
+    input.type = 'range';
+    input.id = id;
+    input.min = min;
+    input.max = max;
+    input.step = step;
+    input.value = value;
+
+    // Add event listener to update the slider value
+    input.addEventListener('input', onInput);
+
+    // Append label and input to the wrapper
+    wrapper.appendChild(label);
+    wrapper.appendChild(input);
+
+    return wrapper;
+};
+
+
 
 // Helper Function to Highlight Text
 YourInclusion.prototype.highlightText = function (element, start, length) {
@@ -2606,8 +2743,24 @@ YourInclusion.prototype.highlightText = function (element, start, length) {
     const highlight = text.slice(start, start + length);
     const after = text.slice(start + length);
 
+    if (!element.dataset.originalText) {
+        element.dataset.originalText = text; // Save the original text
+    }
+
     element.innerHTML = `${before}<span style="background-color: yellow;">${highlight}</span>${after}`;
 };
+
+YourInclusion.prototype.clearHighlight = function (element) {
+    const highlightedElements = document.querySelectorAll('[data-original-text]');
+    highlightedElements.forEach(element => {
+        if (element.dataset.originalText) {
+            element.innerHTML = element.dataset.originalText; // Restore the original text
+            delete element.dataset.originalText; // Remove the attribute
+        }
+    });
+    console.log('All highlights cleared.');
+}
+
 
 
 // Enable Default Click-to-Read
@@ -2655,13 +2808,6 @@ YourInclusion.prototype.readElementContent = function (event) {
     speechSynthesis.speak(msg);
 };
 
-YourInclusion.prototype.clearHighlight = function (element) {
-    if (element.dataset.originalText) {
-        element.innerHTML = element.dataset.originalText;
-    }
-};
-
-
 
 // Play Entire Page Read Aloud with Highlighting
 YourInclusion.prototype.playReadAloud = function () {
@@ -2670,67 +2816,153 @@ YourInclusion.prototype.playReadAloud = function () {
         return;
     }
 
-    const paragraphs = document.querySelectorAll('p');
+    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, div, li');
+    this.contentToRead = Array.from(elements).filter(el => el.innerText.trim());
 
-    if (!paragraphs.length) {
-        console.log('No paragraphs found to read.');
+    if (!this.contentToRead.length) {
+        console.log('No readable content found.');
         return;
     }
 
-    // Initialize paragraph index and start reading
-    this.currentParagraphIndex = 0;
-    this.readCurrentLine();
+    this.currentContentIndex = 0;
+    this.currentParagraphIndex = 0; // Initialize for next/previous line
+    this.readCurrentContent();
 };
 
+YourInclusion.prototype.readCurrentContent = function () {
+    if (this.currentContentIndex >= this.contentToRead.length) {
+        console.log('Finished reading the page.');
+        return;
+    }
 
+    const currentElement = this.contentToRead[this.currentContentIndex];
+    const currentText = currentElement.innerText || currentElement.textContent;
 
+    if (!currentText.trim()) {
+        this.currentContentIndex++;
+        this.readCurrentContent();
+        return;
+    }
+
+    console.log('Reading:', currentText);
+
+    const utterance = new SpeechSynthesisUtterance(currentText);
+    utterance.volume = this.currentVolume || 1; // Default volume
+    utterance.rate = this.currentSpeed || 1; // Default speed
+
+    const words = currentText.split(' ');
+    let wordIndex = 0;
+
+    // Highlight words during speech
+    utterance.onboundary = (event) => {
+        if (event.name === 'word') {
+            const wordStart = event.charIndex;
+            const wordLength = words[wordIndex]?.length || 0;
+            this.highlightText(currentElement, wordStart, wordLength);
+            wordIndex++;
+        }
+    };
+
+    // Clear highlight and move to the next element when finished
+    utterance.onend = () => {
+        this.clearHighlight(currentElement); // Clear the highlight
+        this.currentContentIndex++;
+        this.readCurrentContent(); // Continue to the next content
+    };
+
+    speechSynthesis.cancel(); // Stop any ongoing speech
+    speechSynthesis.speak(utterance); // Start speaking
+};
 
 // Enable Cursor Read Aloud
 YourInclusion.prototype.enableCursorReadAloud = function () {
     const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, a, button');
+
     elements.forEach(element => {
         let timeoutId;
+        let cancelTimeoutId; 
+
         element.addEventListener('mouseenter', () => {
             timeoutId = setTimeout(() => {
-                const msg = new SpeechSynthesisUtterance(element.innerText || element.value || '');
+                const text = element.innerText || element.value || '';
+                const msg = new SpeechSynthesisUtterance(text);
                 msg.volume = this.currentVolume || 1;
                 msg.rate = this.currentSpeed || 1;
-                this.highlightText(element, 0, element.innerText.length); 
+                this.highlightText(element, 0, text.length);
                 speechSynthesis.speak(msg);
-            }, 1000);
+                if (cancelTimeoutId) {
+                    clearTimeout(cancelTimeoutId);
+                }
+            }, 500); 
         });
+
         element.addEventListener('mouseleave', () => {
-            clearTimeout(timeoutId);
-            speechSynthesis.cancel();
+            clearTimeout(timeoutId); 
+
+          
+            cancelTimeoutId = setTimeout(() => {
+                speechSynthesis.cancel();
+                this.clearHighlight(element); 
+            }, 3000); 
         });
     });
 };
 
+
+
 YourInclusion.prototype.readPreviousLine = function () {
+    if (this.currentParagraphIndex === undefined) {
+        console.log('No paragraph index initialized.');
+        return;
+    }
+
     if (this.currentParagraphIndex > 0) {
         this.currentParagraphIndex--;
         this.readCurrentLine();
     } else {
-        console.log('Already at the first paragraph.');
+        console.log('Already at the first element.');
     }
 };
 
-
-
 YourInclusion.prototype.readNextLine = function () {
-    const paragraphs = document.querySelectorAll('p');
+    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, div, li'); // Select all relevant tags
 
-    if (this.currentParagraphIndex === undefined) this.currentParagraphIndex = 0;
+    if (!elements.length) {
+        console.log('No readable elements found.');
+        return;
+    }
 
-    if (this.currentParagraphIndex < paragraphs.length - 1) {
+    if (this.currentParagraphIndex === undefined) {
+        this.currentParagraphIndex = 0; // Initialize index if not already set
+    }
+
+    if (this.currentParagraphIndex < elements.length - 1) {
         this.currentParagraphIndex++;
         this.readCurrentLine();
     } else {
-        console.log('No more paragraphs to read.');
+        console.log('No more elements to read.');
     }
 };
 
+YourInclusion.prototype.readCurrentLine = function () {
+    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, div, li'); // Select all relevant tags
 
+    if (!elements.length) {
+        console.log('No readable elements available.');
+        return;
+    }
+
+    if (
+        this.currentParagraphIndex === undefined ||
+        this.currentParagraphIndex >= elements.length
+    ) {
+        console.log('Invalid index or no more elements to read.');
+        return;
+    }
+
+    const currentElement = elements[this.currentParagraphIndex];
+    this.speakText(currentElement);
+};
 
 YourInclusion.prototype.speakText = function (element) {
     const text = element.innerText || '';
@@ -2738,12 +2970,10 @@ YourInclusion.prototype.speakText = function (element) {
     msg.volume = this.currentVolume || 1;
     msg.rate = this.currentSpeed || 1;
 
-    // Save original text for restoration
     if (!element.dataset.originalText) {
-        element.dataset.originalText = text;
+        element.dataset.originalText = text; // Save original text for restoration
     }
 
-    // Highlight words as they are spoken
     const words = text.split(' ');
     let wordIndex = 0;
 
@@ -2757,9 +2987,8 @@ YourInclusion.prototype.speakText = function (element) {
     };
 
     msg.onend = () => {
-        this.clearHighlight(element); 
+        this.clearHighlight(element);
     };
-
 
     speechSynthesis.cancel();
     speechSynthesis.speak(msg);
@@ -2767,31 +2996,44 @@ YourInclusion.prototype.speakText = function (element) {
 
 
 
-YourInclusion.prototype.readCurrentLine = function () {
-    const paragraphs = document.querySelectorAll('h1,h2,h3,h4,h5,h6,p');
-
-    if (this.currentParagraphIndex === undefined || this.currentParagraphIndex >= paragraphs.length) {
-        console.log('No more paragraphs to read.');
-        return;
-    }
-
-    const currentParagraph = paragraphs[this.currentParagraphIndex];
-    this.speakText(currentParagraph);
-};
-
-
-
 // Stop Read Aloud
 YourInclusion.prototype.stopReadAloud = function () {
-    speechSynthesis.cancel(); 
-    this.currentParagraphIndex = undefined; 
+    // Cancel any ongoing speech
+    speechSynthesis.cancel();
+    this.currentParagraphIndex = undefined;
 
-    // Clear highlights for all paragraphs
+    // Clear all highlights
     document.querySelectorAll('[data-original-text]').forEach((element) => {
         this.clearHighlight(element);
     });
 
+    // Remove the popup if it exists
+    const popup = document.getElementById('read-aloud-toolbar');
+    if (popup) {
+        popup.remove(); // Completely remove the toolbar from the DOM
+        console.log('Read Aloud toolbar removed.');
+    }
+
     console.log('Read Aloud stopped, and all highlights cleared.');
+};
+
+YourInclusion.prototype.stopAllReadAloud = function () {
+    // Cancel any ongoing speech synthesis
+    speechSynthesis.cancel();
+
+    // Reset paragraph index to prevent continuation
+    this.currentParagraphIndex = undefined;
+
+    // Clear all text highlights
+    document.querySelectorAll('[data-original-text]').forEach((element) => {
+        this.clearHighlight(element);
+    });
+
+    // Reset any active flags or states
+    this.isReadAloudActive = false;
+    localStorage.setItem('readAloudActive', false);
+
+    console.log('All Read Aloud functionality stopped and cleaned up.');
 };
 
 
@@ -2829,7 +3071,9 @@ YourInclusion.prototype.fetchAndValidateLicense = async function () {
         });
 
         if (!response.ok) {
+           
             throw new Error(`HTTP error! Status: ${response.status}`);
+            
         }
 
         const data = await response.json();
@@ -2891,8 +3135,8 @@ YourInclusion.prototype.validateAndStartPlugin = async function () {
         if (isLicenseValid) {
             this.startPlugin();
             this.selectedHeaderColor = apiJson.pluginDetails.colorCode;
-            this.defaultLanguage = apiJson.pluginDetails.language;
-            console.log("Default language:", apiJson.pluginDetails.language);
+            this.defaultLanguage = apiJson.pluginDetails.languageIsoCode;
+            console.log("Default language:", apiJson.pluginDetails.languageIsoCode);
         } else {
             console.log("Plugin will not start as the license is invalid.");
         }
