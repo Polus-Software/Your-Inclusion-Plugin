@@ -1,13 +1,13 @@
 const CONFIG = {
     // General Styles
     SETTINGS: {
-        BACKGROUND_COLOR: '#393636', 
+        BACKGROUND_COLOR: '', 
         TEXT_COLOR: 'white',      
         BUTTON_COLOR: '#393636',
     },
 
     // Language Strings
-    LANGUAGE: 'en-US', 
+    LANGUAGE: 'de', 
 
     // URLs and Endpoints
     URLS: {

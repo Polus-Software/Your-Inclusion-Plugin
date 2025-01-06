@@ -272,7 +272,7 @@ YourInclusion.prototype.createHeaderLeftSection = function () {
     
     const settingsButton = this.createButtonWithIcon('settings-btn', 'fas fa-cog');
     settingsButton.style.fontSize = '14px';
-    settingsButton.addEventListener('click', () => createSettingsPopup());
+    settingsButton.addEventListener('click', () => this.createSettingsPopup());
     headerLeft.appendChild(settingsButton);
 
     
@@ -383,32 +383,33 @@ YourInclusion.prototype.arePopupsInactive = function () {
 
 /***  Initialize Toolbox */
 YourInclusion.prototype.initializeAccessibilityToolbox = function () {
+    // Create toolbox and side button
     this.createToolbox();
-    sideButton.addEventListener('click', (event) => {
-        event.stopPropagation();
-        toolbox.classList.toggle('visible');
-    });
+    this.createSideButton();
 
     const toolbox = document.getElementById('syi-toolbox');
     const sideButton = document.getElementById('openToolboxButton');
 
-   
+    // Toggle toolbox visibility on side button click
     sideButton.addEventListener('click', (event) => {
         event.stopPropagation();
-        toolbox.classList.toggle('visible');
 
+        const isVisible = toolbox.classList.toggle('visible');
+
+        // Reset popup settings when the toolbox becomes visible
+        if (isVisible) {
+            this.resetPopupSettings();
+        }
     });
 
+    // Close toolbox when clicking outside
     document.addEventListener('click', (event) => {
         const isToolboxActive = toolbox.classList.contains('visible');
-    
-      
+
         if (isToolboxActive) {
             if (this.arePopupsInactive()) {
-            
                 if (!toolbox.contains(event.target) && !sideButton.contains(event.target)) {
                     toolbox.classList.remove('visible');
-            
                     console.log('Toolbox closed as all popups are inactive.');
                 }
             } else {
@@ -416,15 +417,19 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
             }
         }
     });
+
+    // Remove read-aloud toolbar if it exists
     const popup = document.getElementById('read-aloud-toolbar');
     if (popup) {
         popup.remove(); // Completely remove the toolbar from the DOM
         console.log('Read Aloud toolbar removed.');
     }
 
-    // Load saved state
+    // Load toolbar state and reset popup settings
     this.loadToolbarState();
+    this.resetPopupSettings();
 };
+
 
 
 
@@ -1455,7 +1460,7 @@ YourInclusion.prototype.saveToolbarState = function () {
         highlightedHeaders: document.querySelector('.highlight-headers') !== null,
         selectedHeaderColor: localStorage.getItem('popupHeaderColor') || null,
         popupLanguage: CONFIG.LANGUAGE || 'en-US',
-        popupColor: document.getElementById('color-picker')?.value || '#393636'
+        popupColor: document.getElementById('color-picker')?.value || this.selectedHeaderColor
     };
 
     localStorage.setItem('toolbarState', JSON.stringify(state));
@@ -1743,20 +1748,6 @@ YourInclusion.prototype.getHighlightedButtons = function () {
     return highlighted;
 };
 
-
-YourInclusion.prototype.initializeAccessibilityToolbox = function () {
-    this.createToolbox();
-    this.createSideButton();
-
-    const toolbox = document.getElementById('syi-toolbox');
-    const sideButton = document.getElementById('openToolboxButton');
-    sideButton.addEventListener('click', (event) => {
-        event.stopPropagation();
-        toolbox.classList.toggle('visible');
-    });
-    this.loadToolbarState();
-};
-
 YourInclusion.prototype.resetSettings = function () {
     localStorage.removeItem('toolbarState');
     this.resetToolbox();
@@ -1912,7 +1903,7 @@ YourInclusion.prototype.createColorPicker = function (header) {
     const colorPickerContainer = this.createDiv('color-picker-container');
 
     // Retrieve the saved color from your storage or fallback to default
-    const savedColor = this.getSavedColor() || '#393636';
+    const savedColor = this.getSavedColor() || this.selectedHeaderColor
 
     // Create color input (color picker)
     const colorInput = this.createEle('input', { type: 'color', id: 'color-picker', value: savedColor });
@@ -1971,10 +1962,28 @@ YourInclusion.prototype.createPopupResetButton = function (header, colorPicker) 
 
 // Function to reset the popup settings
 YourInclusion.prototype.resetPopupSettings = function (header, colorPicker) {
-    const defaultSettings = { 
-        color: this.selectedHeaderColor, 
-        language: CONFIG.LANGUAGE 
-    };
+    const defaultSettings = (() => {
+        // Retrieve the config from local storage
+        const storedConfig = localStorage.getItem('config');
+        if (storedConfig) {
+            const config = JSON.parse(storedConfig);
+            console.log("Retrieved config from local storage:", config);
+    
+            // Return the color and language from the config
+            return { 
+                color: config.colorCode || this.selectedHeaderColor, 
+                language: config.languageIsoCode || CONFIG.LANGUAGE 
+            };
+        } else {
+            console.warn("No config found in local storage. Using default settings.");
+            
+            // Fallback to default values if config is not found
+            return { 
+                color: this.selectedHeaderColor, 
+                language: CONFIG.LANGUAGE 
+            };
+        }
+    })();
 
     // Reset the popup header color
     if (header) {
@@ -2523,7 +2532,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
 
     const title = document.createElement('h2');
     title.className = 'toolbar-title';
-    title.textContent = 'Read Aloud';
+    title.textContent = language[CONFIG.LANGUAGE]['READ-ALOUD'];
 
     const closeButton = document.createElement('button');
     closeButton.id = 'close-toolbar';
@@ -2547,7 +2556,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
 
     const cursorLabel = document.createElement('span');
     cursorLabel.className = 'cursor-label';
-    cursorLabel.textContent = 'Cursor Read Aloud';
+    cursorLabel.textContent = language[CONFIG.LANGUAGE]['CURSOR-READ-ALOUD'];
 
     const cursorToggleWrapper = document.createElement('div');
     cursorToggleWrapper.className = 'cursor-toggle-wrapper';
@@ -2573,7 +2582,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
 
     const websiteLabel = document.createElement('span');
     websiteLabel.className = 'website-label';
-    websiteLabel.textContent = 'Website Read Aloud';
+    websiteLabel.textContent = language[CONFIG.LANGUAGE]['WEBSITE-READ-ALOUD'];
 
     const playbackControls = document.createElement('div');
     playbackControls.className = 'playback-controls';
@@ -2612,7 +2621,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
 
     const speedLabel = document.createElement('span');
     speedLabel.className = 'speed-label';
-    speedLabel.textContent = 'Speed';
+    speedLabel.textContent = language[CONFIG.LANGUAGE]['SPEED'];
 
     const speedWrapper = document.createElement('div');
     speedWrapper.className = 'speed-wrapper';
@@ -2649,7 +2658,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
 
     const volumeLabel = document.createElement('span');
     volumeLabel.className = 'volume-label';
-    volumeLabel.textContent = 'Volume';
+    volumeLabel.textContent = language[CONFIG.LANGUAGE]['VOLUME'];
 
     const volumeWrapper = document.createElement('div');
     volumeWrapper.className = 'volume-wrapper';
@@ -3099,27 +3108,40 @@ YourInclusion.prototype.validateAndStartPlugin = async function () {
     try {
         let apiJson;
 
-        const storedLicense = localStorage.getItem('pluginLicense');
+        // Check if license is stored in session storage
+        const storedLicense = sessionStorage.getItem('pluginLicense');
         if (storedLicense) {
-          
             apiJson = JSON.parse(storedLicense);
-            console.log("License loaded from local storage:", apiJson);
+            console.log("License loaded from session storage:", apiJson);
 
             // Check if the license is expired
             if (new Date(apiJson.expireDate) <= new Date()) {
-                console.log("License is expired. Deleting from local storage and fetching again...");
-                localStorage.removeItem('pluginLicense');
-                apiJson = await this.fetchAndValidateLicense(); 
+                console.log("License is expired. Fetching a new license...");
+                sessionStorage.removeItem('pluginLicense'); // Remove expired license
+                apiJson = await this.fetchAndValidateLicense(); // Fetch new license
             }
         } else {
-            
+            // Fetch the license from the API
             apiJson = await this.fetchAndValidateLicense();
         }
 
-        // Store the valid license in local storage
+        // Store the valid license in session storage
         if (apiJson.isValid && new Date(apiJson.expireDate) > new Date()) {
-            localStorage.setItem('pluginLicense', JSON.stringify(apiJson));
-            console.log("License stored in local storage.");
+            sessionStorage.setItem('pluginLicense', JSON.stringify(apiJson));
+            console.log("Valid license stored in session storage.");
+        }
+
+        // Check and store config.js data in local storage only if it doesn't already exist
+        const storedConfig = localStorage.getItem('config');
+        if (!storedConfig) {
+            const config = {
+                languageIsoCode: apiJson.pluginDetails.languageIsoCode,
+                colorCode: apiJson.pluginDetails.colorCode,
+            };
+            localStorage.setItem('config', JSON.stringify(config));
+            console.log("Config data stored in local storage:", config);
+        } else {
+            console.log("Config data already exists in local storage:", JSON.parse(storedConfig));
         }
 
         // Validate the license
@@ -3134,12 +3156,43 @@ YourInclusion.prototype.validateAndStartPlugin = async function () {
         // Start the plugin if the license is valid
         if (isLicenseValid) {
             this.startPlugin();
+        
+            // Update selected color and language
             this.selectedHeaderColor = apiJson.pluginDetails.colorCode;
+            this.resetSelectedColor = apiJson.pluginDetails.colorCode;
             this.defaultLanguage = apiJson.pluginDetails.languageIsoCode;
+            document.documentElement.style.setProperty('--bg-color', this.selectedHeaderColor);
+        
             console.log("Default language:", apiJson.pluginDetails.languageIsoCode);
+        
+            // Retrieve the existing config from local storage
+            let config = localStorage.getItem('config');
+            if (config) {
+                config = JSON.parse(config);
+            } else {
+                // Default structure if config is not already present
+                config = {
+                    BACKGROUND_COLOR: this.selectedHeaderColor,
+                    LANGUAGE: this.defaultLanguage
+                };
+            }
+            CONFIG.LANGUAGE = this.defaultLanguage;
+            // Call updateToolbarLanguage to apply the new language dynamically
+                this.updateToolbarLanguage();
+            // Update the config with new values
+            config.BACKGROUND_COLOR = apiJson.pluginDetails.colorCode;
+            config.LANGUAGE = apiJson.pluginDetails.languageIsoCode;
+        
+            // Store the updated config back into local storage
+            localStorage.setItem('config', JSON.stringify(config));
+             // Update the actual config.js file with new language
+
+            console.log("Updated config stored in local storage:", config);
         } else {
             console.log("Plugin will not start as the license is invalid.");
         }
+        
+        
     } catch (error) {
         console.error("Error during license validation:", error);
         alert("Failed to fetch license details. The plugin will not function.");
@@ -3148,6 +3201,25 @@ YourInclusion.prototype.validateAndStartPlugin = async function () {
     return isLicenseValid;
 };
 
+
+YourInclusion.prototype.updateLanguageInConfig = function (apiLanguage) {
+    // Retrieve the existing config from local storage
+    let config = localStorage.getItem('config');
+    
+    if (config) {
+        config = JSON.parse(config);
+        console.log("Original config:", config);
+
+        // Update the language in the config object
+        config.LANGUAGE = apiLanguage;
+
+        // Save the updated config back to local storage
+        localStorage.setItem('config', JSON.stringify(config));
+        console.log("Updated config with new language:", config);
+    } else {
+        console.warn("Config file not found in local storage.");
+    }
+};
 
 // Attach to DOMContentLoaded
 document.addEventListener('DOMContentLoaded', async () => {

@@ -26,7 +26,13 @@
     "BACKGROUND" : "Background: ",
     "TEXT_COLOR" : "Text Color: ",
     "RESET_CONTRAST" : "Reset Contrast: ",
-    "FONT_SIZE_SETTINGS" : "Font Size Settings"
+    "FONT_SIZE_SETTINGS" : "Font Size Settings",
+    "READ-ALOUD" : "Read Aloud Settings",
+    "CURSOR-READ-ALOUD": "Cursor Read Aloud",
+    "WEBSITE-READ-ALOUD" : "Website Read Aloud",
+    "SPEED" : "Speed",
+    "VOLUME" : "Volume"
+    
  
     
   },
@@ -57,7 +63,12 @@
     "BACKGROUND": "Hintergrund: ",
     "TEXT_COLOR": "Textfarbe: ",
     "RESET_CONTRAST": "Kontrast zurücksetzen: ",
-    "FONT_SIZE_SETTINGS": "Schriftgrößeneinstellungen"
+    "FONT_SIZE_SETTINGS": "Schriftgrößeneinstellungen",
+    "READ-ALOUD" : "Einstellungen für Vorlesen",
+    "CURSOR-READ-ALOUD": "Vorlesen beim Zeiger",
+    "WEBSITE-READ-ALOUD" :"Website Vorlesen",
+    "SPEED" : "Geschwindigkeit",
+    "VOLUME" : "Lautstärke"
 
 
   }
