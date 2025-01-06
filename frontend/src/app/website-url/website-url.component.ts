@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HeaderComponent } from "../shared/header/header.component";
 import { BreadcrumbComponent } from "../common/breadcrumb/breadcrumb.component";
+import { SharedServicesService } from '../services/shared-services.service';
 
 @Component({
   selector: 'app-website-url',
@@ -20,15 +21,22 @@ export class WebsiteUrlComponent {
   isHtmlContent = true;
 
   private router = inject(Router)
+  private sharedServicesService = inject(SharedServicesService)
 
   websiteURL: string = "";
   error: boolean = false;
 
   navigateToConfigration() {
     if (this.websiteURL.trim()) {
+      this.setDataToSharedService();
       this.router.navigate(['/configuration-ui'])
     } else {
       this.error = true;
     }
   }
+
+  setDataToSharedService() {
+    this.sharedServicesService.setValue('WebsiteUrl', this.websiteURL)
+  }
+
 }

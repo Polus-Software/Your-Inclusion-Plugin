@@ -10,7 +10,7 @@
 
     <div class="sp-purchase-input d-flex flex-column justify-content-start mt-5">
         <label for="website-url" class="fw-semibold mb-1">Website URL</label>
-        <input id="website-url" class="p-3 w-100" type="text" [(ngModel)]="websiteURL" placeholder="Ex: https://google.com">
+        <input id="website-url" class="p-3 w-100" type="text" [(ngModel)]="websiteURL" placeholder="Ex: https://google.com" (keydown.enter)="navigateToConfigration()">
         <p class="mt-2 text-danger fw-semibold" *ngIf = "error" >Please enter your website URL to proceed</p>
     </div>
     <button class="mt-5 p-1 sp-next-button" (click)="navigateToConfigration()">Next</button>

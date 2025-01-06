@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
   selector: 'app-purchase-plan-card',
@@ -8,8 +8,11 @@ import { Component, Input } from '@angular/core';
   styleUrl: './purchase-plan-card.component.scss'
 })
 export class PurchasePlanCardComponent {
-  @Input() duration!: string
-  @Input() description!: string
-  @Input() amount!: string
-  @Input() isLimitedDuration : boolean = true;
+  @Input() planDetails: { id: number; name: string, validityInDays: number, amount: number }[] = [];
+  
+  @Output() planSelected = new EventEmitter<{ id: number; name: string; validityInDays: number; amount: number }>();
+
+  onSelectPlan(plan: { id: number; name: string; validityInDays: number; amount: number }) {
+    this.planSelected.emit(plan); 
+  }
 }

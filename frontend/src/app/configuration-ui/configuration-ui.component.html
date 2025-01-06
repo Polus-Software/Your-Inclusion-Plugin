@@ -35,12 +35,12 @@
 
         <label for="website-url" class="fw-semibold mb-1">Select Language</label>
         <select id="Language" class="p-3 w-100" [(ngModel)]="selectedLanguageId">
-            <option *ngFor="let language of languages" [value]="language.id">{{ language.name }}</option>
+            <option *ngFor="let language of languages" [value]="language.iSoCode">{{ language.cultureName }}</option>
         </select>
     </div>
 
     <div class="sp-purchase-configuration-buttons d-flex gap-2">
         <button class="mt-5 p-1 sp-back-button" [routerLink]="'/website-url'">Back</button>
-        <button class="mt-5 p-1 sp-next-button" [routerLink]="'/purchase-plan'">Next</button>
+        <button class="mt-5 p-1 sp-next-button" [routerLink]="'/purchase-plan'" (click)="setDataToSharedService()">Next</button>
     </div>
 </div>

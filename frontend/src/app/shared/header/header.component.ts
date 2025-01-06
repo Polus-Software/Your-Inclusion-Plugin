@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, Input } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { SharedServicesService } from '../../services/shared-services.service';
 
 @Component({
   selector: 'app-header',
@@ -11,8 +12,12 @@ import { AuthService } from '../../services/auth.service';
 })
 export class HeaderComponent {
 
-  private authService = inject(AuthService);
+  ngOnInit() {
+    this.getUserProfile();
+  }
 
+  private authService = inject(AuthService);
+  private sharedServices = inject(SharedServicesService);
 
   @Input() isVisible: boolean = true;
 
@@ -22,12 +27,16 @@ export class HeaderComponent {
       element.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
+
   dropdownOpen = false;
 
-  user = {
-    name: 'John Doe',
-    email: 'john.doe@example.com',
-  };
+  user: any = {
+    id: 0,
+    username: "",
+    email: "",
+    name: "",
+    contentTypeAlias: ""
+  }
 
   toggleDropdown() {
     this.dropdownOpen = !this.dropdownOpen;
@@ -38,9 +47,13 @@ export class HeaderComponent {
   }
 
   isLoggedIn() {
-    console.log(this.authService.isLoggedIn());
     return this.authService.isLoggedIn();
   }
 
+  getUserProfile() {
+    this.sharedServices.userProfile$.subscribe((profile: any) => {      
+      this.user = profile || '';
+    });
+  }
 }
 

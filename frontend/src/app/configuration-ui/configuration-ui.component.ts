@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { HeaderComponent } from "../shared/header/header.component";
 import { BreadcrumbComponent } from "../common/breadcrumb/breadcrumb.component";
 import { AuthService } from '../services/auth.service';
+import { SharedServicesService } from '../services/shared-services.service';
 
 @Component({
   selector: 'app-configuration-ui',
@@ -14,10 +15,11 @@ import { AuthService } from '../services/auth.service';
 })
 export class ConfigurationUIComponent {
 
-  languages: { id: number; name: string }[] = [];
-  selectedLanguageId: number | null = null;
+  languages: { iSoCode: any; cultureName: string }[] = [];
+  selectedLanguageId: any;
 
   private authService = inject(AuthService);
+  private sharedServicesService = inject(SharedServicesService);
 
   ngOnInit(): void {
     this.getlanguage();
@@ -60,9 +62,12 @@ export class ConfigurationUIComponent {
     this.authService.getuserLanguage().subscribe((data: any) => {
       this.languages = data;
       if (this.languages.length > 0) {
-        this.selectedLanguageId = this.languages[0].id;
+        this.selectedLanguageId = this.languages[0].iSoCode;
       }
     });
   }
-
+setDataToSharedService() {
+    this.sharedServicesService.setValue('LanguageIsoCode', this.languages.find((lang) => lang.iSoCode === this.selectedLanguageId)?.iSoCode);
+    this.sharedServicesService.setValue('ColorCode', this.colorCode);
+}
 }

@@ -5,6 +5,7 @@ import { GoogleAuthService } from '../services/google-auth.service';
 import { AuthService } from '../services/auth.service';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { SharedServicesService } from '../services/shared-services.service';
 
 @Component({
   selector: 'app-sign-in',
@@ -21,6 +22,7 @@ export class SignINComponent implements AfterViewInit {
   private googleAuthService = inject(GoogleAuthService);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private sharedServices = inject(SharedServicesService);
 
   ngAfterViewInit() {
     this.googleAuthService.initGoogleButton('google-signin-button')
@@ -38,11 +40,21 @@ export class SignINComponent implements AfterViewInit {
       next: (response) => {
         const token = response.token;
         this.authService.saveToken(token);
+        this.getuserProfile();
         this.router.navigate(['/my-orders']);
       },
       error: (error) => {
         this.errorMessage = "Signin Failed! Incorrect username or password.";
       },
+    });
+  }
+
+  getuserProfile() {
+    this.authService.getUserProfile().subscribe((response) => {
+      this.sharedServices.setUserProfile(response);
+    }, (error) => {
+      console.log("Error in getting user profile", error);
+
     });
   }
 }

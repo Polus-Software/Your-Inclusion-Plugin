@@ -17,14 +17,14 @@ export class RegistrationPageComponent {
   user = {
     Email: '',
     Password: '',
-    Username: '',
+    Name: '',
     IsAdmin: false
   };
 
   private authService = inject(AuthService);
 
   newUserRegistration() {
-    if (this.user.Email === '' || this.user.Password === '' || this.user.Username === '') {
+    if (this.user.Email === '' || this.user.Password === '' || this.user.Name === '') {
       this.errorMessage = "Registration failed! Please complete all the required fields.";
       return
     }
