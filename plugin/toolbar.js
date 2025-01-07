@@ -8,10 +8,6 @@ function YourInclusion(init) {
     this.removedImages = [];
     this.imagesHidden = false;
     this.isMuted = false;
-    // this.selectedHeaderColor = CONFIG.SETTINGS.BACKGROUND_COLOR;
-    
-    
-    // this.initializeAccessibilityToolbox();
     this.initBlueFilter();
     this.initRemoveImages();
     this.addFontSizePopup();
@@ -29,7 +25,6 @@ function YourInclusion(init) {
     this.initCursorSizeAdjustment();
     this.initSaveFeature(); 
     this.initReadAloud();
-    // this.addDevelopmentAlerts();
 
 }
 
@@ -71,7 +66,7 @@ YourInclusion.prototype.createButton = function (id, text, icon = '') {
     }
 
     // Add the checkmark SVG from your local path
-    const checkmark = this.createCheckmarkFromLocal('./assets/check.svg'); 
+    const checkmark = this.createCheckmarkFromLocal(`${CONFIG.URLS.BASE_URL}/assets/check.svg`); 
     button.appendChild(checkmark);
 
     if (text) {
@@ -341,23 +336,23 @@ YourInclusion.prototype.createToolboxBody = function (selectedLanguage = CONFIG.
     const body = this.createDiv('syi-toolbox-body');
 
     const buttons = [
-        { id: 'blue-filter-btn', textKey: 'BLUE_FILTER', iconClass: './assets/BlueFilter-1.svg' },
-        { id: 'contrast-btn', textKey: 'CONTRAST_MODES', iconClass: './assets/contrast.svg' },
-        { id: 'remove-images-btn', textKey: 'REMOVE_IMAGES', iconClass: './assets/image-off.svg' },
-        { id: 'font-size-btn', textKey: 'FONT_SIZE', iconClass: './assets/fontsize.svg' },
-        { id: 'night-mode-btn', textKey: 'NIGHT_MODE', iconClass: './assets/mode-night.svg' },
-        { id: 'text-spacing-btn', textKey: 'TEXT_SPACING', iconClass: './assets/ri_text-spacing 2.svg' },
-        { id: 'line-height-btn', textKey: 'LINE_HEIGHT', iconClass: './assets/ri_line-height 1.svg' },
-        { id: 'remove-audio-btn', textKey: 'REMOVE_AUDIO', iconClass: './assets/mdi_mute 1.svg' },
-        { id: 'highlight-links-btn', textKey: 'HIGHLIGHT_LINKS', iconClass: './assets/link 1.svg' },
-        { id: 'highlight-headers-btn', textKey: 'HIGHLIGHT_HEADERS', iconClass: './assets/cil_header 1.svg' },
-        { id: 'stop-animations-btn', textKey: 'STOP_ANIMATIONS', iconClass: './assets/stop 1.svg' },
-        { id: 'zoom-toggle-btn', textKey: 'ZOOM_TOGGLE', iconClass: './assets/zoom 1.svg' },
-        { id: 'cursor-size-btn', textKey: 'CURSOR_SIZE', iconClass: './assets/cursor 1.svg' },
-        { id: 'accessible-font-btn', textKey: 'ACCESSIBLE_FONT', iconClass: './assets/font 1.svg' },
-        { id: 'read-aloud-btn', textKey: 'READ_ALOUD', iconClass: './assets/read-aloud.svg' },
-        { id: 'reset-btn1', textKey: 'RESET', iconClass: './assets/reset 1.svg' },
-        { id: 'save-settings-btn', textKey: 'SAVE_SETTINGS', iconClass: './assets/save 1.svg' },
+        { id: 'blue-filter-btn', textKey: 'BLUE_FILTER', iconClass: `${CONFIG.URLS.BASE_URL}/assets/BlueFilter-1.svg` },
+        { id: 'contrast-btn', textKey: 'CONTRAST_MODES', iconClass: `${CONFIG.URLS.BASE_URL}/assets/contrast.svg` },
+        { id: 'remove-images-btn', textKey: 'REMOVE_IMAGES', iconClass: `${CONFIG.URLS.BASE_URL}/assets/image-off.svg` },
+        { id: 'font-size-btn', textKey: 'FONT_SIZE', iconClass: `${CONFIG.URLS.BASE_URL}/assets/fontsize.svg` },
+        { id: 'night-mode-btn', textKey: 'NIGHT_MODE', iconClass: `${CONFIG.URLS.BASE_URL}/assets/mode-night.svg` },
+        { id: 'text-spacing-btn', textKey: 'TEXT_SPACING', iconClass: `${CONFIG.URLS.BASE_URL}/assets/ri_text-spacing 2.svg` },
+        { id: 'line-height-btn', textKey: 'LINE_HEIGHT', iconClass: `${CONFIG.URLS.BASE_URL}/assets/ri_line-height 1.svg` },
+        { id: 'remove-audio-btn', textKey: 'REMOVE_AUDIO', iconClass: `${CONFIG.URLS.BASE_URL}/assets/mdi_mute 1.svg` },
+        { id: 'highlight-links-btn', textKey: 'HIGHLIGHT_LINKS', iconClass: `${CONFIG.URLS.BASE_URL}/assets/link 1.svg` },
+        { id: 'highlight-headers-btn', textKey: 'HIGHLIGHT_HEADERS', iconClass: `${CONFIG.URLS.BASE_URL}/assets/cil_header 1.svg` },
+        { id: 'stop-animations-btn', textKey: 'STOP_ANIMATIONS', iconClass: `${CONFIG.URLS.BASE_URL}/assets/stop 1.svg` },
+        { id: 'zoom-toggle-btn', textKey: 'ZOOM_TOGGLE', iconClass: `${CONFIG.URLS.BASE_URL}/assets/zoom 1.svg` },
+        { id: 'cursor-size-btn', textKey: 'CURSOR_SIZE', iconClass: `${CONFIG.URLS.BASE_URL}/assets/cursor 1.svg` },
+        { id: 'accessible-font-btn', textKey: 'ACCESSIBLE_FONT', iconClass: `${CONFIG.URLS.BASE_URL}/assets/font 1.svg` },
+        { id: 'read-aloud-btn', textKey: 'READ_ALOUD', iconClass: `${CONFIG.URLS.BASE_URL}/assets/read-aloud.svg` },
+        { id: 'reset-btn1', textKey: 'RESET', iconClass: `${CONFIG.URLS.BASE_URL}/assets/reset 1.svg` },
+        { id: 'save-settings-btn', textKey: 'SAVE_SETTINGS', iconClass: `${CONFIG.URLS.BASE_URL}/assets/save 1.svg ` },
     ];
 
     buttons.forEach(({ id, textKey, iconClass }) => {
@@ -398,7 +393,7 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
 
         // Reset popup settings when the toolbox becomes visible
         if (isVisible) {
-            this.resetPopupSettings();
+        this.updateToolboxIconColors();
         }
     });
 
@@ -448,7 +443,7 @@ YourInclusion.prototype.createSideButton = function () {
     const sideButton = this.createSideButtonElement();
 
   // Add a custom checkmark for the side button
-  const checkmark = this.createSideButtonCheckmark('./assets/tick-white.svg');
+  const checkmark = this.createSideButtonCheckmark(`${CONFIG.URLS.BASE_URL}/assets//tick-white.svg`);
   sideButton.appendChild(checkmark);
 
     // Make the side button draggable
@@ -1896,14 +1891,11 @@ YourInclusion.prototype.createLanguageSelector = function () {
 YourInclusion.prototype.createColorPicker = function (header) {
     const colorPicker = this.createDiv('popup-section');
 
-    // Create label for color picker
     const colorLabel = this.createEle('label', { class: 'color-picker-label' }, language[CONFIG.LANGUAGE]['PICK_COLOR']);
-    
-    // Create container for color picker and color code display
+
     const colorPickerContainer = this.createDiv('color-picker-container');
 
-    // Retrieve the saved color from your storage or fallback to default
-    const savedColor = this.getSavedColor() || this.selectedHeaderColor
+    const savedColor = this.getSavedColor() || "#393636";
 
     // Create color input (color picker)
     const colorInput = this.createEle('input', { type: 'color', id: 'color-picker', value: savedColor });
@@ -1916,13 +1908,14 @@ YourInclusion.prototype.createColorPicker = function (header) {
         readonly: true, 
         class: 'color-code-input' 
     });
+    
 
     // Add event listener to update both the toolbox and the hex code display
     colorInput.addEventListener('input', (event) => {
         const selectedColor = event.target.value;
         this.updateToolboxColor(header, selectedColor); 
         colorCodeInput.value = selectedColor; 
-        this.saveColor(selectedColor); // Save the selected color
+        this.saveColor(selectedColor); 
     });
 
     // Append color input and color code input to the container
@@ -2043,6 +2036,7 @@ YourInclusion.prototype.createPopupCloseButton = function (popup) {
 
 // Function to update toolbox and popup colors dynamically
 YourInclusion.prototype.updateToolboxColor = function (header, color) {
+    const selectedColor = this.selectedHeaderColor || color;
     if (header) { 
         header.style.backgroundColor = color;
     }
@@ -2075,7 +2069,8 @@ YourInclusion.prototype.updateToolboxColor = function (header, color) {
             button.style.borderColor = color;
         });
     }
-
+    const root = document.documentElement; // Get the root :root element
+    root.style.setProperty('--bg-color', selectedColor, 'important');
     document.documentElement.style.setProperty('--bg-color', color, 'important');
 };
 
@@ -3158,8 +3153,8 @@ YourInclusion.prototype.validateAndStartPlugin = async function () {
             this.startPlugin();
         
             // Update selected color and language
-            this.selectedHeaderColor = apiJson.pluginDetails.colorCode;
-            this.resetSelectedColor = apiJson.pluginDetails.colorCode;
+            this.selectedHeaderColor = apiJson.pluginDetails.colorCode || '#393636';
+            this.resetSelectedColor = this.selectedHeaderColor;
             this.defaultLanguage = apiJson.pluginDetails.languageIsoCode;
             document.documentElement.style.setProperty('--bg-color', this.selectedHeaderColor);
         
@@ -3199,6 +3194,32 @@ YourInclusion.prototype.validateAndStartPlugin = async function () {
     }
 
     return isLicenseValid;
+};
+YourInclusion.prototype.updateToolboxIconColors = function () {
+    const color = this.selectedHeaderColor || '#393636'; // Use selectedHeaderColor or a default
+
+    // Get all SVG icons in the toolbox
+    const toolboxIcons = document.querySelectorAll('.syi-toolbox-body svg');
+
+    if (!toolboxIcons.length) {
+        console.log('No SVG icons found to update.');
+        return;
+    }
+
+    // Apply the color to each icon
+    toolboxIcons.forEach(svg => {
+        svg.style.fill = color;
+        svg.style.stroke = color;
+
+        // Update inner elements of the SVG
+        const innerElements = svg.querySelectorAll('*');
+        innerElements.forEach(inner => {
+            inner.style.fill = color;
+            inner.style.stroke = color;
+        });
+    });
+
+    console.log(`Toolbox icon colors updated to: ${color}`);
 };
 
 
