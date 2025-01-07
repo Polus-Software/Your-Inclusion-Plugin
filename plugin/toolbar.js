@@ -411,23 +411,24 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
     });
 
     // Close toolbox when clicking outside
-    document.addEventListener('click', (event) => {
-        const isToolboxActive = toolbox.classList.contains('visible');
+//     document.addEventListener('click', (event) => {
+//         const isToolboxActive = toolbox.classList.contains('visible');
 
-        if (isToolboxActive) {
-            // Check if all popups are inactive
-            const popupsInactive = this.arePopupsInactive();
+//         if (isToolboxActive) {
+//             // Check if all popups are inactive
+//             const popupsInactive = this.arePopupsInactive();
 
-            if (popupsInactive) {
-                if (!toolbox.contains(event.target) && !sideButton.contains(event.target)) {
-                    toolbox.classList.remove('visible');
-                    console.log('Toolbox closed as all popups are inactive.');
-                }
-            } else {
-                console.log('Toolbox remains open because a popup is active.');
-            }
-        }
-    });
+//             if (popupsInactive) {
+//                 if (!toolbox.contains(event.target) && !sideButton.contains(event.target)) {
+//                     toolbox.classList.remove('visible');
+//                     console.log('Toolbox closed as all popups are inactive.');
+//                 }
+//             } else {
+//                 console.log('Toolbox remains open because a popup is active.');
+//             }
+//         }
+//     }
+// );
 
     // Load toolbar state (if applicable)
     this.loadToolbarState();
@@ -2111,7 +2112,7 @@ YourInclusion.prototype.updateToolboxColor = function (header, color) {
     this.selectedHeaderColor = selectedColor; // Update internal state
     console.log(`Toolbox updated with color: ${selectedColor}`);
 
-    this.updateToolboxIconColors(); // Update SVG icons if needed
+   
 };
 
 
@@ -2444,8 +2445,9 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
             label: 'Large Black',
             icon: '<i class="fas fa-circle-notch"></i>',
         },
+        
     ]
-
+    
     if (this.currentCursorSizeIndex === undefined) this.currentCursorSizeIndex = 0;
     this.currentCursorSizeIndex = (this.currentCursorSizeIndex + 1) % cursorSizes.length;
     const selectedCursor = cursorSizes[this.currentCursorSizeIndex];
@@ -2488,7 +2490,7 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
     const button = document.getElementById(buttonId);
     if (button) {
         // Retrieve the icon from the button creation logic
-        const iconClass = './assets/cursor-1.svg'; // Dynamically reference the iconClass value
+        const iconClass = `${CONFIG.URLS.BASE_URL}/assets/cursor-1.svg`;
         const existingIcon = button.querySelector('img')?.outerHTML || `<img src="${iconClass}" alt="Cursor Icon" style="height: 20px; margin-right: 8px;">`;
     
         // Update button label while preserving the icon
