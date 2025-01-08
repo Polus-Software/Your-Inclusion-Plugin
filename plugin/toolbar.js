@@ -2978,25 +2978,13 @@ YourInclusion.prototype.readCurrentContent = function () {
     }
 
     const currentElement = this.contentToRead[this.currentContentIndex];
-    const currentText = currentElement.innerText || currentElement.textContent;
 
-    if (!currentText.trim()) {
-        this.currentContentIndex++;
-        this.readCurrentContent();
-        return;
-    }
+    // Use the readElementContent function to read the element
+    this.readElementContent({ target: currentElement });
 
-    console.log('Reading:', currentText);
-
-    // Highlight the current element
-    this.highlightElement(currentElement);
-
-    const utterance = new SpeechSynthesisUtterance(currentText);
-    utterance.volume = this.currentVolume || 1; // Set volume
-    utterance.rate = this.currentSpeed || 1; // Set speed
-
+    // Set up onend to continue to the next content
+    const utterance = new SpeechSynthesisUtterance(currentElement.innerText || currentElement.textContent);
     utterance.onend = () => {
-        this.clearHighlight(currentElement); // Remove highlight after reading
         this.currentContentIndex++;
         localStorage.setItem('currentContentIndex', this.currentContentIndex); // Save progress
         this.readCurrentContent(); // Continue to the next element
@@ -3007,17 +2995,6 @@ YourInclusion.prototype.readCurrentContent = function () {
     speechSynthesis.speak(utterance);
 };
 
-// Highlight the current element
-YourInclusion.prototype.highlightElement = function (element) {
-    element.style.backgroundColor = 'yellow'; // Highlight with yellow color
-    element.style.color = 'black'; // Ensure text is readable
-};
-
-// Clear highlight from the element
-YourInclusion.prototype.clearHighlight = function (element) {
-    element.style.backgroundColor = ''; // Reset background color
-    element.style.color = ''; // Reset text color
-};
 
 
 // Cursor Read-Aloud Toggle
