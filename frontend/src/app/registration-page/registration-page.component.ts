@@ -3,6 +3,7 @@ import { HeaderComponent } from "../shared/header/header.component";
 import { AuthService } from '../services/auth.service';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-registration-page',
@@ -22,6 +23,7 @@ export class RegistrationPageComponent {
   };
 
   private authService = inject(AuthService);
+  private router = inject(Router)
 
   newUserRegistration() {
     if (this.user.Email === '' || this.user.Password === '' || this.user.Name === '') {
@@ -37,6 +39,7 @@ export class RegistrationPageComponent {
     this.authService.registerNewUser(this.user).subscribe({
       next: (response) => {
         alert('Registration successful!');
+      this.router.navigateByUrl('/')
       },
       error: (error) => {
         console.error('There was an error during the registration process', error);

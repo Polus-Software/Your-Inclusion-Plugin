@@ -1,22 +1,26 @@
 <app-header [isVisible]="isSectionVisible" />
 <div class="sp-purchase-web-site-url-parent vh-100 d-flex justify-content-center align-items-center flex-column">
     <div class="sp-purchase-content d-flex justify-content-center align-items-center flex-column">
-        <p class="fw-semibold">Purchase</p>
+        <p *ngIf="!isEditMode" class="fw-semibold">Purchase</p>
+        <p *ngIf="isEditMode" class="fw-semibold">Configure</p>
         <h1 class="fw-semibold mb-5">Next-gen web accessibility</h1>
     </div>
 
-    <app-breadcrumb [webSiteURL]="webSiteURL" [configuration]="configuration" [buy]="buy"
+    <app-breadcrumb *ngIf="!isEditMode" [webSiteURL]="webSiteURL" [configuration]="configuration" [buy]="buy"
         [isHtmlContent]="isHtmlContent" />
 
     <div class="sp-purchase-input d-flex flex-column justify-content-start mt-5">
+        <div class="fw-semibold mb-1">Theme Configuration</div>
         <div
             class="sp-purchase-theme-configuration w-100 mb-4 d-flex justify-content-start align-items-center gap-2 p-2">
             <div class="sp-purchase-theme-configuration-input-group d-flex align-items-center gap-1">
-                <input class="form-check-input" type="radio" name="planType" id="" value="default" [(ngModel)]="selectedOption" (change)="onChange()" />
-                <label for="" class="pt-1" >Default</label>
+                <input class="form-check-input" type="radio" name="planType" id="" value="default"
+                    [(ngModel)]="selectedOption" (change)="onChange()" />
+                <label for="" class="pt-1">Default</label>
             </div>
             <div class="sp-purchase-theme-configuration-input-group d-flex align-items-center gap-1">
-                <input class="form-check-input" type="radio" name="planType" id="" value="custom" [(ngModel)]="selectedOption" (change)="onChange()" />
+                <input class="form-check-input" type="radio" name="planType" id="" value="custom"
+                    [(ngModel)]="selectedOption" (change)="onChange()" />
                 <label for="" class="pt-1">Custom</label>
             </div>
             <div class="sp-purchase-theme-configuration-input-group">
@@ -28,7 +32,8 @@
                         {{ colorCode }}
                     </span>
                     <input id="color-input" type="color" class="d-none" [(ngModel)]="colorDisplay"
-                        (input)="updateColor($event)"  [disabled]="isCustomFieldDisabled"  [ngClass]="{ disabled: isCustomFieldDisabled }" />
+                        (input)="updateColor($event)" [disabled]="isCustomFieldDisabled"
+                        [ngClass]="{ disabled: isCustomFieldDisabled }" />
                 </div>
             </div>
         </div>
@@ -40,7 +45,9 @@
     </div>
 
     <div class="sp-purchase-configuration-buttons d-flex gap-2">
-        <button class="mt-5 p-1 sp-back-button" [routerLink]="'/website-url'">Back</button>
-        <button class="mt-5 p-1 sp-next-button" [routerLink]="'/purchase-plan'" (click)="setDataToSharedService()">Next</button>
+        <button class="mt-5 p-1 sp-back-button"
+            [routerLink]="isEditMode?'/my-orders':'/website-url'">{{goBackButton}}</button>
+
+        <button class="mt-5 p-1 sp-next-button" (click)="saveDetails()">{{saveOrNextButton}}</button>
     </div>
 </div>

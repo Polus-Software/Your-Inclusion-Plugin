@@ -13,6 +13,7 @@ import { SharedServicesService } from '../services/shared-services.service';
   styleUrl: './website-url.component.scss'
 })
 export class WebsiteUrlComponent {
+
   isSectionVisible = false;
 
   webSiteURL = '<img src="assets/Images/icon-check.svg" alt="icon-check">';
@@ -20,14 +21,14 @@ export class WebsiteUrlComponent {
   buy = "3"
   isHtmlContent = true;
 
-  private router = inject(Router)
-  private sharedServicesService = inject(SharedServicesService)
+  private router = inject(Router);
+  private sharedServicesService = inject(SharedServicesService);
 
   websiteURL: string = "";
   error: boolean = false;
 
   navigateToConfigration() {
-    if (this.websiteURL.trim()) {
+    if (this.validateUrl(this.websiteURL.trim())) {
       this.setDataToSharedService();
       this.router.navigate(['/configuration-ui'])
     } else {
@@ -39,4 +40,8 @@ export class WebsiteUrlComponent {
     this.sharedServicesService.setValue('WebsiteUrl', this.websiteURL)
   }
 
+  validateUrl(url: string): boolean {
+    const urlPattern = /^(https?|ftp):\/\/[^\s/$.?#].[^\s]*$/i;
+    return urlPattern.test(url);
+  }
 }

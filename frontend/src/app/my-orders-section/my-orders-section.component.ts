@@ -1,70 +1,78 @@
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
 import { HeaderComponent } from "../shared/header/header.component";
+import { AuthService } from '../services/auth.service';
+import { DatePipe } from '@angular/common';
+import { Router } from '@angular/router';
 
 interface Order {
-  purchaseId: string;
-  websiteUrl: string;
-  purchaseDate: string;
-  expiryDate: string;
+  id: any;
+  websiteUrl: any;
+  createdOn: any;
+  endDate: any;
 }
 
 @Component({
   selector: 'app-my-orders-section',
   imports: [CommonModule, HeaderComponent],
   templateUrl: './my-orders-section.component.html',
-  styleUrl: './my-orders-section.component.scss'
+  styleUrls: ['./my-orders-section.component.scss'],
+  providers: [DatePipe]
 })
 export class MyOrdersSectionComponent implements OnInit {
+
+  private authService = inject(AuthService);
+  private datePipe = inject(DatePipe);
+  private router = inject(Router);
+
   orders: Order[] = [];
-  paginatedOrders: Order[] = [];
   currentPage: number = 1;
   itemsPerPage: number = 10;
-  totalPages: number[] = [];
+  totalPages: number = 0;
 
   ngOnInit() {
     this.fetchOrders();
   }
 
   fetchOrders() {
-    // Dummy Data 
-    this.orders = Array(20).fill(0).map((_, i) => ({
-      purchaseId: `#0480895`,
-      websiteUrl: 'www.demourl.com' + " Index Value: " +  i,
-      purchaseDate: '22/10/2024',
-      expiryDate: '21/10/2025'
-    }));
+    this.authService.getPluginDetails().subscribe((response: any) => {
+      this.orders = response.map((order: Order) => {
+        return {
+          ...order,
+          createdOn: this.datePipe.transform(order.createdOn, 'dd/MM/yyyy'),
+          endDate: this.datePipe.transform(order.endDate, 'dd/MM/yyyy')
+        };
+      });
 
-    this.calculatePagination();
-    this.updatePaginatedOrders();
+      this.totalPages = Math.ceil(this.orders.length / this.itemsPerPage);
+    });
   }
 
-  calculatePagination() {
-    const totalPages = Math.ceil(this.orders.length / this.itemsPerPage);
-    this.totalPages = Array(totalPages).fill(0).map((_, i) => i + 1);
-  }
-
-  updatePaginatedOrders() {
+  get displayedOrders(): Order[] {
     const start = (this.currentPage - 1) * this.itemsPerPage;
-    this.paginatedOrders = this.orders.slice(start, start + this.itemsPerPage);
+    return this.orders.slice(start, start + this.itemsPerPage);
   }
 
   goToPage(page: number) {
-    this.currentPage = page;
-    this.updatePaginatedOrders();
+    if (page >= 1 && page <= this.totalPages) {
+      this.currentPage = page;
+    }
   }
 
   nextPage() {
-    if (this.currentPage < this.totalPages.length) {
+    if (this.currentPage < this.totalPages) {
       this.currentPage++;
-      this.updatePaginatedOrders();
     }
   }
 
   previousPage() {
     if (this.currentPage > 1) {
       this.currentPage--;
-      this.updatePaginatedOrders();
     }
   }
+
+  editOrder() {
+    this.router.navigate(['/configuration-ui'], { queryParams: { isEditMode: true } });
+  }
+
 }

@@ -4,74 +4,145 @@ import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AuthService {
+  // API Endpoints
   private apiUrl = 'api/user/login';
   private registerUrl = '/api/user';
   private getLanguage = '/api/Language/';
-  private getpayment = '/api/paymentPeriod';
-  private pluginDetails = '/api/PluginDetail'
+  private getPayment = '/api/paymentPeriod';
+  private pluginDetails = '/api/PluginDetail';
+  private pluginDetailsGet = '/api/PluginDetail/user';
   private userProfile = 'api/user';
 
+  // Token Key
   private tokenKey = 'authToken';
 
+  // Dependency Injection
   private http = inject(HttpClient);
   private router = inject(Router);
 
-  signIn(credentials: { email: string; password: string; }): Observable<any> {
+  /**
+   * Sign in a user with credentials.
+   * @param credentials - Object containing email and password.
+   * @returns Observable with the API response.
+   */
+  signIn(credentials: { email: string; password: string }): Observable<any> {
     return this.http.post(this.apiUrl, credentials);
   }
 
+  /**
+   * Register a new user.
+   * @param user - New user object.
+   * @returns Observable with the API response.
+   */
   registerNewUser(user: any): Observable<any> {
     return this.http.post(this.registerUrl, user);
   }
 
+  /**
+   * Save plugin details.
+   * @param pluginDetails - Details of the plugin to save.
+   * @returns Observable with the API response.
+   */
   savePluginDetails(pluginDetails: any): Observable<any> {
-    const headers = new HttpHeaders({
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${this.getToken()}`
-    });
-
+    const headers = this.createAuthorizationHeader();
     return this.http.post(this.pluginDetails, pluginDetails, { headers });
   }
 
+  /**
+   * Edit plugin details.
+   * @param pluginDetails - Details of the plugin to edit.
+   * @returns Observable with the API response.
+   */
+
+  editPluginDetails(pluginDetails: any): Observable<any> {
+    const headers = this.createAuthorizationHeader();
+    return this.http.put(this.pluginDetails, pluginDetails, { headers });
+  }
+
+  /**
+   * Get plugin details for the user.
+   * @returns Observable with the plugin details.
+   */
+  getPluginDetails(): Observable<any> {
+    const headers = this.createAuthorizationHeader();
+    return this.http.get(this.pluginDetailsGet, { headers });
+  }
+
+  /**
+   * Logout the current user and clear local storage.
+   */
   logout(): void {
     this.clearlocalStorageData();
     this.router.navigate(['']);
   }
 
-  getUserProfile() {
-    const headers = new HttpHeaders({
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${this.getToken()}`
-    });
-
+  /**
+   * Get user profile data.
+   * @returns Observable with the user's profile.
+   */
+  getUserProfile(): Observable<any> {
+    const headers = this.createAuthorizationHeader();
     return this.http.get(this.userProfile, { headers });
   }
 
-  getuserLanguage() {
+  /**
+   * Get the user's preferred language.
+   * @returns Observable with the language data.
+   */
+  getUserLanguage(): Observable<any> {
     return this.http.get(this.getLanguage);
   }
 
-  getpaymentPeriod() {
-    return this.http.get(this.getpayment);
+  /**
+   * Get payment period information.
+   * @returns Observable with the payment period data.
+   */
+  getPaymentPeriod(): Observable<any> {
+    return this.http.get(this.getPayment);
   }
 
+  /**
+   * Save the authentication token to local storage.
+   * @param token - The token to save.
+   */
   saveToken(token: string): void {
     localStorage.setItem(this.tokenKey, token);
   }
 
+  /**
+   * Retrieve the authentication token from local storage.
+   * @returns The saved token or null if not found.
+   */
   getToken(): string | null {
     return localStorage.getItem(this.tokenKey);
   }
 
+  /**
+   * Clear all data from local storage.
+   */
   clearlocalStorageData(): void {
     localStorage.clear();
   }
 
+  /**
+   * Check if the user is logged in.
+   * @returns True if a token exists, false otherwise.
+   */
   isLoggedIn(): boolean {
     return !!this.getToken();
   }
-}
 
+  /**
+   * Create an HTTP authorization header.
+   * @returns HttpHeaders object with the Authorization header set.
+   */
+  private createAuthorizationHeader(): HttpHeaders {
+    return new HttpHeaders({
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${this.getToken()}`,
+    });
+  }
+}

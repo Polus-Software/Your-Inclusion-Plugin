@@ -7,7 +7,8 @@ table {
 
 .sp-my-orders-table {
     border: 1px solid #BDBDBD;
-    border-radius: 10px;
+    border-bottom: 0px;
+    border-radius: 20px;
 }
 
 .sp-my-orders-parent {
@@ -19,7 +20,7 @@ table {
 
 .sp-my-orders-table {
     table {
-        border: 2px solid #BDBDBD;
+        border: 1px solid #ffffff00;
         border-radius: 20px;
         font-size: 0.9rem;
         width: 100%;

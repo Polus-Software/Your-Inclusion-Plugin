@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { RouterLink, ActivatedRoute, Router } from '@angular/router';
 import { HeaderComponent } from "../shared/header/header.component";
 import { BreadcrumbComponent } from "../common/breadcrumb/breadcrumb.component";
 import { AuthService } from '../services/auth.service';
@@ -15,14 +15,33 @@ import { SharedServicesService } from '../services/shared-services.service';
 })
 export class ConfigurationUIComponent {
 
+  isEditMode: boolean = false;
+
+  saveOrNextButton: string = 'Next';
+  goBackButton: string = 'Back';
+
+
   languages: { iSoCode: any; cultureName: string }[] = [];
   selectedLanguageId: any;
 
   private authService = inject(AuthService);
   private sharedServicesService = inject(SharedServicesService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
 
   ngOnInit(): void {
     this.getlanguage();
+
+    // Capture query parameters from the URL
+    this.route.queryParams.subscribe(params => {
+      this.isEditMode = params['isEditMode'] === 'true';
+    });
+
+    if (this.isEditMode) {
+      this.saveOrNextButton = 'Save';
+    }
+
+
   }
 
   isSectionVisible = false;
@@ -59,15 +78,31 @@ export class ConfigurationUIComponent {
     this.colorCode = selectedColor;
   }
   getlanguage() {
-    this.authService.getuserLanguage().subscribe((data: any) => {
+    this.authService.getUserLanguage().subscribe((data: any) => {
       this.languages = data;
       if (this.languages.length > 0) {
         this.selectedLanguageId = this.languages[0].iSoCode;
       }
     });
   }
-setDataToSharedService() {
+
+  setDataToSharedService() {
     this.sharedServicesService.setValue('LanguageIsoCode', this.languages.find((lang) => lang.iSoCode === this.selectedLanguageId)?.iSoCode);
     this.sharedServicesService.setValue('ColorCode', this.colorCode);
-}
+    this.router.navigate(['/purchase-plan']);
+  }
+
+  // saveEditedConfigurationData() {
+  //   this.authService.editPluginDetails().subscribe((response) => {
+
+  //   });
+  // }
+  saveDetails() {
+    if (!this.isEditMode) {
+      this.setDataToSharedService();
+    } else {
+      // this.saveEditedConfigurationData();
+      this.router.navigate(['/my-orders']);
+    }
+  }
 }

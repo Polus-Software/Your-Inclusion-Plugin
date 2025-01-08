@@ -35,7 +35,7 @@ export class PurchasePlanComponent {
   }
 
   getPaymentPeriod() {
-    this.authService.getpaymentPeriod().subscribe((data: any) => {
+    this.authService.getPaymentPeriod().subscribe((data: any) => {
       this.paymentPeriod = data;
     });
   }
@@ -53,7 +53,8 @@ export class PurchasePlanComponent {
   submitPluginDetails() {
     const pluginDetails = this.sharedServicesService.getAllData();
     this.authService.savePluginDetails(pluginDetails).subscribe((response) => {
-      console.log('Plugin details saved successfully:', response);
+      alert("Purchase Successful");
+      
     }, (error) => {
       console.error('Error while saving plugin details:', error);
     }

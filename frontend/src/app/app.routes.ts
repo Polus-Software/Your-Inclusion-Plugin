@@ -8,6 +8,7 @@ import { SignINComponent } from './sign-in/sign-in.component';
 import { ScriptGenerationSectionComponent } from './script-generation-section/script-generation-section.component';
 import { MyOrdersSectionComponent } from './my-orders-section/my-orders-section.component';
 import { AuthGuardService } from './services/auth-guard.service';
+import { MyProfileComponent } from './my-profile/my-profile.component';
 
 export const routes: Routes = [
     { path: '', component: HomeComponent },
@@ -17,5 +18,6 @@ export const routes: Routes = [
     { path: 'purchase-plan', component: PurchasePlanComponent, canActivate: [AuthGuardService] },
     { path: 'website-url', component: WebsiteUrlComponent, canActivate: [AuthGuardService] },
     { path: 'generate-script', component: ScriptGenerationSectionComponent, canActivate: [AuthGuardService] },
-    { path: 'my-orders', component: MyOrdersSectionComponent, canActivate: [AuthGuardService] }
+    { path: 'my-orders', component: MyOrdersSectionComponent, canActivate: [AuthGuardService] },
+    { path: 'user-profile', component: MyProfileComponent, canActivate: [AuthGuardService] }
 ];

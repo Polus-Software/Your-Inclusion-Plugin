@@ -1,4 +1,4 @@
-<app-header [isVisible]="isSectionVisible"/>
+<app-header [isVisible]="isSectionVisible" />
 <div class="sp-purchase-web-site-url-parent vh-100 d-flex justify-content-center align-items-center flex-column">
     <div class="sp-purchase-content d-flex justify-content-center align-items-center flex-column">
         <p class="fw-semibold">Purchase</p>
@@ -6,12 +6,14 @@
     </div>
 
     <app-breadcrumb [webSiteURL]="webSiteURL" [configuration]="configuration" [buy]="buy"
-        [isHtmlContent]="isHtmlContent" />
-
+        [isHtmlContent]="isHtmlContent">
+    </app-breadcrumb>
     <div class="sp-purchase-input d-flex flex-column justify-content-start mt-5">
         <label for="website-url" class="fw-semibold mb-1">Website URL</label>
-        <input id="website-url" class="p-3 w-100" type="text" [(ngModel)]="websiteURL" placeholder="Ex: https://google.com" (keydown.enter)="navigateToConfigration()">
-        <p class="mt-2 text-danger fw-semibold" *ngIf = "error" >Please enter your website URL to proceed</p>
+        <input id="website-url" class="p-3 w-100" type="text" [(ngModel)]="websiteURL"
+            placeholder="Ex: https://google.com" (keydown.enter)="navigateToConfigration()">
+        <p class="mt-2 text-danger fw-semibold" *ngIf="error">Please enter a valid website URL (e.g.,
+            https://google.com).</p>
     </div>
     <button class="mt-5 p-1 sp-next-button" (click)="navigateToConfigration()">Next</button>
 </div>
