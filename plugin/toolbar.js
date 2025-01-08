@@ -1132,7 +1132,7 @@ YourInclusion.prototype.createContrastPopup = function () {
     popup.id = 'syi-contrast-popup';
     popup.className = 'syi-contrast-popup'; 
 
-    const header = this.createPopupHeader(language[CONFIG.LANGUAGE]['CONTRAST'], () => {
+    const header = this.createContrastPopupHeader(language[CONFIG.LANGUAGE]['CONTRAST'], () => {
         popup.remove(); 
         this.isContrastPopupActive = false;
     });
@@ -1184,7 +1184,7 @@ YourInclusion.prototype.createContrastPopup = function () {
 };
 
 
-YourInclusion.prototype.createPopupHeader = function (titleText, closeCallback) {
+YourInclusion.prototype.createContrastPopupHeader = function (titleText, closeCallback) {
     const header = document.createElement('div');
     header.className = 'syi-contrast-popup-header'; 
 
@@ -1201,7 +1201,7 @@ YourInclusion.prototype.addPresetModes = function (container) {
     const switchContainer = document.createElement('div');
     switchContainer.className = 'switch-container';
     const label = document.createElement('p');
-    label.textContent = 'Uncolored Display';
+    label.textContent = label.textContent = language[CONFIG.LANGUAGE]['UNCOLORED_DISPLAY'];
     label.style.color = "#333333";
     label.style.fontWeight = 'bold';
     switchContainer.appendChild(label);
@@ -1802,18 +1802,19 @@ YourInclusion.prototype.createSettingsPopup = function () {
     if (document.querySelector('.syi-settings-popup')) return;
 
     const popup = this.createPopupContainer();
-    const header = this.createPopupHeader(language[CONFIG.LANGUAGE]['SETTINGS']);
-    const languageSelector = this.createLanguageSelector();
+    const header = this.createPopupHeader(language[CONFIG.LANGUAGE]['SETTINGS'], popup);
+    
+    // const languageSelector = this.createLanguageSelector();
     const colorPicker = this.createColorPicker(header);
-    const resetButton = this.createPopupResetButton(header, colorPicker);
-    const closeButton = this.createPopupCloseButton(popup);
+    // const resetButton = this.createPopupResetButton(header, colorPicker);
+    // const closeButton = this.createPopupCloseButton(popup);
+    const body = this.createPopupBody(header, colorPicker);
 
     // Append sections to the popup
     popup.appendChild(header);
-    popup.appendChild(languageSelector);
-    popup.appendChild(colorPicker);
-    popup.appendChild(resetButton);
-    popup.appendChild(closeButton);
+    popup.appendChild(body)
+    // popup.appendChild(resetButton);
+    // popup.appendChild(closeButton);
 
     document.body.appendChild(popup);
 
@@ -1827,13 +1828,14 @@ YourInclusion.prototype.createPopupContainer = function () {
     return popup;
 };
 
-YourInclusion.prototype.createPopupHeader = function (titleText) {
+YourInclusion.prototype.createPopupHeader = function (titleText, popup) {
     const header = this.createDiv('syi-settings-popup-header');
     const headerTitle = this.createHeading(3, titleText, 'syi-settings-popup-title');
+    const closeButton = this.createSettingsPopupCloseButton(popup);
     header.appendChild(headerTitle);
+    header.appendChild(closeButton);
     return header;
 };
-
 YourInclusion.prototype.updateToolbarLanguage = function () {
     // Update header title
     const headerTitle = document.querySelector('.syi-toolbox-title');
@@ -1871,8 +1873,9 @@ YourInclusion.prototype.updateToolbarLanguage = function () {
             }
         }
     });
+
     const settingsPopup = document.querySelector('.syi-settings-popup');
-    if (!settingsPopup) return; 
+    if (!settingsPopup) return;
 
     const popupTitle = settingsPopup.querySelector('.syi-settings-popup-title');
     if (popupTitle) {
@@ -1893,15 +1896,16 @@ YourInclusion.prototype.updateToolbarLanguage = function () {
     if (resetButton) {
         resetButton.innerText = language[CONFIG.LANGUAGE]['RESET'];
     }
+
     const fontSizePopup = document.querySelector('.syi-font-size-popup');
     if (fontSizePopup) {
         fontSizePopup.remove();
     }
+
     const readAloudToolbar = document.getElementById('read-aloud-toolbar');
     if (readAloudToolbar) {
-    readAloudToolbar.remove();
-}
-    
+        readAloudToolbar.remove();
+    }
 };
 
 YourInclusion.prototype.createLanguageSelector = function () {
@@ -1916,8 +1920,8 @@ YourInclusion.prototype.createLanguageSelector = function () {
     `;
 
     languageDropdown.addEventListener('change', (event) => {
-        CONFIG.LANGUAGE = event.target.value; 
-        this.updateToolbarLanguage(); 
+        CONFIG.LANGUAGE = event.target.value;
+        this.updateToolbarLanguage();
     });
 
     languageSelector.appendChild(languageLabel);
@@ -1968,6 +1972,19 @@ YourInclusion.prototype.createColorPicker = function (header) {
 
     return colorPicker;
 };
+YourInclusion.prototype.createPopupBody = function (header, colorPicker) {
+    const body = this.createDiv('syi-settings-popup-body'); 
+
+    
+    const languageSelector = this.createLanguageSelector();
+    const ColorPicker = this.createColorPicker();
+    const resetbutton = this.createPopupResetButton(header, colorPicker);
+    body.appendChild(languageSelector);
+    body.appendChild(ColorPicker);
+    body.appendChild(resetbutton);
+
+    return body;
+};
 
 
 YourInclusion.prototype.getSavedColor = function () {
@@ -1995,6 +2012,7 @@ YourInclusion.prototype.createPopupResetButton = function (header, colorPicker) 
 
 // Function to reset the popup settings
 YourInclusion.prototype.resetPopupSettings = function (header, colorPicker) {
+
     const defaultSettings = (() => {
         // Retrieve the config from local storage
         const storedConfig = localStorage.getItem('config');
@@ -2068,11 +2086,20 @@ YourInclusion.prototype.resetPopupSettings = function (header, colorPicker) {
     document.documentElement.style.setProperty('--bg-color', defaultSettings.color, 'important');
 };
 
-YourInclusion.prototype.createPopupCloseButton = function (popup) {
-    const closeButton = this.createEle('button', { class: 'popup-close' }, 'X');
+YourInclusion.prototype.createSettingsPopupCloseButton = function (popup) {
+    // Create the button element
+    const closeButton = this.createEle('button', { class: 'popup-close' });
+
+    // Create the Font Awesome icon and append it to the button
+    const icon = this.createEle('i', { class: 'fas fa-times' }); 
+    closeButton.appendChild(icon);
+
+    // Add event listener to close the popup
     closeButton.addEventListener('click', () => popup.remove());
+
     return closeButton;
 };
+
 
 // Function to update toolbox and popup colors dynamically
 YourInclusion.prototype.updateToolboxColor = function (header, color) {
@@ -2553,10 +2580,10 @@ YourInclusion.prototype.toggleReadAloud = function (buttonId) {
     const isActive = this.isReadAloudActive || false;
 
     if (isActive) {
-        // Deactivate Read Aloud
-        this.disableDefaultClickToRead(); // Disable click-to-read
-        this.disableCursorReadAloud(); // Disable cursor-based reading
-        this.stopReadAloud(); // Stop any ongoing read-aloud
+  
+        this.disableDefaultClickToRead(); 
+        this.disableCursorReadAloud(); 
+        this.stopReadAloud(); 
 
         const popup = document.getElementById('read-aloud-toolbar');
         if (popup) {
@@ -2564,27 +2591,27 @@ YourInclusion.prototype.toggleReadAloud = function (buttonId) {
             console.log('Read Aloud toolbar removed.');
         }
 
-        this.setActiveButton(buttonId, false); // Update button state
-        this.isReadAloudActive = false; // Mark feature as inactive
+        this.setActiveButton(buttonId, false); 
+        this.isReadAloudActive = false; 
         this.isCursorReadAloudActive = false;
-        localStorage.setItem('readAloudActive', false); // Save state
+        localStorage.setItem('readAloudActive', false); 
 
         console.log('Read Aloud deactivated.');
     } else {
-        // Activate Read Aloud
+        
         if (!toolbar) {
-            this.createReadAloudToolbar(); // Create toolbar if not already present
+            this.createReadAloudToolbar(); 
         } else {
-            toolbar.classList.remove('hidden'); // Unhide toolbar if hidden
+            toolbar.classList.remove('hidden'); 
         }
 
-        this.enableDefaultClickToRead(); // Enable click-to-read
-        this.disableCursorReadAloud(); // Ensure cursor read-aloud is disabled initially
-        this.setActiveButton(buttonId, true); // Update button state
+        this.enableDefaultClickToRead();
+        this.disableCursorReadAloud();
+        this.setActiveButton(buttonId, true); 
 
-        this.isReadAloudActive = true; // Mark feature as active
-        this.isCursorReadAloudActive = false; // Cursor is off initially
-        localStorage.setItem('readAloudActive', true); // Save state
+        this.isReadAloudActive = true; 
+        this.isCursorReadAloudActive = false; 
+        localStorage.setItem('readAloudActive', true); 
 
         console.log('Read Aloud activated.');
     }
@@ -2594,7 +2621,6 @@ YourInclusion.prototype.toggleReadAloud = function (buttonId) {
 
 // Create the Read Aloud Toolbar
 YourInclusion.prototype.createReadAloudToolbar = function () {
-    // Check if the toolbox is visible
     const toolbox = document.getElementById('syi-toolbox');
     if (!toolbox || !toolbox.classList.contains('visible')) {
         console.log('Toolbox is not visible. Removing toolbar if it exists.');
@@ -2603,7 +2629,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
             existingToolbar.remove();
             console.log('Removed existing Read Aloud Toolbar because the toolbox is not visible.');
         }
-        return; // Exit if toolbox is not visible
+        return; 
     }
 
     // Check if the toolbar already exists
@@ -2622,7 +2648,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
     const header = document.createElement('div');
     header.className = 'toolbar-header';
 
-    const title = document.createElement('h2');
+    const title = document.createElement('h5');
     title.className = 'toolbar-title';
     title.textContent = language[CONFIG.LANGUAGE]['READ-ALOUD'];
 
@@ -3122,31 +3148,12 @@ YourInclusion.prototype.speakText = function (element) {
     msg.volume = this.currentVolume || 1;
     msg.rate = this.currentSpeed || 1;
 
-    if (!element.dataset.originalText) {
-        element.dataset.originalText = text; // Save original text for restoration
-    }
-
-    const words = text.split(' ');
-    let wordIndex = 0;
-
-    msg.onboundary = (event) => {
-        if (event.name === 'word') {
-            const wordStart = event.charIndex;
-            const wordLength = words[wordIndex]?.length || 0;
-            this.highlightText(element, wordStart, wordLength);
-            wordIndex++;
-        }
-    };
-
-    msg.onend = () => {
-        this.clearHighlight(element);
-    };
-
+    // Cancel any ongoing speech and start speaking
     speechSynthesis.cancel();
     speechSynthesis.speak(msg);
+
+    console.log(`Speaking: ${text}`);
 };
-
-
 
 // Stop Read Aloud
 YourInclusion.prototype.stopReadAloud = function () {
