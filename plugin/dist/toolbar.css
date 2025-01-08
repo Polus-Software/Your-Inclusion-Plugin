@@ -36,7 +36,7 @@
     border-radius: 15px; /* Adjusted border-radius */
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
     position: fixed;
-    right: 20px;
+    right: 1%;
     bottom: 80px;
     width: 350px;
     height: 80%; 
@@ -1042,7 +1042,8 @@ input:checked + .switch::after {
     color: black;
     border: 1px solid white;
     border-radius: 6px;
-    padding: 8px;
+    padding: 10px;
+    margin: 5px;
     text-align: center;
     cursor: pointer;
     min-width: 40px;
