@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { BreadcrumbComponent } from "../common/breadcrumb/breadcrumb.component";
 import { HeaderComponent } from "../shared/header/header.component";
 import { PurchasePlanCardComponent } from "../common/purchase-plan-card/purchase-plan-card.component";
@@ -27,6 +27,7 @@ export class PurchasePlanComponent {
 
   private authService = inject(AuthService);
   private sharedServicesService = inject(SharedServicesService);
+  private router = inject(Router)
 
   paymentPeriod: { id: number; name: string, validityInDays: number, amount: number }[] = [];
 
@@ -53,10 +54,9 @@ export class PurchasePlanComponent {
   submitPluginDetails() {
     const pluginDetails = this.sharedServicesService.getAllData();
     this.authService.savePluginDetails(pluginDetails).subscribe((response) => {
-      alert("Purchase Successful");
-      
+      this.router.navigateByUrl("/payment-status?success=true");
     }, (error) => {
-      console.error('Error while saving plugin details:', error);
+      this.router.navigateByUrl("/payment-status?success=false");
     }
     );
   }

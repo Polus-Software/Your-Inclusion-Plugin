@@ -1,5 +1,32 @@
-.sp-user-details{
-    small{
+.sp-my-profile-parent {
+    background: linear-gradient(to bottom left, #F9F9F9 70%, #d49f9c83 100%);
+}
+
+.sp-user-details {
+    small {
         color: var(--secondary-color);
     }
 }
+
+.sp-reset-password {
+    a {
+        text-decoration: none;
+        color: var(--primary-color);
+
+        &:hover {
+            color: var(--hover-color);
+        }
+    }
+}
+
+.modal-footer {
+    button {
+        color: #F9F9F9;
+        background-color: var(--primary-color);
+
+        &:hover {
+            background-color: var(--hover-color);
+        }
+    }
+}
+

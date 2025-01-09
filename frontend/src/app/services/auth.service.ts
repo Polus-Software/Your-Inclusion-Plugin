@@ -14,7 +14,8 @@ export class AuthService {
   private getPayment = '/api/paymentPeriod';
   private pluginDetails = '/api/PluginDetail';
   private pluginDetailsGet = '/api/PluginDetail/user';
-  private userProfile = 'api/user';
+  private userProfile = '/api/user';
+  private resetPasswordUrl = '/api/user/resetpassword';
 
   // Token Key
   private tokenKey = 'authToken';
@@ -69,6 +70,16 @@ export class AuthService {
   getPluginDetails(): Observable<any> {
     const headers = this.createAuthorizationHeader();
     return this.http.get(this.pluginDetailsGet, { headers });
+  }
+
+  /**
+   * Edit plugin details.
+   * @param password - New password.
+   * @returns Observable with the API response.
+   */
+  resetPassword(password: any) {
+    const headers = this.createAuthorizationHeader();
+    return this.http.post(this.resetPasswordUrl, password, { headers });
   }
 
   /**

@@ -75,4 +75,7 @@ export class MyOrdersSectionComponent implements OnInit {
     this.router.navigate(['/configuration-ui'], { queryParams: { isEditMode: true } });
   }
 
+  copyScript() {
+    this.router.navigateByUrl('/generate-script');
+  }
 }

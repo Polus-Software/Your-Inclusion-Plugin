@@ -21,7 +21,8 @@
                     <td>{{ order.endDate }}</td>
                     <td>
                         <i class="fa-solid fa-download me-3" role="button" title="Download"></i>
-                        <i class="fa-solid fa-gear" role="button" title="Settings" (click)="editOrder()"></i>
+                        <i class="fa-solid fa-gear me-3" role="button" title="Settings" (click)="editOrder()"></i>
+                        <i class="fa-solid fa-scroll" role="button" title="Copy Script" (click)="copyScript()"></i>
                     </td>
                 </tr>
                 <tr *ngIf="orders.length === 0">

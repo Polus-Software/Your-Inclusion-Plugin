@@ -1,0 +1,35 @@
+<div class="sp-payment-parent">
+    <div class="sp-payment-content">
+      <div class="sp-payment-success-message">
+        <!-- Success Message -->
+        <div *ngIf="isSuccess">
+          <div class="sp-success-icon"><i class="fa-solid fa-check"></i></div>
+          <h2 class="text-success">Payment Successful!</h2>
+        </div>
+  
+        <!-- Failure Message -->
+        <div *ngIf="!isSuccess">
+          <div class="sp-failure-icon" [ngClass]="isSuccess?'':''"><i class="fa-solid fa-xmark"></i></div>
+          <h2 class="text-danger">Payment Failed!</h2>
+        </div>
+  
+        <!-- Loader -->
+        <div class="sp-loader-container d-flex justify-content-center align-items-center mb-3">
+          <div class="spinner-border sp-loader" role="status"></div>
+        </div>
+  
+        <!-- Countdown -->
+        <div class="sp-countdown-container">
+          <p class="sp-countdown-text">Redirecting in</p>
+          <div class="sp-countdown-display">
+            <span id="countdown" class="sp-countdown">{{ countdown }}</span>
+          </div>
+        </div>
+  
+        <!-- Redirect Message -->
+        <p>If not redirected automatically, <a href="/generate-script" class="sp-redirect-link">click here to
+            redirect</a>.</p>
+      </div>
+    </div>
+  </div>
+  

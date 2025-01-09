@@ -4,6 +4,7 @@ import { AuthService } from '../services/auth.service';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { ToastServiceService } from '../services/toast-service.service';
 
 @Component({
   selector: 'app-registration-page',
@@ -23,7 +24,8 @@ export class RegistrationPageComponent {
   };
 
   private authService = inject(AuthService);
-  private router = inject(Router)
+  private router = inject(Router);
+  private toastService = inject(ToastServiceService);
 
   newUserRegistration() {
     if (this.user.Email === '' || this.user.Password === '' || this.user.Name === '') {
@@ -38,12 +40,12 @@ export class RegistrationPageComponent {
 
     this.authService.registerNewUser(this.user).subscribe({
       next: (response) => {
-        alert('Registration successful!');
-      this.router.navigateByUrl('/')
+        this.toastService.showToast('User Registration Successful! Please Login to Continue', 'success');
+        this.router.navigateByUrl('/')
       },
       error: (error) => {
+        this.toastService.showToast('There was an error during the registration process', 'error');
         console.error('There was an error during the registration process', error);
-        alert('Registration failed. Please try again.');
       }
     });
   }
