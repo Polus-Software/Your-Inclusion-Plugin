@@ -41,31 +41,31 @@ export class ConfigurationUIComponent {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private toastService = inject(ToastServiceService);
-  blueFilterLabel: string = 'Blue Filter';
-  contrastModeLabel: string = 'Contrast Modes';
-  removeImagesLabel: string = 'Remove Images';
-  fontSizeLabel: string = 'Font Size';
-  nightModeLabel: string = 'Night Mode';
-  textSpacingLabel: string = 'Text Spacing';
-  lineHeightLabel: string = 'Line Height';
-  removeAudioLabel: string = 'Remove Audio';
-  highlightLinksLabel: string = 'Highlight Links';
-  highlightHeadersLabel: string = 'Highlight Headers';
-  stopAnimationsLabel: string = 'Stop Animations';
-  zoomLabel: string = 'Zoom';
-  changeCursorSizeLabel: string = 'Change Cursor Size';
-  accessibleFontLabel: string = 'Accessible Font';
-  readAloudLabel: string = 'Read Aloud';
-  resetLabel: string = 'Reset';
-  saveLabel: string = 'Save';
+  blueFilterLabel: string = '';
+  contrastModeLabel: string = '';
+  removeImagesLabel: string = '';
+  fontSizeLabel: string = '';
+  nightModeLabel: string = '';
+  textSpacingLabel: string = '';
+  lineHeightLabel: string = '';
+  removeAudioLabel: string = '';
+  highlightLinksLabel: string = '';
+  highlightHeadersLabel: string = '';
+  stopAnimationsLabel: string = '';
+  zoomLabel: string = '';
+  changeCursorSizeLabel: string = '';
+  accessibleFontLabel: string = '';
+  readAloudLabel: string = '';
+  resetLabel: string = '';
+  saveLabel: string = '';
 
   
   translations: any = {};
 
   constructor(private http: HttpClient) {}
 
-  ngOnInit(): void {
-    this.getlanguage();
+  async ngOnInit() {
+    await this.getlanguage();
 
     // Capture query parameters from the URL
     this.route.queryParams.subscribe(params => {
@@ -76,13 +76,7 @@ export class ConfigurationUIComponent {
     if (this.isEditMode) {
       this.saveOrNextButton = 'Save';
       this.setConfigurationDetails(this.purchaseID);
-    }
-
-    this.http.get('assets/languages.json').subscribe((data: any) => {
-      this.translations = data;
-      this.changeLanguage();
-    });
-
+    }    
 
   }
 
@@ -124,6 +118,7 @@ export class ConfigurationUIComponent {
       this.languages = data;
       if (this.languages.length > 0) {
         this.selectedLanguageId = this.languages[0].iSoCode;
+        this.loadlanguageJSON();
       }
     });
   }
@@ -171,6 +166,13 @@ export class ConfigurationUIComponent {
       this.selectedLanguageId = response.languageIsoCode;
     });
   }
+
+  loadlanguageJSON() {
+    this.http.get('assets/languages.json').subscribe((data: any) => {
+      this.translations = data;      
+      this.changeLanguage();
+    });
+  }
   
   // Language translation dictionary
   changeLanguage() {
@@ -180,35 +182,17 @@ export class ConfigurationUIComponent {
     this.fontSizeLabel = this.translations[this.selectedLanguageId]['FONT_SIZE'];
     this.nightModeLabel = this.translations[this.selectedLanguageId]['NIGHT_MODE'];
     this.textSpacingLabel = this.translations[this.selectedLanguageId]['TEXT_SPACING'];
-
-
     this.lineHeightLabel = this.translations[this.selectedLanguageId]['LINE_HEIGHT'];
     this.removeAudioLabel = this.translations[this.selectedLanguageId]['REMOVE_AUDIO'];
     this.highlightLinksLabel = this.translations[this.selectedLanguageId]['HIGHLIGHT_LINKS'];
     this.highlightHeadersLabel = this.translations[this.selectedLanguageId]['HIGHLIGHT_HEADERS'];
     this.stopAnimationsLabel = this.translations[this.selectedLanguageId]['STOP_ANIMATIONS'];
     this.zoomLabel = this.translations[this.selectedLanguageId]['ZOOM_TOGGLE'];
-
     this.changeCursorSizeLabel = this.translations[this.selectedLanguageId]['CURSOR_SIZE'];
     this.accessibleFontLabel = this.translations[this.selectedLanguageId]['ACCESSIBLE_FONT'];
     this.readAloudLabel = this.translations[this.selectedLanguageId]['READ_ALOUD'];
     this.resetLabel = this.translations[this.selectedLanguageId]['RESET'];
     this.saveLabel = this.translations[this.selectedLanguageId]['SAVE_SETTINGS'];
-
-
-
-    // this.textSpacinglabel = this.translations[this.selectedLanguageId]['SITE_TITLE'];
-
-    // this.lineHeightlabel = this.translations[this.selectedLanguageId]['SETTINGS'];
-    // this.contrastModelabel = this.translations[this.selectedLanguageId]['SELECT_LANGUAGES'];
-    // this.removeImageslabel = this.translations[this.selectedLanguageId]['PICK_COLOR'];
-    // this.fontSizelabel = this.translations[this.selectedLanguageId]['CONTRAST'];
-    // this.nightModelabel = this.translations[this.selectedLanguageId]['UNCOLORED_DISPLAY'];
-    // this.textSpacinglabel = this.translations[this.selectedLanguageId]['BACKGROUND'];
-
-    // this.lineHeightlabel = this.translations[this.selectedLanguageId]['TEXT_COLOR'];
-    // this.contrastModelabel = this.translations[this.selectedLanguageId]['RESET_CONTRAST'];
-    // this.removeImageslabel = this.translations[this.selectedLanguageId]['FONT_SIZE_SETTINGS'];
     
   }
 }
