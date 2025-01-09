@@ -2980,7 +2980,7 @@ YourInclusion.prototype.playReadAloud = function () {
     }
 
     // Collect readable elements
-    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, div, li,img');
+    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, div,img');
     this.contentToRead = Array.from(elements).filter(el => el.innerText.trim());
 
     if (!this.contentToRead.length) {
@@ -3103,27 +3103,66 @@ YourInclusion.prototype.readPreviousLine = function () {
 };
 
 YourInclusion.prototype.readNextLine = function () {
-    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, div, li'); 
+    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, div'); 
 
     if (!elements.length) {
         console.log('No readable elements found.');
         return;
     }
 
-    if (this.currentParagraphIndex === undefined) {
-        this.currentParagraphIndex = 0;
+    // Initialize or verify the currentParagraphIndex
+    if (this.currentParagraphIndex === undefined || this.currentParagraphIndex >= elements.length) {
+        this.currentParagraphIndex = 5; // Start from the first element if undefined or out of bounds
     }
 
-    if (this.currentParagraphIndex < elements.length - 1) {
+    const currentElement = elements[this.currentParagraphIndex];
+    const text = currentElement.innerText.trim();
+
+    if (!text) {
+        // Skip empty elements
+        console.log('Empty element, moving to the next.');
         this.currentParagraphIndex++;
-        this.readCurrentLine();
-    } else {
-        console.log('No more elements to read.');
+        if (this.currentParagraphIndex < elements.length) {
+            this.readNextLine();
+        } else {
+            console.log('No more elements to read.');
+        }
+        return;
     }
+
+    console.log(`Reading element ${this.currentParagraphIndex + 1}/${elements.length}:`, text);
+
+    // Create the speech utterance for the current element
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.volume = this.currentVolume || 1;
+    utterance.rate = this.currentSpeed || 1;
+
+    // Highlight the current element visually (optional)
+    currentElement.style.backgroundColor = 'yellow'; // Temporary highlight
+
+    // Clear the highlight when speech ends
+    utterance.onend = () => {
+        currentElement.style.backgroundColor = ''; // Reset the highlight
+        console.log('Finished reading:', text);
+    };
+
+    // Handle speech errors gracefully
+    utterance.onerror = (e) => {
+        console.error('Error in speech synthesis:', e);
+        currentElement.style.backgroundColor = ''; // Reset the highlight
+    };
+
+    // Cancel any ongoing speech and start speaking
+    speechSynthesis.cancel(); // Ensure no overlap
+    speechSynthesis.speak(utterance);
+
+    // Move to the next element after this one is read
+    this.currentParagraphIndex++;
 };
 
+
 YourInclusion.prototype.readCurrentLine = function () {
-    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, div, li'); 
+    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, div'); 
 
     if (!elements.length) {
         console.log('No readable elements available.');
