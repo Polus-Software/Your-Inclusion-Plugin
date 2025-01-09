@@ -16,6 +16,7 @@ import { SharedServicesService } from '../services/shared-services.service';
 export class ConfigurationUIComponent {
 
   isEditMode: boolean = false;
+  purchaseID: number = 0;
 
   saveOrNextButton: string = 'Next';
   goBackButton: string = 'Back';
@@ -35,10 +36,12 @@ export class ConfigurationUIComponent {
     // Capture query parameters from the URL
     this.route.queryParams.subscribe(params => {
       this.isEditMode = params['isEditMode'] === 'true';
+      this.purchaseID = params['purchaseID'];
     });
 
     if (this.isEditMode) {
       this.saveOrNextButton = 'Save';
+      this.setConfigurationDetails(this.purchaseID);
     }
 
 
@@ -104,5 +107,20 @@ export class ConfigurationUIComponent {
       // this.saveEditedConfigurationData();
       this.router.navigate(['/my-orders']);
     }
+  }
+
+  setConfigurationDetails(purchaseID: number) {
+    this.authService.getPluginConfigurations(purchaseID).subscribe((response) => {
+      if (response.colorCode === "#393636") {
+        this.selectedOption = "default";
+      } else {
+        this.selectedOption = "custom";
+        this.isCustomFieldDisabled = false;
+
+      }
+      this.colorDisplay = response.colorCode;
+      this.colorCode = response.colorCode;
+      this.selectedLanguageId = response.languageIsoCode;
+    });
   }
 }

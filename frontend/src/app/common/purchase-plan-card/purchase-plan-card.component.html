@@ -7,6 +7,6 @@
                 <!-- <small class="fw-normal">{{description}}</small> -->
             </div>
         </div>
-        <span class="fw-bold">${{plan.amount}} <span class="fw-normal">/year</span> </span>
+        <span class="fw-bold">€{{plan.amount}} <span *ngIf="plan.name !== 'Life Time'" class="fw-normal">/year</span> </span>
     </label>
 </div>

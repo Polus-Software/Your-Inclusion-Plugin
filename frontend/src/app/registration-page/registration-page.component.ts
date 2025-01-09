@@ -40,7 +40,7 @@ export class RegistrationPageComponent {
 
     this.authService.registerNewUser(this.user).subscribe({
       next: (response) => {
-        this.toastService.showToast('User Registration Successful! Please Login to Continue', 'success');
+        this.toastService.showToast('User Registration Successful! Please Login', 'success');
         this.router.navigateByUrl('/')
       },
       error: (error) => {

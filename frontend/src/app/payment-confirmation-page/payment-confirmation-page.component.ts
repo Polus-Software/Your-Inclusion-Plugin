@@ -42,9 +42,13 @@ export class PaymentConfirmationPageComponent implements OnInit {
 
       if (this.countdown <= 0) {
         clearInterval(this.timer);
-        this.router.navigate(['/generate-script']).then(() => {
-          this.location.replaceState('/generate-script');
-        });
+        if (this.isSuccess === true) {
+          this.router.navigate(['/generate-script']).then(() => {
+            this.location.replaceState('/generate-script');
+          });
+        } else {
+          this.router.navigateByUrl('/purchase-plan');
+        }
       }
     }, 1000);
   }

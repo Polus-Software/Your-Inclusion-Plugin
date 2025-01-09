@@ -1,4 +1,4 @@
-<app-header class="p-5"></app-header>
+<app-header class="p-5" [isVisible]="false"></app-header>
 <div class="container sp-my-orders-parent mt-5">
     <h4 class="text-center fw-bold mb-3">My Orders</h4>
 
@@ -21,7 +21,8 @@
                     <td>{{ order.endDate }}</td>
                     <td>
                         <i class="fa-solid fa-download me-3" role="button" title="Download"></i>
-                        <i class="fa-solid fa-gear me-3" role="button" title="Settings" (click)="editOrder()"></i>
+                        <i class="fa-solid fa-gear me-3" role="button" title="Settings"
+                            (click)="editOrder(order.id)"></i>
                         <i class="fa-solid fa-scroll" role="button" title="Copy Script" (click)="copyScript()"></i>
                     </td>
                 </tr>

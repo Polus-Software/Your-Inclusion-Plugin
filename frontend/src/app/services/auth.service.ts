@@ -16,6 +16,7 @@ export class AuthService {
   private pluginDetailsGet = '/api/PluginDetail/user';
   private userProfile = '/api/user';
   private resetPasswordUrl = '/api/user/resetpassword';
+  private configurationDetails = 'api/plugindetail/';
 
   // Token Key
   private tokenKey = 'authToken';
@@ -70,6 +71,14 @@ export class AuthService {
   getPluginDetails(): Observable<any> {
     const headers = this.createAuthorizationHeader();
     return this.http.get(this.pluginDetailsGet, { headers });
+  }
+  /**
+   * Get plugin configuration for the user.
+   * @returns Observable with the plugin configuration.
+   */
+  getPluginConfigurations(id: number): Observable<any> {
+    const headers = this.createAuthorizationHeader();
+    return this.http.get(`${this.configurationDetails}${id}`, { headers });
   }
 
   /**

@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
 
 declare global {
   interface Window {
@@ -10,6 +11,11 @@ declare global {
   providedIn: 'root'
 })
 export class GoogleAuthService {
+
+  googleLoginAPI = 'api/user/googleLogin'
+
+  private http = inject(HttpClient);
+
   private clientId = '403611175600-7q6abgp16ji48kbch77rqiplts4no4j4.apps.googleusercontent.com';
 
   constructor() { }
@@ -49,7 +55,7 @@ export class GoogleAuthService {
   }
 
   private handleCredentialResponse(response: any) {
-    console.log('Encoded JWT ID token:', response.credential);
+    return this.http.post(this.googleLoginAPI, response.credential)
   }
 
 }
