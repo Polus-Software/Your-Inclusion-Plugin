@@ -85,7 +85,7 @@
 
     input[type="color"] {
         position: absolute;
-        top: 100%;
+        top: 10px !important;
         left: 0;
         opacity: 0;
         z-index: 1;
@@ -152,3 +152,221 @@
         }
     }
 }
+
+
+//plugin preview css
+/* Side Button */
+.side-button {
+    background-color: transparent;
+    border: none;
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    width: 50px;
+    height: 50px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.side-button img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.side-button:hover {
+    transform: scale(1.1);
+}
+
+/* Toolbox */
+
+.toolbox {
+    background-color: #EFF1F5;
+    border-radius: 15px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+    position: fixed;
+    left: 20px;
+    bottom: 80px;
+    width: 350px;
+    max-width: 350px;
+    height: 80%; /* Adjusted height */
+    // visibility: hidden;
+    // opacity: 0;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+    z-index: 1000;
+    overflow: hidden; /* Prevent scrolling sideways */
+}
+
+/* Toolbox Visible */
+.toolbox.visible {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* Toolbox Header */
+.toolbox-header {
+    background-color: #393636; /* Distinct color for header */
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 15px 15px 0 0;
+    position: relative;
+    height: 10%;
+}
+
+/* Toolbox Header */
+.syi-toolbox-header {
+    background-color: var(--bg-color);
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    padding: 10px;
+    border-radius: 15px 15px 0 0;
+    height: 12%;
+    position: relative;
+}
+.syi-toolbox-header .header-btn{
+    background: black;
+    margin: 2px;
+    border-radius: 5px;
+    color: #fff;
+    padding: 4px 8px;
+    border: 0;
+}
+
+.syi-toolbox-logo {
+    height: 30px;
+}
+
+.syi-toolbox-title {
+    font-size: 0.7rem;
+    margin-top: 10px;
+}
+
+/* Logo and Title */
+.toolbox-logo {
+    height: 45px; /* Adjusted logo size */
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%); /* Center the logo */
+}
+
+.toolbox-title {
+    font-size: 0.7rem; /* Smaller title */
+    margin: 0;
+    position: absolute;
+    left: 50%;
+    top: 84%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+}
+
+/* Left Buttons */
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: absolute;
+    top: 10%;
+}
+
+/* Right Buttons */
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+    position: relative;
+    bottom: 34%;
+}
+
+/* Toolbox Header Buttons */
+.toolbox-btn {
+    background: none;
+    border: 4px solid transparent; 
+    color: white;
+    font-size: 1rem; 
+    cursor: pointer;
+    transition: transform 0.2s, border 0.2s;
+}
+
+.toolbox-btn:hover {
+    transform: scale(1.1); 
+    border-color: black;
+}
+
+/* Toolbox Buttons */
+.toolbox-body {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); 
+    gap: 10px;
+    padding: 10px;
+    text-align: center;
+}
+
+.toolbox-button {
+    background-color: white;
+    border: none;
+    border-radius: 10px; 
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0px 3px 4px rgb(0 0 0 / 3%);
+    cursor: pointer;
+    transition: transform 0.2s, background-color 0.3s;
+    height: 94px;
+    
+}
+
+.toolbox-button i {
+    font-size: 1rem; 
+    color: #393636;
+    margin-bottom: 5px;
+}
+
+.toolbox-button span {
+    font-size: 14px; 
+    color: #333;
+}
+
+.toolbox-button:hover {
+    
+    border: 1px solid black; 
+}
+
+/* Toolbox Scrollable Content */
+.toolbox {
+    overflow-y: auto; 
+    max-height: 80vh; 
+}
+
+/* --- RESPONSIVE STYLING --- */
+
+/* For very small screens (less than 480px) */
+@media (max-width: 480px) {
+    .toolbox {
+      
+        max-width: 80%; /* Keep original width */
+    }
+
+    .toolbox-body {
+        grid-template-columns: repeat(2, 1fr); /* Keep 2 columns for very small screens */
+    }
+
+    .toolbox-button {
+        height: 70px; /* Smaller buttons */
+    }
+
+    .toolbox-button span {
+        font-size: 11px; /* Smaller text for very small screens */
+    }
+}
+//plugin preview css ends
