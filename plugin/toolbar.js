@@ -1333,7 +1333,7 @@ YourInclusion.prototype.applyCustomTextColor = function (color) {
 
        
         const textElements = document.querySelectorAll(
-            'p, h1, h2, h3, h4, h5, h6, span, li, a, div, label, input, textarea'
+            'p, h1, h2, h3, h4, h5, h6, span, li, a,label, input, textarea'
         );
 
         textElements.forEach((element) => {
@@ -1427,7 +1427,7 @@ YourInclusion.prototype.setContrastMode = function (savedState) {
 
     if (textColor) {
         const textElements = document.querySelectorAll(
-            'p, h1, h2, h3, h4, h5, h6, span, li, a, div, label, button, input, textarea'
+            'p, h1, h2, h3, h4, h5, h6, span, li, a,label, button, input, textarea'
         );
         textElements.forEach((element) => {
             element.style.color = textColor;
@@ -1665,7 +1665,7 @@ if (savedState.customBackgroundColor) {
   // Restore Custom Text Color
   if (savedState.customTextColor) {
     const textElements = document.querySelectorAll(
-        'p, h1, h2, h3, h4, h5, h6, span, li, a, div, label, button, input, textarea'
+        'p, h1, h2, h3, h4, h5, h6, span, li, a,  label, button, input, textarea'
     );
 
     textElements.forEach((element) => {
@@ -2691,6 +2691,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
     cursorInput.id = 'cursor-read-aloud';
     cursorInput.className = 'hidden-toggle';
     cursorInput.style.visibility = "hidden";
+    cursorInput.style.position = "absolute";
 
     const cursorSwitch = document.createElement('label');
     cursorSwitch.htmlFor = 'cursor-read-aloud';
@@ -2768,8 +2769,14 @@ cursorInput.addEventListener('change', (event) => {
     speedWrapper.className = 'speed-wrapper';
 
     const minusButton = document.createElement('button');
-    minusButton.textContent = '-';
     minusButton.className = 'speed-minus';
+
+    // Add Font Awesome Minus Icon
+    const minusIcon = document.createElement('i');
+    minusIcon.className = 'fas fa-minus'; // Font Awesome class for minus icon
+    minusButton.appendChild(minusIcon);
+
+    // Add Event Listener
     minusButton.addEventListener('click', () => {
         this.currentSpeed = Math.max(this.currentSpeed - 0.1, 0.5);
         speedDisplay.textContent = this.currentSpeed.toFixed(1);
@@ -2780,8 +2787,14 @@ cursorInput.addEventListener('change', (event) => {
     speedDisplay.textContent = (this.currentSpeed || 1).toFixed(1);
 
     const plusButton = document.createElement('button');
-    plusButton.textContent = '+';
     plusButton.className = 'speed-plus';
+    
+    // Add Font Awesome Plus Icon
+    const plusIcon = document.createElement('i');
+    plusIcon.className = 'fas fa-plus'; 
+    plusButton.appendChild(plusIcon);
+    
+    // Add Event Listener
     plusButton.addEventListener('click', () => {
         this.currentSpeed = Math.min(this.currentSpeed + 0.1, 2);
         speedDisplay.textContent = this.currentSpeed.toFixed(1);
@@ -2987,7 +3000,7 @@ YourInclusion.prototype.playReadAloud = function () {
     }
 
     // Collect readable elements
-    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, div,img');
+    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span,img');
     this.contentToRead = Array.from(elements).filter(el => el.innerText.trim());
 
     if (!this.contentToRead.length) {

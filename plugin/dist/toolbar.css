@@ -946,6 +946,8 @@ label {
     color: white;
     font-weight: bold;
     background: var(--bg-color);
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
 }
 
 .toolbar-title {
@@ -963,8 +965,7 @@ label {
 
 .toolbar-controls {
     display: flex;
-    align-items: center;
-    gap: 20px;
+    gap: 5px;
     width: 100%;
     justify-content: space-evenly;
 }
@@ -975,14 +976,23 @@ label {
 .volume-label {
     font-size: 14px;
     font-weight: bold;
+    display: inline-block;
     color: black;
+    margin-bottom: 5px;
 }
 
+.cursor-section,
+.website-section,
+.speed-section,
+.volume-section {
+    display:inline-flex;
+    flex-direction: column;
+}
 .switch {
     position: relative;
-    width: 40px;
-    height: 20px;
-    display: inline-block;
+    width: 50px;
+    height: 30px;
+    display: inline-flex;
 }
 
 .switch input {
@@ -1004,12 +1014,12 @@ label {
 .switch::after {
     position: absolute;
     content: '';
-    width: 18px;
-    height: 18px;
+    width: 24px;
+    height: 24px;
     background-color: white;
     border-radius: 50%;
-    left: 1px;
-    bottom: 1px;
+    left: 3px;
+    bottom: 3px;
     transition: 0.4s;
 }
 
@@ -1033,6 +1043,12 @@ input:checked + .switch::after {
     height: 40px;
     transition: background 0.3s, transform 0.2s;
     margin: 5px;
+    box-shadow: 1px 5px 10px 0px rgb(0 0 0 / 15%);
+}
+
+
+.volume-display{
+    margin-left: 5px;
 }
 
 .playback-controls button:hover {
@@ -1043,8 +1059,10 @@ input:checked + .switch::after {
 .speed-wrapper button,
 .speed-wrapper .speed-display {
     font-size: 16px;
-    background: white;
-    color: black;
+    width: 40px;
+    height: 40px;
+    background: black;
+    color: white;
     border: 1px solid white;
     border-radius: 6px;
     padding: 10px;
@@ -1052,7 +1070,13 @@ input:checked + .switch::after {
     text-align: center;
     cursor: pointer;
     min-width: 40px;
+    display: inline-flex;
 }
+.speed-display{
+    color: black !important;
+    background: white !important;
+}
+
 
 .volume-wrapper input[type="range"] {
     -webkit-appearance: none;
@@ -1076,8 +1100,8 @@ input:checked + .switch::after {
 
 .vertical-divider {
     width: 1px;
-    height: 50px;
-    background: white;
+    height: 74px;
+    background: var(--bg-color);
 }
 
 
