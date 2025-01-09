@@ -59,7 +59,7 @@ export class AuthService {
    * @returns Observable with the API response.
    */
 
-  editPluginDetails(pluginDetails: any): Observable<any> {
+  updatePluginDetails(pluginDetails: any): Observable<any> {
     const headers = this.createAuthorizationHeader();
     return this.http.put(this.pluginDetails, pluginDetails, { headers });
   }

@@ -6,6 +6,7 @@ import { HeaderComponent } from "../shared/header/header.component";
 import { BreadcrumbComponent } from "../common/breadcrumb/breadcrumb.component";
 import { AuthService } from '../services/auth.service';
 import { SharedServicesService } from '../services/shared-services.service';
+import { ToastServiceService } from '../services/toast-service.service';
 
 @Component({
   selector: 'app-configuration-ui',
@@ -25,10 +26,21 @@ export class ConfigurationUIComponent {
   languages: { iSoCode: any; cultureName: string }[] = [];
   selectedLanguageId: any;
 
+  pluginDetailsUpdate: any = {
+
+    "Id": "",
+    "UserId": "",
+    "LanguageIsoCode": "",
+    "ColorCode": ""
+
+  }
+
   private authService = inject(AuthService);
   private sharedServicesService = inject(SharedServicesService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private toastService = inject(ToastServiceService);
+
 
   ngOnInit(): void {
     this.getlanguage();
@@ -95,17 +107,26 @@ export class ConfigurationUIComponent {
     this.router.navigate(['/purchase-plan']);
   }
 
-  // saveEditedConfigurationData() {
-  //   this.authService.editPluginDetails().subscribe((response) => {
-
-  //   });
-  // }
+  updateConfigurationData() {
+    this.pluginDetailsUpdate = {
+      "Id": this.purchaseID,
+      "UserId": JSON.parse(localStorage.getItem('userProfile') || '{}').id,
+      "LanguageIsoCode": this.selectedLanguageId,
+      "ColorCode": this.colorCode
+    }
+    this.authService.updatePluginDetails(this.pluginDetailsUpdate).subscribe((response) => {
+      this.toastService.showToast('Saved successfully', 'success');
+      this.router.navigate(['/my-orders']);
+    }, (error) => {
+      this.toastService.showToast('Error occurred while saving', 'error');
+    });
+  }
   saveDetails() {
     if (!this.isEditMode) {
       this.setDataToSharedService();
     } else {
-      // this.saveEditedConfigurationData();
-      this.router.navigate(['/my-orders']);
+      this.updateConfigurationData();
+      //this.router.navigate(['/my-orders']);
     }
   }
 
@@ -123,4 +144,6 @@ export class ConfigurationUIComponent {
       this.selectedLanguageId = response.languageIsoCode;
     });
   }
+
+
 }
