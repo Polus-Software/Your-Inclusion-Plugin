@@ -1031,16 +1031,16 @@ YourInclusion.prototype.resetToolbox = function () {
     }
 
     /*** Unmute audio/video elements muted by the toolbox */
-    const audioButton = document.getElementById('remove-audio-btn');
-    if (audioButton) {
-        const soundElements = document.querySelectorAll('audio, video');
-        const isAlreadyMuted = Array.from(soundElements).every(el => el.muted);
+    // const audioButton = document.getElementById('remove-audio-btn');
+    // if (audioButton) {
+    //     const soundElements = document.querySelectorAll('audio, video');
+    //     const isAlreadyMuted = Array.from(soundElements).every(el => el.muted);
 
-        if (isAlreadyMuted) {
-            console.log('Audio is already muted. Simulating click to unmute...');
-            audioButton.click(); // Simulate button click
-        }
-    }
+    //     if (isAlreadyMuted) {
+    //         console.log('Audio is already muted. Simulating click to unmute...');
+    //         audioButton.click(); // Simulate button click
+    //     }
+    // }
 
 
     /*** Disable night mode introduced by the toolbox */
@@ -1100,6 +1100,13 @@ YourInclusion.prototype.resetToolbox = function () {
     console.log('All buttons reset.');
 
     console.log('Toolbox reset to the original state.');
+    // Clear localStorage
+    localStorage.clear();
+    console.log('Local storage cleared.');
+
+    // Clear sessionStorage
+    sessionStorage.clear();
+    console.log('Session storage cleared.');
 };
 
 
@@ -2991,7 +2998,7 @@ YourInclusion.prototype.playReadAloud = function () {
     // Restore or initialize the reading state
     this.currentContentIndex = parseInt(localStorage.getItem('currentContentIndex'), 10) || 0;
 
-
+console.log(this.currentParagraphIndex);
     // Start reading the content
     this.readCurrentContent();
 };
@@ -2999,7 +3006,7 @@ YourInclusion.prototype.playReadAloud = function () {
 YourInclusion.prototype.readCurrentContent = function () {
     if (this.currentContentIndex >= this.contentToRead.length) {
         console.log('Finished reading the page.');
-        localStorage.removeItem('currentContentIndex'); // Clear saved index
+       
         return;
     }
 
@@ -3015,6 +3022,7 @@ YourInclusion.prototype.readCurrentContent = function () {
         this.currentContentIndex++;
         localStorage.setItem('currentContentIndex', this.currentContentIndex); 
         this.readCurrentContent(); // Continue to the next element
+        console.log(this.currentParagraphIndex);
     };
 
     // Cancel any ongoing speech and start speaking
@@ -3097,6 +3105,7 @@ YourInclusion.prototype.readPreviousLine = function () {
     if (this.currentParagraphIndex > 0) {
         this.currentParagraphIndex--;
         this.readCurrentLine();
+        console.log(this.currentParagraphIndex);
     } else {
         console.log('Already at the first element.');
     }
@@ -3117,6 +3126,7 @@ YourInclusion.prototype.readNextLine = function () {
 
     const currentElement = elements[this.currentParagraphIndex];
     const text = currentElement.innerText.trim();
+    console.log(this.currentParagraphIndex);
 
     if (!text) {
         // Skip empty elements
@@ -3179,6 +3189,7 @@ YourInclusion.prototype.readCurrentLine = function () {
 
     const currentElement = elements[this.currentParagraphIndex];
     this.speakText(currentElement);
+    console.log(this.currentParagraphIndex);
 };
 
 YourInclusion.prototype.speakText = function (element) {
@@ -3345,7 +3356,7 @@ YourInclusion.prototype.validateAndStartPlugin = async function () {
             console.log("License is valid and not expired.");
         } else {
             console.error("License is invalid or expired.");
-            alert("The plugin's license is invalid or has expired. Please contact support.");
+            // alert("The plugin's license is invalid or has expired. Please contact support.");
         }
 
         // Start the plugin if the license is valid
@@ -3385,7 +3396,7 @@ YourInclusion.prototype.validateAndStartPlugin = async function () {
         
     } catch (error) {
         console.error("Error during license validation:", error);
-        alert("Failed to fetch license details. The plugin will not function.");
+        // alert("Failed to fetch license details. The plugin will not function.");
     }
 
     return isLicenseValid;
