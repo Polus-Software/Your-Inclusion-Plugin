@@ -5,6 +5,8 @@ import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ToastServiceService } from '../services/toast-service.service';
+import { GoogleAuthService } from '../services/google-auth.service';
+import { SharedServicesService } from '../services/shared-services.service';
 
 @Component({
   selector: 'app-registration-page',
@@ -26,6 +28,13 @@ export class RegistrationPageComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
   private toastService = inject(ToastServiceService);
+  private googleAuthService = inject(GoogleAuthService);
+
+  ngAfterViewInit() {
+    this.googleAuthService.initGoogleButton('google-signin-button')
+      .catch(error => console.error('Google script failed to load:', error));
+  }
+
 
   newUserRegistration() {
     if (this.user.Email === '' || this.user.Password === '' || this.user.Name === '') {
@@ -49,4 +58,6 @@ export class RegistrationPageComponent {
       }
     });
   }
+
+  
 }

@@ -1,5 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import { AuthService } from './auth.service';
+import { Router } from '@angular/router';
+import { SharedServicesService } from './shared-services.service';
 
 declare global {
   interface Window {
@@ -15,6 +18,9 @@ export class GoogleAuthService {
   googleLoginAPI = 'api/user/googleLogin'
 
   private http = inject(HttpClient);
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private sharedServices = inject(SharedServicesService);
 
   private clientId = '403611175600-7q6abgp16ji48kbch77rqiplts4no4j4.apps.googleusercontent.com';
 
@@ -39,7 +45,7 @@ export class GoogleAuthService {
   private initializeGoogleSignIn(): void {
     window.google.accounts.id.initialize({
       client_id: this.clientId,
-      callback: this.handleCredentialResponse,
+      callback: (response: any) => this.handleCredentialResponse(response),
     });
   }
 
@@ -55,7 +61,34 @@ export class GoogleAuthService {
   }
 
   private handleCredentialResponse(response: any) {
-    return this.http.post(this.googleLoginAPI, response.credential)
+    const credential = {
+      "GoogleToken": response.credential
+    }
+
+    interface GoogleLoginResponse {
+      token: string;
+    }
+
+    this.http.post<GoogleLoginResponse>(this.googleLoginAPI, credential).subscribe({
+      next: (res: GoogleLoginResponse) => {
+        const token = res.token;
+        this.authService.saveToken(token);
+        this.router.navigate(['/my-orders']);
+        this.getuserProfile();
+      },
+      error: (err) => {
+        console.error('Login failed:', err);
+      }
+    });
+  }
+
+  getuserProfile() {
+    this.authService.getUserProfile().subscribe((response) => {
+      this.sharedServices.setUserProfile(response);
+    }, (error) => {
+      console.log("Error in getting user profile", error);
+
+    });
   }
 
 }
