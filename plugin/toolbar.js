@@ -1031,17 +1031,22 @@ YourInclusion.prototype.resetToolbox = function () {
     }
 
     /*** Unmute audio/video elements muted by the toolbox */
-    // const audioButton = document.getElementById('remove-audio-btn');
-    // if (audioButton) {
-    //     const soundElements = document.querySelectorAll('audio, video');
-    //     const isAlreadyMuted = Array.from(soundElements).every(el => el.muted);
-
-    //     if (isAlreadyMuted) {
-    //         console.log('Audio is already muted. Simulating click to unmute...');
-    //         audioButton.click(); // Simulate button click
-    //     }
-    // }
-
+    const audioButton = document.getElementById('remove-audio-btn');
+    if (audioButton) {
+        const soundElements = document.querySelectorAll('audio, video');
+        const isAlreadyMuted = Array.from(soundElements).every(el => el.muted);
+    
+        // Check if the audio button is already active (muted state is enabled)
+        const isAudioButtonActive = audioButton.classList.contains('active') || audioButton.dataset.active === 'true';
+    
+        if (!isAudioButtonActive && isAlreadyMuted) {
+            console.log('Audio is already muted, and the button is not active. No action needed.');
+        } else if (!isAudioButtonActive) {
+            console.log('Audio is not muted. Simulating click to mute...');
+            audioButton.click(); // Simulate button click to mute
+        }
+    }
+    
 
     /*** Disable night mode introduced by the toolbox */
     const nightModeButton = document.getElementById('night-mode-btn');
@@ -1318,6 +1323,7 @@ YourInclusion.prototype.applyBackgroundColor = function (color) {
         element.style.background = color;
         element.style.backgroundColor = color;
     });
+    this.customBackgroundColor = color;
 
     console.log(`Background applied to all elements: ${color}`);
 };
@@ -1487,7 +1493,7 @@ YourInclusion.prototype.saveToolbarState = function () {
         accessibleFont: document.body.classList.contains('accessible-font') || false,
         animationsDisabled: document.body.classList.contains('disable-animations') || false,
         contrastMode: this.getContrastMode(),
-        customBackgroundColor: this.customBackgroundColor || null,
+        customBackgroundColor: this.customBackgroundColor || null, 
         customTextColor: this.customTextColor || null,
         activeButtons: this.getActiveButtons(),
         highlightedLinks: document.querySelector('.highlight-links') !== null,
@@ -1534,11 +1540,21 @@ YourInclusion.prototype.loadToolbarState = function () {
     }
 
     // Restore Audio Mute State
-    if (savedState.isMuted) {
-        this.audioRemoval(); 
-        this.setActiveButton('remove-audio-btn', true);
-    }
+    const audioButton = document.getElementById('remove-audio-btn');
+if (audioButton) {
+    const soundElements = document.querySelectorAll('audio, video');
+    const isAlreadyMuted = Array.from(soundElements).every(el => el.muted);
 
+    // Check if the audio button is already active
+    const isAudioButtonActive = audioButton.classList.contains('active') || audioButton.dataset.active === 'true';
+
+    if (!isAudioButtonActive && isAlreadyMuted) {
+        console.log('Audio is already muted, and the button is not active. No action needed.');
+    } else if (!isAudioButtonActive) {
+        console.log('Audio is not muted. Simulating click to mute...');
+        audioButton.click(); // Simulate button click to mute
+    }
+}
   
      // Restore Highlight Links
      if (savedState.highlightedLinks) {
@@ -1647,10 +1663,9 @@ YourInclusion.prototype.loadToolbarState = function () {
     console.log(`Restored contrast mode: ${savedState.contrastMode}`);
 }
 
-// Restore Custom Background Color
-if (savedState.customBackgroundColor) {
-    document.body.style.backgroundColor = savedState.customBackgroundColor;
-    console.log(`Restored custom background color: ${savedState.customBackgroundColor}`);
+   // Restore background color
+   if (savedState.customBackgroundColor) {
+    this.applyBackgroundColor(savedState.customBackgroundColor);
 }
 
     // Restore accessible font state
@@ -1665,11 +1680,13 @@ if (savedState.customBackgroundColor) {
   // Restore Custom Text Color
   if (savedState.customTextColor) {
     const textElements = document.querySelectorAll(
-        'p, h1, h2, h3, h4, h5, h6, span, li, a,  label, button, input, textarea'
+        'p, h1, h2, h3, h4, h5, h6, span, li, a, label, button, input, textarea:not(.syi-toolbox):not(.syi-toolbox *)'
     );
 
     textElements.forEach((element) => {
-        element.style.color = savedState.customTextColor; 
+        if (!element.closest('.syi-toolbox')) { 
+            element.style.color = savedState.customTextColor; 
+        }
     });
 }
 
@@ -1923,7 +1940,7 @@ YourInclusion.prototype.createLanguageSelector = function () {
 
     languageDropdown.innerHTML = `
         <option value="en-US" ${CONFIG.LANGUAGE === 'en-US' ? 'selected' : ''}>English</option>
-        <option value="de" ${CONFIG.LANGUAGE === 'de' ? 'selected' : ''}>German</option>
+        <option value="de-DE" ${CONFIG.LANGUAGE === 'de-DE' ? 'selected' : ''}>German</option>
     `;
 
     languageDropdown.addEventListener('change', (event) => {
@@ -2088,6 +2105,9 @@ YourInclusion.prototype.resetPopupSettings = function (header, colorPicker) {
     if (languageSelect) {
         languageSelect.value = defaultSettings.language;
     }
+    const savedState = JSON.parse(localStorage.getItem('toolbarState')) || {};
+    savedState.popupColor = defaultSettings.color;
+    localStorage.setItem('toolbarState', JSON.stringify(savedState));
 
     // Reset the CSS variable
     document.documentElement.style.setProperty('--bg-color', defaultSettings.color, 'important');
@@ -2200,11 +2220,20 @@ YourInclusion.prototype.initAudioRemoval = function () {
     const audioRemovalButton = document.getElementById('remove-audio-btn');
     if (audioRemovalButton) {
         audioRemovalButton.addEventListener('click', () => {
-            this.audioRemoval(); 
-            this.setActiveButton('remove-audio-btn'); 
+            this.audioRemoval(); // Toggle audio mute/unmute
+            this.setActiveButton('remove-audio-btn', this.isMuted); // Update button state
+            this.saveToolbarState(); // Save toolbar state
         });
+
+        // Restore state on initialization
+        const savedState = JSON.parse(localStorage.getItem('toolbarState')) || {};
+        if (savedState.isMuted) {
+            this.isMuted = savedState.isMuted;
+            this.audioRemoval(true); // Apply muted state
+            this.setActiveButton('remove-audio-btn', this.isMuted); // Update button state
+        }
     }
-};
+};;
 
 YourInclusion.prototype.audioRemoval = function () {
     const soundElements = document.querySelectorAll('audio, video');
@@ -2212,6 +2241,18 @@ YourInclusion.prototype.audioRemoval = function () {
     soundElements.forEach(element => {
         element.muted = this.isMuted; 
     });
+};
+
+// Toggle Audio Mute/Unmute
+YourInclusion.prototype.audioRemoval = function (applyOnly = false) {
+    const soundElements = document.querySelectorAll('audio, video');
+    if (!applyOnly) {
+        this.isMuted = !this.isMuted; // Toggle mute state only if not applying saved state
+    }
+    soundElements.forEach(element => {
+        element.muted = this.isMuted; // Apply mute/unmute
+    });
+    console.log(`Audio is now ${this.isMuted ? 'muted' : 'unmuted'}.`);
 };
 
 /***
@@ -3279,12 +3320,12 @@ document.addEventListener('DOMContentLoaded', () => {
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
 
-    const payload = {
-        websiteUrl: "https://polus.com",
-    };
     // const payload = {
-    //     websiteUrl: window.location.href,
+    //     websiteUrl: "https://codepen.io",
     // };
+    const payload = {
+        websiteUrl: window.location.href,
+    };
     
     console.log("Payload:", payload);
 
@@ -3373,38 +3414,51 @@ YourInclusion.prototype.validateAndStartPlugin = async function () {
         }
 
         // Start the plugin if the license is valid
-        if (isLicenseValid) {
-            this.startPlugin();
-        
-            // Update selected color and language
-            this.selectedHeaderColor = apiJson.pluginDetails.colorCode || '#393636';
-            this.resetSelectedColor = this.selectedHeaderColor;
-            this.defaultLanguage = apiJson.pluginDetails.languageIsoCode;
-            document.documentElement.style.setProperty('--bg-color', this.selectedHeaderColor);
-        
-            console.log("Default language:", apiJson.pluginDetails.languageIsoCode);
-        
-            // Retrieve the existing config from local storage
-            let config = localStorage.getItem('config');
-            if (config) {
-                config = JSON.parse(config);
-            } else {
-                // Default structure if config is not already present
-                config = {
-                    BACKGROUND_COLOR: this.selectedHeaderColor,
-                    LANGUAGE: this.defaultLanguage
-                };
-            }
-            CONFIG.LANGUAGE = this.defaultLanguage;
-            // Call updateToolbarLanguage to apply the new language dynamically
-                this.updateToolbarLanguage();
-            config.BACKGROUND_COLOR = apiJson.pluginDetails.colorCode;
-            config.LANGUAGE = apiJson.pluginDetails.languageIsoCode;
-            localStorage.setItem('config', JSON.stringify(config));
-            console.log("Updated config stored in local storage:", config);
-        } else {
-            console.log("Plugin will not start as the license is invalid.");
-        }
+if (isLicenseValid) {
+    this.startPlugin();
+
+    // Retrieve locally saved toolbar state from localStorage
+    const savedState = JSON.parse(localStorage.getItem('toolbarState')) || {};
+
+    // Use locally saved values if available; fallback to API values or defaults
+    this.selectedHeaderColor = savedState.popupColor || localStorage.getItem('popupHeaderColor') || apiJson.pluginDetails.colorCode || '#393636';
+    this.resetSelectedColor = this.selectedHeaderColor;
+    this.defaultLanguage = savedState.popupLanguage || localStorage.getItem('popupLanguage') || apiJson.pluginDetails.languageIsoCode || 'en-US';
+
+    // Apply the selected background color
+    document.documentElement.style.setProperty('--bg-color', this.selectedHeaderColor);
+
+    console.log("Selected Header Color:", this.selectedHeaderColor);
+    console.log("Default Language:", this.defaultLanguage);
+
+    // Retrieve the existing config from local storage
+    let config = localStorage.getItem('config');
+    if (config) {
+        config = JSON.parse(config);
+    } else {
+        // Default structure if config is not already present
+        config = {
+            BACKGROUND_COLOR: this.selectedHeaderColor,
+            LANGUAGE: this.defaultLanguage
+        };
+    }
+
+    // Update config with the selected values
+    CONFIG.LANGUAGE = this.defaultLanguage;
+    config.BACKGROUND_COLOR = this.selectedHeaderColor;
+    config.LANGUAGE = this.defaultLanguage;
+
+    // Call updateToolbarLanguage to apply the new language dynamically
+    this.updateToolbarLanguage();
+
+    // Save the updated config back to local storage
+    localStorage.setItem('config', JSON.stringify(config));
+    console.log("Updated config stored in local storage:", config);
+
+} else {
+    console.log("Plugin will not start as the license is invalid.");
+}
+
         
         
     } catch (error) {
