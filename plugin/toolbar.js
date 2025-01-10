@@ -705,27 +705,25 @@ YourInclusion.prototype.addFontSizePopup = function () {
         console.error('Font Size button or toolbox not found.');
         return;
     }
+
     this.isFontSizeChanged = false;
     this.isFontSizePopupActive = false;
+    this.fontSizeChange = this.fontSizeChange || 0;
 
-  
     fontSizeDiv.addEventListener('click', () => {
-        
         let fontSizePopup = document.querySelector('.syi-font-size-popup');
         if (!fontSizePopup) {
-            
             fontSizePopup = document.createElement('div');
             fontSizePopup.className = 'syi-font-size-popup';
 
-            
             fontSizePopup.innerHTML = `
                 <div class="syi-font-popup-header">
-                           <span class="font-popup-title">${language[CONFIG.LANGUAGE]['FONT_SIZE_SETTINGS']}</span>
+                    <span class="font-popup-title">${language[CONFIG.LANGUAGE]['FONT_SIZE_SETTINGS']}</span>
                     <button id="close-font-popup" class="close-popup-btn">✖</button>
                 </div>
                 <div class="syi-font-popup-content">
                     <button id="decrease-font-btn" class="syi-font-popup-btn">-</button>
-                    <span id="font-size-display" class="syi-font-popup-display">0</span>
+                    <span id="font-size-display" class="syi-font-popup-display">${this.fontSizeChange}</span>
                     <button id="increase-font-btn" class="syi-font-popup-btn">+</button>
                 </div>
                 <div class="syi-popup-reset" style="padding: 10px;">
@@ -733,7 +731,6 @@ YourInclusion.prototype.addFontSizePopup = function () {
                 </div>
             `;
 
-           
             document.body.appendChild(fontSizePopup);
 
             const toolboxRect = toolbox.getBoundingClientRect();
@@ -746,61 +743,55 @@ YourInclusion.prototype.addFontSizePopup = function () {
             const fontSizeDisplay = fontSizePopup.querySelector('#font-size-display');
             const closeButton = fontSizePopup.querySelector('#close-font-popup');
 
-            let fontSizeChange = 0;
-            const originalFontSizes = new Map();
             const allElements = document.body.querySelectorAll(
                 '*:not(.syi-toolbox):not(.syi-toolbox *):not(.font-size-popup):not(.syi-font-size-popup *)'
             );
-            allElements.forEach((element) => {
-                const computedStyle = window.getComputedStyle(element);
-                originalFontSizes.set(element, computedStyle.fontSize);
-            });
+
+            if (!this.originalFontSizes) {
+                this.originalFontSizes = new Map();
+                allElements.forEach((element) => {
+                    const computedStyle = window.getComputedStyle(element);
+                    this.originalFontSizes.set(element, parseFloat(computedStyle.fontSize));
+                });
+            }
 
             const applyFontSizeChange = (change) => {
                 allElements.forEach((element) => {
-                    const originalSize = parseFloat(originalFontSizes.get(element));
+                    const originalSize = this.originalFontSizes.get(element);
                     const newSize = originalSize + change;
-                    element.style.fontSize = `${newSize}px`;
+                    const clampedSize = Math.min(Math.max(newSize, originalSize - 6), originalSize + 6); // Enforce limits
+                    element.style.fontSize = `${clampedSize}px`;
                 });
             };
 
             const updateFontSizeDisplay = () => {
-                fontSizeDisplay.textContent = fontSizeChange > 0 ? `+${fontSizeChange}` : `${fontSizeChange}`;
-              
-                 if (fontSizeChange === 0) {
-                    this.isFontSizeChanged = false;
-                } else {
-                    this.isFontSizeChanged = true;
-                }
-                this.checkFontSizeChangeFlag();
+                fontSizeDisplay.textContent = this.fontSizeChange > 0
+                    ? `+${this.fontSizeChange}`
+                    : `${this.fontSizeChange}`;
+                this.isFontSizeChanged = this.fontSizeChange !== 0;
             };
 
             decreaseButton.addEventListener('click', () => {
-                if (fontSizeChange > -6) {
-                    fontSizeChange -= 1;
-                    applyFontSizeChange(fontSizeChange);
-                    this.isFontSizeChanged = true;
+                if (this.fontSizeChange > -6) {
+                    this.fontSizeChange -= 1;
+                    applyFontSizeChange(this.fontSizeChange);
                     updateFontSizeDisplay();
                 }
             });
 
             increaseButton.addEventListener('click', () => {
-                if (fontSizeChange < 6) {
-                    fontSizeChange += 1;
-                    applyFontSizeChange(fontSizeChange);
-                    this.isFontSizeChanged = true;
+                if (this.fontSizeChange < 6) {
+                    this.fontSizeChange += 1;
+                    applyFontSizeChange(this.fontSizeChange);
                     updateFontSizeDisplay();
                 }
             });
-            
 
             resetButton.addEventListener('click', () => {
-                
                 allElements.forEach((element) => {
-                    element.style.fontSize = originalFontSizes.get(element);
+                    element.style.fontSize = `${this.originalFontSizes.get(element)}px`;
                 });
-                fontSizeChange = 0;
-                this.isFontSizeChanged = false; 
+                this.fontSizeChange = 0;
                 updateFontSizeDisplay();
             });
 
@@ -812,15 +803,15 @@ YourInclusion.prototype.addFontSizePopup = function () {
 
         if (fontSizePopup.style.display === 'block') {
             fontSizePopup.style.display = 'none';
-            this.isFontSizePopupActive = false; // Update state
+            this.isFontSizePopupActive = false;
         } else {
             this.closeAllPopups();
             fontSizePopup.style.display = 'block';
-            this.isFontSizePopupActive = true; // Update state
-            console.log(this.isFontSizePopupActive);
+            this.isFontSizePopupActive = true;
         }
     });
 };
+
 /*** Function to check the flag and set the button state  */
 YourInclusion.prototype.checkFontSizeChangeFlag = function () {
     this.setActiveButton('font-size-btn', this.isFontSizeChanged);
@@ -1482,9 +1473,9 @@ YourInclusion.prototype.saveToolbarState = function () {
         blueFilterActive: document.querySelector('.syi-blue-overlay')?.classList.contains('active') || false,
         imagesHidden: this.imagesHidden || false,
         isMuted: this.isMuted || false,
-        currentFontSize: this.getCurrentFontSize(),
-        originalFontSize: this.originalFontSize || this.getCurrentFontSize(),
-        fontSizeChangeCount: this.fontSizeChangeCount || 0,
+        currentFontSize: this.getCurrentFontSize(), // Current font size applied
+        originalFontSize: this.originalFontSize || this.getCurrentFontSize(), // Original font size
+        fontSizeChange: this.fontSizeChange || 0, // Net font size change
         nightModeActive: document.body.classList.contains('night-mode') || false,
         zoomLevel: parseFloat(localStorage.getItem('zoomLevel')) || 1,
         textSpacingIndex: this.currentTextSpacingIndex || 0,
@@ -1621,26 +1612,49 @@ if (audioButton) {
         console.error('Blue Filter button is missing.');
     }
     
-       // Restore Font Size
-        // Restore Original Font Size
-    this.originalFontSize = parseFloat(savedState.originalFontSize) || this.getCurrentFontSize();
-    this.fontSizeChangeCount = parseInt(savedState.fontSizeChangeCount, 10) || 0;
 
-    // Calculate the current font size based on the original and change count
-    const currentFontSize = this.originalFontSize + this.fontSizeChangeCount;
+    // Restore Font Size Logic
+    const allElements = document.body.querySelectorAll(
+        '*:not(.syi-toolbox):not(.syi-toolbox *):not(.font-size-popup):not(.syi-font-size-popup *)'
+    );
 
-    // Apply the current font size
-    document.body.style.fontSize = `${currentFontSize}px`;
-    console.log(`Font size restored to: ${currentFontSize}px (Original: ${this.originalFontSize}px, Change Count: ${this.fontSizeChangeCount})`);
-
-    // Update the font size display
-    const fontSizeDisplay = document.querySelector('#font-size-display');
-    if (fontSizeDisplay) {
-        fontSizeDisplay.textContent = this.fontSizeChangeCount > 0
-            ? `+${this.fontSizeChangeCount}`
-            : `${this.fontSizeChangeCount}`;
+    // Initialize original font sizes if not already done
+    if (!this.originalFontSizes) {
+        this.originalFontSizes = new Map();
+        allElements.forEach((element) => {
+            const computedStyle = window.getComputedStyle(element);
+            this.originalFontSizes.set(element, parseFloat(computedStyle.fontSize));
+        });
     }
 
+    // Restore font size change
+    this.fontSizeChange = savedState.fontSizeChange || 0;
+
+    const applyFontSizeChange = (change) => {
+        allElements.forEach((element) => {
+            const originalSize = this.originalFontSizes.get(element);
+
+            if (originalSize) {
+                const newSize = originalSize + change;
+                const clampedSize = Math.min(Math.max(newSize, originalSize - 6), originalSize + 6); // Enforce limits
+                element.style.fontSize = `${clampedSize}px`;
+            }
+        });
+    };
+
+    // Apply the font size change only if `fontSizeChange` is non-zero
+    if (this.fontSizeChange !== 0) {
+        applyFontSizeChange(this.fontSizeChange);
+        console.log(`Font size adjusted by: ${this.fontSizeChange}`);
+    }
+
+    // Update font size display in `addFontSizePopup`
+    const fontSizeDisplay = document.querySelector('#font-size-display');
+    if (fontSizeDisplay) {
+        fontSizeDisplay.textContent = this.fontSizeChange > 0
+            ? `+${this.fontSizeChange}`
+            : `${this.fontSizeChange}`;
+    }
 
     // Restore Animations
     if (savedState.animationsDisabled) {
@@ -3320,12 +3334,12 @@ document.addEventListener('DOMContentLoaded', () => {
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
 
-    // const payload = {
-    //     websiteUrl: "https://codepen.io",
-    // };
     const payload = {
-        websiteUrl: window.location.href,
+        websiteUrl: "https://codepen.io",
     };
+    // const payload = {
+    //     websiteUrl: window.location.href,
+    // };
     
     console.log("Payload:", payload);
 
@@ -3363,6 +3377,7 @@ YourInclusion.prototype.startPlugin = async function () {
 };
 
 YourInclusion.prototype.validateAndStartPlugin = async function () {
+   
     let isLicenseValid = false;
 
     try {

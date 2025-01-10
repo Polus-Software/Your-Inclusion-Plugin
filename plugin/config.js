@@ -1,7 +1,7 @@
 const CONFIG = {
     // General Styles
     SETTINGS: {
-        BACKGROUND_COLOR: '', 
+        BACKGROUND_COLOR: '#393636', 
         TEXT_COLOR: 'white',      
         BUTTON_COLOR: '#393636',
     },
