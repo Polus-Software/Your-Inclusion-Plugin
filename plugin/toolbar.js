@@ -708,7 +708,9 @@ YourInclusion.prototype.addFontSizePopup = function () {
 
     this.isFontSizeChanged = false;
     this.isFontSizePopupActive = false;
-    this.fontSizeChange = this.fontSizeChange || 0;
+   
+    this.fontSizeChange = this.fontSizeChange || 0; // Ensure initialization
+    console.log('Initialized fontSizeChange in addFontSizePopup:', this.fontSizeChange);
 
     fontSizeDiv.addEventListener('click', () => {
         let fontSizePopup = document.querySelector('.syi-font-size-popup');
@@ -770,6 +772,7 @@ YourInclusion.prototype.addFontSizePopup = function () {
                     : `${this.fontSizeChange}`;
                 this.isFontSizeChanged = this.fontSizeChange !== 0;
             };
+            
 
             decreaseButton.addEventListener('click', () => {
                 if (this.fontSizeChange > -6) {
@@ -1628,26 +1631,25 @@ if (audioButton) {
     }
 
     // Restore font size change
-    this.fontSizeChange = savedState.fontSizeChange || 0;
+    this.fontSizeChange = savedState.fontSizeChange || 0; // Ensure default initialization
+    console.log('Restored fontSizeChange:', this.fontSizeChange);
+
+    // Apply font size change
 
     const applyFontSizeChange = (change) => {
         allElements.forEach((element) => {
             const originalSize = this.originalFontSizes.get(element);
-
             if (originalSize) {
                 const newSize = originalSize + change;
-                const clampedSize = Math.min(Math.max(newSize, originalSize - 6), originalSize + 6); // Enforce limits
+                const clampedSize = Math.min(Math.max(newSize, originalSize - 6), originalSize + 6);
                 element.style.fontSize = `${clampedSize}px`;
             }
         });
     };
 
-    // Apply the font size change only if `fontSizeChange` is non-zero
     if (this.fontSizeChange !== 0) {
         applyFontSizeChange(this.fontSizeChange);
-        console.log(`Font size adjusted by: ${this.fontSizeChange}`);
     }
-
     // Update font size display in `addFontSizePopup`
     const fontSizeDisplay = document.querySelector('#font-size-display');
     if (fontSizeDisplay) {
