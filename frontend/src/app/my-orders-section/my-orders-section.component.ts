@@ -1,9 +1,10 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { AfterViewInit, Component, inject, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HeaderComponent } from "../shared/header/header.component";
 import { AuthService } from '../services/auth.service';
 import { DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
+import { InvoiceGeneratorComponent } from '../invoice-generator/invoice-generator.component';
 
 interface Order {
   id: any;
@@ -14,22 +15,29 @@ interface Order {
 
 @Component({
   selector: 'app-my-orders-section',
-  imports: [CommonModule, HeaderComponent],
+  imports: [CommonModule, HeaderComponent,InvoiceGeneratorComponent],
   templateUrl: './my-orders-section.component.html',
   styleUrls: ['./my-orders-section.component.scss'],
   providers: [DatePipe]
 })
-export class MyOrdersSectionComponent implements OnInit {
+export class MyOrdersSectionComponent implements OnInit, AfterViewInit {
+
+  @ViewChild(InvoiceGeneratorComponent) invoiceGenerator!: InvoiceGeneratorComponent;
 
   private authService = inject(AuthService);
   private datePipe = inject(DatePipe);
   private router = inject(Router);
+  // private invoiceGenerator = inject(InvoiceGeneratorComponent);
 
   orders: Order[] = [];
   currentPage: number = 1;
   itemsPerPage: number = 10;
   totalPages: number = 0;
 
+  ngAfterViewInit(): void {
+    console.log('InvoiceGeneratorComponent initialized:', this.invoiceGenerator);
+  }
+  
   ngOnInit() {
     this.fetchOrders();
   }
@@ -77,5 +85,13 @@ export class MyOrdersSectionComponent implements OnInit {
 
   copyScript() {
     this.router.navigateByUrl('/generate-script');
+  }
+
+  downloadPDF() {
+    if (this.invoiceGenerator) {
+      this.invoiceGenerator.downloadInvoice(); // Call the child component's method
+    } else {
+      console.error('InvoiceGeneratorComponent is not initialized.');
+    }
   }
 }

@@ -11,6 +11,7 @@ import { AuthGuardService } from './services/auth-guard.service';
 import { MyProfileComponent } from './my-profile/my-profile.component';
 import { PaymentConfirmationPageComponent } from './payment-confirmation-page/payment-confirmation-page.component';
 import { ToastComponentComponent } from './toast-component/toast-component.component';
+import { InvoiceGeneratorComponent } from './invoice-generator/invoice-generator.component';
 
 export const routes: Routes = [
     { path: '', component: HomeComponent },
@@ -23,5 +24,6 @@ export const routes: Routes = [
     { path: 'my-orders', component: MyOrdersSectionComponent, canActivate: [AuthGuardService] },
     { path: 'user-profile', component: MyProfileComponent, canActivate: [AuthGuardService] },
     { path: 'payment-status', component: PaymentConfirmationPageComponent, canActivate: [AuthGuardService] },
-    { path: 'toast', component: ToastComponentComponent, canActivate: [AuthGuardService] }
+    { path: 'toast', component: ToastComponentComponent, canActivate: [AuthGuardService] },
+    { path: 'generated-invoice', component: InvoiceGeneratorComponent}
 ];

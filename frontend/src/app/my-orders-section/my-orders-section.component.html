@@ -20,7 +20,7 @@
                     <td>{{ order.createdOn }}</td>
                     <td>{{ order.endDate }}</td>
                     <td>
-                        <i class="fa-solid fa-download me-3" role="button" title="Download"></i>
+                        <i class="fa-solid fa-download me-3" role="button" title="Download" (click)="downloadPDF()"></i>
                         <i class="fa-solid fa-gear me-3" role="button" title="Settings"
                             (click)="editOrder(order.id)"></i>
                         <i class="fa-solid fa-scroll" role="button" title="Copy Script" (click)="copyScript()"></i>
@@ -53,4 +53,7 @@
             </li>
         </ul>
     </nav>
+</div>
+<div >
+    <app-invoice-generator />
 </div>

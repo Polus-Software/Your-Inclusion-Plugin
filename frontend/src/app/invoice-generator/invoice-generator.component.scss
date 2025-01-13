@@ -1,0 +1,86 @@
+
+.invoice {
+  margin-top: 100px;
+  padding: 0;
+  font-family: "Avenir", serif;
+  font-weight: 100;
+  width: 95%;
+  max-width: 1000px;
+  margin: 2% auto;
+  box-sizing: border-box;
+  padding: 50px;
+  border-radius: 5px;
+  background: #fff;
+  min-height: auto;
+}
+
+.header {
+  display: flex;
+  width: 100%;
+  border-bottom: 2px solid #eee;
+  align-items: center;
+}
+
+.header--invoice {
+  order: 2;
+  text-align: right;
+  width: 40%;
+  margin: 0;
+  padding: 0;
+}
+
+.invoice--date,
+.invoice--number {
+  font-size: 16px;
+  color: #494949;
+}
+
+.invoice--recipient {
+  margin-top: 20px;
+  margin-bottom: 4px;
+  font-size: 25px;
+  font-family: 'Times New Roman', Times, serif;
+}
+
+.header--logo {
+  order: 1;
+  font-size: 32px;
+  width: 60%;
+  font-weight: 900;
+}
+
+.logo--address {
+  font-size: 16px;
+  padding: 4px;
+}
+
+.description {
+  margin: auto;
+  text-align: justify;
+}
+
+.items--table {
+  width: 100%;
+  padding: 10px;
+
+  thead {
+    background: var(--primary-color);
+    color: #fff;
+    text-align: center;
+    font-weight: 300;
+    border-radius: 10px 10px 0 0 !important; 
+  }
+td {
+    padding: 10px;
+  }
+  tbody {
+    text-align: center;
+  }
+
+  .total-price {
+    border: 2px solid #444;
+    padding-top: 4px;
+    font-weight: 800;
+    background: lighten(green, 50%);
+  }
+}

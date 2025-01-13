@@ -1,0 +1,61 @@
+<!-- The hidden invoice content that will be captured by html2canvas -->
+<article class="invoice" #offscreenInvoice style="position: absolute; left: -9999px; top: -9999px;">
+  <header class="header">
+    <h1 class="header--invoice">
+      INVOICE
+      <div class="invoice--date" contenteditable="true">
+        {{ todayDate }}
+      </div>
+      <div class="invoice--number">
+        INVOICE #
+        <span contenteditable="true">MB-5</span>
+      </div>
+      <div class="invoice--recipient">
+        {{invoiceItems[0].name}} <br />
+        {{invoiceItems[0].email}}
+      </div>
+    </h1>
+    <nav class="header--logo">
+      <img src="assets/Images/logo.png" alt="Logo" />
+      <div class="logo--address" contenteditable="true">
+        Musterstraße 42
+        <br />
+        12345 Berlin, Germany
+        <br />
+        <strong>(407) 484-3591</strong>
+        <br />
+        <strong>sitepoint&#64;test.com</strong>
+      </div>
+    </nav>
+  </header>
+
+  <section class="description mt-3 mb-3">
+    <h5>Thank you for purchasing the Accessibility Plugin!</h5>
+  </section>
+
+  <section class="line-items">
+    <table class="items--table rounded">
+      <thead>
+        <tr>
+          <td>Website URL</td>
+          <td>Purchase Date</td>
+          <td>Expiry Date</td>
+          <td>Amount</td>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>{{invoiceItems[0].websiteURL}}</td>
+          <td>{{invoiceItems[0].purchaseDate}}</td>
+          <td>{{invoiceItems[0].expiryDate}}</td>
+          <td>€ {{invoiceItems[0].amount}}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="description">
+    <h6 class="mt-5">Once activated, the plugin will work automatically. If you need help, our support team is ready to assist you.</h6>
+    <p>sitepoint&#64;test.com</p>
+  </section>
+</article>
