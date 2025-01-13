@@ -31,7 +31,8 @@
     "CURSOR-READ-ALOUD": "Cursor Read Aloud",
     "WEBSITE-READ-ALOUD" : "Website Read Aloud",
     "SPEED" : "Speed",
-    "VOLUME" : "Volume"
+    "VOLUME" : "Volume",
+    "KEYBOARD-NAVIGATION": "Keyboard Navigation"
     
  
     
@@ -68,6 +69,7 @@
     "CURSOR-READ-ALOUD": "Vorlesen beim Zeiger",
     "WEBSITE-READ-ALOUD" :"Website Vorlesen",
     "SPEED" : "Geschwindigkeit",
-    "VOLUME" : "Lautstärke"
+    "VOLUME" : "Lautstärke",
+    "KEYBOARD-NAVIGATION": "Tastaturnavigation"
   }
 }

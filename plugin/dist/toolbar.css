@@ -1104,4 +1104,61 @@ input:checked + .switch::after {
     background: var(--bg-color);
 }
 
+/* Keyboard Accessibility */
+
+.keyboard-focus {
+    outline: 2px solid red;
+    border-radius: 4px;
+    transition: outline 0.2s ease-in-out;
+}
+
+.keyboard-popup {
+    position: fixed;
+    top: 3%;
+    left: 30%;
+    right: 10%;
+    background: #fff;
+    border: 1px solid #ccc;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    padding: 16px;
+    z-index: 1000;
+    font-family: Arial, sans-serif;
+}
+
+.popup-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.popup-header h3 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.popup-header .close-popup-btn {
+    background: none;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.popup-body {
+    margin-top: 16px;
+}
+
+.shortcut-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.shortcut-key {
+    font-weight: bold;
+    background: #000;
+    color: #fff;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
 

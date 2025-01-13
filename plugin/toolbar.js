@@ -27,6 +27,7 @@ function YourInclusion(init) {
     this.initZoomToggleFeature();
     this.initAccessibleFontToggle();
     this.initCursorSizeAdjustment();
+    this.initKeyboardNavigation();
     this.initSaveFeature(); 
     this.initReadAloud();
 
@@ -354,8 +355,10 @@ YourInclusion.prototype.createToolboxBody = function (selectedLanguage = CONFIG.
         { id: 'cursor-size-btn', textKey: 'CURSOR_SIZE', iconClass: `${CONFIG.URLS.BASE_URL}/assets/cursor-1.svg` },
         { id: 'accessible-font-btn', textKey: 'ACCESSIBLE_FONT', iconClass: `${CONFIG.URLS.BASE_URL}/assets/font-1.svg` },
         { id: 'read-aloud-btn', textKey: 'READ_ALOUD', iconClass: `${CONFIG.URLS.BASE_URL}/assets/read-aloud.svg` },
+        { id: 'keyboard-navigation-btn', textKey: 'KEYBOARD-NAVIGATION', iconClass: `${CONFIG.URLS.BASE_URL}/assets/save-1.svg` },
         { id: 'reset-btn1', textKey: 'RESET', iconClass: `${CONFIG.URLS.BASE_URL}/assets/reset-1.svg` },
         { id: 'save-settings-btn', textKey: 'SAVE_SETTINGS', iconClass: `${CONFIG.URLS.BASE_URL}/assets/save-1.svg` },
+        
     ];
 
     buttons.forEach(({ id, textKey, iconClass }) => {
@@ -1975,6 +1978,7 @@ YourInclusion.prototype.updateToolbarLanguage = function () {
         { id: 'cursor-size-btn', textKey: 'CURSOR_SIZE' },
         { id: 'accessible-font-btn', textKey: 'ACCESSIBLE_FONT' },
         { id: 'read-aloud-btn', textKey: 'READ_ALOUD' },
+        { id: 'keyboard-navigation-btn', textKey: 'KEYBOARD-NAVIGATION',},
         { id: 'reset-btn1', textKey: 'RESET' },
         { id: 'save-settings-btn', textKey: 'SAVE_SETTINGS' },
     ];
@@ -3407,7 +3411,241 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-// Initialize on Page Load
+
+// Keyboard Navigation
+
+// Keyboard Navigation Initialization
+YourInclusion.prototype.initKeyboardNavigation = function () {
+    const keyboardNavButton = document.getElementById('keyboard-navigation-btn');
+    if (keyboardNavButton) {
+        keyboardNavButton.addEventListener('click', () => {
+            this.keyboardNavigationActive = !this.keyboardNavigationActive;
+            this.setActiveButton('keyboard-navigation-btn', this.keyboardNavigationActive);
+
+            if (this.keyboardNavigationActive) {
+                this.enableKeyboardNavigation();
+                this.showKeyboardNavigationPopup();
+            } else {
+                this.disableKeyboardNavigation();
+                this.hideKeyboardNavigationPopup();
+            }
+        });
+    }
+};
+
+
+// Enable Keyboard Navigation
+YourInclusion.prototype.enableKeyboardNavigation = function () {
+    console.log('Keyboard Navigation Enabled');
+    document.addEventListener('keydown', this.handleKeyboardNavigation.bind(this));
+    document.body.classList.add('keyboard-navigation-active');
+};
+
+// Disable Keyboard Navigation
+YourInclusion.prototype.disableKeyboardNavigation = function () {
+    console.log('Keyboard Navigation Disabled');
+    document.removeEventListener('keydown', this.handleKeyboardNavigation.bind(this));
+    document.body.classList.remove('keyboard-navigation-active');
+    this.clearSelectionHighlight();
+};
+
+// Handle Keyboard Navigation
+YourInclusion.prototype.handleKeyboardNavigation = function (event) {
+    const focusableSelectors = 'a, button, input, textarea, select, [tabindex]:not([tabindex="-1"])';
+    const focusableElements = Array.from(document.querySelectorAll(focusableSelectors)).filter(
+        (el) => !el.disabled && el.offsetParent !== null
+    );
+
+    let currentIndex = focusableElements.indexOf(document.activeElement);
+
+    const keyFunctionMap = {
+        ArrowDown: () => {
+            event.preventDefault();
+            currentIndex = (currentIndex + 1) % focusableElements.length;
+            focusableElements[currentIndex].focus();
+            this.highlightSelection(focusableElements[currentIndex]);
+        },
+        ArrowUp: () => {
+            event.preventDefault();
+            currentIndex = (currentIndex - 1 + focusableElements.length) % focusableElements.length;
+            focusableElements[currentIndex].focus();
+            this.highlightSelection(focusableElements[currentIndex]);
+        },
+        Enter: () => {
+            if (document.activeElement) {
+                document.activeElement.click();
+            }
+        },
+        Escape: () => {
+            this.disableKeyboardNavigation();
+            this.hideKeyboardNavigationPopup();
+            this.setActiveButton('keyboard-navigation-btn', false);
+        },
+        F2: () => this.showKeyboardNavigationPopup(),
+        F3: () => this.toggleSpeechOutput(),
+        KeyW: () => document.getElementById('blue-filter-btn')?.click(),
+        KeyI: () => document.getElementById('remove-images-btn')?.click(),
+        KeyA: () => document.getElementById('remove-audio-btn')?.click(),
+        KeyR: () => document.getElementById('read-aloud-btn')?.click(),
+        KeyP: () => document.getElementById('increase-text-btn')?.click(),
+        KeyM: () => document.getElementById('decrease-text-btn')?.click(),
+        KeyH: () => this.navigateToNext('heading'),
+        KeyS: () => this.navigateToStart(),
+        KeyZ: () => document.getElementById('zoom-toggle-btn')?.click(),
+        KeyN: () => document.getElementById('night-mode-btn')?.click(),
+        KeyT: () => document.getElementById('text-spacing-btn')?.click(),
+        KeyL: () => this.navigateToNext('list'),
+        KeyC: () => document.getElementById('cursor-size-btn')?.click(),
+        KeyG: () => this.navigateToNext('image'),
+        KeyK: () => this.navigateToNext('link'),
+        KeyD: () => this.navigateToNext('jump-tag'),
+        KeyF: () => this.navigateToNext('form-field'),
+        KeyE: () => this.navigateToNext('input-field'),
+        KeyB: () => this.navigateToNext('button'),
+    };
+
+    if (keyFunctionMap[event.code]) {
+        keyFunctionMap[event.code]();
+    }
+};
+
+
+
+// Focus on an Element
+YourInclusion.prototype.focusElement = function (element) {
+    if (element) {
+        element.focus();
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+};
+
+// Scroll the Page
+YourInclusion.prototype.scrollPage = function (direction) {
+    const scrollAmount = 70; // Amount to scroll per action
+    const scrollMap = {
+        up: () => window.scrollBy({ top: -scrollAmount, behavior: 'smooth' }),
+        down: () => window.scrollBy({ top: scrollAmount, behavior: 'smooth' }),
+        left: () => window.scrollBy({ left: -scrollAmount, behavior: 'smooth' }),
+        right: () => window.scrollBy({ left: scrollAmount, behavior: 'smooth' }),
+    };
+
+    if (scrollMap[direction]) {
+        scrollMap[direction]();
+    }
+};
+
+// Show Keyboard Shortcuts Popup
+YourInclusion.prototype.showKeyboardNavigationPopup = function () {
+    const existingPopup = document.getElementById('keyboard-navigation-popup');
+    if (existingPopup) return;
+
+    const popup = document.createElement('div');
+    popup.id = 'keyboard-navigation-popup';
+    popup.className = 'keyboard-popup';
+
+    const header = document.createElement('div');
+    header.className = 'popup-header';
+    header.innerHTML = '<h3>Instructions for the use of keyboard shortcuts</h3><button class="close-popup-btn">✖</button>';
+    header.querySelector('.close-popup-btn').addEventListener('click', () => popup.remove());
+    popup.appendChild(header);
+
+    const shortcuts = [
+        { key: 'Esc', action: 'Exit web page navigation' },
+        { key: 'F2', action: 'Show this guide' },
+        { key: 'F3', action: 'Toggle speech output' },
+        { key: 'Tab', action: 'Select next item' },
+        { key: 'Shift + Tab', action: 'Select previous item' },
+        { key: 'S', action: 'Reset focus to start' },
+        { key: 'H', action: 'Next heading' },
+        { key: 'G', action: 'Next image/graphic' },
+        { key: 'K', action: 'Next link' },
+        { key: 'D', action: 'Next jump tag' },
+        { key: 'L', action: 'Next list' },
+        { key: 'F', action: 'Next form field' },
+        { key: 'E', action: 'Next input field' },
+        { key: 'W', action: 'Blue Filter' },
+        { key: 'I', action: 'Remove Images' },
+        { key: 'A', action: 'Remove Audio' },
+        { key: 'R', action: 'Read Aloud' },
+        { key: 'P', action: 'Increase Text Font Size' },
+        { key: 'M', action: 'Decrease Text Font Size' },
+        { key: 'Z', action: 'Zoom Toggle' },
+        { key: 'N', action: 'Night Mode' },
+        { key: 'T', action: 'Text Spacing' },
+        { key: 'C', action: 'Cursor Size ' },
+
+    ];
+
+    const body = document.createElement('div');
+    body.className = 'popup-body';
+
+    shortcuts.forEach(({ key, action }) => {
+        const item = document.createElement('div');
+        item.className = 'shortcut-item';
+        item.innerHTML = `<span class="shortcut-key">${key}</span>: ${action}`;
+        body.appendChild(item);
+    });
+
+    popup.appendChild(body);
+    document.body.appendChild(popup);
+};
+
+// Hide Keyboard Shortcuts Popup
+YourInclusion.prototype.hideKeyboardNavigationPopup = function () {
+    const popup = document.getElementById('keyboard-navigation-popup');
+    if (popup) {
+        popup.remove();
+    }
+};
+
+// Highlight Selection
+YourInclusion.prototype.highlightSelection = function (element) {
+    this.clearSelectionHighlight();
+    if (element) {
+        element.classList.add('keyboard-focus');
+    }
+};
+YourInclusion.prototype.clearSelectionHighlight = function () {
+    document.querySelectorAll('.keyboard-focus').forEach((el) => el.classList.remove('keyboard-focus'));
+};
+
+
+// Navigate to Specific Elements
+YourInclusion.prototype.navigateToNext = function (type) {
+    const selectors = {
+        heading: 'h1, h2, h3, h4, h5, h6',
+        list: 'ul, ol',
+        'list-entry': 'li',
+        'form-field': 'form',
+        'input-field': 'input, textarea, select',
+        button: 'button',
+        link: 'a',
+        image: 'img',
+        'jump-tag': '[id]',
+    };
+    const elements = document.querySelectorAll(selectors[type]);
+    const current = document.activeElement;
+    const currentIndex = Array.from(elements).indexOf(current);
+    const nextIndex = (currentIndex + 1) % elements.length;
+
+    if (elements[nextIndex]) {
+        elements[nextIndex].focus();
+        this.highlightSelection(elements[nextIndex]);
+    }
+};
+
+// Navigate to Start
+YourInclusion.prototype.navigateToStart = function () {
+    const firstFocusable = document.querySelector('a, button, input, textarea, select, [tabindex]:not([tabindex="-1"])');
+    if (firstFocusable) {
+        firstFocusable.focus();
+        this.highlightSelection(firstFocusable);
+    }
+};
+
+
+
+// Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
 
