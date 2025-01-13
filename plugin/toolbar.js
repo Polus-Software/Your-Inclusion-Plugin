@@ -11,6 +11,7 @@ function YourInclusion(init) {
     this.isFontSizePopupActive = false;
     this.isSettingsPopupActive = false;
     this.isContrastPopupActive = false;
+    window.globalFontSizeChange = 0;
     this.initBlueFilter();
     this.initRemoveImages();
     this.addFontSizePopup();
@@ -757,15 +758,18 @@ YourInclusion.prototype.addFontSizePopup = function () {
                 });
             }
 
-            const applyFontSizeChange = (change) => {
+            const applyFontSizeChange = () => {
                 allElements.forEach((element) => {
                     const originalSize = this.originalFontSizes.get(element);
-                    const newSize = originalSize + change;
-                    const clampedSize = Math.min(Math.max(newSize, originalSize - 6), originalSize + 6); // Enforce limits
-                    element.style.fontSize = `${clampedSize}px`;
+            
+                    if (originalSize) {
+                        const newSize = originalSize + this.fontSizeChange; // Use the cumulative change
+                        const clampedSize = Math.min(Math.max(newSize, originalSize - 6), originalSize + 6); // Enforce limits
+                        element.style.fontSize = `${clampedSize}px`;
+                    }
                 });
             };
-
+            
             const updateFontSizeDisplay = () => {
                 fontSizeDisplay.textContent = this.fontSizeChange > 0
                     ? `+${this.fontSizeChange}`
@@ -773,29 +777,31 @@ YourInclusion.prototype.addFontSizePopup = function () {
                 this.isFontSizeChanged = this.fontSizeChange !== 0;
             };
             
-
+            // Event listener for decreasing font size
             decreaseButton.addEventListener('click', () => {
-                if (this.fontSizeChange > -6) {
+                if (this.fontSizeChange > -6) { // Enforce minimum change
                     this.fontSizeChange -= 1;
-                    applyFontSizeChange(this.fontSizeChange);
-                    updateFontSizeDisplay();
+                    applyFontSizeChange(); // Apply the new font size
+                    updateFontSizeDisplay(); // Update the display
                 }
             });
-
+            
+            // Event listener for increasing font size
             increaseButton.addEventListener('click', () => {
-                if (this.fontSizeChange < 6) {
+                if (this.fontSizeChange < 6) { // Enforce maximum change
                     this.fontSizeChange += 1;
-                    applyFontSizeChange(this.fontSizeChange);
-                    updateFontSizeDisplay();
+                    applyFontSizeChange(); // Apply the new font size
+                    updateFontSizeDisplay(); // Update the display
                 }
             });
-
+            
+            // Event listener for resetting font size
             resetButton.addEventListener('click', () => {
                 allElements.forEach((element) => {
                     element.style.fontSize = `${this.originalFontSizes.get(element)}px`;
                 });
-                this.fontSizeChange = 0;
-                updateFontSizeDisplay();
+                this.fontSizeChange = 0; // Reset the cumulative change
+                updateFontSizeDisplay(); // Update the display
             });
 
             closeButton.addEventListener('click', () => {
@@ -1617,45 +1623,11 @@ if (audioButton) {
     
 
     // Restore Font Size Logic
-    const allElements = document.body.querySelectorAll(
-        '*:not(.syi-toolbox):not(.syi-toolbox *):not(.font-size-popup):not(.syi-font-size-popup *)'
-    );
 
-    // Initialize original font sizes if not already done
-    if (!this.originalFontSizes) {
-        this.originalFontSizes = new Map();
-        allElements.forEach((element) => {
-            const computedStyle = window.getComputedStyle(element);
-            this.originalFontSizes.set(element, parseFloat(computedStyle.fontSize));
-        });
-    }
-
-    // Restore font size change
-    this.fontSizeChange = savedState.fontSizeChange || 0; // Ensure default initialization
-    console.log('Restored fontSizeChange:', this.fontSizeChange);
-
-    // Apply font size change
-
-    const applyFontSizeChange = (change) => {
-        allElements.forEach((element) => {
-            const originalSize = this.originalFontSizes.get(element);
-            if (originalSize) {
-                const newSize = originalSize + change;
-                const clampedSize = Math.min(Math.max(newSize, originalSize - 6), originalSize + 6);
-                element.style.fontSize = `${clampedSize}px`;
-            }
-        });
-    };
+    this.fontSizeChange = savedState.fontSizeChange || 0;
 
     if (this.fontSizeChange !== 0) {
-        applyFontSizeChange(this.fontSizeChange);
-    }
-    // Update font size display in `addFontSizePopup`
-    const fontSizeDisplay = document.querySelector('#font-size-display');
-    if (fontSizeDisplay) {
-        fontSizeDisplay.textContent = this.fontSizeChange > 0
-            ? `+${this.fontSizeChange}`
-            : `${this.fontSizeChange}`;
+        this.simulateFontSizeAdjustment(this.fontSizeChange);
     }
 
     // Restore Animations
@@ -1772,6 +1744,109 @@ if (audioButton) {
 
 
 // Helper Functions
+YourInclusion.prototype.simulateFontSizeAdjustment = function (change) {
+    const waitForElement = (selector, timeout = 5000) => {
+        return new Promise((resolve, reject) => {
+            const startTime = Date.now();
+
+            const poll = () => {
+                const element = document.querySelector(selector);
+                if (element) {
+                    resolve(element);
+                } else if (Date.now() - startTime > timeout) {
+                    reject(new Error(`Element with selector "${selector}" not found within timeout.`));
+                } else {
+                    setTimeout(poll, 100);
+                }
+            };
+
+            poll();
+        });
+    };
+
+    const performAdjustment = async () => {
+        try {
+            // Wait for the toolbox to load
+            const toolbox = await waitForElement('.syi-toolbox');
+            console.log('Toolbox found:', toolbox);
+
+            // Wait for the font size button to load
+            const fontSizeButton = await waitForElement('.font-size-btn');
+            console.log('Font size button found:', fontSizeButton);
+
+            // Simulate a click on the font size button
+            fontSizeButton.click();
+            console.log('Font size button clicked.');
+
+            // Wait for the popup to open
+            const fontSizePopup = await waitForElement('.syi-font-size-popup');
+            if (fontSizePopup.style.display !== 'block') {
+                throw new Error('Font size popup is not visible.');
+            }
+            console.log('Font size popup opened.');
+
+            // Adjust font size based on the `change` value
+            const steps = Math.abs(change);
+            const isIncrease = change > 0;
+
+            if (steps === 0) {
+                console.log('No font size adjustment needed (change = 0).');
+                return;
+            }
+
+            const buttonSelector = isIncrease ? '#increase-font-btn' : '#decrease-font-btn';
+            const adjustmentButton = fontSizePopup.querySelector(buttonSelector);
+
+            if (!adjustmentButton) {
+                throw new Error(`Button "${buttonSelector}" not found in the popup.`);
+            }
+
+            for (let i = 0; i < steps; i++) {
+                adjustmentButton.click();
+                console.log(
+                    `Simulated ${isIncrease ? 'increase' : 'decrease'} font size button click (${i + 1}/${steps}).`
+                );
+            }
+
+            // Close the popup
+            fontSizePopup.style.display = 'none';
+            this.isFontSizePopupActive = false;
+            console.log('Font size popup closed.');
+        } catch (error) {
+            console.error('Error in simulateFontSizeAdjustment:', error);
+        }
+    };
+
+    performAdjustment();
+};
+
+
+
+
+
+// Helper function to apply font size change
+YourInclusion.prototype.applyFontSizeChange = function (change) {
+    const allElements = document.body.querySelectorAll(
+        '*:not(.syi-toolbox):not(.syi-toolbox *):not(.font-size-popup):not(.syi-font-size-popup *)'
+    );
+
+    if (!this.originalFontSizes) {
+        console.error('Original font sizes not initialized.');
+        return;
+    }
+
+    allElements.forEach((element) => {
+        const originalSize = this.originalFontSizes.get(element);
+        if (originalSize) {
+            const newSize = originalSize + change;
+            const clampedSize = Math.min(Math.max(newSize, originalSize - 6), originalSize + 6);
+            element.style.fontSize = `${clampedSize}px`;
+        }
+    });
+};
+
+
+
 YourInclusion.prototype.getCurrentFontSize = function () {
     const allElements = document.querySelectorAll('body *:not(.syi-toolbox):not(.syi-toolbox *)');
     let totalFontSize = 0;
