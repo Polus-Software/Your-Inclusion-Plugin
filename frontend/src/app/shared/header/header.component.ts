@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, Input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { SharedServicesService } from '../../services/shared-services.service';
 
@@ -18,8 +18,13 @@ export class HeaderComponent {
 
   private authService = inject(AuthService);
   private sharedServices = inject(SharedServicesService);
+  private router = inject(Router);
 
   @Input() isVisible: boolean = true;
+
+  isSignInRoute(): boolean {
+    return this.router.url === '/sign-IN';
+  }
 
   scrollTo(id: string) {
     const element = document.getElementById(id);
@@ -51,7 +56,7 @@ export class HeaderComponent {
   }
 
   getUserProfile() {
-    this.sharedServices.userProfile$.subscribe((profile: any) => {      
+    this.sharedServices.userProfile$.subscribe((profile: any) => {
       this.user = profile || '';
     });
   }

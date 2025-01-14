@@ -7,12 +7,17 @@
     margin: 0;
     background-color: #f8f9fa;
 
-    .newUser {
+    .newUser,
+    .forgetPassword {
         font-size: 16px;
 
-        a{
+        a {
             color: var(--primary-color);
             cursor: pointer;
+
+            &:hover {
+                color: var(--hover-color);
+            }
         }
     }
 }

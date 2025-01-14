@@ -18,6 +18,10 @@
                 <input type="password" class="sp-sign-up-input w-100 p-3" placeholder="Password" [(ngModel)]="password"
                     name="password">
             </div>
+            <p class="fw-semibold float-end forgetPassword"> <a class="mt-5 text-decoration-none"
+                    [routerLink]="'/forgotpassword-email'">
+                    Forgot password?</a></p>
+
             <button type="submit" class="sp-sign-up-button fw-semibold w-100">Sign In</button>
         </form>
         <div class="mt-1 fw-bold fs-6 text-danger" *ngIf="errorMessage!==''">{{errorMessage}}</div>

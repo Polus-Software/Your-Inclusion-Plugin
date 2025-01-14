@@ -1,4 +1,4 @@
-.invoice {
+.sp-invoice {
   margin-top: 100px;
   padding: 0;
   font-family: "Avenir", serif;
@@ -15,14 +15,14 @@
   top: -9999px;
 }
 
-.header {
+.sp-header {
   display: flex;
   width: 100%;
   border-bottom: 2px solid #eee;
   align-items: center;
 }
 
-.header--invoice {
+.sp-header-invoice {
   order: 2;
   text-align: right;
   width: 40%;
@@ -30,32 +30,32 @@
   padding: 0;
 }
 
-.invoice--date,
-.invoice--number {
+.sp-invoice-date,
+.sp-invoice-number {
   font-size: 16px;
   color: #494949;
 }
 
-.invoice--recipient {
+.sp-invoice-recipient {
   margin-top: 20px;
   margin-bottom: 4px;
   font-size: 25px;
   font-family: 'Times New Roman', Times, serif;
 }
 
-.header--logo {
+.sp-header-logo {
   order: 1;
   font-size: 32px;
   width: 60%;
   font-weight: 900;
 }
 
-.logo--address {
+.sp-logo-address {
   font-size: 16px;
   padding: 4px;
 }
 
-.description {
+.sp-description {
   margin: auto;
   text-align: justify;
 
@@ -85,10 +85,4 @@
     text-align: center;
   }
 
-  .total-price {
-    border: 2px solid #444;
-    padding-top: 4px;
-    font-weight: 800;
-    background: lighten(green, 50%);
-  }
 }

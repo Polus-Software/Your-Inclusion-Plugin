@@ -12,6 +12,8 @@ import { MyProfileComponent } from './my-profile/my-profile.component';
 import { PaymentConfirmationPageComponent } from './payment-confirmation-page/payment-confirmation-page.component';
 import { InvoiceGeneratorComponent } from './invoice-generator/invoice-generator.component';
 import { ToastComponentComponent } from './shared/toast-component/toast-component.component';
+import { ForgetPasswordComponent } from './forget-password/forget-password.component';
+import { CreateNewPasswordComponent } from './create-new-password/create-new-password.component';
 
 export const routes: Routes = [
     { path: '', component: HomeComponent },
@@ -25,5 +27,7 @@ export const routes: Routes = [
     { path: 'user-profile', component: MyProfileComponent, canActivate: [AuthGuardService] },
     { path: 'payment-status', component: PaymentConfirmationPageComponent, canActivate: [AuthGuardService] },
     { path: 'toast', component: ToastComponentComponent, canActivate: [AuthGuardService] },
-    { path: 'generated-invoice', component: InvoiceGeneratorComponent}
+    { path: 'generated-invoice', component: InvoiceGeneratorComponent},
+    { path: 'forgotpassword-email', component: ForgetPasswordComponent},
+    { path: 'forgotpassword', component: CreateNewPasswordComponent},
 ];

@@ -1,0 +1,93 @@
+import { CommonModule } from '@angular/common';
+import { Component, inject, NgModule, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AuthService } from '../services/auth.service';
+import { ToastServiceService } from '../services/toast-service.service';
+import { SpinnerServicesService } from '../services/spinner-services.service';
+
+@Component({
+  selector: 'app-create-new-password',
+  imports: [FormsModule, CommonModule, ReactiveFormsModule],
+  templateUrl: './create-new-password.component.html',
+  styleUrl: './create-new-password.component.scss'
+})
+export class CreateNewPasswordComponent implements OnInit {
+
+  private toastService = inject(ToastServiceService);
+  private spinnerService = inject(SpinnerServicesService);
+
+  passwordForm!: FormGroup;
+  showPassword: boolean = false;
+  showConfirmPassword: boolean = false;
+  token: string = "";
+
+  newPassword: any = {
+    "Token": "",
+    "NewPassword": ""
+  }
+
+  private fb = inject(FormBuilder);
+  private activatedRoute = inject(ActivatedRoute);
+  private authService = inject(AuthService);
+  private router = inject(Router);
+
+  ngOnInit(): void {
+    this.activatedRoute.queryParams.subscribe(params => {
+      this.token = params['token'] || '';
+    });
+
+    this.passwordForm = this.fb.group(
+      {
+        password: [
+          '',
+          [Validators.required, Validators.minLength(10)]
+        ],
+        confirmPassword: [
+          '',
+          [Validators.required]
+        ]
+      },
+      { validator: this.passwordMatchValidator }
+    );
+  }
+
+  passwordMatchValidator(group: FormGroup): { [key: string]: boolean } | null {
+    const password = group.get('password')?.value;
+    const confirmPassword = group.get('confirmPassword')?.value;
+
+    return password && confirmPassword && password === confirmPassword
+      ? null
+      : { 'mismatch': true };
+  }
+
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
+  }
+
+  toggleConfirmPasswordVisibility(): void {
+    this.showConfirmPassword = !this.showConfirmPassword;
+  }
+
+  onSubmit(): void {
+    if (this.passwordForm.valid) {
+      this.spinnerService.showLoading();
+      const { password } = this.passwordForm.value;
+      this.newPassword = {
+        Token: this.token,
+        NewPassword: password
+      }
+      this.authService.createNewPassword(this.newPassword).subscribe((responce) => {
+        this.toastService.showToast("Password changed successfully! Please Login", "success");
+        this.spinnerService.hideLoading();
+        this.router.navigate(['/']);
+
+      }, (error) => {
+        this.spinnerService.hideLoading();
+        this.toastService.showToast("Error occured", "error")
+      })
+    } else {
+      this.toastService.showToast("Password not valid", "error");
+    }
+  }
+}

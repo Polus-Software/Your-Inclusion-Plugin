@@ -17,6 +17,8 @@ export class AuthService {
   private userProfile = '/api/user';
   private resetPasswordUrl = '/api/user/resetpassword';
   private configurationDetails = 'api/plugindetail/';
+  private forgetPasswordApi = 'api/user/forgotpassword/';
+  private changePasswordApi = 'api/user/resetforgotpassword/';
 
   // Token Key
   private tokenKey = 'authToken';
@@ -122,6 +124,24 @@ export class AuthService {
    */
   getPaymentPeriod(): Observable<any> {
     return this.http.get(this.getPayment);
+  }
+
+  /**
+ * Set New password.
+ * @returns Send a mail with reset password link.
+ */
+
+  forgotPassword(email: any) {
+    return this.http.post(this.forgetPasswordApi, email);
+  }
+
+  /**
+ * Set New password.
+ * @returns Send a mail with reset password link.
+ */
+
+  createNewPassword(newPassword: any) {
+    return this.http.post(this.changePasswordApi, newPassword);
   }
 
   /**

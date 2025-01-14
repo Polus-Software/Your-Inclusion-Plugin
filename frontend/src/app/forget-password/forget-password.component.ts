@@ -1,0 +1,49 @@
+import { Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { AuthService } from '../services/auth.service';
+import { ToastServiceService } from '../services/toast-service.service';
+import { Router } from '@angular/router';
+import { SpinnerServicesService } from '../services/spinner-services.service';
+import { HeaderComponent } from "../shared/header/header.component";
+
+@Component({
+  selector: 'app-forget-password',
+  imports: [FormsModule, HeaderComponent],
+  templateUrl: './forget-password.component.html',
+  styleUrls: ['./forget-password.component.scss']
+})
+export class ForgetPasswordComponent {
+
+  private authservice = inject(AuthService);
+  private toastService = inject(ToastServiceService);
+  private router = inject(Router);
+  private spinnerServices = inject(SpinnerServicesService);
+
+  email: string = '';
+  userEmail: any = {
+    "Email": ""
+  }
+  emailPattern: string = '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$';
+
+  onSubmit(): void {
+    if (this.email && this.validateEmail(this.email)) {
+      this.spinnerServices.showLoading();
+      this.userEmail.Email = this.email;
+      this.authservice.forgotPassword(this.userEmail).subscribe((responce) => {
+        this.toastService.showToast("Password reset link sent to your email", "success");
+        this.spinnerServices.hideLoading();
+        this.router.navigateByUrl("/sign-IN");
+      }, (error) => {
+        this.spinnerServices.hideLoading();
+        this.toastService.showToast("Error", "error")
+      });
+    } else {
+      this.toastService.showToast("Please enter a valid email", "error")
+    }
+  }
+
+  validateEmail(email: string): boolean {
+    const regex = new RegExp(this.emailPattern);
+    return regex.test(email);
+  }
+}

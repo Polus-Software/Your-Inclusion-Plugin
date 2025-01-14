@@ -18,7 +18,7 @@ export class InvoiceGeneratorComponent implements OnInit {
 
   todayDate: string = '';
 
-  @ViewChild('invoice', { static: false }) invoiceElement!: ElementRef;
+  @ViewChild('sp-invoice', { static: false }) invoiceElement!: ElementRef;
   @ViewChild('offscreenInvoice', { static: false }) offscreenInvoiceElement!: ElementRef;
 
   @Input() invoiceData: Invoice | null = null;
@@ -38,12 +38,7 @@ export class InvoiceGeneratorComponent implements OnInit {
   }
 
   downloadInvoice(): void {
-    // Ensure content is rendered before generating the PDF
-    // setTimeout(() => {
-    // Move the content to the offscreen container before rendering the PDF
     const offscreenElement = this.offscreenInvoiceElement.nativeElement;
-
-    // Use html2canvas to capture the content of the offscreen container
     html2canvas(offscreenElement, {
       scale: 3, // Increase scale for better resolution
       useCORS: true, // To handle cross-origin images
@@ -59,6 +54,5 @@ export class InvoiceGeneratorComponent implements OnInit {
       pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
       pdf.save('invoice.pdf');
     });
-    // }, 0); // Allow the next event loop cycle to render the data
   }
 }

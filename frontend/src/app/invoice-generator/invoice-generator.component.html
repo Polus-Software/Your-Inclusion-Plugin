@@ -1,21 +1,21 @@
-<article class="invoice"  #offscreenInvoice *ngIf="invoiceData">
-  <header class="header">
-    <h1 class="header--invoice">
-      <div class="invoice--date" contenteditable="true">
+<article class="sp-invoice"  #offscreenInvoice *ngIf="invoiceData">
+  <header class="sp-header">
+    <h1 class="sp-header-invoice">
+      <div class="sp-invoice-date" contenteditable="true">
         {{ todayDate }}
       </div>
-      <div class="invoice--number">
+      <div class="sp-invoice-number">
         INVOICE #
         <span contenteditable="true">MB-5</span>
       </div>
-      <div class="invoice--recipient">
+      <div class="sp-invoice-recipient">
         {{invoiceData.userFullName}} <br />
         {{invoiceData.userEmailID}}
       </div>
     </h1>
-    <nav class="header--logo">
+    <nav class="sp-header-logo">
       <img src="assets/Images/logo.png" alt="Logo" />
-      <div class="logo--address" contenteditable="true">
+      <div class="sp-logo-address" contenteditable="true">
         Musterstraße 42
         <br />
         12345 Berlin, Germany
@@ -27,7 +27,7 @@
     </nav>
   </header>
 
-  <section class="description mt-3 mb-3">
+  <section class="sp-description mt-3 mb-3">
     <h1> INVOICE </h1>
     <h5>Thank you for purchasing the Accessibility Plugin!</h5>
   </section>
