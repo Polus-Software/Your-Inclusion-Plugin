@@ -26,6 +26,7 @@ function YourInclusion(init) {
     this.initKeyboardNavigation();
     this.initSaveFeature(); 
     this.initReadAloud();
+    this.addStylesForHighlight();
 
 }
 
@@ -2821,8 +2822,6 @@ YourInclusion.prototype.toggleReadAloud = function (buttonId) {
     }
 };
 
-
-
 // Create the Read Aloud Toolbar
 YourInclusion.prototype.createReadAloudToolbar = function () {
     const toolbox = document.getElementById('syi-toolbox');
@@ -3197,7 +3196,7 @@ YourInclusion.prototype.playReadAloud = function () {
     }
 
     // Collect readable elements
-    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span,img');
+    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, img');
     this.contentToRead = Array.from(elements).filter(el => el.innerText.trim());
 
     if (!this.contentToRead.length) {
@@ -3205,34 +3204,56 @@ YourInclusion.prototype.playReadAloud = function () {
         return;
     }
 
-    // Restore or initialize the reading state
+    // Initialize the state for reading words
     this.currentContentIndex = parseInt(localStorage.getItem('currentContentIndex'), 10) || 0;
+    this.currentWordIndex = 0;  // Track the current word index
 
-console.log(this.currentParagraphIndex);
-    // Start reading the content
+    console.log(this.currentContentIndex);
     this.readCurrentContent();
 };
 
 YourInclusion.prototype.readCurrentContent = function () {
     if (this.currentContentIndex >= this.contentToRead.length) {
         console.log('Finished reading the page.');
-       
         return;
     }
 
     const currentElement = this.contentToRead[this.currentContentIndex];
+    const words = currentElement.innerText.trim().split(/\s+/); // Split content into words
 
-    // Use the readElementContent function to read the element
-    this.readElementContent({ target: currentElement });
-
-    // Set up onend to continue to the next content
-    
-    const utterance = new SpeechSynthesisUtterance(currentElement.innerText || currentElement.textContent);
-    utterance.onend = () => {
+    if (this.currentWordIndex >= words.length) {
+        // If all words have been read, move to the next element
+        this.currentWordIndex = 0;
         this.currentContentIndex++;
-        localStorage.setItem('currentContentIndex', this.currentContentIndex); 
+        localStorage.setItem('currentContentIndex', this.currentContentIndex);
         this.readCurrentContent(); // Continue to the next element
-        console.log(this.currentParagraphIndex);
+        return;
+    }
+
+    const currentWord = words[this.currentWordIndex];
+    const startIndex = currentElement.innerText.indexOf(currentWord);
+    const endIndex = startIndex + currentWord.length;
+
+    // Highlight the current word
+    const highlightedWord = currentElement.innerText.substring(0, startIndex) + 
+        `<span class="highlighted">${currentWord}</span>` + 
+        currentElement.innerText.substring(endIndex);
+
+    currentElement.innerHTML = highlightedWord; // Update the element's innerHTML with highlighted word
+
+    // Create the speech utterance for the current word
+    const utterance = new SpeechSynthesisUtterance(currentWord);
+    utterance.volume = this.currentVolume || 1;
+    utterance.rate = this.currentSpeed || 1.5; // Adjusted rate for faster speech (increase this value if it's still too slow)
+
+    // Set up onend to continue to the next word
+    utterance.onend = () => {
+        // Remove the highlight from the current word
+        currentElement.innerHTML = currentElement.innerText; // Reset the innerHTML to original text
+
+        // Move to the next word
+        this.currentWordIndex++;
+        this.readCurrentContent(); // Continue to the next word
     };
 
     // Cancel any ongoing speech and start speaking
@@ -3242,17 +3263,31 @@ YourInclusion.prototype.readCurrentContent = function () {
 
 
 
+// You can style the highlighted element with CSS
+YourInclusion.prototype.addStylesForHighlight = function() {
+    const style = document.createElement('style');
+    style.innerHTML = `
+        .highlighted {
+            background-color: yellow; /* Add any style you prefer */
+            transition: background-color 0.3s ease;
+        }
+    `;
+    document.head.appendChild(style);
+};
+
+
+
 // Cursor Read-Aloud Toggle
 YourInclusion.prototype.toggleCursorReadAloud = function (toggleState) {
     if (toggleState) {
         console.log('Activating Cursor Read Aloud...');
-        this.disableDefaultClickToRead(); // Disable default click-to-read
-        this.enableCursorReadAloud(); // Enable cursor read-aloud
+        this.disableDefaultClickToRead(); 
+        this.enableCursorReadAloud();
         this.isCursorReadAloudActive = true;
     } else {
         console.log('Deactivating Cursor Read Aloud...');
-        this.disableCursorReadAloud(); // Disable cursor read-aloud
-        this.enableDefaultClickToRead(); // Re-enable default click-to-read
+        this.disableCursorReadAloud(); 
+        this.enableDefaultClickToRead(); 
         this.isCursorReadAloudActive = false;
     }
 };
@@ -3307,22 +3342,62 @@ YourInclusion.prototype.disableCursorReadAloud = function () {
 
 
 YourInclusion.prototype.readPreviousLine = function () {
-    if (this.currentParagraphIndex === undefined) {
-        console.log('No paragraph index initialized.');
+    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span');
+
+    if (!elements.length) {
+        console.log('No readable elements found.');
         return;
     }
 
-    if (this.currentParagraphIndex > 0) {
-        this.currentParagraphIndex--;
-        this.readCurrentLine();
-        console.log(this.currentParagraphIndex);
-    } else {
+    if (this.currentParagraphIndex === undefined || this.currentParagraphIndex <= 0) {
         console.log('Already at the first element.');
+        return;
     }
+
+    // Move the current index to the previous element
+    this.currentParagraphIndex--;
+
+    const currentElement = elements[this.currentParagraphIndex];
+    const text = currentElement.innerText.trim();
+    console.log(this.currentParagraphIndex);
+
+    if (!text) {
+        // Skip empty elements
+        console.log('Empty element, moving to the previous.');
+        this.readPreviousLine(); // Recursively skip empty elements and continue
+        return;
+    }
+
+    console.log(`Reading previous element ${this.currentParagraphIndex + 1}/${elements.length}:`, text);
+
+    // Create the speech utterance for the current element
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.volume = this.currentVolume || 1;
+    utterance.rate = this.currentSpeed || 1;
+
+    // Highlight the current element visually (optional)
+    currentElement.style.backgroundColor = 'yellow'; // Highlight the current element
+
+    // Clear the highlight when speech ends
+    utterance.onend = () => {
+        currentElement.style.backgroundColor = ''; // Reset the highlight
+        console.log('Finished reading:', text);
+    };
+
+    // Handle speech errors gracefully
+    utterance.onerror = (e) => {
+        console.error('Error in speech synthesis:', e);
+        currentElement.style.backgroundColor = ''; // Reset the highlight
+    };
+
+    // Cancel any ongoing speech and start speaking
+    speechSynthesis.cancel(); // Ensure no overlap
+    speechSynthesis.speak(utterance);
 };
 
+
 YourInclusion.prototype.readNextLine = function () {
-    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, div'); 
+    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span'); 
 
     if (!elements.length) {
         console.log('No readable elements found.');
@@ -3331,7 +3406,7 @@ YourInclusion.prototype.readNextLine = function () {
 
     // Initialize or verify the currentParagraphIndex
     if (this.currentParagraphIndex === undefined || this.currentParagraphIndex >= elements.length) {
-        this.currentParagraphIndex = 5; // Start from the first element if undefined or out of bounds
+        this.currentParagraphIndex = 0; // Start from the first element if undefined or out of bounds
     }
 
     const currentElement = elements[this.currentParagraphIndex];
@@ -3343,7 +3418,7 @@ YourInclusion.prototype.readNextLine = function () {
         console.log('Empty element, moving to the next.');
         this.currentParagraphIndex++;
         if (this.currentParagraphIndex < elements.length) {
-            this.readNextLine();
+            this.readNextLine(); // Recursively skip empty elements and continue
         } else {
             console.log('No more elements to read.');
         }
@@ -3358,7 +3433,7 @@ YourInclusion.prototype.readNextLine = function () {
     utterance.rate = this.currentSpeed || 1;
 
     // Highlight the current element visually (optional)
-    currentElement.style.backgroundColor = 'yellow'; // Temporary highlight
+    currentElement.style.backgroundColor = 'yellow'; // Highlight the current element
 
     // Clear the highlight when speech ends
     utterance.onend = () => {
@@ -3381,8 +3456,9 @@ YourInclusion.prototype.readNextLine = function () {
 };
 
 
+
 YourInclusion.prototype.readCurrentLine = function () {
-    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, div'); 
+    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span'); 
 
     if (!elements.length) {
         console.log('No readable elements available.');
@@ -3432,6 +3508,7 @@ YourInclusion.prototype.stopReadAloud = function () {
         popup.remove(); // Completely remove the toolbar from the DOM
         console.log('Read Aloud toolbar removed.');
     }
+    this.currentWordIndex = 0;
 
     console.log('Read Aloud stopped, and all highlights cleared.');
 };
@@ -3451,6 +3528,7 @@ YourInclusion.prototype.stopAllReadAloud = function () {
     // Reset any active flags or states
     this.isReadAloudActive = false;
     localStorage.setItem('readAloudActive', false);
+    this.currentWordIndex = 0;
 
     console.log('All Read Aloud functionality stopped and cleaned up.');
 };
