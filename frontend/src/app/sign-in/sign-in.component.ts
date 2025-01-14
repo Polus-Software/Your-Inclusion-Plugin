@@ -6,6 +6,7 @@ import { AuthService } from '../services/auth.service';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { SharedServicesService } from '../services/shared-services.service';
+import { SpinnerServicesService } from '../services/spinner-services.service';
 
 @Component({
   selector: 'app-sign-in',
@@ -23,6 +24,7 @@ export class SignINComponent implements AfterViewInit {
   private authService = inject(AuthService);
   private router = inject(Router);
   private sharedServices = inject(SharedServicesService);
+  private spinnerServices = inject(SpinnerServicesService);
 
   ngAfterViewInit() {
     this.googleAuthService.initGoogleButton('google-signin-button')
@@ -30,21 +32,23 @@ export class SignINComponent implements AfterViewInit {
   }
 
   onLogin() {
-    if(!this.email || !this.password) {
+    if (!this.email || !this.password) {
       this.errorMessage = "Signin Failed! Please enter username and password.";
       return;
     }
     const credentials = { email: this.email, password: this.password };
-
+    this.spinnerServices.showLoading();
     this.authService.signIn(credentials).subscribe({
       next: (response) => {
         const token = response.token;
         this.authService.saveToken(token);
         this.getuserProfile();
+        this.spinnerServices.hideLoading();
         this.router.navigate(['/my-orders']);
       },
       error: (error) => {
         this.errorMessage = "Signin Failed! Incorrect username or password.";
+        this.spinnerServices.hideLoading();
       },
     });
   }

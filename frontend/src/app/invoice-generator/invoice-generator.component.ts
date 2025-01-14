@@ -1,18 +1,8 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, inject, Input, OnInit, ViewChild } from '@angular/core';
 import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas';
 import { CommonModule } from '@angular/common';
-
-interface InvoiceItem {
-  purchaseID: any;
-  websiteURL: string;
-  purchaseDate: any;
-  expiryDate: any;
-  amount: number;
-  name: string;
-  email: string;
-
-}
+import { Invoice } from '../my-orders-section/my-orders-section.component';
 
 @Component({
   selector: 'app-invoice-generator',
@@ -23,26 +13,19 @@ interface InvoiceItem {
 
 
 export class InvoiceGeneratorComponent implements OnInit {
-  todayDate: string = '';
 
-  invoiceItems: InvoiceItem[] = [
-    {
-      purchaseID: 1,
-      websiteURL: 'https://www.example.com',
-      purchaseDate: '2021-05-01',
-      expiryDate: '2022-05-01',
-      amount: 100,
-      name: 'John Doe',
-      email: 'testuser@gmail.com',
-    }
-  ];
+  private cdr = inject(ChangeDetectorRef);
+
+  todayDate: string = '';
 
   @ViewChild('invoice', { static: false }) invoiceElement!: ElementRef;
   @ViewChild('offscreenInvoice', { static: false }) offscreenInvoiceElement!: ElementRef;
 
+  @Input() invoiceData: Invoice | null = null;
+
+
   ngOnInit(): void {
     this.generateTodayDate();
-    console.log('InvoiceGeneratorComponent initialized');
   }
 
   generateTodayDate(): void {
@@ -55,6 +38,8 @@ export class InvoiceGeneratorComponent implements OnInit {
   }
 
   downloadInvoice(): void {
+    // Ensure content is rendered before generating the PDF
+    // setTimeout(() => {
     // Move the content to the offscreen container before rendering the PDF
     const offscreenElement = this.offscreenInvoiceElement.nativeElement;
 
@@ -73,8 +58,7 @@ export class InvoiceGeneratorComponent implements OnInit {
       // Add image to the PDF and download it
       pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
       pdf.save('invoice.pdf');
-
-      // Optionally, you can move the content back to its original position here if needed
     });
+    // }, 0); // Allow the next event loop cycle to render the data
   }
 }

@@ -20,7 +20,7 @@
                     <td>{{ order.createdOn }}</td>
                     <td>{{ order.endDate }}</td>
                     <td>
-                        <i class="fa-solid fa-download me-3" role="button" title="Download" (click)="downloadPDF()"></i>
+                        <i class="fa-solid fa-download me-3" role="button" title="Download" (click)="generateInvoice(order.id)"></i>
                         <i class="fa-solid fa-gear me-3" role="button" title="Settings"
                             (click)="editOrder(order.id)"></i>
                         <i class="fa-solid fa-scroll" role="button" title="Copy Script" (click)="copyScript()"></i>
@@ -54,6 +54,23 @@
         </ul>
     </nav>
 </div>
-<div >
-    <app-invoice-generator />
+<div>
+    <app-invoice-generator [invoiceData]="currentInvoice"></app-invoice-generator>
 </div>
+<!-- Invoice Modal -->
+<!-- <div class="modal fade" id="invoiceModal" tabindex="-1" aria-labelledby="invoiceModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" style="max-width: 80%; max-height: 90vh;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="invoiceModalLabel">Invoice</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <app-invoice-generator [invoiceData]="currentInvoice"></app-invoice-generator>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-success" data-bs-dismiss="modal" (click)="downloadInvoice()">Download Invoice</button>
+            </div>
+        </div>
+    </div>
+</div> -->

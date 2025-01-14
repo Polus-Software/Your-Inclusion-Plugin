@@ -3,6 +3,8 @@ import { inject, Injectable } from '@angular/core';
 import { AuthService } from './auth.service';
 import { Router } from '@angular/router';
 import { SharedServicesService } from './shared-services.service';
+import { SpinnerServicesService } from './spinner-services.service';
+import { ToastServiceService } from './toast-service.service';
 
 declare global {
   interface Window {
@@ -21,6 +23,9 @@ export class GoogleAuthService {
   private authService = inject(AuthService);
   private router = inject(Router);
   private sharedServices = inject(SharedServicesService);
+  private spinnerServices = inject(SpinnerServicesService);
+  private toastService = inject(ToastServiceService)
+
 
   private clientId = '403611175600-7q6abgp16ji48kbch77rqiplts4no4j4.apps.googleusercontent.com';
 
@@ -71,12 +76,16 @@ export class GoogleAuthService {
 
     this.http.post<GoogleLoginResponse>(this.googleLoginAPI, credential).subscribe({
       next: (res: GoogleLoginResponse) => {
+        this.spinnerServices.showLoading();
         const token = res.token;
         this.authService.saveToken(token);
+        this.spinnerServices.hideLoading();
         this.router.navigate(['/my-orders']);
         this.getuserProfile();
       },
       error: (err) => {
+        this.spinnerServices.hideLoading();
+        this.toastService.showToast('Login Failed', 'error')
         console.error('Login failed:', err);
       }
     });

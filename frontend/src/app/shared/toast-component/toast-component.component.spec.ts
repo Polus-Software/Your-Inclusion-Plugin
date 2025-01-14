@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { ToastComponentComponent } from './toast-component.component';
+
 
 describe('ToastComponentComponent', () => {
   let component: ToastComponentComponent;

@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { ToastServiceService, ToastMessage } from '../services/toast-service.service';
 import { Subscription } from 'rxjs';
+import { ToastMessage, ToastServiceService } from '../../services/toast-service.service';
 
 @Component({
   selector: 'app-toast-component',

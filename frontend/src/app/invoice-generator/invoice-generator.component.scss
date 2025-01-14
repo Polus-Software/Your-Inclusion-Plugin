@@ -1,17 +1,18 @@
-
 .invoice {
   margin-top: 100px;
   padding: 0;
   font-family: "Avenir", serif;
   font-weight: 100;
-  width: 95%;
-  max-width: 1000px;
+  width: 794px;
   margin: 2% auto;
   box-sizing: border-box;
   padding: 50px;
   border-radius: 5px;
   background: #fff;
-  min-height: auto;
+  height: auto;
+  position: absolute;
+  left: -9999px;
+  top: -9999px;
 }
 
 .header {
@@ -57,6 +58,11 @@
 .description {
   margin: auto;
   text-align: justify;
+
+  h1,
+  h5 {
+    text-align: center;
+  }
 }
 
 .items--table {
@@ -68,11 +74,13 @@
     color: #fff;
     text-align: center;
     font-weight: 300;
-    border-radius: 10px 10px 0 0 !important; 
+    border-radius: 10px 10px 0 0 !important;
   }
-td {
+
+  td {
     padding: 10px;
   }
+
   tbody {
     text-align: center;
   }

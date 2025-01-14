@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { ToastServiceService } from '../services/toast-service.service';
 import { GoogleAuthService } from '../services/google-auth.service';
 import { SharedServicesService } from '../services/shared-services.service';
+import { SpinnerServicesService } from '../services/spinner-services.service';
 
 @Component({
   selector: 'app-registration-page',
@@ -29,6 +30,8 @@ export class RegistrationPageComponent {
   private router = inject(Router);
   private toastService = inject(ToastServiceService);
   private googleAuthService = inject(GoogleAuthService);
+  private spinnerServices = inject(SpinnerServicesService);
+
 
   ngAfterViewInit() {
     this.googleAuthService.initGoogleButton('google-signin-button')
@@ -46,15 +49,16 @@ export class RegistrationPageComponent {
       this.errorMessage = "Registration failed! Password must be at least 10 characters long.";
       return
     }
-
+    this.spinnerServices.showLoading();
     this.authService.registerNewUser(this.user).subscribe({
       next: (response) => {
+        this.spinnerServices.hideLoading();
         this.toastService.showToast('User Registration Successful! Please Login', 'success');
-        this.router.navigateByUrl('/')
+        this.router.navigateByUrl('/');
       },
       error: (error) => {
+        this.spinnerServices.hideLoading();
         this.toastService.showToast('There was an error during the registration process', 'error');
-        console.error('There was an error during the registration process', error);
       }
     });
   }

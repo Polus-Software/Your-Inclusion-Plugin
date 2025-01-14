@@ -59,10 +59,10 @@ export class ConfigurationUIComponent {
   resetLabel: string = '';
   saveLabel: string = '';
 
-  
+
   translations: any = {};
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   async ngOnInit() {
     await this.getlanguage();
@@ -76,7 +76,7 @@ export class ConfigurationUIComponent {
     if (this.isEditMode) {
       this.saveOrNextButton = 'Save';
       this.setConfigurationDetails(this.purchaseID);
-    }    
+    }
 
   }
 
@@ -159,7 +159,7 @@ export class ConfigurationUIComponent {
       } else {
         this.selectedOption = "custom";
         this.isCustomFieldDisabled = false;
- 
+
       }
       this.colorDisplay = response.colorCode;
       this.colorCode = response.colorCode;
@@ -169,11 +169,11 @@ export class ConfigurationUIComponent {
 
   loadlanguageJSON() {
     this.http.get('assets/languages.json').subscribe((data: any) => {
-      this.translations = data;      
+      this.translations = data;
       this.changeLanguage();
     });
   }
-  
+
   // Language translation dictionary
   changeLanguage() {
     this.blueFilterLabel = this.translations[this.selectedLanguageId]['BLUE_FILTER'];
@@ -193,6 +193,6 @@ export class ConfigurationUIComponent {
     this.readAloudLabel = this.translations[this.selectedLanguageId]['READ_ALOUD'];
     this.resetLabel = this.translations[this.selectedLanguageId]['RESET'];
     this.saveLabel = this.translations[this.selectedLanguageId]['SAVE_SETTINGS'];
-    
+
   }
 }

@@ -1,0 +1,129 @@
+$loader-size: 60px;
+$border-thickness: 5px;
+$loader-base-color: #991109;
+
+.sp-spinner {
+  background: rgba(0, 0, 0, 0.523);
+  width: 100%;
+  height: 100vh;
+  min-height: 100%;
+  z-index: 1000;
+  position: absolute;
+}
+
+.sp-spinner-child {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.sp-load-container {
+  position: relative;
+  width: $loader-size;
+  height: $loader-size;
+}
+
+.sp-load-Inner {
+  width: 82.5%;
+  height: 85%;
+  border-radius: 100%;
+  position: absolute;
+  top: 7.5%;
+  left: 7.25%;
+}
+
+.sp-load-circle {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+
+  .sp-load-circle-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 100%;
+    border: $border-thickness solid rgba($loader-base-color, 0.7);
+    border-right: none;
+    border-top: none;
+    background-clip: padding;
+    box-shadow: inset 0px 0px 10px rgba($loader-base-color, 0.15);
+  }
+}
+
+.sp-load-circle:nth-of-type(0) {
+  transform: rotate(0deg);
+  
+  .sp-load-circle-inner {
+    animation: loaderSpin 1.4s infinite linear;
+  }
+}
+
+.sp-load-circle:nth-of-type(1) {
+  transform: rotate(70deg);
+  
+  .sp-load-circle-inner {
+    animation: loaderSpin 1.4s infinite linear;
+  }
+}
+
+.sp-load-circle:nth-of-type(2) {
+  transform: rotate(140deg);
+  
+  .sp-load-circle-inner {
+    animation: loaderSpin 1.4s infinite linear;
+  }
+}
+
+.sp-load-Inner {
+  animation: loaderSpin 3.5s infinite linear;
+}
+
+@keyframes loaderSpin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@-o-keyframes loaderSpin {
+  from {
+    -o-transform: rotate(0deg);
+  }
+
+  to {
+    -o-transform: rotate(360deg);
+  }
+}
+
+@-ms-keyframes loaderSpin {
+  from {
+    -ms-transform: rotate(0deg);
+  }
+
+  to {
+    -ms-transform: rotate(360deg);
+  }
+}
+
+@-webkit-keyframes loaderSpin {
+  from {
+    -webkit-transform: rotate(0deg);
+  }
+
+  to {
+    -webkit-transform: rotate(360deg);
+  }
+}
+
+@-moz-keyframes loaderSpin {
+  from {
+    -moz-transform: rotate(0deg);
+  }
+
+  to {
+    -moz-transform: rotate(360deg);
+  }
+}
