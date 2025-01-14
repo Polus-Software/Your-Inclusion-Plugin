@@ -8,10 +8,6 @@ function YourInclusion(init) {
     this.removedImages = [];
     this.imagesHidden = false;
     this.isMuted = false;
-    this.isFontSizePopupActive = false;
-    this.isSettingsPopupActive = false;
-    this.isContrastPopupActive = false;
-    window.globalFontSizeChange = 0;
     this.initBlueFilter();
     this.initRemoveImages();
     this.addFontSizePopup();
@@ -372,20 +368,29 @@ YourInclusion.prototype.createToolboxBody = function (selectedLanguage = CONFIG.
     return body;
 };
 
-  /*** Check the status of each popup flag */
-  YourInclusion.prototype.arePopupsInactive = function () {
-   
-    const allInactive = !this.isFontSizePopupActive && !this.isSettingsPopupActive && !this.isContrastPopupActive;
-
-    console.log(`Are all popups inactive? ${allInactive}`);
-    console.log(
-        `Font Size Popup: ${this.isFontSizePopupActive}, ` +
-        `Settings Popup: ${this.isSettingsPopupActive}, ` +
-        `Contrast Popup: ${this.isContrastPopupActive}, ` +
-        `Are all popups inactive? ${allInactive}`
-    );
-    return allInactive; 
+YourInclusion.prototype.initializeProperties = function () {
+    this.isFontSizePopupActive = false;
+    this.isSettingsPopupActive = false;
+    this.isContrastPopupActive = false;
 };
+
+
+  /*** Check the status of each popup flag */
+  YourInclusion.prototype.areAllPopupsInactive = function () {
+    const stateManager = this.createStateManager('AppState'); // Initialize state manager
+    const state = stateManager.getState(); // Retrieve current state from localStorage
+
+    const anyPopupActive = state.isFontSizePopupActive || state.isSettingsPopupActive || state.isContrastPopupActive;
+
+    console.log(`Font Size Popup Active: ${state.isFontSizePopupActive}`);
+    console.log(`Settings Popup Active: ${state.isSettingsPopupActive}`);
+    console.log(`Contrast Popup Active: ${state.isContrastPopupActive}`);
+    console.log(`Are all popups inactive? ${!anyPopupActive}`);
+
+    return !anyPopupActive;
+};
+
+
 
 
 /***  Initialize Toolbox */
@@ -414,28 +419,69 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
     });
 
     // Close toolbox when clicking outside
-//     document.addEventListener('click', (event) => {
-//         const isToolboxActive = toolbox.classList.contains('visible');
+    document.addEventListener('click', (event) => {
+        const isToolboxActive = toolbox.classList.contains('visible');
+        const popupsInactive = this.areAllPopupsInactive();
 
-//         if (isToolboxActive) {
-//             // Check if all popups are inactive
-//             const popupsInactive = this.arePopupsInactive();
-
-//             if (popupsInactive) {
-//                 if (!toolbox.contains(event.target) && !sideButton.contains(event.target)) {
-//                     toolbox.classList.remove('visible');
-//                     console.log('Toolbox closed as all popups are inactive.');
-//                 }
-//             } else {
-//                 console.log('Toolbox remains open because a popup is active.');
-//             }
-//         }
-//     }
-// );
+        if (isToolboxActive && popupsInactive) {
+            if (!toolbox.contains(event.target) && !sideButton.contains(event.target)) {
+                toolbox.classList.remove('visible');
+                console.log('Toolbox closed as all popups are inactive.');
+            }
+        } else if (!popupsInactive) {
+            console.log('Toolbox remains open because a popup is active.');
+        }
+    });
 
     // Load toolbar state (if applicable)
     this.loadToolbarState();
+    this.initializeProperties();
+    this.createStateManager();
 };
+ YourInclusion.prototype.createStateManager= function(storageKey = 'AppState') {
+    // Initialize with default values
+    const defaultState = {
+        isFontSizePopupActive: false,
+        isSettingsPopupActive: false,
+        isContrastPopupActive: false
+    };
+
+    // Save default state to localStorage if not already present
+    if (!localStorage.getItem(storageKey)) {
+        localStorage.setItem(storageKey, JSON.stringify(defaultState));
+    }
+
+    return {
+        storageKey, // Key to store in localStorage
+
+        // Save a state object to localStorage
+        saveState(state) {
+            localStorage.setItem(this.storageKey, JSON.stringify(state));
+            console.log('State saved to localStorage:', state);
+        },
+
+        // Retrieve the state object from localStorage
+        getState() {
+            const state = JSON.parse(localStorage.getItem(this.storageKey)) || {};
+            console.log('State retrieved from localStorage:', state);
+            return state;
+        },
+
+        // Update specific properties in the state object
+        updateState(updates) {
+            const currentState = this.getState();
+            const updatedState = { ...currentState, ...updates };
+            this.saveState(updatedState);
+            console.log('State updated:', updatedState);
+        },
+
+        // Clear the state from localStorage
+        clearState() {
+            localStorage.removeItem(this.storageKey);
+            console.log('State cleared from localStorage');
+        }
+    };
+}
 
 
 
@@ -712,8 +758,9 @@ YourInclusion.prototype.addFontSizePopup = function () {
 
     this.isFontSizeChanged = false;
     this.isFontSizePopupActive = false;
+    const stateManager = this.createStateManager('AppState');
    
-    this.fontSizeChange = this.fontSizeChange || 0; // Ensure initialization
+    this.fontSizeChange = this.fontSizeChange || 0; 
     console.log('Initialized fontSizeChange in addFontSizePopup:', this.fontSizeChange);
 
     fontSizeDiv.addEventListener('click', () => {
@@ -766,8 +813,8 @@ YourInclusion.prototype.addFontSizePopup = function () {
                     const originalSize = this.originalFontSizes.get(element);
             
                     if (originalSize) {
-                        const newSize = originalSize + this.fontSizeChange; // Use the cumulative change
-                        const clampedSize = Math.min(Math.max(newSize, originalSize - 6), originalSize + 6); // Enforce limits
+                        const newSize = originalSize + this.fontSizeChange; 
+                        const clampedSize = Math.min(Math.max(newSize, originalSize - 6), originalSize + 6);
                         element.style.fontSize = `${clampedSize}px`;
                     }
                 });
@@ -782,19 +829,19 @@ YourInclusion.prototype.addFontSizePopup = function () {
             
             // Event listener for decreasing font size
             decreaseButton.addEventListener('click', () => {
-                if (this.fontSizeChange > -6) { // Enforce minimum change
+                if (this.fontSizeChange > -6) { 
                     this.fontSizeChange -= 1;
-                    applyFontSizeChange(); // Apply the new font size
-                    updateFontSizeDisplay(); // Update the display
+                    applyFontSizeChange(); 
+                    updateFontSizeDisplay(); 
                 }
             });
             
             // Event listener for increasing font size
             increaseButton.addEventListener('click', () => {
-                if (this.fontSizeChange < 6) { // Enforce maximum change
+                if (this.fontSizeChange < 6) { 
                     this.fontSizeChange += 1;
-                    applyFontSizeChange(); // Apply the new font size
-                    updateFontSizeDisplay(); // Update the display
+                    applyFontSizeChange(); 
+                    updateFontSizeDisplay(); 
                 }
             });
             
@@ -803,25 +850,27 @@ YourInclusion.prototype.addFontSizePopup = function () {
                 allElements.forEach((element) => {
                     element.style.fontSize = `${this.originalFontSizes.get(element)}px`;
                 });
-                this.fontSizeChange = 0; // Reset the cumulative change
-                updateFontSizeDisplay(); // Update the display
+                this.fontSizeChange = 0; 
+                updateFontSizeDisplay(); 
             });
 
-            closeButton.addEventListener('click', () => {
-                this.isFontSizePopupActive = false;
-                fontSizePopup.style.display = 'none';
-            });
-        }
-
-        if (fontSizePopup.style.display === 'block') {
-            fontSizePopup.style.display = 'none';
-            this.isFontSizePopupActive = false;
-        } else {
-            this.closeAllPopups();
-            fontSizePopup.style.display = 'block';
-            this.isFontSizePopupActive = true;
-        }
+      // Close button to deactivate popup
+      closeButton.addEventListener('click', () => {
+        fontSizePopup.style.display = 'none';
+        stateManager.updateState({ isFontSizePopupActive: false });
     });
+}
+
+// Toggle popup display and state
+if (fontSizePopup.style.display === 'block') {
+    fontSizePopup.style.display = 'none';
+    stateManager.updateState({ isFontSizePopupActive: false });
+} else {
+    this.closeAllPopups(); 
+    fontSizePopup.style.display = 'block';
+    stateManager.updateState({ isFontSizePopupActive: true }); 
+}
+});
 };
 
 /*** Function to check the flag and set the button state  */
@@ -1135,11 +1184,13 @@ YourInclusion.prototype.initContrastFeature = function () {
 
 YourInclusion.prototype.createContrastPopup = function () {
     this.closeAllPopups(); 
+    const stateManager = this.createStateManager('AppState');
 
     const existingPopup = document.getElementById('syi-contrast-popup');
     if (existingPopup) {
         existingPopup.remove();
         this.isContrastPopupActive = false;
+        stateManager.updateState({ isContrastPopupActive: false });
         return;
     }
 
@@ -1171,7 +1222,8 @@ YourInclusion.prototype.createContrastPopup = function () {
     closeButton.className = 'syi-contrast-close-button';
     closeButton.textContent = 'X';
     closeButton.addEventListener('click', () => { 
-        popup.remove();       
+        popup.remove();
+        stateManager.updateState({ isContrastPopupActive: false });       
     });
      body.appendChild(closeButton);
  
@@ -1195,7 +1247,7 @@ YourInclusion.prototype.createContrastPopup = function () {
 
     document.body.appendChild(popup);
 
-    this.isContrastPopupActive = true; 
+    stateManager.updateState({ isContrastPopupActive: true });
 };
 
 
@@ -1916,7 +1968,7 @@ YourInclusion.prototype.addSettingsButtonListener = function () {
 
 YourInclusion.prototype.createSettingsPopup = function () {
     this.closeAllPopups();
-
+    const stateManager = this.createStateManager('AppState');
     if (document.querySelector('.syi-settings-popup')) return;
 
     const popup = this.createPopupContainer();
@@ -1935,6 +1987,8 @@ YourInclusion.prototype.createSettingsPopup = function () {
     // popup.appendChild(closeButton);
 
     document.body.appendChild(popup);
+
+    stateManager.updateState({ isSettingsPopupActive: true });
 
     const isToolboxOnLeft = this.determineToolboxPosition(popup);
     this.updatePopupPositions(isToolboxOnLeft);
@@ -2209,16 +2263,17 @@ YourInclusion.prototype.resetPopupSettings = function (header, colorPicker) {
 };
 
 YourInclusion.prototype.createSettingsPopupCloseButton = function (popup) {
-    // Create the button element
+    const stateManager = this.createStateManager('AppState');
     const closeButton = this.createEle('button', { class: 'popup-close' });
-
-    // Create the Font Awesome icon and append it to the button
     const icon = this.createEle('i', { class: 'fas fa-times' }); 
     closeButton.appendChild(icon);
+    closeButton.addEventListener('click', (event) => {
+        event.stopPropagation();
+        popup.remove();
+        stateManager.updateState({ isSettingsPopupActive: false });
 
-    // Add event listener to close the popup
-    closeButton.addEventListener('click', () => popup.remove());
-
+        console.log('Settings popup closed. State updated to inactive.');
+    });
     return closeButton;
 };
 
@@ -2284,6 +2339,7 @@ YourInclusion.prototype.determineToolboxPosition = function (popup) {
 // Popup Close
 YourInclusion.prototype.closeAllPopups = function (excludeSelector) {
     const popupSelectors = ['.syi-settings-popup', '.syi-contrast-popup', '.syi-font-size-popup']; 
+    const stateManager = this.createStateManager('AppState');
     popupSelectors.forEach((selector) => {
         if (selector !== excludeSelector) {
             const popup = document.querySelector(selector);
@@ -2297,6 +2353,11 @@ YourInclusion.prototype.closeAllPopups = function (excludeSelector) {
                                 popup.style.display = 'none';
                             });
                             closeButton.click(); 
+                                stateManager.updateState({
+                                    isFontSizePopupActive: false,
+                                    isSettingsPopupActive: false,
+                                    isContrastPopupActive: false,
+                                });
                         }
                     } else {
                         popup.remove(); 
@@ -2315,17 +2376,17 @@ YourInclusion.prototype.initAudioRemoval = function () {
     const audioRemovalButton = document.getElementById('remove-audio-btn');
     if (audioRemovalButton) {
         audioRemovalButton.addEventListener('click', () => {
-            this.audioRemoval(); // Toggle audio mute/unmute
-            this.setActiveButton('remove-audio-btn', this.isMuted); // Update button state
-            this.saveToolbarState(); // Save toolbar state
+            this.audioRemoval(); 
+            this.setActiveButton('remove-audio-btn', this.isMuted); 
+            this.saveToolbarState();
         });
 
         // Restore state on initialization
         const savedState = JSON.parse(localStorage.getItem('toolbarState')) || {};
         if (savedState.isMuted) {
             this.isMuted = savedState.isMuted;
-            this.audioRemoval(true); // Apply muted state
-            this.setActiveButton('remove-audio-btn', this.isMuted); // Update button state
+            this.audioRemoval(true); 
+            this.setActiveButton('remove-audio-btn', this.isMuted); 
         }
     }
 };;
@@ -2342,10 +2403,10 @@ YourInclusion.prototype.audioRemoval = function () {
 YourInclusion.prototype.audioRemoval = function (applyOnly = false) {
     const soundElements = document.querySelectorAll('audio, video');
     if (!applyOnly) {
-        this.isMuted = !this.isMuted; // Toggle mute state only if not applying saved state
+        this.isMuted = !this.isMuted; 
     }
     soundElements.forEach(element => {
-        element.muted = this.isMuted; // Apply mute/unmute
+        element.muted = this.isMuted; 
     });
     console.log(`Audio is now ${this.isMuted ? 'muted' : 'unmuted'}.`);
 };
