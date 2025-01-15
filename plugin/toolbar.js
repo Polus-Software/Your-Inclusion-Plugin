@@ -3851,13 +3851,6 @@ YourInclusion.prototype.hideKeyboardNavigationPopup = function () {
         popup.remove();
     }
 };
-
-// Highlight Selection
-// YourInclusion Constructor
-function YourInclusion() {
-    this.currentHighlight = null;
-}
-
 // Highlight Selection
 YourInclusion.prototype.highlightSelection = function (element) {
     if (this.currentHighlight) {
@@ -3879,36 +3872,30 @@ YourInclusion.prototype.clearSelectionHighlight = function () {
 
 // Navigate to Next Element Helper
 YourInclusion.prototype.navigateToNextElement = function (type) {
-    // Get all elements on the page
-    const allElements = Array.from(document.querySelectorAll('*'));
+    const allElements = Array.from(document.querySelectorAll('*:not(.syi-toolbox):not(.syi-toolbox *):not(.font-size-popup):not(.syi-font-size-popup *)'));
     const current = document.activeElement;
     let currentIndex = allElements.indexOf(current);
 
     let nextIndex = -1;
-
-    // Search forward from the current index
+    const types = Array.isArray(type) ? type : [type];
+    const matchesType = (element) => types.includes(element.tagName.toLowerCase());
     for (let i = currentIndex + 1; i < allElements.length; i++) {
-        if (allElements[i].tagName.toLowerCase() === type) {
+        if (matchesType(allElements[i])) {
             nextIndex = i;
             break;
         }
     }
-
-    // If no match is found forward, wrap around and search from the beginning
     if (nextIndex === -1) {
         for (let i = 0; i <= currentIndex; i++) {
-            if (allElements[i].tagName.toLowerCase() === type) {
+            if (matchesType(allElements[i])) {
                 nextIndex = i;
                 break;
             }
         }
     }
 
-    // Focus and highlight the next element if found
     if (nextIndex !== -1) {
         const targetElement = allElements[nextIndex];
-
-        // Ensure the element is focusable by adding tabindex if necessary
         if (!targetElement.hasAttribute('tabindex')) {
             targetElement.setAttribute('tabindex', '-1');
         }
@@ -3918,59 +3905,44 @@ YourInclusion.prototype.navigateToNextElement = function (type) {
     }
 };
 
-
-
-// Navigate to the Next Heading
 YourInclusion.prototype.navigateToNextHeading = function () {
-    this.navigateToNextElement('h1, h2, h3, h4, h5, h6');
+    this.navigateToNextElement(['h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
 };
 
-// Navigate to the Next Jump Tag
 YourInclusion.prototype.navigateToNextJumpTag = function () {
     this.navigateToNextElement('[id]');
 };
 
-// Navigate to the Next Form Field
 YourInclusion.prototype.navigateToNextFormField = function () {
     this.navigateToNextElement('input, textarea, select');
 };
 
-// Navigate to the Next List Entry
 YourInclusion.prototype.navigateToNextListEntry = function () {
     this.navigateToNextElement('ul li, ol li');
 };
 
-// Navigate to the Next Combobox
 YourInclusion.prototype.navigateToNextCombobox = function () {
     this.navigateToNextElement('select');
 };
 
-// Navigate to the Next Embedded Object
 YourInclusion.prototype.navigateToNextEmbedded = function () {
     this.navigateToNextElement('embed, object, iframe');
 };
 
-// Navigate to the Next Button
 YourInclusion.prototype.navigateToNextButton = function () {
     this.navigateToNextElement('button');
 };
 
-// Navigate to the Next Link
 YourInclusion.prototype.navigateToNextLink = function () {
     this.navigateToNextElement('a');
 };
 
-// Navigate to the Next Image
 YourInclusion.prototype.navigateToNextImage = function () {
     this.navigateToNextElement('img');
 };
-
-// Navigate to the Next List
 YourInclusion.prototype.navigateToNextList = function () {
     this.navigateToNextElement('ul, ol');
 };
-
-// Navigate to the Next Input Field
 YourInclusion.prototype.navigateToNextInputField = function () {
     this.navigateToNextElement('input, textarea, select');
 };
@@ -4039,31 +4011,22 @@ YourInclusion.prototype.validateAndStartPlugin = async function () {
 
     try {
         let apiJson;
-
-        // Check if license is stored in session storage
         const storedLicense = sessionStorage.getItem('pluginLicense');
         if (storedLicense) {
             apiJson = JSON.parse(storedLicense);
             console.log("License loaded from session storage:", apiJson);
-
-            // Check if the license is expired
             if (new Date(apiJson.expireDate) <= new Date()) {
                 console.log("License is expired. Fetching a new license...");
-                sessionStorage.removeItem('pluginLicense'); // Remove expired license
-                apiJson = await this.fetchAndValidateLicense(); // Fetch new license
+                sessionStorage.removeItem('pluginLicense');
+                apiJson = await this.fetchAndValidateLicense(); 
             }
         } else {
-            // Fetch the license from the API
             apiJson = await this.fetchAndValidateLicense();
         }
-
-        // Store the valid license in session storage
         if (apiJson.isValid && new Date(apiJson.expireDate) > new Date()) {
             sessionStorage.setItem('pluginLicense', JSON.stringify(apiJson));
             console.log("Valid license stored in session storage.");
         }
-
-        // Check and store config.js data in local storage only if it doesn't already exist
         const storedConfig = localStorage.getItem('config');
         if (!storedConfig) {
             const config = {
@@ -4075,55 +4038,35 @@ YourInclusion.prototype.validateAndStartPlugin = async function () {
         } else {
             console.log("Config data already exists in local storage:", JSON.parse(storedConfig));
         }
-
-        // Validate the license
         if (apiJson.isValid && new Date(apiJson.expireDate) > new Date()) {
             isLicenseValid = true;
             console.log("License is valid and not expired.");
         } else {
             console.error("License is invalid or expired.");
-            // alert("The plugin's license is invalid or has expired. Please contact support.");
         }
-
-        // Start the plugin if the license is valid
 if (isLicenseValid) {
     this.startPlugin();
-
-    // Retrieve locally saved toolbar state from localStorage
     const savedState = JSON.parse(localStorage.getItem('toolbarState')) || {};
-
-    // Use locally saved values if available; fallback to API values or defaults
     this.selectedHeaderColor = savedState.popupColor || localStorage.getItem('popupHeaderColor') || apiJson.pluginDetails.colorCode || '#393636';
     this.resetSelectedColor = this.selectedHeaderColor;
     this.defaultLanguage = savedState.popupLanguage || localStorage.getItem('popupLanguage') || apiJson.pluginDetails.languageIsoCode || 'en-US';
-
-    // Apply the selected background color
     document.documentElement.style.setProperty('--bg-color', this.selectedHeaderColor);
 
     console.log("Selected Header Color:", this.selectedHeaderColor);
     console.log("Default Language:", this.defaultLanguage);
-
-    // Retrieve the existing config from local storage
     let config = localStorage.getItem('config');
     if (config) {
         config = JSON.parse(config);
     } else {
-        // Default structure if config is not already present
         config = {
             BACKGROUND_COLOR: this.selectedHeaderColor,
             LANGUAGE: this.defaultLanguage
         };
     }
-
-    // Update config with the selected values
     CONFIG.LANGUAGE = this.defaultLanguage;
     config.BACKGROUND_COLOR = this.selectedHeaderColor;
     config.LANGUAGE = this.defaultLanguage;
-
-    // Call updateToolbarLanguage to apply the new language dynamically
     this.updateToolbarLanguage();
-
-    // Save the updated config back to local storage
     localStorage.setItem('config', JSON.stringify(config));
     console.log("Updated config stored in local storage:", config);
 
