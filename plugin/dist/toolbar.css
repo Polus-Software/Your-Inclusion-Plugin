@@ -1117,7 +1117,7 @@ input:checked + .switch::after {
     top: 2%;
     left: 35%;
     right: 5%;
-    max-height: 80%;
+    max-height: 41%;
     background: #fff;
     border: 1px solid #ccc;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
@@ -1160,7 +1160,7 @@ input:checked + .switch::after {
 
 .popup-body {
     margin-top: 4px;
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.4;
 }
 
@@ -1176,6 +1176,11 @@ input:checked + .switch::after {
     padding: 3px 5px;
     border-radius: 3px;
     font-size: 10px;
+}
+
+.keyboard-focus {
+    outline: 2px solid blue;
+    outline-offset: 2px;
 }
 
 
