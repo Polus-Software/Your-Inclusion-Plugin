@@ -1223,6 +1223,7 @@ YourInclusion.prototype.createContrastPopup = function () {
     closeButton.className = 'syi-contrast-close-button';
     closeButton.textContent = 'X';
     closeButton.addEventListener('click', () => { 
+        event.stopPropagation(); 
         popup.remove();
         stateManager.updateState({ isContrastPopupActive: false });       
     });
@@ -3791,7 +3792,10 @@ YourInclusion.prototype.showKeyboardNavigationPopup = function () {
     const header = document.createElement('div');
     header.className = 'popup-header';
     header.innerHTML = '<h3>Instructions for the use of keyboard shortcuts</h3><button class="close-popup-btn">✖</button>';
-    header.querySelector('.close-popup-btn').addEventListener('click', () => popup.remove());
+    header.querySelector('.close-popup-btn').addEventListener('click', (event) => {
+        event.stopPropagation();
+        popup.remove(); 
+    });
     popup.appendChild(header);
 
     const shortcuts = [
@@ -3914,11 +3918,11 @@ YourInclusion.prototype.navigateToNextJumpTag = function () {
 };
 
 YourInclusion.prototype.navigateToNextFormField = function () {
-    this.navigateToNextElement('input, textarea, select');
+    this.navigateToNextElement(['input', 'textarea', 'select']);
 };
 
 YourInclusion.prototype.navigateToNextListEntry = function () {
-    this.navigateToNextElement('ul li, ol li');
+    this.navigateToNextElement(['ul', 'li', 'ol', 'li']);
 };
 
 YourInclusion.prototype.navigateToNextCombobox = function () {
@@ -3926,7 +3930,7 @@ YourInclusion.prototype.navigateToNextCombobox = function () {
 };
 
 YourInclusion.prototype.navigateToNextEmbedded = function () {
-    this.navigateToNextElement('embed, object, iframe');
+    this.navigateToNextElement(['embed', 'object', 'iframe']);
 };
 
 YourInclusion.prototype.navigateToNextButton = function () {
@@ -3941,10 +3945,10 @@ YourInclusion.prototype.navigateToNextImage = function () {
     this.navigateToNextElement('img');
 };
 YourInclusion.prototype.navigateToNextList = function () {
-    this.navigateToNextElement('ul, ol');
+    this.navigateToNextElement(['ul', 'ol']);
 };
 YourInclusion.prototype.navigateToNextInputField = function () {
-    this.navigateToNextElement('input, textarea, select');
+    this.navigateToNextElement(['input', 'textarea', 'select']);
 };
 
 
