@@ -1691,7 +1691,7 @@ if (audioButton) {
     // Check if icons exist; apply styles or wait for them to load
     if (document.querySelectorAll('.syi-toolbox-body svg').length === 0) {
         console.log('SVG icons not found yet. Retrying...');
-        setTimeout(applyIconStyles, 500); // Retry after delay
+        setTimeout(applyIconStyles, 500); 
     } else {
         applyIconStyles();
     }
@@ -3419,6 +3419,7 @@ YourInclusion.prototype.handleKeyboardNavigation = function (event) {
                 document.getElementById('remove-images-btn')?.click();
             } else {
                 console.log("Key I triggered without Shift");
+                remove-audio-btn
             }
         },
         KeyA: () => {
@@ -3426,6 +3427,7 @@ YourInclusion.prototype.handleKeyboardNavigation = function (event) {
                 document.getElementById('stop-animations-btn')?.click();
             } else {
                 console.log("Key A triggered without Shift");
+                document.getElementById('remove-audio-btn')?.click();
             }
         },
     
@@ -3433,7 +3435,7 @@ YourInclusion.prototype.handleKeyboardNavigation = function (event) {
             if (event.shiftKey) {
                 document.getElementById('reset-btn1')?.click();
             } else {
-                console.log("Key R triggered without Shift");
+                document.getElementById('read-aloud-btn')?.click();
             }
         },
     
@@ -3442,6 +3444,7 @@ YourInclusion.prototype.handleKeyboardNavigation = function (event) {
                 document.getElementById('highlight-links-btn')?.click();
             } else {
                 console.log("Key P triggered without Shift");
+                this.increaseFontSize();
             }
         },
     
@@ -3449,7 +3452,7 @@ YourInclusion.prototype.handleKeyboardNavigation = function (event) {
             if (event.shiftKey) {
                 document.getElementById('highlight-headers-btn')?.click();
             } else {
-                console.log("Key M triggered without Shift");
+                this.decreaseFontSize();
             }
         },
     
@@ -3578,20 +3581,22 @@ YourInclusion.prototype.showKeyboardNavigationPopup = function () {
         { key: 'J', action: 'Next list entry' },  
         { key: 'O', action: 'Next combobox' },    
         { key: 'Q', action: 'Next embedded object' },
+        { key: 'P', action: 'Imcrease Font Size' },
+        { key: 'M', action: 'Decrease Font Size' },
+        { key: 'C', action: 'Cursor Size ' },
+        { key: 'A', action: 'Remove Audio' },
         { key: 'Shift + B', action: 'Blue Filter' },
         { key: 'Shift + I', action: 'Remove Images' },
-        { key: 'Shift + A', action: 'Remove Audio' },
         { key: 'Shift + R', action: 'Read Aloud' },
         { key: 'Shift + P', action: 'Highlight Links' },
         { key: 'Shift + M', action: 'Highlight Headers' },
         { key: 'Shift + Z', action: 'Zoom Toggle' },
         { key: 'Shift + N', action: 'Night Mode' },
         { key: 'Shift + T', action: 'Text Spacing' },
-        { key: 'Shift + J', action: 'Line Height' },
-        { key: 'Shift + C', action: 'Cursor Size ' },
-        { key: 'Shift + Y', action: 'Stop Animations ' },
+        { key: 'Shift + LTTT', action: 'Line Height' },
+        { key: 'Shift + A', action: 'Stop Animations ' },
         { key: 'Shift + K', action: 'Accessible Font ' },
-        { key: 'Shift + X', action: 'Contrast ' },
+        { key: 'Shift + C', action: 'Contrast ' },
         { key: 'Shift + S', action: 'Save ' },
         { key: 'Shift + R', action: 'Reset ' },
 
@@ -3724,7 +3729,31 @@ YourInclusion.prototype.navigateToStart = function () {
     }
 };
 
+YourInclusion.prototype.increaseFontSize = function () {
+    const fontSizeButton = document.getElementById('font-size-btn');
+    if (fontSizeButton) {
+        fontSizeButton.click(); 
+        setTimeout(() => {
+            const increaseButton = document.getElementById('increase-font-btn');
+            if (increaseButton) {
+                increaseButton.click(); 
+            }
+        }, 100); 
+    }
+};
 
+YourInclusion.prototype.decreaseFontSize = function () {
+    const fontSizeButton = document.getElementById('font-size-btn');
+    if (fontSizeButton) {
+        fontSizeButton.click(); 
+        setTimeout(() => {
+            const decreaseButton = document.getElementById('decrease-font-btn');
+            if (decreaseButton) {
+                decreaseButton.click(); 
+            }
+        }, 100);
+    }
+};
 
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
