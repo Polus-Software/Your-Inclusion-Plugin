@@ -274,7 +274,7 @@ YourInclusion.prototype.createHeaderLeftSection = function () {
     
     const resetButton = this.createButtonWithIcon('reset-btn', 'fas fa-undo');
     resetButton.style.fontSize = '14px';
-    resetButton.addEventListener('click', () => this.initResetFeature());
+    resetButton.addEventListener('click', () => initResetFeature());
     headerLeft.appendChild(resetButton);
 
     return headerLeft;
@@ -428,6 +428,15 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
     this.loadToolbarState();
     this.initializeProperties();
     this.createStateManager();
+    this.listenForControlOne(sideButton);
+};
+YourInclusion.prototype.listenForControlOne = function (sideButton) {
+    document.addEventListener('keydown', (event) => {
+        if (event.ctrlKey && event.key === '1') {
+            event.preventDefault(); 
+            sideButton.click(); 
+        }
+    });
 };
  YourInclusion.prototype.createStateManager= function(storageKey = 'AppState') {
     const defaultState = {
@@ -894,7 +903,7 @@ YourInclusion.prototype.initLineHeightFeature = function () {
 
 
 YourInclusion.prototype.toggleLineHeight = function (buttonId) {
-    const elementsToAdjust = document.querySelectorAll('body *:not(.syi-toolbox):not(.syi-toolbox *)');
+    const elementsToAdjust = document.querySelectorAll('body *:not(.syi-toolbox):not(.syi-toolbox *):not(.keyboard-popup)');
     const lineHeightStates = ['normal', '1.5', '2', '2.5'];
 
    
@@ -3319,7 +3328,9 @@ document.addEventListener('DOMContentLoaded', () => {
 // Keyboard Navigation Initialization
 YourInclusion.prototype.initKeyboardNavigation = function () {
     const keyboardNavButton = document.getElementById('keyboard-navigation-btn');
+    
     if (keyboardNavButton) {
+        // Toggle on button click
         keyboardNavButton.addEventListener('click', () => {
             this.keyboardNavigationActive = !this.keyboardNavigationActive;
             this.setActiveButton('keyboard-navigation-btn', this.keyboardNavigationActive);
@@ -3333,7 +3344,25 @@ YourInclusion.prototype.initKeyboardNavigation = function () {
             }
         });
     }
+
+    // Listen for Alt + T to toggle keyboard navigation
+    document.addEventListener('keydown', (event) => {
+        if (event.altKey) {
+            event.preventDefault();
+            this.keyboardNavigationActive = !this.keyboardNavigationActive;
+            this.setActiveButton('keyboard-navigation-btn', this.keyboardNavigationActive);
+
+            if (this.keyboardNavigationActive) {
+                this.enableKeyboardNavigation();
+                this.showKeyboardNavigationPopup();
+            } else {
+                this.disableKeyboardNavigation();
+                this.hideKeyboardNavigationPopup();
+            }
+        }
+    });
 };
+
 
 
 // Enable Keyboard Navigation
@@ -3427,7 +3456,7 @@ YourInclusion.prototype.handleKeyboardNavigation = function (event) {
                 document.getElementById('stop-animations-btn')?.click();
             } else {
                 console.log("Key A triggered without Shift");
-                document.getElementById('remove-audio-btn')?.click();
+                this.scrollPage('left');
             }
         },
     
@@ -3471,6 +3500,7 @@ YourInclusion.prototype.handleKeyboardNavigation = function (event) {
                 document.getElementById('zoom-toggle-btn')?.click();
             } else {
                 console.log("Key Z triggered without Shift");
+                document.getElementById('remove-audio-btn')?.click();
             }
         },
     
@@ -3503,17 +3533,51 @@ YourInclusion.prototype.handleKeyboardNavigation = function (event) {
                 document.getElementById('save-settings-btn')?.click();
             } else {
                 console.log("Key S triggered without Shift");
+                this.scrollPage('down');
             }
         },
+        
+        KeyF: () => {
+            if (event.shiftKey) {
+                this.navigateToNextFormField();
+            } else {
+                console.log("Key F triggered without Shift");
+            }
+        },
+
+        KeyE: () => {
+            if (event.shiftKey) {
+                // this.navigateHeading1()
+                console.log("Key e triggered with Shift");
+            } else {
+                this.navigateToNextInputField();
+                console.log("Key F triggered without Shift");
+            }
+        },
+
+        KeyD: () => {
+            if (event.shiftKey) {
+                this.navigateToNextJumpTag()
+            } else {
+                this.scrollPage('right');
+            }
+        },
+
     
-        KeyG: () => this.navigateToNextImage(),
-        KeyE: () => this.navigateToNextLink(),
+    
+        KeyG: () => this.navigateToNextImage(), 
         KeyH: () => this.navigateToNextHeading(),
-        KeyD: () => this.navigateToNextJumpTag(),
-        KeyF: () => this.navigateToNextFormField(),
         KeyJ: () => this.navigateToNextListEntry(),
         KeyO: () => this.navigateToNextCombobox(),
         KeyQ: () => this.navigateToNextEmbedded(),
+        keyW: () => this.scrollPage("up"),
+        Digit1: () => this.navigateHeading1(),
+        Digit2: () => this.navigateHeading2(),
+        Digit3: () => this.navigateHeading3(),
+        Digit4: () => this.navigateHeading4(),
+        Digit5: () => this.navigateHeading5(),
+        Digit6: () => this.navigateHeading6(),
+
     };
 
     if (keyFunctionMap[event.code]) {
@@ -3533,16 +3597,19 @@ YourInclusion.prototype.focusElement = function (element) {
 
 // Scroll the Page
 YourInclusion.prototype.scrollPage = function (direction) {
-    const scrollAmount = 70; // Amount to scroll per action
+    const scrollAmount = 90;
     const scrollMap = {
-        up: () => window.scrollBy({ top: -scrollAmount, behavior: 'smooth' }),
-        down: () => window.scrollBy({ top: scrollAmount, behavior: 'smooth' }),
-        left: () => window.scrollBy({ left: -scrollAmount, behavior: 'smooth' }),
-        right: () => window.scrollBy({ left: scrollAmount, behavior: 'smooth' }),
+        up: (target) => target.scrollBy({ top: -scrollAmount, behavior: 'smooth' }),
+        down: (target) => target.scrollBy({ top: scrollAmount, behavior: 'smooth' }),
+        left: (target) => target.scrollBy({ left: -scrollAmount, behavior: 'smooth' }),
+        right: (target) => target.scrollBy({ left: scrollAmount, behavior: 'smooth' }),
     };
 
+    // Determine the scrollable container
+    const target = document.scrollingElement || document.documentElement || document.body;
+
     if (scrollMap[direction]) {
-        scrollMap[direction]();
+        scrollMap[direction](target);
     }
 };
 
@@ -3574,9 +3641,7 @@ YourInclusion.prototype.showKeyboardNavigationPopup = function () {
         { key: 'H', action: 'Next heading' },
         { key: 'G', action: 'Next image/graphic' },
         { key: 'K', action: 'Next link' },
-        { key: 'D', action: 'Next jump tag' },
         { key: 'L', action: 'Next list' },
-        { key: 'F', action: 'Next form field' },
         { key: 'E', action: 'Next input field' },
         { key: 'J', action: 'Next list entry' },  
         { key: 'O', action: 'Next combobox' },    
@@ -3584,7 +3649,16 @@ YourInclusion.prototype.showKeyboardNavigationPopup = function () {
         { key: 'P', action: 'Imcrease Font Size' },
         { key: 'M', action: 'Decrease Font Size' },
         { key: 'C', action: 'Cursor Size ' },
-        { key: 'A', action: 'Remove Audio' },
+        { key: 'Z', action: 'Remove Audio' },
+        { key: '1', action: 'Heading 1' },
+        { key: '2', action: 'Heading 2' },
+        { key: '3', action: 'Heading 3' },
+        { key: '4', action: 'Heading 4' },
+        { key: '5', action: 'Heading 5' },
+        { key: '6', action: 'Heading 6' },
+        { key: 'ALT', action: 'Start KeyBoard Navigation' },
+        { key: 'Shift + D', action: 'Next jump tag' },
+        { key: 'Shift + F', action: 'Next form field' },
         { key: 'Shift + B', action: 'Blue Filter' },
         { key: 'Shift + I', action: 'Remove Images' },
         { key: 'Shift + R', action: 'Read Aloud' },
@@ -3593,13 +3667,13 @@ YourInclusion.prototype.showKeyboardNavigationPopup = function () {
         { key: 'Shift + Z', action: 'Zoom Toggle' },
         { key: 'Shift + N', action: 'Night Mode' },
         { key: 'Shift + T', action: 'Text Spacing' },
-        { key: 'Shift + LTTT', action: 'Line Height' },
+        { key: 'Shift + L', action: 'Line Height' },
         { key: 'Shift + A', action: 'Stop Animations ' },
         { key: 'Shift + K', action: 'Accessible Font ' },
         { key: 'Shift + C', action: 'Contrast ' },
         { key: 'Shift + S', action: 'Save ' },
         { key: 'Shift + R', action: 'Reset ' },
-
+        
     ];
 
     const body = document.createElement('div');
@@ -3644,19 +3718,25 @@ YourInclusion.prototype.clearSelectionHighlight = function () {
 
 // Navigate to Next Element Helper
 YourInclusion.prototype.navigateToNextElement = function (type) {
-    const allElements = Array.from(document.querySelectorAll('*:not(.syi-toolbox):not(.syi-toolbox *):not(.font-size-popup):not(.syi-font-size-popup *)'));
+    const allElements = Array.from(document.querySelectorAll('*:not(.syi-toolbox):not(.syi-toolbox *):not(.font-size-popup):not(.syi-font-size-popup *):not(.keyboard-navigation-popup *)'));
     const current = document.activeElement;
     let currentIndex = allElements.indexOf(current);
 
     let nextIndex = -1;
     const types = Array.isArray(type) ? type : [type];
     const matchesType = (element) => types.includes(element.tagName.toLowerCase());
+
+    // Check for Shift key press
+    const isShiftPressed = event.shiftKey;
+
+    // Find the next matching element
     for (let i = currentIndex + 1; i < allElements.length; i++) {
         if (matchesType(allElements[i])) {
             nextIndex = i;
             break;
         }
     }
+
     if (nextIndex === -1) {
         for (let i = 0; i <= currentIndex; i++) {
             if (matchesType(allElements[i])) {
@@ -3668,13 +3748,47 @@ YourInclusion.prototype.navigateToNextElement = function (type) {
 
     if (nextIndex !== -1) {
         const targetElement = allElements[nextIndex];
-        if (!targetElement.hasAttribute('tabindex')) {
-            targetElement.setAttribute('tabindex', '-1');
+        const previouslyHighlighted = document.querySelector('.highlighted');
+        if (previouslyHighlighted) {
+            previouslyHighlighted.classList.remove('highlighted');
         }
+        if (['input', 'textarea', 'select'].includes(targetElement.tagName.toLowerCase()) && isShiftPressed) {
+            targetElement.blur(); 
 
-        targetElement.focus();
-        this.highlightSelection(targetElement);
+            
+            setTimeout(() => {
+                targetElement.focus(); 
+                targetElement.classList.add('highlighted');
+            }, 1000); 
+        } else {
+        
+            if (!targetElement.hasAttribute('tabindex')) {
+                targetElement.setAttribute('tabindex', '-1');
+            }
+
+            targetElement.focus();
+            targetElement.classList.add('highlighted'); 
+        }
     }
+};
+
+YourInclusion.prototype.navigateHeading1 = function () {
+    this.navigateToNextElement('h1');
+};
+YourInclusion.prototype.navigateHeading2 = function () {
+    this.navigateToNextElement('h2');
+};
+YourInclusion.prototype.navigateHeading2 = function () {
+    this.navigateToNextElement('h3');
+};
+YourInclusion.prototype.navigateHeading4 = function () {
+    this.navigateToNextElement('h4');
+};
+YourInclusion.prototype.navigateHeading5 = function () {
+    this.navigateToNextElement('h5');
+};
+YourInclusion.prototype.navigateHeading6 = function () {
+    this.navigateToNextElement('h6');
 };
 
 YourInclusion.prototype.navigateToNextHeading = function () {
@@ -3686,7 +3800,7 @@ YourInclusion.prototype.navigateToNextJumpTag = function () {
 };
 
 YourInclusion.prototype.navigateToNextFormField = function () {
-    this.navigateToNextElement(['input', 'textarea', 'select']);
+    this.navigateToNextElement('form'); 
 };
 
 YourInclusion.prototype.navigateToNextListEntry = function () {
