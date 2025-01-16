@@ -1,24 +1,36 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, Input } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Component, inject, Input, OnInit } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { SharedServicesService } from '../../services/shared-services.service';
+import * as bootstrap from 'bootstrap';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { FormsModule } from '@angular/forms';
+
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, CommonModule],
+  imports: [RouterLink, CommonModule, TranslateModule, FormsModule, TranslateModule],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss'
 })
-export class HeaderComponent {
+export class HeaderComponent implements OnInit {
 
+  currentLanguage: string = 'en';
+  availableLanguages = [
+    { code: 'en', name: 'English' },
+    { code: 'de', name: 'German' },
+  ];
   ngOnInit() {
     this.getUserProfile();
+    const savedLanguage = localStorage.getItem('language');
+    this.currentLanguage = savedLanguage ? savedLanguage : 'en';
   }
 
   private authService = inject(AuthService);
   private sharedServices = inject(SharedServicesService);
   private router = inject(Router);
+  private translate = inject(TranslateService);
 
   @Input() isVisible: boolean = true;
 
@@ -41,6 +53,25 @@ export class HeaderComponent {
     email: "",
     name: "",
     contentTypeAlias: ""
+  }
+
+  changeLanguage(event: Event) {
+    const selectElement = event.target as HTMLSelectElement;
+    const selectedLanguage = selectElement.value;
+
+    // Set the language in the translate service
+    this.translate.use(selectedLanguage);
+
+    // Store the selected language in localStorage to persist on reload
+    localStorage.setItem('language', selectedLanguage);
+    this.currentLanguage = selectedLanguage;
+
+    // Get the current URL and update the language
+    const currentUrl = this.router.url; // Get the full current URL
+    const newUrl = currentUrl.replace(/^\/[a-zA-Z]{2}/, `/${selectedLanguage}`); // Replace current language with selected language
+
+    // Navigate to the new URL with the updated language
+    this.router.navigateByUrl(newUrl);
   }
 
   toggleDropdown() {

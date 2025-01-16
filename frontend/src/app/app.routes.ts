@@ -16,7 +16,8 @@ import { ForgetPasswordComponent } from './forget-password/forget-password.compo
 import { CreateNewPasswordComponent } from './create-new-password/create-new-password.component';
 
 export const routes: Routes = [
-    { path: '', component: HomeComponent },
+    { path: '', redirectTo: "en/home", pathMatch: 'full'},
+    { path: ':lang/home', component: HomeComponent, },
     { path: 'sign-IN', component: SignINComponent },
     { path: 'registration-page', component: RegistrationPageComponent },
     { path: 'configuration-ui', component: ConfigurationUIComponent, canActivate: [AuthGuardService] },
@@ -27,7 +28,7 @@ export const routes: Routes = [
     { path: 'user-profile', component: MyProfileComponent, canActivate: [AuthGuardService] },
     { path: 'payment-status', component: PaymentConfirmationPageComponent, canActivate: [AuthGuardService] },
     { path: 'toast', component: ToastComponentComponent, canActivate: [AuthGuardService] },
-    { path: 'generated-invoice', component: InvoiceGeneratorComponent},
-    { path: 'forgotpassword-email', component: ForgetPasswordComponent},
-    { path: 'forgotpassword', component: CreateNewPasswordComponent},
+    { path: 'generated-invoice', component: InvoiceGeneratorComponent },
+    { path: 'forgotpassword-email', component: ForgetPasswordComponent },
+    { path: 'forgotpassword', component: CreateNewPasswordComponent },
 ];

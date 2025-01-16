@@ -12,16 +12,24 @@
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <ul class="navbar-nav ms-auto mb-2 mb-lg-0 px-4">
                     <li *ngIf="isVisible" class="nav-item">
-                        <a class="nav-link" (click)="scrollTo('services')">Services</a>
+                        <a class="nav-link" (click)="scrollTo('services')">{{"header.services"|translate}}</a>
                     </li>
                     <li *ngIf="isVisible" class="nav-item">
-                        <a class="nav-link" (click)="scrollTo('about')">About us</a>
+                        <a class="nav-link" (click)="scrollTo('about')">{{"header.about_us"|translate}}</a>
                     </li>
                     <li *ngIf="isVisible" class="nav-item">
-                        <a class="nav-link" (click)="scrollTo('pricing')">Pricing</a>
+                        <a class="nav-link" (click)="scrollTo('pricing')">{{"header.pricing"|translate}}</a>
                     </li>
                     <li *ngIf="isVisible" class="nav-item">
-                        <a class="nav-link" (click)="scrollTo('contact')">Contact</a>
+                        <a class="nav-link" (click)="scrollTo('contact')">{{"header.contact"|translate}}</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <select class="nav-link" name="currentLanguage" id="language" [(ngModel)]="currentLanguage" (change)="changeLanguage($event)" >
+                            <option *ngFor="let language of availableLanguages" [value]="language.code">
+                                {{ language.name }}
+                            </option>
+                        </select>
+
                     </li>
                     <li class="nav-item" *ngIf="!isLoggedIn() && !isSignInRoute()">
                         <a class="btn btn-signin" [routerLink]="'/sign-IN'">Sign In</a>

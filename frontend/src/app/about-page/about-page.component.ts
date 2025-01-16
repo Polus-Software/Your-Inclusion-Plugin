@@ -1,11 +1,21 @@
-import { Component } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-about-page',
-  imports: [],
+  imports: [TranslateModule],
   templateUrl: './about-page.component.html',
   styleUrl: './about-page.component.scss'
 })
-export class AboutPageComponent {
+export class AboutPageComponent implements OnInit {
+
+  private translate = inject(TranslateService);
+
+  ngOnInit() {
+    const savedLang = localStorage.getItem('language') || 'en';
+    this.translate.setDefaultLang(savedLang);
+    this.translate.use(savedLang);
+  }
+
 
 }
