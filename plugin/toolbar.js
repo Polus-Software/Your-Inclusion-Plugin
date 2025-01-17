@@ -975,136 +975,231 @@ YourInclusion.prototype.resetButtonStates = function () {
 /*** Reset Function */
 
 YourInclusion.prototype.initResetFeature = function () {
-    
     const resetButtons = document.querySelectorAll('#reset-btn, #reset-btn1');
 
-  
     resetButtons.forEach((button) => {
         button.addEventListener('click', () => {
-            this.resetToolbox(); 
+            this.resetToolbox();
         });
     });
-}
+};
 
 YourInclusion.prototype.resetToolbox = function () {
     this.closeAllPopups();
+    this.removeAllHighlights();
+    this.restoreDefaultFontStyles();
+    this.removeBlueFilter();
+    this.restoreImages();
+    this.resetAudioSettings();
+    this.resetNightMode();
+    this.resetCursorSize();
+    this.resetAccessibleFont();
+    this.reEnableAnimations();
+    this.resetContrastSettings();
+    this.resetTextSpacing();
+    this.resetLineHeight();
+    this.resetZoomLevel();
+    this.resetKeyboardNavigation();
+    this.resetButtonStates();
+    this.resetPopupSettings();
+    this.clearStorage();
+    this.updateSideButtonState();
+    this.resetActiveButtons();
+    this.resetReadAloud();
+    console.log('Toolbox reset to the original state.');
+};
+
+YourInclusion.prototype.removeAllHighlights = function () {
     document.querySelectorAll('.highlight-links, .highlight-headers, .highlight-images').forEach((el) => {
         el.classList.remove('highlight-links', 'highlight-headers', 'highlight-images');
     });
+};
 
-    /*** Restore only toolbox-specific font size, spacing, and transforms, excluding popups and toolbox */
-    document.querySelectorAll('[data-toolbox-modified]').forEach((el) => {
-        if (!el.closest('.syi-font-size-popup') && !el.closest('.syi-toolbox')) {
-            el.style.fontSize = '';
-            el.style.letterSpacing = 'normal'; 
-            el.style.lineHeight = 'normal';    
-            el.style.transform = '';
-            el.style.transformOrigin = '';
-            el.style.width = '';
-            el.removeAttribute('data-toolbox-modified');
-        }
-    });
+YourInclusion.prototype.restoreDefaultFontStyles = function () {
+    const fontPopup = document.querySelector('.syi-font-size-popup');
+    const resetButton = fontPopup ? fontPopup.querySelector('.reset-popup-btn') : null;
 
-    /*** Remove blue filter if applied by the toolbox */
+    if (fontPopup && resetButton) {
+        fontPopup.style.display = 'block';
+        fontPopup.classList.add('visible');
+        resetButton.click();
+        console.log('Font popup reset triggered.');
+        setTimeout(() => {
+            fontPopup.style.display = 'none';
+            fontPopup.classList.remove('visible');
+            console.log('Font popup closed.');
+        }, 100); 
+    } else {
+        console.error('Font popup or reset button not found.');
+    }
+};
+
+
+YourInclusion.prototype.removeBlueFilter = function () {
     const blueOverlay = document.querySelector('.syi-blue-overlay');
     if (blueOverlay) blueOverlay.classList.remove('active');
     this.setActiveButton('blue-filter-btn', false);
+};
 
-    /*** Restore images hidden by the toolbox */
+YourInclusion.prototype.restoreImages = function () {
     const removeImageButton = document.getElementById('remove-images-btn');
     if (this.imagesHidden && removeImageButton) {
         removeImageButton.click();
         console.log('Remove Images button triggered via reset.');
     }
+};
 
-    /*** Unmute audio/video elements muted by the toolbox */
+YourInclusion.prototype.resetAudioSettings = function () {
     const audioButton = document.getElementById('remove-audio-btn');
     if (audioButton) {
         const soundElements = document.querySelectorAll('audio, video');
         const isAlreadyMuted = Array.from(soundElements).every(el => el.muted);
-    
-        // Check if the audio button is already active (muted state is enabled)
         const isAudioButtonActive = audioButton.classList.contains('active') || audioButton.dataset.active === 'true';
-    
+
         if (!isAudioButtonActive && isAlreadyMuted) {
             console.log('Audio is already muted, and the button is not active. No action needed.');
         } else if (!isAudioButtonActive) {
             console.log('Audio is not muted. Simulating click to mute...');
-            audioButton.click(); // Simulate button click to mute
+            audioButton.click();
         }
     }
-    
-
-    /*** Disable night mode introduced by the toolbox */
-    const nightModeButton = document.getElementById('night-mode-btn');
-    if (document.body.classList.contains('syi-night-mode') && nightModeButton) {
-        nightModeButton.click(); 
-    }
-
-    /*** Reset cursor size to default */
-    document.documentElement.style.cursor = 'auto';
-
-    /*** Reset accessible font settings */
-    document.body.classList.remove('accessible-font');
-
-    /*** Re-enable animations if disabled by the toolbox */
-    document.body.classList.remove('disable-animations');
-    this.setActiveButton('stop-animations-btn', false);
-
-    /*** Trigger resetContrast function to handle contrast settings */
-    this.resetContrast();
-    this.setActiveButton('contrast-btn', false);
-
-    /*** Reset Text Spacing */
-    const elementsToAdjustTextSpacing = document.querySelectorAll(
-        'body *:not(.syi-toolbox):not(.syi-toolbox *)'
-    );
-    elementsToAdjustTextSpacing.forEach((element) => {
-        element.style.letterSpacing = 'normal'; 
-    });
-    this.currentTextSpacingIndex = 0; 
-    console.log('Text spacing reset to normal.');
-    this.setActiveButton('text-spacing-btn', false);
-    this.setActiveButton('line-height-btn', false);
-
-    /*** Reset Line Height */
-    const elementsToAdjustLineHeight = document.querySelectorAll(
-        'body *:not(.syi-toolbox):not(.syi-toolbox *)'
-    );
-    elementsToAdjustLineHeight.forEach((element) => {
-        element.style.lineHeight = 'normal'; 
-    });
-    this.currentLineHeightIndex = 0; 
-    console.log('Line height reset to normal.');
-
-    /*** Clear toolbox-specific local storage settings */
-    localStorage.removeItem('animationsDisabled');
-    localStorage.removeItem('nightMode');
-    localStorage.removeItem('zoomLevel');
-    localStorage.removeItem('toolbarState');
-
-    /*** Reset zoom level */
-    this.applyZoom(1);
-
-    /***KeyBoard Navigation */
-    this.setActiveButton('keyboard-navigation-btn',false);
-    this.hideKeyboardNavigationPopup();
-
-    /*** Reset button states controlled by the toolbox */
-    this.resetButtonStates();
-    this.resetPopupSettings();
-    console.log('All buttons reset.');
-
-    console.log('Toolbox reset to the original state.');
-    // Clear localStorage
-    localStorage.clear();
-    console.log('Local storage cleared.');
-
-    // Clear sessionStorage
-    sessionStorage.clear();
-    console.log('Session storage cleared.');
 };
 
+YourInclusion.prototype.resetNightMode = function () {
+    const nightModeButton = document.getElementById('night-mode-btn');
+    if (document.body.classList.contains('syi-night-mode') && nightModeButton) {
+        nightModeButton.click();
+    }
+};
+
+YourInclusion.prototype.resetCursorSize = function () {
+    document.documentElement.style.cursor = 'auto';
+};
+
+YourInclusion.prototype.resetAccessibleFont = function () {
+    document.body.classList.remove('syi-accessible-font');
+};
+
+YourInclusion.prototype.reEnableAnimations = function () {
+    document.body.classList.remove('disable-animations');
+    this.setActiveButton('stop-animations-btn', false);
+};
+
+YourInclusion.prototype.resetContrastSettings = function () {
+    this.resetContrast();
+    this.setActiveButton('contrast-btn', false);
+};
+
+YourInclusion.prototype.resetTextSpacing = function () {
+    const elements = document.querySelectorAll('body *:not(.syi-toolbox):not(.syi-toolbox *)');
+    elements.forEach((element) => {
+        element.style.letterSpacing = 'normal';
+    });
+    this.currentTextSpacingIndex = 0;
+    this.setActiveButton('text-spacing-btn', false);
+};
+
+YourInclusion.prototype.resetLineHeight = function () {
+    const elements = document.querySelectorAll('body *:not(.syi-toolbox):not(.syi-toolbox *)');
+    elements.forEach((element) => {
+        element.style.lineHeight = 'normal';
+    });
+    this.currentLineHeightIndex = 0;
+    this.setActiveButton('line-height-btn', false);
+};
+
+YourInclusion.prototype.resetZoomLevel = function () {
+    this.applyZoom(1);
+};
+
+YourInclusion.prototype.resetKeyboardNavigation = function () {
+    this.setActiveButton('keyboard-navigation-btn', false);
+    this.hideKeyboardNavigationPopup();
+};
+
+YourInclusion.prototype.resetButtonStates = function () {
+    console.log('All buttons reset.');
+};
+
+YourInclusion.prototype.resetPopupSettings = function () {
+    console.log('Popup settings reset.');
+};
+
+YourInclusion.prototype.clearStorage = function () {
+    localStorage.clear();
+    sessionStorage.clear();
+    console.log('Local storage and session storage cleared.');
+};
+
+YourInclusion.prototype.resetActiveButtons = function () {
+    // Reset all toolbox buttons to inactive state
+    const buttons = document.querySelectorAll('.syi-toolbox-button');
+    buttons.forEach(button => {
+        button.classList.remove('active-button');
+        button.dataset.active = 'false';
+
+        const checkmark = button.querySelector('.checkmark-wrapper');
+        if (checkmark) {
+            checkmark.style.display = 'none';
+        }
+    });
+
+    // Reset the side button state
+    this.updateSideButtonState();
+};
+
+YourInclusion.prototype.updateSideButtonState = function () {
+    const sideButton = document.getElementById('openToolboxButton');
+
+    if (!sideButton) {
+        console.error('Side button not found.');
+        return;
+    }
+
+    const isActive = Array.from(document.querySelectorAll('.syi-toolbox-button'))
+        .some(button => button.dataset.active === 'true');
+
+    const checkmark = sideButton.querySelector('.side-button-checkmark');
+
+    if (isActive) {
+        if (checkmark) {
+            checkmark.style.visibility = 'visible';
+            console.log("Side button state: Active");
+        }
+        sideButton.style.border = '2px solid #28a745'; 
+    } else {
+        if (checkmark) {
+            checkmark.style.visibility = 'hidden';
+            console.log("Side button state: Inactive");
+        }
+        sideButton.style.border = 'none';
+    }
+};
+YourInclusion.prototype.resetReadAloud = function () {
+    this.disableDefaultClickToRead();
+    this.disableCursorReadAloud();
+    this.stopReadAloud();
+
+
+    const toolbar = document.getElementById('read-aloud-toolbar');
+    if (toolbar) {
+        toolbar.remove();
+        console.log('Read Aloud toolbar removed.');
+    }
+
+    const readAloudButton = document.getElementById('read-aloud-btn'); 
+    if (readAloudButton) {
+        this.setActiveButton(readAloudButton.id, false);
+    }
+
+    this.isReadAloudActive = false;
+    this.isCursorReadAloudActive = false;
+    this.currentSpeed = 1; 
+    this.currentVolume = 1; 
+    localStorage.setItem('readAloudActive', false);
+
+    console.log('Read Aloud reset to default state.');
+};
 
 
 
