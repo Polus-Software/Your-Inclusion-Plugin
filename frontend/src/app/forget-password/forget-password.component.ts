@@ -30,15 +30,15 @@ export class ForgetPasswordComponent {
       this.spinnerServices.showLoading();
       this.userEmail.Email = this.email;
       this.authservice.forgotPassword(this.userEmail).subscribe((responce) => {
-        this.toastService.showToast("Password reset link sent to your email", "success");
+        this.toastService.showToast("toastMessages.forgetPassword.success", "success");
         this.spinnerServices.hideLoading();
         this.router.navigateByUrl("/sign-IN");
       }, (error) => {
         this.spinnerServices.hideLoading();
-        this.toastService.showToast("Error", "error")
+        this.toastService.showToast("toastMessages.forgetPassword.error", "error")
       });
     } else {
-      this.toastService.showToast("Please enter a valid email", "error")
+      this.toastService.showToast("toastMessages.forgetPassword.invalid", "error")
     }
   }
 

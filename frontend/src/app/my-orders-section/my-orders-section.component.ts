@@ -8,6 +8,8 @@ import { InvoiceGeneratorComponent } from '../invoice-generator/invoice-generato
 import * as bootstrap from 'bootstrap';
 import { map } from 'rxjs';
 import { SpinnerServicesService } from '../services/spinner-services.service';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { LanguageService } from '../services/language-service.service';
 
 interface Order {
   id: any;
@@ -29,7 +31,7 @@ export interface Invoice {
 
 @Component({
   selector: 'app-my-orders-section',
-  imports: [CommonModule, HeaderComponent, InvoiceGeneratorComponent],
+  imports: [CommonModule, HeaderComponent, InvoiceGeneratorComponent, TranslateModule],
   templateUrl: './my-orders-section.component.html',
   styleUrls: ['./my-orders-section.component.scss'],
   providers: [DatePipe]
@@ -47,23 +49,31 @@ export class MyOrdersSectionComponent implements OnInit {
     userEmailID: ''
   };
 
-
   @ViewChild(InvoiceGeneratorComponent) invoiceGenerator!: InvoiceGeneratorComponent;
 
   private authService = inject(AuthService);
   private datePipe = inject(DatePipe);
   private router = inject(Router);
   private spinnerServices = inject(SpinnerServicesService);
-
+  private languageService = inject(LanguageService);
+  private translate = inject(TranslateService);
 
   orders: Order[] = [];
   currentPage: number = 1;
   itemsPerPage: number = 10;
   totalPages: number = 0;
-
+  currentLanguage: string = 'en';
 
   ngOnInit() {
     this.fetchOrders();
+    const savedLang = localStorage.getItem('language') || 'en';
+    this.translate.setDefaultLang(savedLang);
+    this.translate.use(savedLang);
+
+    this.languageService.currentLanguage$.subscribe((lang) => {
+      this.currentLanguage = lang;
+    });
+
   }
 
   fetchOrders() {
@@ -104,11 +114,14 @@ export class MyOrdersSectionComponent implements OnInit {
   }
 
   editOrder(orderID: number) {
-    this.router.navigate(['/configuration-ui'], { queryParams: { isEditMode: true, purchaseID: orderID } });
+    this.router.navigate([`/${this.currentLanguage}/configuration-ui`], { queryParams: { isEditMode: true, purchaseID: orderID } });
+
   }
 
   copyScript() {
     this.router.navigateByUrl('/generate-script');
+    this.router.navigate([`/${this.currentLanguage}/generate-script`])
+
   }
 
   async generateInvoice(purchaseID: number) {

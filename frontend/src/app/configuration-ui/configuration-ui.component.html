@@ -1,27 +1,27 @@
 <app-header [isVisible]="isSectionVisible" />
 <div class="sp-purchase-web-site-url-parent vh-100 d-flex justify-content-center align-items-center flex-column">
     <div class="sp-purchase-content d-flex justify-content-center align-items-center flex-column">
-        <p *ngIf="!isEditMode" class="fw-semibold">Purchase</p>
-        <p *ngIf="isEditMode" class="fw-semibold">Configure</p>
-        <h1 class="fw-semibold mb-5">Next-gen web accessibility</h1>
+        <p *ngIf="!isEditMode" class="fw-semibold">{{'configuration_UI.header' | translate}}</p>
+        <p *ngIf="isEditMode" class="fw-semibold">{{'configuration_UI.headerEdit' | translate}}</p>
+        <h1 class="fw-semibold mb-5">{{'configuration_UI.sub_heading' | translate}}</h1>
     </div>
 
     <app-breadcrumb *ngIf="!isEditMode" [webSiteURL]="webSiteURL" [configuration]="configuration" [buy]="buy"
         [isHtmlContent]="isHtmlContent" />
 
     <div class="sp-purchase-input d-flex flex-column justify-content-start mt-5">
-        <div class="fw-semibold mb-1">Theme Configuration</div>
+        <div class="fw-semibold mb-1">{{'configuration_UI.colorSelectLabel' | translate}}</div>
         <div
             class="sp-purchase-theme-configuration w-100 mb-4 d-flex justify-content-start align-items-center gap-2 p-2">
             <div class="sp-purchase-theme-configuration-input-group d-flex align-items-center gap-1">
                 <input class="form-check-input" type="radio" name="planType" id="" value="default"
                     [(ngModel)]="selectedOption" (change)="onChange()" />
-                <label for="" class="pt-1">Default</label>
+                <label for="" class="pt-1">{{'configuration_UI.defaultColor' | translate}}</label>
             </div>
             <div class="sp-purchase-theme-configuration-input-group d-flex align-items-center gap-1">
                 <input class="form-check-input" type="radio" name="planType" id="" value="custom"
                     [(ngModel)]="selectedOption" (change)="onChange()" />
-                <label for="" class="pt-1">Custom</label>
+                <label for="" class="pt-1">{{'configuration_UI.customColor' | translate}}</label>
             </div>
             <div class="sp-purchase-theme-configuration-input-group">
                 <div class="color-picker-wrapper" [ngClass]="{ disabled: isCustomFieldDisabled }">
@@ -38,49 +38,43 @@
             </div>
         </div>
 
-        <label for="website-url" class="fw-semibold mb-1">Select Language</label>
+        <label for="website-url" class="fw-semibold mb-1">{{'configuration_UI.languageLabel' | translate}}</label>
         <select id="Language" class="p-3 w-100" [(ngModel)]="selectedLanguageId" (change)="changeLanguage()">
             <option *ngFor="let language of languages" [value]="language.iSoCode">{{ language.cultureName }}</option>
         </select>
     </div>
 
     <div class="sp-purchase-configuration-buttons d-flex gap-2">
-        <button class="mt-5 p-1 sp-back-button"
-            [routerLink]="isEditMode?'/my-orders':'/website-url'">{{goBackButton}}</button>
+        <button class="mt-5 p-1 sp-back-button" (click)="backButton()">{{goBackButton | translate}}</button>
 
-        <button class="mt-5 p-1 sp-next-button" (click)="saveDetails()">{{saveOrNextButton}}</button>
+        <button class="mt-5 p-1 sp-next-button" (click)="saveDetails()">{{saveOrNextButton | translate}}</button>
     </div>
 </div>
 
 <!-- plugin ui -->
- <!-- Side Button -->
- <div class="side-button" id="openToolboxButton">
-    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmaznO2w-h9n4bz-pEGtsiqy0J1JGh-wlMCw&s" 
-         alt="Open Toolbox" 
-         class="side-button-image">
+<!-- Side Button -->
+<div class="side-button" id="openToolboxButton">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmaznO2w-h9n4bz-pEGtsiqy0J1JGh-wlMCw&s"
+        alt="Open Toolbox" class="side-button-image">
 </div>
 
 <!-- Toolbox -->
 <div class="toolbox" id="toolbox">
-<div class="syi-toolbox-header" [ngStyle]="{'background-color': colorDisplay}">
-    <div class="syi-toolbox-header-left">
-        <button class="header-btn" id="settings-btn"><span class="fas fa-cog"
-                aria-hidden="true"></span></button>
-        <button class="header-btn" id="reset-btn"><span class="fas fa-undo"
-                aria-hidden="true"></span></button>
+    <div class="syi-toolbox-header" [ngStyle]="{'background-color': colorDisplay}">
+        <div class="syi-toolbox-header-left">
+            <button class="header-btn" id="settings-btn"><span class="fas fa-cog" aria-hidden="true"></span></button>
+            <button class="header-btn" id="reset-btn"><span class="fas fa-undo" aria-hidden="true"></span></button>
+        </div>
+        <div class="text-center py-2">
+            <img src="assets/Images/image.png" alt="Logo" class="syi-toolbox-logo">
+            <h2 class="syi-toolbox-title">Site Point Eye Assistant</h2>
+        </div>
+        <div class="syi-toolbox-header-right">
+            <button class="header-btn" id="info-btn">
+                <span class="fas fa-info-circle" aria-hidden="true"></span></button>
+            <button class="header-btn" id="close-btn"><span class="fas fa-times" aria-hidden="true"></span></button>
+        </div>
     </div>
-    <div class="text-center py-2">
-        <img src="assets/Images/image.png" alt="Logo"
-            class="syi-toolbox-logo">
-        <h2 class="syi-toolbox-title">Site Point Eye Assistant</h2>
-    </div>
-    <div class="syi-toolbox-header-right">
-        <button class="header-btn" id="info-btn">
-            <span class="fas fa-info-circle" aria-hidden="true"></span></button>
-        <button class="header-btn" id="close-btn"><span class="fas fa-times"
-                aria-hidden="true"></span></button>
-    </div>
-</div>
 
     <!-- Toolbox Body -->
     <div class="toolbox-body">
@@ -94,9 +88,12 @@
             <span>{{ blueFilterLabel }}</span>
         </button>
         <button class="toolbox-button">
-            <svg [ngStyle]="{'fill': colorDisplay, 'stroke': colorDisplay}" width="37" height="37" viewBox="0 0 37 37" fill="none" xmlns="http://www.w3.org/2000/svg" class="button-icon">
-                <path [ngStyle]="{'fill': colorDisplay}" d="M18.4997 33.9166C16.367 33.9166 14.3629 33.5116 12.4872 32.7018C10.6115 31.8919 8.97989 30.7937 7.59239 29.4072C6.20489 28.0207 5.1067 26.3891 4.29784 24.5124C3.48898 22.6357 3.08404 20.6315 3.08301 18.4999C3.08198 16.3683 3.48693 14.3641 4.29784 12.4874C5.10876 10.6107 6.20694 8.9791 7.59239 7.59263C8.97783 6.20616 10.6094 5.10797 12.4872 4.29809C14.3649 3.4882 16.3691 3.08325 18.4997 3.08325C20.6303 3.08325 22.6344 3.4882 24.5122 4.29809C26.3899 5.10797 28.0215 6.20616 29.407 7.59263C30.7924 8.9791 31.8911 10.6107 32.7031 12.4874C33.515 14.3641 33.9194 16.3683 33.9163 18.4999C33.9133 20.6315 33.5083 22.6357 32.7015 24.5124C31.8947 26.3891 30.7965 28.0207 29.407 29.4072C28.0174 30.7937 26.3858 31.8924 24.5122 32.7033C22.6385 33.5142 20.6344 33.9186 18.4997 33.9166ZM20.0413 30.7176C23.099 30.3322 25.6623 28.9894 27.7312 26.6893C29.8001 24.3891 30.834 21.6593 30.833 18.4999C30.832 15.3405 29.7975 12.6108 27.7296 10.3106C25.6617 8.01042 23.099 6.66763 20.0413 6.28221V30.7176Z" fill="#393636"></path>
-                </svg>
+            <svg [ngStyle]="{'fill': colorDisplay, 'stroke': colorDisplay}" width="37" height="37" viewBox="0 0 37 37"
+                fill="none" xmlns="http://www.w3.org/2000/svg" class="button-icon">
+                <path [ngStyle]="{'fill': colorDisplay}"
+                    d="M18.4997 33.9166C16.367 33.9166 14.3629 33.5116 12.4872 32.7018C10.6115 31.8919 8.97989 30.7937 7.59239 29.4072C6.20489 28.0207 5.1067 26.3891 4.29784 24.5124C3.48898 22.6357 3.08404 20.6315 3.08301 18.4999C3.08198 16.3683 3.48693 14.3641 4.29784 12.4874C5.10876 10.6107 6.20694 8.9791 7.59239 7.59263C8.97783 6.20616 10.6094 5.10797 12.4872 4.29809C14.3649 3.4882 16.3691 3.08325 18.4997 3.08325C20.6303 3.08325 22.6344 3.4882 24.5122 4.29809C26.3899 5.10797 28.0215 6.20616 29.407 7.59263C30.7924 8.9791 31.8911 10.6107 32.7031 12.4874C33.515 14.3641 33.9194 16.3683 33.9163 18.4999C33.9133 20.6315 33.5083 22.6357 32.7015 24.5124C31.8947 26.3891 30.7965 28.0207 29.407 29.4072C28.0174 30.7937 26.3858 31.8924 24.5122 32.7033C22.6385 33.5142 20.6344 33.9186 18.4997 33.9166ZM20.0413 30.7176C23.099 30.3322 25.6623 28.9894 27.7312 26.6893C29.8001 24.3891 30.834 21.6593 30.833 18.4999C30.832 15.3405 29.7975 12.6108 27.7296 10.3106C25.6617 8.01042 23.099 6.66763 20.0413 6.28221V30.7176Z"
+                    fill="#393636"></path>
+            </svg>
             <span>{{ contrastModeLabel }}</span>
         </button>
         <button class="toolbox-button">
@@ -176,7 +173,7 @@
             </svg>
             <span>{{ highlightLinksLabel }}</span>
         </button>
-    
+
         <button class="toolbox-button">
             <svg [ngStyle]="{'fill': colorDisplay, 'stroke': colorDisplay}" width="29" height="29" viewBox="0 0 29 29"
                 fill="none" xmlns="http://www.w3.org/2000/svg" class="button-icon">
@@ -206,12 +203,13 @@
             <span>{{ stopAnimationsLabel }}</span>
         </button>
         <button class="toolbox-button">
-            <svg width="25" height="25" viewBox="0 0 25 25"
-                fill="none" xmlns="http://www.w3.org/2000/svg" class="button-icon">
-                <path [ngStyle]="{'stroke': colorDisplay}" 
+            <svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg"
+                class="button-icon">
+                <path [ngStyle]="{'stroke': colorDisplay}"
                     d="M11.2222 21.4444C16.8678 21.4444 21.4444 16.8678 21.4444 11.2222C21.4444 5.57664 16.8678 1 11.2222 1C5.57664 1 1 5.57664 1 11.2222C1 16.8678 5.57664 21.4444 11.2222 21.4444Z"
                     stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
-                <path [ngStyle]="{'fill': colorDisplay, 'stroke': colorDisplay}"  d="M23.9998 24.0003L18.4414 18.4419M11.222 7.38916V15.0558M7.38867 11.2225H15.0553" stroke="black"
+                <path [ngStyle]="{'fill': colorDisplay, 'stroke': colorDisplay}"
+                    d="M23.9998 24.0003L18.4414 18.4419M11.222 7.38916V15.0558M7.38867 11.2225H15.0553" stroke="black"
                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
             </svg>
             <span>{{ zoomLabel }}</span>
@@ -244,7 +242,7 @@
             </svg>
             <span>{{ accessibleFontLabel }}</span>
         </button>
-    
+
         <button class="toolbox-button">
             <svg [ngStyle]="{'fill': colorDisplay, 'stroke': colorDisplay}" width="35" height="35" viewBox="0 0 35 35"
                 fill="none" xmlns="http://www.w3.org/2000/svg" class="button-icon">
@@ -272,7 +270,7 @@
             </svg>
             <span>{{ saveLabel }}</span>
         </button>
-    
+
     </div>
 </div>
- <!-- plugin ui ends -->
+<!-- plugin ui ends -->

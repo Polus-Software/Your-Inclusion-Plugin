@@ -1,16 +1,16 @@
 <app-header class="p-5" [isVisible]="false"></app-header>
 <div class="container sp-my-orders-parent mt-5">
-    <h4 class="text-center fw-bold mb-3">My Orders</h4>
+    <h4 class="text-center fw-bold mb-3">{{'my_orders.header' | translate}}</h4>
 
     <div class="sp-my-orders-table shadow-sm mt-5">
         <table class="table table-hover">
             <thead class="text-start">
                 <tr>
-                    <th scope="col">Purchase ID</th>
-                    <th scope="col">Website URL</th>
-                    <th scope="col">Purchase Date</th>
-                    <th scope="col">Expiry Date</th>
-                    <th scope="col">Action</th>
+                    <th scope="col">{{'my_orders.table.purchaseID' | translate}}</th>
+                    <th scope="col">{{'my_orders.table.websiteURL' | translate}}</th>
+                    <th scope="col">{{'my_orders.table.purchaseDate' | translate}}</th>
+                    <th scope="col">{{'my_orders.table.expireDate' | translate}}</th>
+                    <th scope="col">{{'my_orders.table.actions' | translate}}</th>
                 </tr>
             </thead>
             <tbody class="text-start">
@@ -20,14 +20,14 @@
                     <td>{{ order.createdOn }}</td>
                     <td>{{ order.endDate }}</td>
                     <td>
-                        <i class="fa-solid fa-download me-3" role="button" title="Download" (click)="generateInvoice(order.id)"></i>
-                        <i class="fa-solid fa-gear me-3" role="button" title="Settings"
+                        <i class="fa-solid fa-download me-3" role="button" title="{{'my_orders.actionList.download' | translate}}" (click)="generateInvoice(order.id)"></i>
+                        <i class="fa-solid fa-gear me-3" role="button" title="{{'my_orders.actionList.settings' | translate}}"
                             (click)="editOrder(order.id)"></i>
-                        <i class="fa-solid fa-scroll" role="button" title="Copy Script" (click)="copyScript()"></i>
+                        <i class="fa-solid fa-scroll" role="button" title="{{'my_orders.actionList.copyScript' | translate}}" (click)="copyScript()"></i>
                     </td>
                 </tr>
                 <tr *ngIf="orders.length === 0">
-                    <td colspan="5" class="text-center">No orders available.</td>
+                    <td colspan="5" class="text-center">{{'my_orders.emptyOrder' | translate}}</td>
                 </tr>
             </tbody>
         </table>
@@ -38,7 +38,7 @@
         <ul class="pagination justify-content-center">
             <!-- Previous Button -->
             <li class="page-item" [class.disabled]="currentPage === 1">
-                <button class="page-link" (click)="previousPage()">Previous</button>
+                <button class="page-link" (click)="previousPage()">{{'my_orders.previousButton' | translate}}</button>
             </li>
 
             <!-- Page Numbers -->
@@ -49,7 +49,7 @@
 
             <!-- Next Button -->
             <li class="page-item" [class.disabled]="currentPage === totalPages">
-                <button class="page-link" (click)="nextPage()">Next</button>
+                <button class="page-link" (click)="nextPage()">{{'my_orders.nextButton' | translate}}</button>
             </li>
         </ul>
     </nav>

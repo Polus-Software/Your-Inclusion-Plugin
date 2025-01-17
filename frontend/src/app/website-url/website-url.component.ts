@@ -1,18 +1,20 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HeaderComponent } from "../shared/header/header.component";
 import { BreadcrumbComponent } from "../common/breadcrumb/breadcrumb.component";
 import { SharedServicesService } from '../services/shared-services.service';
+import { LanguageService } from '../services/language-service.service';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-website-url',
-  imports: [FormsModule, CommonModule, HeaderComponent, BreadcrumbComponent],
+  imports: [FormsModule, CommonModule, HeaderComponent, BreadcrumbComponent, TranslateModule],
   templateUrl: './website-url.component.html',
   styleUrl: './website-url.component.scss'
 })
-export class WebsiteUrlComponent {
+export class WebsiteUrlComponent implements OnInit {
 
   isSectionVisible = false;
 
@@ -23,14 +25,29 @@ export class WebsiteUrlComponent {
 
   private router = inject(Router);
   private sharedServicesService = inject(SharedServicesService);
+  private languageService = inject(LanguageService);
+  private translate = inject(TranslateService);
+
 
   websiteURL: string = "";
   error: boolean = false;
+  currentLanguage: string = 'en';
+
+  ngOnInit() {
+    const savedLang = localStorage.getItem('language') || 'en';
+    this.translate.setDefaultLang(savedLang);
+    this.translate.use(savedLang);
+
+    this.languageService.currentLanguage$.subscribe((lang) => {
+      this.currentLanguage = lang;
+    });
+
+  }
 
   navigateToConfigration() {
     if (this.validateUrl(this.websiteURL.trim())) {
       this.setDataToSharedService();
-      this.router.navigate(['/configuration-ui'])
+      this.router.navigate([`/${this.currentLanguage}/configuration-ui`])
     } else {
       this.error = true;
     }

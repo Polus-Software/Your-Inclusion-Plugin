@@ -1,7 +1,7 @@
 <div class="sp-navbar">
     <nav class="navbar navbar-expand-xl bg-transparent">
         <div class="container sp-navbar-container">
-            <a class="navbar-brand" (click)="scrollTo('home')" [routerLink]="'/'">
+            <a class="navbar-brand" (click)="gotohome()">
                 <img class="w-75" src="assets/Images/logo.png" alt="Logo">
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
@@ -24,7 +24,8 @@
                         <a class="nav-link" (click)="scrollTo('contact')">{{"header.contact"|translate}}</a>
                     </li>
                     <li class="nav-item dropdown">
-                        <select class="nav-link" name="currentLanguage" id="language" [(ngModel)]="currentLanguage" (change)="changeLanguage($event)" >
+                        <select class="nav-link" name="currentLanguage" id="language" [(ngModel)]="currentLanguage"
+                            (change)="changeLanguage($event)">
                             <option *ngFor="let language of availableLanguages" [value]="language.code">
                                 {{ language.name }}
                             </option>
@@ -32,7 +33,7 @@
 
                     </li>
                     <li class="nav-item" *ngIf="!isLoggedIn() && !isSignInRoute()">
-                        <a class="btn btn-signin" [routerLink]="'/sign-IN'">Sign In</a>
+                        <a class="btn btn-signin" (click)="gotologin()">{{"header.signIn"|translate}}</a>
                     </li>
                     <li *ngIf="isLoggedIn()">
                         <div class="user-profile" (click)="toggleDropdown()">
@@ -44,17 +45,17 @@
                                 <span class="dropdown-arrow d-flex"><i class="fa-solid fa-angle-down fa-lg"></i></span>
                             </div>
                             <div class="dropdown" *ngIf="dropdownOpen">
-                                <a [routerLink]="'/my-orders'">
+                                <a (click)="gotoOrders()">
                                     <div class="sp-dropdown-icon-background"><i
-                                            class="fa-regular fa-rectangle-list "></i></div>My Orders
+                                            class="fa-regular fa-rectangle-list "></i></div>{{"header.orderText"|translate}}
                                 </a>
-                                <a [routerLink]="'/user-profile'">
+                                <a (click)="gotoProfile()">
                                     <div class="sp-dropdown-icon-background"><i class="fa-regular fa-circle-user "></i>
-                                    </div> My Profile
+                                    </div> {{"header.profileText"|translate}}
                                 </a>
                                 <a (click)="logout()">
                                     <div class="sp-dropdown-icon-background"><i
-                                            class="fa-solid fa-arrow-right-from-bracket "></i></div>Logout
+                                            class="fa-solid fa-arrow-right-from-bracket "></i></div>{{"header.logout"|translate}}
                                 </a>
                             </div>
                         </div>

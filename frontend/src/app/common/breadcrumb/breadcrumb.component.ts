@@ -1,17 +1,20 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, Input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-breadcrumb',
-  imports: [CommonModule],
+  imports: [CommonModule, TranslateModule],
   templateUrl: './breadcrumb.component.html',
   styleUrl: './breadcrumb.component.scss'
 })
 export class BreadcrumbComponent implements OnInit {
 
   router = inject(Router);
+
   currentRoute: string = '';
+
 
   @Input() webSiteURL!: string;
   @Input() configuration!: string;

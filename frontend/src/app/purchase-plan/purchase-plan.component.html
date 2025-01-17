@@ -1,8 +1,8 @@
 <app-header [isVisible]="isSectionVisible" />
 <div class="sp-purchase-web-site-url-parent  d-flex justify-content-center align-items-center flex-column">
     <div class="sp-purchase-content d-flex justify-content-center align-items-center flex-column">
-        <p class="fw-semibold">Purchase</p>
-        <h1 class="fw-semibold mb-5">Next-gen web accessibility</h1>
+        <p class="fw-semibold">{{'purchase_plan.header' | translate}}</p>
+        <h1 class="fw-semibold mb-5">{{'purchase_plan.sub_heading' | translate}}</h1>
     </div>
 
     <app-breadcrumb [webSiteURL]="webSiteURL" [configuration]="configuration" [buy]="buy"
@@ -12,20 +12,11 @@
         <div class="container mt-5">
             <div class="pricing-options mx-auto">
                 <app-purchase-plan-card [planDetails]="paymentPeriod" (planSelected)="onPlanSelected($event)"/>
-                <!-- <app-purchase-plan-card [amount]="plan.amount" [duration]="plan.name" [isLimitedDuration]="false" *ngIf="plan.name === 'Life Time' " /> -->
-                <!-- <app-purchase-plan-card [amount]="amountCardTwo" [duration]="durationCardTwo" /> -->
-                <!-- <div class="position-relative">
-                    <span class="badge bg-success text-light position-absolute popular-badge">
-                        Popular
-                    </span>
-                    <app-purchase-plan-card [amount]="amountCardThree" [duration]="durationCardThree"
-                        [isLimitedDuration]="isLimitedDuration" />
-                </div> -->
             </div>
         </div>
     </div>
     <div class="sp-purchase-configuration-buttons d-flex gap-2">
-        <button class="mt-5 p-1 sp-back-button" [routerLink]="'/configuration-ui'">Back</button>
-        <button [disabled]="!isPlanSelected" class="mt-5 p-1 sp-next-button" (click)="setDataToSharedService()">Buy Now</button>
+        <button class="mt-5 p-1 sp-back-button" (click)="gobackButton()">{{'purchase_plan.backButton' | translate}}</button>
+        <button [disabled]="!isPlanSelected" class="mt-5 p-1 sp-next-button" (click)="setDataToSharedService()">{{'purchase_plan.nextButton' | translate}}</button>
     </div>
 </div>

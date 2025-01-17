@@ -1,16 +1,16 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, Input, OnInit } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { SharedServicesService } from '../../services/shared-services.service';
-import * as bootstrap from 'bootstrap';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateModule } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
+import { LanguageService } from '../../services/language-service.service';
 
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, CommonModule, TranslateModule, FormsModule, TranslateModule],
+  imports: [CommonModule, TranslateModule, FormsModule, TranslateModule],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss'
 })
@@ -21,6 +21,7 @@ export class HeaderComponent implements OnInit {
     { code: 'en', name: 'English' },
     { code: 'de', name: 'German' },
   ];
+
   ngOnInit() {
     this.getUserProfile();
     const savedLanguage = localStorage.getItem('language');
@@ -30,12 +31,12 @@ export class HeaderComponent implements OnInit {
   private authService = inject(AuthService);
   private sharedServices = inject(SharedServicesService);
   private router = inject(Router);
-  private translate = inject(TranslateService);
+  private languageService = inject(LanguageService);
 
   @Input() isVisible: boolean = true;
 
   isSignInRoute(): boolean {
-    return this.router.url === '/sign-IN';
+    return this.router.url === `/${this.currentLanguage}/sign-IN`;
   }
 
   scrollTo(id: string) {
@@ -56,22 +57,9 @@ export class HeaderComponent implements OnInit {
   }
 
   changeLanguage(event: Event) {
-    const selectElement = event.target as HTMLSelectElement;
-    const selectedLanguage = selectElement.value;
-
-    // Set the language in the translate service
-    this.translate.use(selectedLanguage);
-
-    // Store the selected language in localStorage to persist on reload
-    localStorage.setItem('language', selectedLanguage);
+    const selectedLanguage = (event.target as HTMLSelectElement).value;
+    this.languageService.setLanguage(selectedLanguage);
     this.currentLanguage = selectedLanguage;
-
-    // Get the current URL and update the language
-    const currentUrl = this.router.url; // Get the full current URL
-    const newUrl = currentUrl.replace(/^\/[a-zA-Z]{2}/, `/${selectedLanguage}`); // Replace current language with selected language
-
-    // Navigate to the new URL with the updated language
-    this.router.navigateByUrl(newUrl);
   }
 
   toggleDropdown() {
@@ -90,6 +78,25 @@ export class HeaderComponent implements OnInit {
     this.sharedServices.userProfile$.subscribe((profile: any) => {
       this.user = profile || '';
     });
+  }
+
+  gotohome() {
+    if (this.router.url === `/${this.currentLanguage}/home`) {
+      this.scrollTo("home")
+    }
+    this.router.navigate([`/${this.currentLanguage}/home`])
+  }
+  gotoOrders() {
+    this.router.navigate([`/${this.currentLanguage}/my-orders`])
+
+  }
+  gotoProfile() {
+    this.router.navigate([`/${this.currentLanguage}/user-profile`])
+
+  }
+  gotologin() {
+    this.router.navigate([`/${this.currentLanguage}/sign-IN`])
+
   }
 }
 

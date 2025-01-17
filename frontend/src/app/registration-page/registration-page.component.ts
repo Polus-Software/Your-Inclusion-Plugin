@@ -8,16 +8,20 @@ import { ToastServiceService } from '../services/toast-service.service';
 import { GoogleAuthService } from '../services/google-auth.service';
 import { SharedServicesService } from '../services/shared-services.service';
 import { SpinnerServicesService } from '../services/spinner-services.service';
+import { LanguageService } from '../services/language-service.service';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-registration-page',
-  imports: [HeaderComponent, FormsModule, CommonModule],
+  imports: [HeaderComponent, FormsModule, CommonModule, TranslateModule],
   templateUrl: './registration-page.component.html',
   styleUrl: './registration-page.component.scss'
 })
 export class RegistrationPageComponent {
   isSectionVisible = false;
   errorMessage: string = '';
+  currentLanguage: string = 'en';
+
 
   user = {
     Email: '',
@@ -31,7 +35,20 @@ export class RegistrationPageComponent {
   private toastService = inject(ToastServiceService);
   private googleAuthService = inject(GoogleAuthService);
   private spinnerServices = inject(SpinnerServicesService);
+  private languageService = inject(LanguageService);
+  private translate = inject(TranslateService);
 
+
+  ngOnInit() {
+    const savedLang = localStorage.getItem('language') || 'en';
+    this.translate.setDefaultLang(savedLang);
+    this.translate.use(savedLang);
+
+    this.languageService.currentLanguage$.subscribe((lang) => {
+      this.currentLanguage = lang;
+    });
+
+  }
 
   ngAfterViewInit() {
     this.googleAuthService.initGoogleButton('google-signin-button')
@@ -41,27 +58,27 @@ export class RegistrationPageComponent {
 
   newUserRegistration() {
     if (this.user.Email === '' || this.user.Password === '' || this.user.Name === '') {
-      this.errorMessage = "Registration failed! Please complete all the required fields.";
+      this.errorMessage = "signup.error_completeAll";
       return
     }
 
     if (this.user.Password.length < 10) {
-      this.errorMessage = "Registration failed! Password must be at least 10 characters long.";
+      this.errorMessage = "signup.error_password_length";
       return
     }
     this.spinnerServices.showLoading();
     this.authService.registerNewUser(this.user).subscribe({
       next: (response) => {
         this.spinnerServices.hideLoading();
-        this.toastService.showToast('User Registration Successful! Please Login', 'success');
-        this.router.navigateByUrl('/');
+        this.toastService.showToast('toastMessages.registration.success', 'success');
+        this.router.navigate([`/${this.currentLanguage}/home`])
       },
       error: (error) => {
         this.spinnerServices.hideLoading();
-        this.toastService.showToast('There was an error during the registration process', 'error');
+        this.toastService.showToast('toastMessages.registration.error', 'error');
       }
     });
   }
 
-  
+
 }

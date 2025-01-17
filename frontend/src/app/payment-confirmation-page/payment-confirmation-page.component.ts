@@ -1,23 +1,27 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule, Location } from '@angular/common';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { LanguageService } from '../services/language-service.service';
 
 @Component({
   selector: 'app-payment-confirmation-page',
-  imports: [CommonModule],
+  imports: [CommonModule, TranslateModule],
   templateUrl: './payment-confirmation-page.component.html',
   styleUrl: './payment-confirmation-page.component.scss'
 })
 export class PaymentConfirmationPageComponent implements OnInit {
 
+  private router = inject(Router);
+  private location = inject(Location);
+  private route = inject(ActivatedRoute);
+  private languageService = inject(LanguageService);
+  private translate = inject(TranslateService);
 
   countdown: number = 3;
   timer: any;
   isSuccess: boolean = true;
-
-  private router = inject(Router);
-  private location = inject(Location);
-  private route = inject(ActivatedRoute);
+  currentLanguage: string = 'en';
 
   ngOnInit(): void {
 
@@ -26,7 +30,7 @@ export class PaymentConfirmationPageComponent implements OnInit {
       if (successParam === 'true' || successParam === 'false') {
         this.isSuccess = successParam === 'true';
       } else {
-        this.router.navigate(['/']);
+        this.router.navigate([`/${this.currentLanguage}/home`])
       }
     });
 
@@ -43,14 +47,31 @@ export class PaymentConfirmationPageComponent implements OnInit {
       if (this.countdown <= 0) {
         clearInterval(this.timer);
         if (this.isSuccess === true) {
-          this.router.navigate(['/generate-script']).then(() => {
-            this.location.replaceState('/generate-script');
+          this.router.navigate([`/${this.currentLanguage}/generate-script`], {
+            replaceUrl: true,
+          }).then(() => {
+            this.location.replaceState(`/${this.currentLanguage}/generate-script`);
           });
         } else {
-          this.router.navigateByUrl('/purchase-plan');
+          this.router.navigate([`/${this.currentLanguage}/purchase-plan`],{
+            replaceUrl: true,
+          }).then(()=>{
+            this.location.replaceState(`/${this.currentLanguage}/purchase-plan`);
+          })
         }
       }
     }, 1000);
+
+    const savedLang = localStorage.getItem('language') || 'en';
+    this.translate.setDefaultLang(savedLang);
+    this.translate.use(savedLang);
+
+    this.languageService.currentLanguage$.subscribe((lang) => {
+      this.currentLanguage = lang;
+    });
   }
+redirectURL(){
+  this.location.replaceState(`/${this.currentLanguage}/generate-script`);
+}
 
 }

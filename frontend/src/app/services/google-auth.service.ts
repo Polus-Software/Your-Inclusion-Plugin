@@ -85,7 +85,7 @@ export class GoogleAuthService {
       },
       error: (err) => {
         this.spinnerServices.hideLoading();
-        this.toastService.showToast('Login Failed', 'error')
+        this.toastService.showToast('toastMessages.googleLogin.error', 'error')
         console.error('Login failed:', err);
       }
     });

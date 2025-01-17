@@ -2,10 +2,11 @@ import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { ToastMessage, ToastServiceService } from '../../services/toast-service.service';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-toast-component',
-  imports: [CommonModule],
+  imports: [CommonModule, TranslateModule],
   templateUrl: './toast-component.component.html',
   styleUrl: './toast-component.component.scss'
 })

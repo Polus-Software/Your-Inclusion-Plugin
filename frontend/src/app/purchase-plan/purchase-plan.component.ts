@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { BreadcrumbComponent } from "../common/breadcrumb/breadcrumb.component";
 import { HeaderComponent } from "../shared/header/header.component";
@@ -6,14 +6,16 @@ import { PurchasePlanCardComponent } from "../common/purchase-plan-card/purchase
 import { AuthService } from '../services/auth.service';
 import { SharedServicesService } from '../services/shared-services.service';
 import { CommonModule } from '@angular/common';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { LanguageService } from '../services/language-service.service';
 
 @Component({
   selector: 'app-purchase-plan',
-  imports: [RouterLink, BreadcrumbComponent, HeaderComponent, PurchasePlanCardComponent, CommonModule],
+  imports: [ BreadcrumbComponent, HeaderComponent, PurchasePlanCardComponent, CommonModule, TranslateModule],
   templateUrl: './purchase-plan.component.html',
   styleUrl: './purchase-plan.component.scss'
 })
-export class PurchasePlanComponent {
+export class PurchasePlanComponent implements OnInit {
 
   isSectionVisible = false;
 
@@ -24,15 +26,28 @@ export class PurchasePlanComponent {
 
   selectedPlanId: number = 0;
   isPlanSelected = false;
+  currentLanguage: string = 'en';
+
 
   private authService = inject(AuthService);
   private sharedServicesService = inject(SharedServicesService);
-  private router = inject(Router)
+  private router = inject(Router);
+  private languageService = inject(LanguageService);
+  private translate = inject(TranslateService);
+
 
   paymentPeriod: { id: number; name: string, validityInDays: number, amount: number }[] = [];
 
   ngOnInit(): void {
     this.getPaymentPeriod();
+    const savedLang = localStorage.getItem('language') || 'en';
+    this.translate.setDefaultLang(savedLang);
+    this.translate.use(savedLang);
+
+    this.languageService.currentLanguage$.subscribe((lang) => {
+      this.currentLanguage = lang;
+    });
+
   }
 
   getPaymentPeriod() {
@@ -50,13 +65,19 @@ export class PurchasePlanComponent {
     this.sharedServicesService.setValue('PaymentPeriodId', this.selectedPlanId);
     this.submitPluginDetails();
   }
-
+  gobackButton() {
+    this.router.navigate([`/${this.currentLanguage}/configuration-ui`])
+  }
   submitPluginDetails() {
     const pluginDetails = this.sharedServicesService.getAllData();
     this.authService.savePluginDetails(pluginDetails).subscribe((response) => {
-      this.router.navigateByUrl("/payment-status?success=true");
+      this.router.navigate([`/${this.currentLanguage}/payment-status`], {
+        queryParams: { success: 'true' }
+      });
     }, (error) => {
-      this.router.navigateByUrl("/payment-status?success=false");
+      this.router.navigate([`/${this.currentLanguage}/payment-status`], {
+        queryParams: { success: 'false' }
+      });
     }
     );
   }

@@ -97,14 +97,156 @@
     "phone_text": "Dare to make the hero call",
     "email_text_sitepoint": "Send us an email"
   },
-  "footer":{
-    "partner":"Site Point GmbH - Umbraco Silver Partner",
+  "footer": {
+    "partner": "Site Point GmbH - Umbraco Silver Partner",
     "data_protection": "data protection/imprint"
   },
-  "header":{
+  "header": {
     "services": "Services",
     "about_us": "About us",
     "pricing": "Pricing",
-    "contact": "Contact"
+    "contact": "Contact",
+    "orderText": "My Orders",
+    "profileText": "My Profile",
+    "logout": "Logout",
+    "signIn": "Sigin In"
+  },
+  "website-url": {
+    "header": "Purchase",
+    "sub_heading": "Next-gen web accessibility",
+    "label": "Website URL",
+    "button_text": "Next",
+    "validation_error": "Please enter a valid website URL (e.g., https://google.com)."
+  },
+  "breadcrumb": {
+    "siteURL": "Web Site URL",
+    "configuration": "Configuration",
+    "buy": "Buy"
+  },
+  "configuration_UI": {
+    "header": "Purchase",
+    "headerEdit": "Configure",
+    "sub_heading": "Next-gen web accessibility",
+    "colorSelectLabel": "Theme Configuration",
+    "defaultColor": "Default",
+    "customColor": "Custom",
+    "languageLabel": "Select Language",
+    "backButton": "Back",
+    "nextButton": "Next"
+  },
+  "purchase_plan": {
+    "header": "Purchase",
+    "sub_heading": "Next-gen web accessibility",
+    "backButton": "Back",
+    "nextButton": "Buy Now"
+  },
+  "purchase_plan_component": {
+    "year": "year"
+  },
+  "payment_confirmation_page": {
+    "success": "Payment Successful!",
+    "failure": "Payment Failed!",
+    "redirect": "Redirecting in",
+    "description": "If not redirected automatically,",
+    "anchorTag": "click here to redirect."
+  },
+  "generate_script": {
+    "heading": "Next-gen web accessibility",
+    "copyText": "Copy Script",
+    "copyButton": "Copy Script"
+  },
+  "sigin_in": {
+    "header": "Sign In",
+    "googleLogin": "Sign in with Google",
+    "description": "Or log in with your email",
+    "email": "Email",
+    "password": "Password",
+    "forgotPassword": "Forgot Password",
+    "loginButton": "Sign In",
+    "Error_message_enter_details": "Signin Failed! Please enter username and password.",
+    "Error_message_failed": "Signin Failed! Incorrect username or password.",
+    "newUserText": "New to Site Point?",
+    "anchorTag": " Create an account"
+  },
+  "signup": {
+    "header": "Sign Up",
+    "googleLogin": "Sign in with Google",
+    "description": "Or sign up with your email",
+    "name": "Full Name",
+    "email": "Email",
+    "password": "Password",
+    "signupButton": "Sign Up",
+    "error_completeAll": "Registration failed! Please complete all the required fields.",
+    "error_password_length": "Registration failed! Password must be at least 10 characters long."
+  },
+  "my_orders": {
+    "header": "My Orders",
+    "table": {
+      "purchaseID": "Purchase ID",
+      "websiteURL": "Website URL",
+      "purchaseDate": "Purchase Date",
+      "expireDate": "Expiry Date",
+      "actions": "Action"
+    },
+    "actionList": {
+      "download": "Download",
+      "settings": "Settings",
+      "copyScript": "Copy Script"
+    },
+    "emptyOrder": "No orders available.",
+    "nextButton": "Next",
+    "previousButton": "Previous"
+  },
+  "UserProfile": {
+    "my_profile": "My Profile",
+    "name": "Full Name",
+    "email": "Email",
+    "changePassword": "Change Password",
+    "resetPassword": "Reset Password",
+    "emailText": "Email",
+    "oldPassword": "Old Password",
+    "newPassword": "New Password",
+    "changePasswordButton": "Change Password"
+  },
+  "toastMessages": {
+    "registration": {
+      "success": "User Registration Successful! Please Login",
+      "error": "There was an error during the registration process"
+    },
+    "configurationUI": {
+      "success": "Saved successfully",
+      "error": "Error occurred while saving"
+    },
+    "createNewPassword": {
+      "success": "Password changed successfully! Please Login",
+      "error": "Error occured",
+      "invalid": "Password not valid"
+    },
+    "forgetPassword": {
+      "success": "Password reset link sent to your email",
+      "error": "Error occured",
+      "invalid": "Please enter a valid email"
+    },
+    "myProfile": {
+      "success": "Password changed successfully",
+      "error": "Error occurred while updating password"
+    },
+    "copyScript": {
+      "success": "Script copied to clipboard!",
+      "error": "Failed to copy script!"
+    },
+    "googleLogin": {
+      "error": "Login Failed"
+    }
+  },
+  "new_Password": {
+    "header": "Create a New Password",
+    "newPasswordLabel": "New Password",
+    "newPasswordPlaceholder": "Enter new password",
+    "confirmPasswordLabel": "Confirm Password",
+    "confirmPasswordPlaceholder": "Confirm Password",
+    "submitButton": "Submit",
+    "validationLength":"Password must be at least 10 characters long.",
+    "validationMatch": "Passwords must match."
   }
 }

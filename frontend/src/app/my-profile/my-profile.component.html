@@ -1,19 +1,19 @@
 <app-header [isVisible]="false" />
 <div class=" d-flex justify-content-center align-items-center flex-column w-100 vh-100 sp-my-profile-parent">
-    <h2 class="mb-5">My Profile</h2>
+    <h2 class="mb-5">{{'UserProfile.my_profile' | translate}}</h2>
     <div class="w-25 p-3 border border-light-subtle border-1 rounded-4 shadow">
         <div class="sp-user-details">
             <div>
-                <small><i class="fa-regular fa-user"></i> Full Name</small>
+                <small><i class="fa-regular fa-user"></i> {{'UserProfile.name' | translate}}</small>
                 <p class="fw-semibold">{{user.name}}</p>
             </div>
             <div>
-                <small><i class="fa-regular fa-envelope"></i> Email</small>
+                <small><i class="fa-regular fa-envelope"></i> {{'UserProfile.email' | translate}}</small>
                 <p class="fw-semibold">{{user.email}}</p>
             </div>
         </div>
         <div class="d-flex justify-content-end sp-reset-password">
-            <a href="#" class="btn btn-link" data-bs-toggle="modal" data-bs-target="#exampleModal">Change Password</a>
+            <a href="#" class="btn btn-link" data-bs-toggle="modal" data-bs-target="#exampleModal">{{'UserProfile.changePassword' | translate}}</a>
         </div>
     </div>
 </div>
@@ -22,18 +22,18 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h1 class="modal-title fs-5" id="exampleModalLabel">Reset Password</h1>
+                <h1 class="modal-title fs-5" id="exampleModalLabel">{{'UserProfile.resetPassword' | translate}}</h1>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <input type="email" class="form-control mt-3" placeholder="Email" [(ngModel)]="newPassword.email" />
-                <input type="password" class="form-control mt-3" placeholder="Old Password"
+                <input type="email" class="form-control mt-3" placeholder="{{'UserProfile.emailText' | translate}}" [(ngModel)]="newPassword.email" />
+                <input type="password" class="form-control mt-3" placeholder="{{'UserProfile.oldPassword' | translate}}"
                     [(ngModel)]="newPassword.oldPassword" />
-                <input type="password" class="form-control mt-3" placeholder="New Password"
+                <input type="password" class="form-control mt-3" placeholder="{{'UserProfile.newPassword' | translate}}"
                     [(ngModel)]="newPassword.newPassword" />
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn" (click)="resetPassword()">Change Password</button>
+                <button type="button" class="btn" (click)="resetPassword()">{{'UserProfile.changePasswordButton' | translate}}</button>
             </div>
         </div>
     </div>

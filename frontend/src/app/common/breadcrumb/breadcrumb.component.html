@@ -10,7 +10,7 @@
                 <ng-template #webSiteURLPlainText>
                     <div>{{ webSiteURL }}</div>
                 </ng-template>
-                <span class="sp-breadcrumb-text fw-semibold">Web Site URL</span>
+                <span class="sp-breadcrumb-text fw-semibold">{{"breadcrumb.siteURL"| translate }}</span>
             </li>
             <div class="sp-breadcrumb-separator"></div>
             <li class="sp-breadcrumb-item d-flex align-items-center">
@@ -20,9 +20,9 @@
                     'sp-circle-danger':currentRoute =='/configuration-ui'
                      }">{{configuration}}</div>
                 <ng-template #configurationPlainText>
-                    <div>{{ webSiteURL }}</div>
+                    <div>{{ webSiteURL}}</div>
                 </ng-template>
-                <span class="sp-breadcrumb-text fw-semibold">Configuration</span>
+                <span class="sp-breadcrumb-text fw-semibold">{{"breadcrumb.configuration"| translate }}</span>
             </li>
             <div class="sp-breadcrumb-separator"></div>
             <li class="sp-breadcrumb-item d-flex align-items-center">
@@ -33,7 +33,7 @@
                 <ng-template #buyPlainText>
                     <div>{{ buy }}</div>
                 </ng-template>
-                <span class="sp-breadcrumb-text fw-semibold">Buy</span>
+                <span class="sp-breadcrumb-text fw-semibold">{{"breadcrumb.buy"| translate }}</span>
             </li>
         </ol>
     </nav>

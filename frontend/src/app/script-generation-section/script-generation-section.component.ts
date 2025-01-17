@@ -1,16 +1,33 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { HeaderComponent } from "../shared/header/header.component";
 import { ToastServiceService } from '../services/toast-service.service';
+import { LanguageService } from '../services/language-service.service';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-script-generation-section',
-  imports: [HeaderComponent],
+  imports: [HeaderComponent, TranslateModule],
   templateUrl: './script-generation-section.component.html',
   styleUrl: './script-generation-section.component.scss'
 })
-export class ScriptGenerationSectionComponent {
+export class ScriptGenerationSectionComponent implements OnInit {
 
   private toastService = inject(ToastServiceService);
+  private languageService = inject(LanguageService);
+  private translate = inject(TranslateService);
+
+  currentLanguage: string = 'en';
+
+  ngOnInit() {
+    const savedLang = localStorage.getItem('language') || 'en';
+    this.translate.setDefaultLang(savedLang);
+    this.translate.use(savedLang);
+
+    this.languageService.currentLanguage$.subscribe((lang) => {
+      this.currentLanguage = lang;
+    });
+
+  }
 
   scriptContent: string = `
   <link rel="stylesheet"
@@ -21,9 +38,9 @@ export class ScriptGenerationSectionComponent {
 
   copyContent() {
     navigator.clipboard.writeText(this.scriptContent).then(() => {
-      this.toastService.showToast('Script copied to clipboard!', 'success');
+      this.toastService.showToast('toastMessages.copyScript.success', 'success');
     }).catch(err => {
-      this.toastService.showToast('Failed to copy script!', 'error');
+      this.toastService.showToast('toastMessages.copyScript.error', 'error');
     });
   }
 }

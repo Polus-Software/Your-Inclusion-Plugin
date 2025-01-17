@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, ActivatedRoute, Router } from '@angular/router';
 import { HeaderComponent } from "../shared/header/header.component";
@@ -8,20 +8,22 @@ import { AuthService } from '../services/auth.service';
 import { SharedServicesService } from '../services/shared-services.service';
 import { ToastServiceService } from '../services/toast-service.service';
 import { HttpClient } from '@angular/common/http';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { LanguageService } from '../services/language-service.service';
 
 @Component({
   selector: 'app-configuration-ui',
-  imports: [CommonModule, FormsModule, RouterLink, HeaderComponent, BreadcrumbComponent],
+  imports: [CommonModule, FormsModule, HeaderComponent, BreadcrumbComponent, TranslateModule],
   templateUrl: './configuration-ui.component.html',
   styleUrl: './configuration-ui.component.scss'
 })
-export class ConfigurationUIComponent {
+export class ConfigurationUIComponent implements OnInit {
 
   isEditMode: boolean = false;
   purchaseID: number = 0;
 
-  saveOrNextButton: string = 'Next';
-  goBackButton: string = 'Back';
+  saveOrNextButton: string = 'configuration_UI.nextButton';
+  goBackButton: string = 'configuration_UI.backButton';
 
 
   languages: { iSoCode: any; cultureName: string }[] = [];
@@ -41,6 +43,7 @@ export class ConfigurationUIComponent {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private toastService = inject(ToastServiceService);
+  private languageService = inject(LanguageService);
   blueFilterLabel: string = '';
   contrastModeLabel: string = '';
   removeImagesLabel: string = '';
@@ -58,6 +61,8 @@ export class ConfigurationUIComponent {
   readAloudLabel: string = '';
   resetLabel: string = '';
   saveLabel: string = '';
+  currentLanguage: string = 'en';
+
 
 
   translations: any = {};
@@ -77,7 +82,15 @@ export class ConfigurationUIComponent {
       this.saveOrNextButton = 'Save';
       this.setConfigurationDetails(this.purchaseID);
     }
+    this.languageService.currentLanguage$.subscribe((lang) => {
+      this.currentLanguage = lang;
+    });
 
+
+  }
+
+  backButton() {
+    this.isEditMode ? this.router.navigate([`/${this.currentLanguage}/my-orders`]) : this.router.navigate([`/${this.currentLanguage}/website-url`])
   }
 
   isSectionVisible = false;
@@ -126,7 +139,7 @@ export class ConfigurationUIComponent {
   setDataToSharedService() {
     this.sharedServicesService.setValue('LanguageIsoCode', this.languages.find((lang) => lang.iSoCode === this.selectedLanguageId)?.iSoCode);
     this.sharedServicesService.setValue('ColorCode', this.colorCode);
-    this.router.navigate(['/purchase-plan']);
+    this.router.navigate([`/${this.currentLanguage}/purchase-plan`])
   }
 
   updateConfigurationData() {
@@ -137,10 +150,10 @@ export class ConfigurationUIComponent {
       "ColorCode": this.colorCode
     }
     this.authService.updatePluginDetails(this.pluginDetailsUpdate).subscribe((response) => {
-      this.toastService.showToast('Saved successfully', 'success');
-      this.router.navigate(['/my-orders']);
+      this.toastService.showToast('toastMessages.configurationUI.success', 'success');
+      this.router.navigate([`/${this.currentLanguage}/my-orders`])
     }, (error) => {
-      this.toastService.showToast('Error occurred while saving', 'error');
+      this.toastService.showToast('toastMessages.configurationUI.error', 'error');
     });
   }
   saveDetails() {

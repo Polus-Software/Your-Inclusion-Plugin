@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { HeaderComponent } from "../shared/header/header.component";
 import { SharedServicesService } from '../services/shared-services.service';
 import { AuthService } from '../services/auth.service';
@@ -6,22 +6,37 @@ import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import * as bootstrap from 'bootstrap';
 import { ToastServiceService } from '../services/toast-service.service';
+import { LanguageService } from '../services/language-service.service';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-my-profile',
-  imports: [HeaderComponent, FormsModule, CommonModule],
+  imports: [HeaderComponent, FormsModule, CommonModule, TranslateModule],
   templateUrl: './my-profile.component.html',
   styleUrl: './my-profile.component.scss'
 })
-export class MyProfileComponent {
+export class MyProfileComponent implements OnInit {
 
-  ngOnInit() {
-    this.getUserProfile();
-  }
+  currentLanguage: string = 'en';
 
   private sharedServices = inject(SharedServicesService);
   private authServices = inject(AuthService);
   private toastService = inject(ToastServiceService);
+  private languageService = inject(LanguageService);
+  private translate = inject(TranslateService);
+
+  ngOnInit() {
+    this.getUserProfile();
+    const savedLang = localStorage.getItem('language') || 'en';
+    this.translate.setDefaultLang(savedLang);
+    this.translate.use(savedLang);
+
+    this.languageService.currentLanguage$.subscribe((lang) => {
+      this.currentLanguage = lang;
+    });
+  }
+
+
 
 
   user: any = {
@@ -45,14 +60,14 @@ export class MyProfileComponent {
     this.authServices.resetPassword(this.newPassword).subscribe(
       (response) => {
         this.closeModal();
-        this.toastService.showToast('Password changed successfully', 'success');
+        this.toastService.showToast('toastMessages.myProfile.success', 'success');
 
 
       },
       (error) => {
         this.closeModal();
         this.showToast = true;
-        this.toastService.showToast('Password Change unsuccessful', 'error');
+        this.toastService.showToast('toastMessages.myProfile.error', 'error');
 
       }
     );

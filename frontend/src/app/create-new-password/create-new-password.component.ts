@@ -5,10 +5,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { ToastServiceService } from '../services/toast-service.service';
 import { SpinnerServicesService } from '../services/spinner-services.service';
+import { TranslateModule } from '@ngx-translate/core';
+import { HeaderComponent } from "../shared/header/header.component";
+import { LanguageService } from '../services/language-service.service';
 
 @Component({
   selector: 'app-create-new-password',
-  imports: [FormsModule, CommonModule, ReactiveFormsModule],
+  imports: [FormsModule, CommonModule, ReactiveFormsModule, TranslateModule],
   templateUrl: './create-new-password.component.html',
   styleUrl: './create-new-password.component.scss'
 })
@@ -21,6 +24,7 @@ export class CreateNewPasswordComponent implements OnInit {
   showPassword: boolean = false;
   showConfirmPassword: boolean = false;
   token: string = "";
+  currentLanguage: string = 'en';
 
   newPassword: any = {
     "Token": "",
@@ -31,6 +35,8 @@ export class CreateNewPasswordComponent implements OnInit {
   private activatedRoute = inject(ActivatedRoute);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private languageService = inject(LanguageService);
+
 
   ngOnInit(): void {
     this.activatedRoute.queryParams.subscribe(params => {
@@ -50,6 +56,10 @@ export class CreateNewPasswordComponent implements OnInit {
       },
       { validator: this.passwordMatchValidator }
     );
+    this.languageService.currentLanguage$.subscribe((lang) => {
+      this.currentLanguage = lang;
+    });
+
   }
 
   passwordMatchValidator(group: FormGroup): { [key: string]: boolean } | null {
@@ -78,16 +88,16 @@ export class CreateNewPasswordComponent implements OnInit {
         NewPassword: password
       }
       this.authService.createNewPassword(this.newPassword).subscribe((responce) => {
-        this.toastService.showToast("Password changed successfully! Please Login", "success");
+        this.toastService.showToast("toastMessages.createNewPassword.success", "success");
         this.spinnerService.hideLoading();
         this.router.navigate(['/']);
 
       }, (error) => {
         this.spinnerService.hideLoading();
-        this.toastService.showToast("Error occured", "error")
+        this.toastService.showToast("toastMessages.createNewPassword.error", "error")
       })
     } else {
-      this.toastService.showToast("Password not valid", "error");
+      this.toastService.showToast("toastMessages.createNewPassword.invalid", "error");
     }
   }
 }

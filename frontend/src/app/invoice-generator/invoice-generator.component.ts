@@ -23,9 +23,17 @@ export class InvoiceGeneratorComponent implements OnInit {
 
   @Input() invoiceData: Invoice | null = null;
 
+  subTotal = 0;
+  total = 0;
+  tax = 0;
 
   ngOnInit(): void {
     this.generateTodayDate();
+    if (this.invoiceData) {
+      this.subTotal = this.invoiceData.amount;
+      this.tax = this.subTotal * 0.19;
+      this.total = this.subTotal + this.tax;
+    }
   }
 
   generateTodayDate(): void {

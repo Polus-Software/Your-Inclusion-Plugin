@@ -103,14 +103,157 @@
     "phone_text": "Wagen Sie den Heldenanruf",
     "email_text_sitepoint": "Senden Sie uns eine E-Mail"
   },
-  "footer":{
-    "partner":"Site Point GmbH - Umbraco Silver Partner",
+  "footer": {
+    "partner": "Site Point GmbH - Umbraco Silver Partner",
     "data_protection": "Datenschutz/Impressum"
   },
-  "header":{
+  "header": {
     "services": "Dienstleistungen",
     "about_us": "Über uns",
     "pricing": "Preise",
-    "contact": "Kontakt"
+    "contact": "Kontakt",
+    "orderText": "Meine Bestellungen",
+    "profileText": "Mein Profil",
+    "logout": "Abmelden",
+    "signIn": "Einloggen"
+  },
+  "website-url": {
+    "header": "Kaufen",
+    "sub_heading": "Webzugänglichkeit der nächsten Generation",
+    "label": "Website-URL",
+    "button_text": "Nächste",
+    "validation_error": "Bitte geben Sie eine gültige Website-URL ein (z. B. https://google.com)."
+  },
+  "breadcrumb": {
+    "siteURL": "Website-URL",
+    "configuration": "Konfiguration",
+    "buy": "Kaufen"
+  },
+  "configuration_UI": {
+    "header": "Kaufen",
+    "headerEdit": "Konfigurieren",
+    "sub_heading": "Webzugänglichkeit der nächsten Generation",
+    "colorSelectLabel": "Theme-Konfiguration",
+    "defaultColor": "Standard",
+    "customColor": "Brauch",
+    "languageLabel": "Wählen Sie Sprache aus",
+    "backButton": "Zurück",
+    "nextButton": "Nächste"
+  },
+  "purchase_plan": {
+    "header": "Kaufen",
+    "sub_heading": "Webzugänglichkeit der nächsten Generation",
+    "backButton": "Zurück",
+    "nextButton": "Jetzt kaufen"
+  },
+  "purchase_plan_component": {
+    "year": "Jahr"
+  },
+  "payment_confirmation_page": {
+    "success": "Zahlung erfolgreich!",
+    "failure": "Zahlung fehlgeschlagen!",
+    "redirect": "Weiterleiten in",
+    "description": "Wenn keine automatische Umleitung erfolgt,",
+    "anchorTag": "Klicken Sie hier, um weiterzuleiten."
+  },
+  "generate_script": {
+    "heading": "Webzugänglichkeit der nächsten Generation",
+    "copyText": "Skript kopieren",
+    "copyButton": "Skript kopieren"
+  },
+  "sigin_in": {
+    "header": "Einloggen",
+    "googleLogin": "Melden Sie sich mit Google an",
+    "description": "Oder Einloggen dich mit deiner E-Mail",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "forgotPassword": "Passwort vergessen?",
+    "loginButton": "Einloggen",
+    "Error_message_enter_details": "Anmeldung fehlgeschlagen! Bitte geben Sie Ihren Benutzernamen und Ihr Passwort ein.",
+    "Error_message_failed": "Anmeldung fehlgeschlagen! Falscher Benutzername oder falsches Passwort.",
+    "newUserText": "Neu bei Site Point?",
+    "anchorTag": "Ein Konto erstellen"
+  },
+  "signup": {
+    "header": "Registrieren",
+    "googleLogin": "Melden Sie sich mit Google an",
+    "description": "Oder registrieren Sie sich mit Ihrer E-Mail-Adresse",
+    "name": "Vollständiger Name",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "signupButton": "Registrieren",
+    "error_completeAll": "Registrierung fehlgeschlagen! Bitte füllen Sie alle erforderlichen Felder aus.",
+    "error_password_length": "Registrierung fehlgeschlagen! Das Passwort muss mindestens 10 Zeichen lang sein."
+  },
+  "my_orders": {
+    "header": "Meine Bestellungen",
+    "table": {
+      "purchaseID": "Bestell-ID",
+      "websiteURL": "Webseiten-URL",
+      "purchaseDate": "Kaufdatum",
+      "expireDate": "Ablaufdatum",
+      "actions": "Aktion"
+    },
+    "actionList": {
+      "download": "Herunterladen",
+      "settings": "Einstellungen",
+      "copyScript": "Skript kopieren"
+    },
+    "emptyOrder": "Keine Bestellungen verfügbar.",
+    "nextButton": "Nächste",
+    "previousButton": "Vorherige"
+  },
+  "UserProfile": {
+    "my_profile": "Mein Profil",
+    "name": "Vollständiger Name",
+    "email": "E-Mail",
+    "changePassword": "Passwort ändern",
+    "resetPassword": "Passwort zurücksetzen",
+    "emailText": "E-Mail",
+    "oldPassword": "Altes Passwort",
+    "newPassword": "Neues Passwort",
+    "changePasswordButton": "Passwort ändern"
+  },
+  "toastMessages": {
+    "registration": {
+      "success": "Benutzerregistrierung erfolgreich! Bitte einloggen",
+      "error": "Es ist ein Fehler während des Registrierungsprozesses aufgetreten"
+    },
+    "configurationUI": {
+      "success": "Erfolgreich gespeichert",
+      "error": "Fehler beim Speichern aufgetreten"
+    },
+    "createNewPassword": {
+      "success": "Passwort erfolgreich geändert! Bitte einloggen",
+      "error": "Fehler aufgetreten",
+      "invalid": "Passwort ungültig"
+    },
+    "forgetPassword": {
+      "success": "Passwort-Zurücksetzungslink wurde an Ihre E-Mail gesendet",
+      "error": "Fehler aufgetreten",
+      "invalid": "Bitte eine gültige E-Mail eingeben"
+    },
+    "myProfile": {
+      "success": "Passwort erfolgreich geändert",
+      "error": "Fehler beim Aktualisieren des Passworts aufgetreten"
+    },
+    "copyScript": {
+      "success": "Skript in die Zwischenablage kopiert!",
+      "error": "Skript konnte nicht kopiert werden!"
+    },
+    "googleLogin": {
+      "error": "Anmeldung fehlgeschlagen"
+    }
+  },
+  "new_Password": {
+    "header": "Neues Passwort erstellen",
+    "newPasswordLabel": "Neues Passwort",
+    "newPasswordPlaceholder": "Neues Passwort eingeben",
+    "confirmPasswordLabel": "Passwort bestätigen",
+    "confirmPasswordPlaceholder": "Passwort bestätigen",
+    "submitButton": "Absenden",
+    "validationLength":"Das Passwort muss mindestens 10 Zeichen lang sein.",
+    "validationMatch": "Passwörter müssen übereinstimmen."
+
   }
 }
