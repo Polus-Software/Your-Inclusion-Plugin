@@ -1006,8 +1006,11 @@ YourInclusion.prototype.resetToolbox = function () {
     this.updateSideButtonState();
     this.resetActiveButtons();
     this.resetReadAloud();
+    this.validateAndStartPlugin();
     console.log('Toolbox reset to the original state.');
 };
+
+
 
 YourInclusion.prototype.removeAllHighlights = function () {
     document.querySelectorAll('.highlight-links, .highlight-headers, .highlight-images').forEach((el) => {
@@ -1028,7 +1031,8 @@ YourInclusion.prototype.restoreDefaultFontStyles = function () {
             fontPopup.style.display = 'none';
             fontPopup.classList.remove('visible');
             console.log('Font popup closed.');
-        }, 100); 
+        }, 10); 
+        this.addFontSizePopup();
     } else {
         console.error('Font popup or reset button not found.');
     }
