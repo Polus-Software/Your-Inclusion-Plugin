@@ -8,6 +8,7 @@ function YourInclusion(init) {
     this.removedImages = [];
     this.imagesHidden = false;
     this.isMuted = false;
+    
     this.initBlueFilter();
     this.initRemoveImages();
     this.addFontSizePopup();
@@ -3341,6 +3342,7 @@ YourInclusion.prototype.initKeyboardNavigation = function () {
             } else {
                 this.disableKeyboardNavigation();
                 this.hideKeyboardNavigationPopup();
+                this.clearAllSelectionHighlight();
             }
         });
     }
@@ -3613,6 +3615,16 @@ YourInclusion.prototype.scrollPage = function (direction) {
     }
 };
 
+// Function to clear all highlights
+YourInclusion.prototype.clearAllSelectionHighlight = function () {
+    const highlightedElements = document.querySelectorAll('.highlighted'); // Replace 'highlighted' with your actual highlight class name
+    highlightedElements.forEach(element => {
+        element.classList.remove('highlighted'); // Remove the highlight class
+        element.style.outline = ''; // Remove any inline styles like outlines
+        element.style.backgroundColor = ''; // Clear any background highlights if applicable
+    });
+}
+
 // Show Keyboard Shortcuts Popup
 YourInclusion.prototype.showKeyboardNavigationPopup = function () {
     const existingPopup = document.getElementById('keyboard-navigation-popup');
@@ -3718,7 +3730,7 @@ YourInclusion.prototype.clearSelectionHighlight = function () {
 
 // Navigate to Next Element Helper
 YourInclusion.prototype.navigateToNextElement = function (type) {
-    const allElements = Array.from(document.querySelectorAll('*:not(.syi-toolbox):not(.syi-toolbox *):not(.font-size-popup):not(.syi-font-size-popup *):not(.keyboard-navigation-popup *)'));
+    const allElements = Array.from(document.querySelectorAll('*:not(.syi-toolbox):not(.syi-toolbox *):not(.font-size-popup):not(.syi-font-size-popup *):not(#keyboard-navigation-popup *)'));
     const current = document.activeElement;
     let currentIndex = allElements.indexOf(current);
 
