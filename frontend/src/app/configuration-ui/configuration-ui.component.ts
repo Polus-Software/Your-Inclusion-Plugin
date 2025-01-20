@@ -61,7 +61,7 @@ export class ConfigurationUIComponent implements OnInit {
   readAloudLabel: string = '';
   resetLabel: string = '';
   saveLabel: string = '';
-  currentLanguage: string = 'en';
+  currentLanguage: string = 'en-US';
 
 
 

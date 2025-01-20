@@ -20,7 +20,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 export class RegistrationPageComponent {
   isSectionVisible = false;
   errorMessage: string = '';
-  currentLanguage: string = 'en';
+  currentLanguage: string = 'en-US';
 
 
   user = {
@@ -40,7 +40,7 @@ export class RegistrationPageComponent {
 
 
   ngOnInit() {
-    const savedLang = localStorage.getItem('language') || 'en';
+    const savedLang = localStorage.getItem('language') || 'en-US';
     this.translate.setDefaultLang(savedLang);
     this.translate.use(savedLang);
 

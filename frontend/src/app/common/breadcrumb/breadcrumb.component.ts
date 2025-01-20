@@ -22,6 +22,11 @@ export class BreadcrumbComponent implements OnInit {
   @Input() isHtmlContent!: boolean;
 
   ngOnInit(): void {
-    this.currentRoute = this.router.url;
+    this.currentRoute = this.getRouteWithoutLanguage();
+  }
+
+  getRouteWithoutLanguage(): string {
+    const urlSegments = this.router.url.split('/');
+    return urlSegments.length > 2 ? `/${urlSegments.slice(2).join('/')}` : '/';
   }
 }

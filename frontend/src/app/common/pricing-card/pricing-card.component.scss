@@ -10,12 +10,12 @@ $white-color: #fff;
     .sp-card-header {
         background-color: $card-header-bg;
         text-align: center;
-        padding: 20px 0;
+        padding: 15px 0;
         font-size: 24px;
     }
 
     .sp-card-body {
-        padding: 0px 50px 50px 50px;
+        padding: 0px 50px 20px 50px;
         text-align: center;
     }
 
@@ -48,6 +48,7 @@ $white-color: #fff;
             margin: 10px 0;
             font-size: 1rem;
             line-height: 1.5;
+            text-align: start;
 
             span {
                 word-wrap: break-word;

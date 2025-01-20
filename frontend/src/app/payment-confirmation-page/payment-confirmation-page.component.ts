@@ -21,7 +21,7 @@ export class PaymentConfirmationPageComponent implements OnInit {
   countdown: number = 3;
   timer: any;
   isSuccess: boolean = true;
-  currentLanguage: string = 'en';
+  currentLanguage: string = 'en-US';
 
   ngOnInit(): void {
 
@@ -62,7 +62,7 @@ export class PaymentConfirmationPageComponent implements OnInit {
       }
     }, 1000);
 
-    const savedLang = localStorage.getItem('language') || 'en';
+    const savedLang = localStorage.getItem('language') || 'en-US';
     this.translate.setDefaultLang(savedLang);
     this.translate.use(savedLang);
 

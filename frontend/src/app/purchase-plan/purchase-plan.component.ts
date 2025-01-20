@@ -26,7 +26,7 @@ export class PurchasePlanComponent implements OnInit {
 
   selectedPlanId: number = 0;
   isPlanSelected = false;
-  currentLanguage: string = 'en';
+  currentLanguage: string = 'en-US';
 
 
   private authService = inject(AuthService);
@@ -40,7 +40,7 @@ export class PurchasePlanComponent implements OnInit {
 
   ngOnInit(): void {
     this.getPaymentPeriod();
-    const savedLang = localStorage.getItem('language') || 'en';
+    const savedLang = localStorage.getItem('language') || 'en-US';
     this.translate.setDefaultLang(savedLang);
     this.translate.use(savedLang);
 

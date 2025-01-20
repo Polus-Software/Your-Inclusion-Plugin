@@ -31,10 +31,10 @@ export class WebsiteUrlComponent implements OnInit {
 
   websiteURL: string = "";
   error: boolean = false;
-  currentLanguage: string = 'en';
+  currentLanguage: string = 'en-US';
 
   ngOnInit() {
-    const savedLang = localStorage.getItem('language') || 'en';
+    const savedLang = localStorage.getItem('language') || 'en-US';
     this.translate.setDefaultLang(savedLang);
     this.translate.use(savedLang);
 

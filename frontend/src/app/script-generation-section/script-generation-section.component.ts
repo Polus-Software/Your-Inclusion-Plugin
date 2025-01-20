@@ -16,10 +16,10 @@ export class ScriptGenerationSectionComponent implements OnInit {
   private languageService = inject(LanguageService);
   private translate = inject(TranslateService);
 
-  currentLanguage: string = 'en';
+  currentLanguage: string = 'en-US';
 
   ngOnInit() {
-    const savedLang = localStorage.getItem('language') || 'en';
+    const savedLang = localStorage.getItem('language') || 'en-US';
     this.translate.setDefaultLang(savedLang);
     this.translate.use(savedLang);
 

@@ -7,14 +7,16 @@ import { TranslateService } from '@ngx-translate/core';
   providedIn: 'root',
 })
 export class LanguageService {
-  private languageSubject = new BehaviorSubject<string>('en');
+  private languageSubject = new BehaviorSubject<string>('en-US');
   currentLanguage$ = this.languageSubject.asObservable();
 
   constructor(
     private router: Router,
     private translate: TranslateService
   ) {
-    const storedLang = localStorage.getItem('language') || 'en';
+    const storedLang = localStorage.getItem('language') || 'en-US';
+    console.log(storedLang);
+    
     this.setLanguage(storedLang);
   }
 
@@ -28,6 +30,6 @@ export class LanguageService {
   }
 
   getLanguage(): string {
-    return localStorage.getItem('language') || 'en';
+    return localStorage.getItem('language') || 'en-US';
   }
 }

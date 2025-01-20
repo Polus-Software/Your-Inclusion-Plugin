@@ -17,7 +17,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 })
 export class MyProfileComponent implements OnInit {
 
-  currentLanguage: string = 'en';
+  currentLanguage: string = 'en-US';
 
   private sharedServices = inject(SharedServicesService);
   private authServices = inject(AuthService);
@@ -27,7 +27,7 @@ export class MyProfileComponent implements OnInit {
 
   ngOnInit() {
     this.getUserProfile();
-    const savedLang = localStorage.getItem('language') || 'en';
+    const savedLang = localStorage.getItem('language') || 'en-US';
     this.translate.setDefaultLang(savedLang);
     this.translate.use(savedLang);
 

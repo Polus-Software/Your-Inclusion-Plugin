@@ -16,16 +16,26 @@ import { LanguageService } from '../../services/language-service.service';
 })
 export class HeaderComponent implements OnInit {
 
-  currentLanguage: string = 'en';
+  currentLanguage: string = 'en-US';
   availableLanguages = [
-    { code: 'en', name: 'English' },
-    { code: 'de', name: 'German' },
+    { code: 'en-US', name: 'English' },
+    { code: 'de-DE', name: 'German' },
   ];
 
   ngOnInit() {
     this.getUserProfile();
     const savedLanguage = localStorage.getItem('language');
-    this.currentLanguage = savedLanguage ? savedLanguage : 'en';
+    this.currentLanguage = savedLanguage ? savedLanguage : 'en-US';
+
+    const urlSegments = this.router.url.split('/');
+    if (urlSegments.length > 1 && /^[a-zA-Z-]+$/.test(urlSegments[1])) {
+      urlSegments[1] = savedLanguage || 'en-US';
+    } else {
+      urlSegments.splice(1, 0, savedLanguage || 'en-US');
+    }
+
+    const newUrl = urlSegments.join('/');
+    this.router.navigateByUrl(newUrl); // Navigate to the corrected URL
   }
 
   private authService = inject(AuthService);
@@ -60,6 +70,15 @@ export class HeaderComponent implements OnInit {
     const selectedLanguage = (event.target as HTMLSelectElement).value;
     this.languageService.setLanguage(selectedLanguage);
     this.currentLanguage = selectedLanguage;
+    const urlSegments = this.router.url.split('/');
+    if (urlSegments.length > 1 && /^[a-zA-Z-]+$/.test(urlSegments[1])) {
+      urlSegments[1] = this.currentLanguage;
+    } else {
+      urlSegments.splice(1, 0, this.currentLanguage);
+    }
+
+    const newUrl = urlSegments.join('/');
+    this.router.navigateByUrl(newUrl);
   }
 
   toggleDropdown() {

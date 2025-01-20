@@ -66,24 +66,30 @@
         "title": "Small Website",
         "price": "490",
         "buttonText": "Start your free trial",
-        "descriptions": ["Unlimited website pages", "Our $10K pledge to you"]
+        "description": {
+          "itemOne": "Unlimited website pages",
+          "itemTwo": "Our $10K pledge to you"
+        }
       },
-      "medium website": {
+      "medium_website": {
         "title": "Small Website",
         "price": "490",
         "buttonText": "Start your free trial",
-        "descriptions": [
-          "Unlimited website pages",
-          "Our $10K pledge to you",
-          "Unlimited website pages",
-          "Our $10K pledge to you"
-        ]
+        "description": {
+          "itemOne": "Unlimited website pages",
+          "itemTwo": "Our $10K pledge to you",
+          "itemThree": "Unlimited website pages",
+          "itemFour": "Our $10K pledge to you"
+        }
       },
-      "large website": {
+      "large_website": {
         "title": "Small Website",
         "price": "490",
         "buttonText": "Start your free trial",
-        "descriptions": ["Unlimited website pages", "Our $10K pledge to you"]
+        "description": {
+          "itemOne": "Unlimited website pages",
+          "itemTwo": "Our $10K pledge to you"
+        }
       }
     }
   },
@@ -246,7 +252,7 @@
     "confirmPasswordLabel": "Confirm Password",
     "confirmPasswordPlaceholder": "Confirm Password",
     "submitButton": "Submit",
-    "validationLength":"Password must be at least 10 characters long.",
+    "validationLength": "Password must be at least 10 characters long.",
     "validationMatch": "Passwords must match."
   }
 }

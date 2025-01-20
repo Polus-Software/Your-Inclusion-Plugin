@@ -24,7 +24,7 @@ export class CreateNewPasswordComponent implements OnInit {
   showPassword: boolean = false;
   showConfirmPassword: boolean = false;
   token: string = "";
-  currentLanguage: string = 'en';
+  currentLanguage: string = 'en-US';
 
   newPassword: any = {
     "Token": "",

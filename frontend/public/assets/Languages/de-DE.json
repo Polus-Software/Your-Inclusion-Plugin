@@ -62,34 +62,34 @@
     "SubHeader": "Wählen Sie Ihren Barrierefreiheitsplan",
     "description": "Entfesseln Sie das volle Potenzial digitaler Barrierefreiheit mit flexiblen Preisoptionen, die auf Ihre Website zugeschnitten sind",
     "cards": {
-      "small website": {
+      "small_website": {
         "title": "Kleine Website",
         "price": "490",
         "buttonText": "Starten Sie Ihre kostenlose Testversion",
-        "descriptions": [
-          "Unbegrenzte Webseiten",
-          "Unser $10K-Versprechen an Sie"
-        ]
+        "description": {
+          "itemOne": "Unbegrenzte Website-Seiten",
+          "itemTwo": "Unser 10.000-Dollar-Versprechen an Sie"
+        }
       },
-      "medium website": {
+      "medium_website": {
         "title": "Kleine Website",
         "price": "490",
         "buttonText": "Starten Sie Ihre kostenlose Testversion",
-        "descriptions": [
-          "Unbegrenzte Webseiten",
-          "Unser $10K-Versprechen an Sie",
-          "Unbegrenzte Webseiten",
-          "Unser $10K-Versprechen an Sie"
-        ]
+        "description": {
+          "itemOne": "Unbegrenzte Website-Seiten",
+          "itemTwo": "Unser 10.000-Dollar-Versprechen an Sie",
+          "itemThree": "Unbegrenzte Website-Seiten",
+          "itemFour": "Unser 10.000-Dollar-Versprechen an Sie"
+        }
       },
-      "large website": {
+      "large_website": {
         "title": "Kleine Website",
         "price": "490",
         "buttonText": "Starten Sie Ihre kostenlose Testversion",
-        "descriptions": [
-          "Unbegrenzte Webseiten",
-          "Unser $10K-Versprechen an Sie"
-        ]
+        "description": {
+          "itemOne": "Unbegrenzte Website-Seiten",
+          "itemTwo": "Unser 10.000-Dollar-Versprechen an Sie"
+        }
       }
     }
   },
@@ -252,8 +252,7 @@
     "confirmPasswordLabel": "Passwort bestätigen",
     "confirmPasswordPlaceholder": "Passwort bestätigen",
     "submitButton": "Absenden",
-    "validationLength":"Das Passwort muss mindestens 10 Zeichen lang sein.",
+    "validationLength": "Das Passwort muss mindestens 10 Zeichen lang sein.",
     "validationMatch": "Passwörter müssen übereinstimmen."
-
   }
 }

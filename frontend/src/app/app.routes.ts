@@ -16,7 +16,7 @@ import { ForgetPasswordComponent } from './forget-password/forget-password.compo
 import { CreateNewPasswordComponent } from './create-new-password/create-new-password.component';
 
 export const routes: Routes = [
-    { path: '', redirectTo: "en/home", pathMatch: 'full'},
+    { path: '', redirectTo: "en-US/home", pathMatch: 'full'},
     { path: ':lang/home', component: HomeComponent, }, 
     { path: ':lang/sign-IN', component: SignINComponent },
     { path: ':lang/registration-page', component: RegistrationPageComponent },

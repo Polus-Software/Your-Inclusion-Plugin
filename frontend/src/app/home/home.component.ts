@@ -21,7 +21,7 @@ export class HomeComponent implements OnInit {
   private translate = inject(TranslateService);
 
   ngOnInit() {
-    const savedLang = localStorage.getItem('language') || 'en';
+    const savedLang = localStorage.getItem('language') || 'en-US';
     this.translate.setDefaultLang(savedLang);
     this.translate.use(savedLang);
   }

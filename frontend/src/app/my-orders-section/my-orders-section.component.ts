@@ -62,11 +62,11 @@ export class MyOrdersSectionComponent implements OnInit {
   currentPage: number = 1;
   itemsPerPage: number = 10;
   totalPages: number = 0;
-  currentLanguage: string = 'en';
+  currentLanguage: string = 'en-US';
 
   ngOnInit() {
     this.fetchOrders();
-    const savedLang = localStorage.getItem('language') || 'en';
+    const savedLang = localStorage.getItem('language') || 'en-US';
     this.translate.setDefaultLang(savedLang);
     this.translate.use(savedLang);
 
