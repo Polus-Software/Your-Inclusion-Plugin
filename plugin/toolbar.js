@@ -1218,13 +1218,16 @@ YourInclusion.prototype.resetAudioSettings = function () {
         const soundElements = document.querySelectorAll('audio, video');
         const isAlreadyMuted = Array.from(soundElements).every(el => el.muted);
         const isAudioButtonActive = audioButton.classList.contains('active') || audioButton.dataset.active === 'true';
-
-        if (!isAudioButtonActive && isAlreadyMuted) {
-            console.log('Audio is already muted, and the button is not active. No action needed.');
-        } else if (!isAudioButtonActive) {
-            console.log('Audio is not muted. Simulating click to mute...');
-            audioButton.click();
+        if (isAudioButtonActive) {
+            console.log('Audio button is active. Deactivating it...');
+            audioButton.classList.remove('active'); 
+            audioButton.dataset.active = 'false';  
         }
+        if (isAlreadyMuted) {
+            console.log('Audio is muted. Unmuting audio...');
+            soundElements.forEach(el => el.muted = false);  
+        }
+
     }
 };
 
@@ -2531,13 +2534,6 @@ YourInclusion.prototype.initAudioRemoval = function () {
     }
 };;
 
-YourInclusion.prototype.audioRemoval = function () {
-    const soundElements = document.querySelectorAll('audio, video');
-    this.isMuted = !this.isMuted; 
-    soundElements.forEach(element => {
-        element.muted = this.isMuted; 
-    });
-};
 
 // Toggle Audio Mute/Unmute
 YourInclusion.prototype.audioRemoval = function (applyOnly = false) {
@@ -4254,6 +4250,7 @@ YourInclusion.prototype.startPlugin = async function () {
 };
 
 YourInclusion.prototype.validateAndStartPlugin = async function () {
+    this.startPlugin();
    
     let isLicenseValid = false;
 
