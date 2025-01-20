@@ -22,6 +22,7 @@
     cursor: pointer;
     transition: all 0.3s ease;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    white-space: unset;
 }
 
 .open-syi-toolbox-button:hover {
@@ -32,20 +33,20 @@
 /* Toolbox Window */
 /* Updated Toolbox Styling */
 .syi-toolbox {
-    background-color: #EFF1F5; /* Updated background color */
-    border-radius: 15px; /* Adjusted border-radius */
+    background-color: #EFF1F5; 
+    border-radius: 15px; 
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
     position: fixed;
     right: 1%;
     bottom: 80px;
     width: 350px;
-    height: 80%; 
+    height: 80vh; 
     visibility: hidden;
     opacity: 0;
     transition: opacity 0.3s ease, visibility 0.3s ease;
     z-index: 1000;
-    overflow: hidden; /* Prevent scrolling sideways */
-    /* padding: 10px; */
+    overflow: hidden; 
+   
 }
 
 /* Toolbox Visible State */
@@ -145,33 +146,6 @@
     border: 1px solid black; 
 }
 
-/* Side Button */
-.side-button {
-    background-color: transparent;
-    border: none;
-    position: fixed;
-    right: 20px;
-    bottom: 20px;
-    width: 50px;
-    height: 50px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-}
-
-.side-button img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 50%;
-}
-
-.side-button:hover {
-    transform: scale(1.1);
-}
 
 /* Responsive Styling */
 @media (max-width: 480px) {
@@ -194,7 +168,7 @@
 
 
 /* Side Button Styling */
-.side-button {
+.syi-side-button {
     background-color: transparent;
     border: none;
     position: fixed;
@@ -214,14 +188,14 @@
     z-index: 1000; /* Ensure it appears above other elements */
 }
 
-.side-button img {
+.syi-side-button img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     border-radius: 50%;
 }
 
-.side-button:hover {
+.syi-side-button:hover {
     transform: translateY(-50%) scale(1.1); 
     box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
 }
@@ -662,7 +636,7 @@ label {
     margin-top: 10px;
 }
 
-#color-picker {
+#syi-color-picker {
     width: 40px; 
     height: 30px;
     margin: 0;
@@ -894,7 +868,7 @@ label {
 
 /* Side button check mark */
 
-.side-button-checkmark {
+.syi-side-button-checkmark {
     position: absolute;
     top: -4px;
     right: -2px;
@@ -908,7 +882,7 @@ label {
     box-shadow: -1px 4px 7px 0px rgb(0 0 0 / 35%);
 }
 
-.side-button-checkmark svg {
+.syi-side-button-checkmark svg {
     width: 13px; /* Adjust tick size */
     height: 13px;
 }
@@ -1182,5 +1156,35 @@ input:checked + .switch::after {
     outline: 2px solid blue;
     outline-offset: 2px;
 }
+/* Steps */
 
+/* Progress Bar Container */
+.syi-progress-bar-container {
+    width: 100%;
+    height: 8px; 
+    display: flex;
+    justify-content: center; 
+    align-items: center;
+    margin-top: 10px;
+}
 
+/* Dashed Progress Bar */
+.syi-progress-bar.dashed {
+    display: flex;
+    gap: 6px; 
+    width: auto;
+}
+
+/* Individual Dashes */
+.dash {
+    width: 8px; 
+    height: 4px; 
+    background-color: #e0e0e0; 
+    border-radius: 2px;
+    transition: background-color 0.3s ease-in-out;
+}
+
+/* Active Dashes */
+.dash.active {
+    background-color: #007BFF; 
+}

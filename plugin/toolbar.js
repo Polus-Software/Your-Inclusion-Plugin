@@ -68,7 +68,7 @@ YourInclusion.prototype.createButton = function (id, text, icon = '') {
         button.appendChild(iconWrapper); 
     }
 
-    // Add the checkmark SVG from your local path
+
     const checkmark = this.createCheckmarkFromLocal(`${CONFIG.URLS.BASE_URL}/assets/check.svg`); 
     button.appendChild(checkmark);
 
@@ -76,9 +76,129 @@ YourInclusion.prototype.createButton = function (id, text, icon = '') {
         const textWrapper = this.createTextWrapper(text);
         button.appendChild(textWrapper); 
     }
+
+    this.addProgressBar(button, id);
     
     return button;
 };
+
+YourInclusion.prototype.addProgressBar = function (button, id) {
+    const { filledDashes, totalDashes } = this.getDashesForButton(id);
+
+    if (totalDashes > 0) {
+        const progressBar = this.createProgressBar(filledDashes, totalDashes);
+        button.appendChild(progressBar);
+    }
+};
+YourInclusion.prototype.getDashesForButton = function (id) {
+    let filledDashes = 0;
+    let totalDashes = 0;
+
+    const stateManager = this.createStateManager('AppState'); 
+    const state = stateManager.getState(); 
+    console.log("Zoom dash",state.zoomIncrement);
+
+    switch (id) {
+        case 'text-spacing-btn':
+            filledDashes = state.textSpacingIncrement || 0;
+            totalDashes = 3;
+            break;
+        case 'line-height-btn':
+            filledDashes = state.lineHeightIncrement || 0;
+            totalDashes = 3;
+            break;
+        case 'zoom-toggle-btn':
+            filledDashes = state.zoomIncrement || 0;
+            totalDashes = 3;
+            break;
+        case 'cursor-size-btn':
+            filledDashes = state.cursorSizeIncrement || 0;
+            totalDashes = 4;
+            break;
+        default:
+            filledDashes = 0;
+            totalDashes = 0;
+            break;
+    }
+
+    return { filledDashes, totalDashes };
+};
+YourInclusion.prototype.createProgressBar = function (filledDashes, totalDashes) {
+    const progressBarContainer = document.createElement('div');
+    progressBarContainer.classList.add('syi-progress-bar-container');
+    const progressBar = document.createElement('div');
+    progressBar.classList.add('syi-progress-bar', 'dashed');
+
+    for (let i = 0; i < totalDashes; i++) {
+        const dash = document.createElement('div');
+        dash.classList.add('dash');
+        if (i < filledDashes) {
+            dash.classList.add('active'); 
+        }
+        progressBar.appendChild(dash);
+    }
+
+    progressBarContainer.appendChild(progressBar);
+    return progressBarContainer;
+};
+YourInclusion.prototype.updateZoomButtonProgressBar = function (id) {
+    const zoomButton = document.getElementById(id);
+    if (zoomButton) {
+        // Remove the existing progress bar if it exists
+        const existingProgressBar = zoomButton.querySelector('.syi-progress-bar-container');
+        if (existingProgressBar) {
+            existingProgressBar.remove();
+        }
+
+        // Get the updated progress bar data
+        const { filledDashes, totalDashes } = this.getDashesForButton(id);
+        const progressBar = this.createProgressBar(Math.min(filledDashes, totalDashes), totalDashes);
+        zoomButton.appendChild(progressBar);
+    }
+};
+YourInclusion.prototype.updateTextSpacingProgressBar = function (buttonId, incrementCount) {
+    const button = document.getElementById(buttonId);
+    if (button) {
+        const existingProgressBar = button.querySelector('.syi-progress-bar-container');
+        if (existingProgressBar) {
+            existingProgressBar.remove();
+        }
+
+        const totalDashes = 3; 
+
+        const progressBar = this.createProgressBar(Math.min(incrementCount, totalDashes), totalDashes);
+        button.appendChild(progressBar);
+    }
+};
+YourInclusion.prototype.updateLineHeightProgressBar = function (buttonId, incrementCount) {
+    const button = document.getElementById(buttonId);
+    if (button) {
+     
+        const existingProgressBar = button.querySelector('.syi-progress-bar-container');
+        if (existingProgressBar) {
+            existingProgressBar.remove();
+        }
+
+        const totalDashes = 3; 
+
+        const progressBar = this.createProgressBar(Math.min(incrementCount, totalDashes), totalDashes);
+        button.appendChild(progressBar);
+    }
+};
+YourInclusion.prototype.updateCursorSizeProgressBar = function (buttonId, incrementCount) {
+    const button = document.getElementById(buttonId);
+    if (button) {
+        const existingProgressBar = button.querySelector('.syi-progress-bar-container');
+        if (existingProgressBar) {
+            existingProgressBar.remove();
+        }
+        const totalDashes = 4;  
+
+        const progressBar = this.createProgressBar(Math.min(incrementCount, totalDashes), totalDashes);
+        button.appendChild(progressBar) 
+    }
+};
+
 
 // Function to create a checkmark from a local SVG file
 YourInclusion.prototype.createCheckmarkFromLocal = function (svgPath) {
@@ -443,7 +563,10 @@ YourInclusion.prototype.listenForControlOne = function (sideButton) {
     const defaultState = {
         isFontSizePopupActive: false,
         isSettingsPopupActive: false,
-        isContrastPopupActive: false
+        isContrastPopupActive: false,
+        zoomLevel: 1,
+        zoomIncrement: 0, 
+        textSpacing:0
     };
     if (!localStorage.getItem(storageKey)) {
         localStorage.setItem(storageKey, JSON.stringify(defaultState));
@@ -493,7 +616,7 @@ YourInclusion.prototype.createSideButton = function () {
 
 YourInclusion.prototype.createSideButtonCheckmark = function (svgPath) {
     const wrapper = document.createElement('div');
-    wrapper.className = 'side-button-checkmark';
+    wrapper.className = 'syi-side-button-checkmark';
     wrapper.style.position = 'absolute';
     wrapper.style.top = '-4px';
     wrapper.style.right = '-3px'; 
@@ -524,7 +647,7 @@ YourInclusion.prototype.updateSideButtonState = function () {
     const isActive = Array.from(document.querySelectorAll('.syi-toolbox-button'))
         .some(button => button.dataset.active === 'true');
 
-    const checkmark = sideButton.querySelector('.side-button-checkmark');
+    const checkmark = sideButton.querySelector('.syi-side-button-checkmark');
 
     if (isActive) {
       
@@ -547,11 +670,11 @@ YourInclusion.prototype.updateSideButtonState = function () {
 
 
 YourInclusion.prototype.createSideButtonElement = function () {
-    const sideButton = this.createDiv('side-button', 'openToolboxButton');
+    const sideButton = this.createDiv('syi-side-button', 'openToolboxButton');
     const buttonImage = this.createImage(
         CONFIG.URLS.SIDE_BUTTON,
         'Open Toolbox',
-        'side-button-image'
+        'syi-side-button-image'
     );
     sideButton.appendChild(buttonImage);
     return sideButton;
@@ -575,7 +698,6 @@ YourInclusion.prototype.startDragging = function (event, sideButton) {
 
 YourInclusion.prototype.dragSideButton = function (event, sideButton) {
     if (!this.isDragging) return;
-
     let x = event.clientX - this.offsetX;
     let y = event.clientY - this.offsetY;
     const windowWidth = window.innerWidth;
@@ -597,15 +719,24 @@ YourInclusion.prototype.stopDragging = function () {
 YourInclusion.prototype.updateToolboxPosition = function (x, y, sideButton) {
     const toolbox = document.getElementById('syi-toolbox');
     if (!toolbox) return;
+
     let toolboxLeft = x + sideButton.offsetWidth / 2 - toolbox.offsetWidth / 2;
     let toolboxTop = y - toolbox.offsetHeight - 60;
+
+    // Adjust toolbox position to stay within screen bounds
     const windowWidth = window.innerWidth;
     const windowHeight = window.innerHeight;
+
     toolboxLeft = Math.max(10, Math.min(toolboxLeft, windowWidth - toolbox.offsetWidth - 10));
     toolboxTop = Math.max(10, Math.min(toolboxTop, windowHeight - toolbox.offsetHeight - 10));
+
     toolbox.style.left = `${toolboxLeft}px`;
     toolbox.style.top = `${toolboxTop}px`;
+
+    // Adjust side button to stay below the toolbox
     sideButton.style.top = `${toolboxTop + toolbox.offsetHeight + 10}px`;
+
+    
     const isToolboxOnLeft = toolboxLeft < windowWidth / 2;
     this.updatePopupPositions(isToolboxOnLeft);
 };
@@ -615,7 +746,7 @@ YourInclusion.prototype.updateToolboxPosition = function (x, y, sideButton) {
  * @param {boolean} isToolboxOnLeft 
  */
 
-    YourInclusion.prototype.updatePopupPositions = function (isToolboxOnLeft) {
+YourInclusion.prototype.updatePopupPositions = function (isToolboxOnLeft) {
 
     const popupConfigs = [
         { selector: '.syi-font-size-popup', left: isToolboxOnLeft ? '25%' : '72%' },
@@ -669,7 +800,7 @@ YourInclusion.prototype.initRemoveImages = function () {
 
 YourInclusion.prototype.toggleImages = function () {
     
-    const images = document.querySelectorAll('img:not(.syi-toolbox-image):not(.side-button-image):not(.syi-toolbox-logo)');
+    const images = document.querySelectorAll('img:not(.syi-toolbox-image):not(.syi-side-button-image):not(.syi-toolbox-logo)');
 
     
     if (this.imagesHidden) {
@@ -884,6 +1015,19 @@ YourInclusion.prototype.toggleTextSpacing = function (buttonId) {
         element.style.letterSpacing = spacingLevel;
     });
 
+    const stateManager = this.createStateManager('AppState');
+    const currentState = stateManager.getState();
+
+    let newTextSpacingIncrement = currentState.textSpacingIncrement || 0;
+    if (spacingLevel === 'normal') {
+        newTextSpacingIncrement = 0;
+    } else {
+        newTextSpacingIncrement = Math.min(newTextSpacingIncrement + 1, 3);
+    }
+    stateManager.updateState({
+        textSpacingIncrement: newTextSpacingIncrement
+    });
+    this.updateTextSpacingProgressBar(buttonId, newTextSpacingIncrement);
   
     this.setActiveButton(buttonId, spacingLevel !== 'normal');
 
@@ -920,6 +1064,20 @@ YourInclusion.prototype.toggleLineHeight = function (buttonId) {
     elementsToAdjust.forEach(element => {
         element.style.lineHeight = lineHeightLevel;
     });
+      const stateManager = this.createStateManager('AppState');
+      const currentState = stateManager.getState();
+      let newLineHeightIncrement = currentState.lineHeightIncrement || 0;
+
+      if (lineHeightLevel === 'normal') {
+          newLineHeightIncrement = 0;
+      } else {
+          newLineHeightIncrement += 1;
+      }
+      stateManager.updateState({
+          lineHeightIncrement: newLineHeightIncrement
+      });
+  
+      this.updateLineHeightProgressBar(buttonId, newLineHeightIncrement);
 
     if (lineHeightLevel === 'normal') {
         this.setActiveButton(buttonId, false); 
@@ -1007,6 +1165,7 @@ YourInclusion.prototype.resetToolbox = function () {
     this.resetActiveButtons();
     this.resetReadAloud();
     this.validateAndStartPlugin();
+    this.progressBarReset();
     console.log('Toolbox reset to the original state.');
 };
 
@@ -1136,7 +1295,6 @@ YourInclusion.prototype.clearStorage = function () {
 };
 
 YourInclusion.prototype.resetActiveButtons = function () {
-    // Reset all toolbox buttons to inactive state
     const buttons = document.querySelectorAll('.syi-toolbox-button');
     buttons.forEach(button => {
         button.classList.remove('active-button');
@@ -1147,9 +1305,13 @@ YourInclusion.prototype.resetActiveButtons = function () {
             checkmark.style.display = 'none';
         }
     });
-
-    // Reset the side button state
     this.updateSideButtonState();
+};
+YourInclusion.prototype.progressBarReset = function (){
+    this.updateZoomButtonProgressBar('zoom-toggle-btn');
+    this.updateTextSpacingProgressBar('text-spacing-btn', 0);
+    this.updateLineHeightProgressBar('line-height-btn', 0);
+    this.updateCursorSizeProgressBar('cursor-size-btn', 0);
 };
 
 YourInclusion.prototype.updateSideButtonState = function () {
@@ -1163,7 +1325,7 @@ YourInclusion.prototype.updateSideButtonState = function () {
     const isActive = Array.from(document.querySelectorAll('.syi-toolbox-button'))
         .some(button => button.dataset.active === 'true');
 
-    const checkmark = sideButton.querySelector('.side-button-checkmark');
+    const checkmark = sideButton.querySelector('.syi-side-button-checkmark');
 
     if (isActive) {
         if (checkmark) {
@@ -1341,7 +1503,7 @@ YourInclusion.prototype.addCustomColorControls = function (container) {
     bgLabel.textContent = language[CONFIG.LANGUAGE]['BACKGROUND'];
 
     const bgColorContainer = document.createElement('div');
-    bgColorContainer.className = 'color-picker-container';
+    bgColorContainer.className = 'syi-color-picker-container';
 
     predefinedColors.forEach((color) => {
         const colorButton = document.createElement('button');
@@ -1376,7 +1538,7 @@ YourInclusion.prototype.addCustomColorControls = function (container) {
     textLabel.textContent = language[CONFIG.LANGUAGE]['TEXT_COLOR'];
 
     const textColorContainer = document.createElement('div');
-    textColorContainer.className = 'color-picker-container';
+    textColorContainer.className = 'syi-color-picker-container';
 
     predefinedColors.forEach((color) => {
         const colorButton = document.createElement('button');
@@ -1568,7 +1730,7 @@ YourInclusion.prototype.saveToolbarState = function () {
         highlightedHeaders: document.querySelector('.highlight-headers') !== null,
         selectedHeaderColor: localStorage.getItem('popupHeaderColor') || null,
         popupLanguage: CONFIG.LANGUAGE || 'en-US',
-        popupColor: document.getElementById('color-picker')?.value || this.selectedHeaderColor
+        popupColor: document.getElementById('syi-color-picker')?.value || this.selectedHeaderColor
     };
 
     localStorage.setItem('toolbarState', JSON.stringify(state));
@@ -1760,7 +1922,7 @@ if (audioButton) {
 
  // Restore Popup Color
  if (savedState.popupColor) {
-    const colorPicker = document.getElementById('color-picker');
+    const colorPicker = document.getElementById('syi-color-picker');
     if (colorPicker) {
         colorPicker.value = savedState.popupColor;
     }
@@ -2054,7 +2216,7 @@ YourInclusion.prototype.updateToolbarLanguage = function () {
         languageLabel.innerText = language[CONFIG.LANGUAGE]['SELECT_LANGUAGES'];
     }
 
-    const colorPickerLabel = settingsPopup.querySelector('.color-picker-label');
+    const colorPickerLabel = settingsPopup.querySelector('.syi-color-picker-label');
     if (colorPickerLabel) {
         colorPickerLabel.innerText = language[CONFIG.LANGUAGE]['PICK_COLOR'];
     }
@@ -2100,12 +2262,12 @@ YourInclusion.prototype.createLanguageSelector = function () {
 YourInclusion.prototype.createColorPicker = function (header) {
     const colorPicker = this.createDiv('popup-section');
 
-    const colorLabel = this.createEle('label', { class: 'color-picker-label' }, language[CONFIG.LANGUAGE]['PICK_COLOR']);
+    const colorLabel = this.createEle('label', { class: 'syi-color-picker-label' }, language[CONFIG.LANGUAGE]['PICK_COLOR']);
 
-    const colorPickerContainer = this.createDiv('color-picker-container');
+    const colorPickerContainer = this.createDiv('syi-color-picker-container');
 
     const savedColor = this.getSavedColor() || "#393636";
-    const colorInput = this.createEle('input', { type: 'color', id: 'color-picker', value: savedColor });
+    const colorInput = this.createEle('input', { type: 'color', id: 'syi-color-picker', value: savedColor });
     const colorCodeInput = this.createEle('input', { 
         type: 'text', 
         id: 'color-code', 
@@ -2194,7 +2356,7 @@ YourInclusion.prototype.resetPopupSettings = function (header, colorPicker) {
 
     // Reset the color picker value
     if (colorPicker) {
-        const colorPickerInput = colorPicker.querySelector('#color-picker');
+        const colorPickerInput = colorPicker.querySelector('#syi-color-picker');
         if (colorPickerInput) {
             colorPickerInput.value = defaultSettings.color;
         }
@@ -2525,13 +2687,14 @@ YourInclusion.prototype.initialApp = function () {
  * Zoom
  */
 YourInclusion.prototype.initZoomToggleFeature = function () {
-    this.zoomStates = [1, 1.1, 1.2, 1.3]; // Define zoom levels
-    this.zoomIndex = 0; // Start at default zoom level (1x)
+    this.zoomStates = [1, 1.1, 1.2, 1.3]; 
+    this.zoomIndex = 0; 
 
     const zoomToggleButton = document.getElementById('zoom-toggle-btn');
     if (zoomToggleButton) {
         zoomToggleButton.addEventListener('click', this.toggleZoom.bind(this));
     }
+    
 
     this.restoreZoomState();
 };
@@ -2542,7 +2705,24 @@ YourInclusion.prototype.toggleZoom = function () {
     const zoomLevel = this.zoomStates[this.zoomIndex];
     this.applyZoom(zoomLevel);
     this.saveZoomState(zoomLevel);
+    const stateManager = this.createStateManager('AppState');
+    const currentState = stateManager.getState();
+    let newZoomIncrement = currentState.zoomIncrement;
+    if (zoomLevel === 1) {
+        newZoomIncrement = 0; 
+    } else {
+        newZoomIncrement += 1; 
+    }
+
+    stateManager.updateState({
+        zoomLevel: zoomLevel,
+        zoomIncrement: newZoomIncrement
+    });
     const isActive = zoomLevel !== 1; 
+    
+    this.updateZoomButtonProgressBar('zoom-toggle-btn', this.zoomIndex);
+    
+
     this.setActiveButton('zoom-toggle-btn', isActive);
 
     console.log(`Zoom level toggled to: ${zoomLevel}`);
@@ -2690,7 +2870,28 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
             }
         `;
         document.head.appendChild(style);
+        
     }
+
+    const stateManager = this.createStateManager('AppState');
+    const currentState = stateManager.getState();
+
+    let newCursorSizeIncrement = currentState.cursorSizeIncrement || 0;
+
+    // Reset the counter when 'normal' cursor size is selected
+    if (selectedCursor.size === 'normal') {
+        newCursorSizeIncrement = 0;
+    } else {
+        newCursorSizeIncrement += 1;
+    }
+
+    // Update the state with the new increment
+    stateManager.updateState({
+        cursorSizeIncrement: newCursorSizeIncrement
+    });
+    
+
+
     const button = document.getElementById(buttonId);
     if (button) {
         const parser = new DOMParser();
@@ -2712,6 +2913,7 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
             button.innerHTML = `${svgHTML} ${selectedCursor.label}`;
         }
     }
+    this.updateCursorSizeProgressBar(buttonId, newCursorSizeIncrement);
 
     console.log(`Cursor size set to: ${selectedCursor.size}, color: ${cursorColor}`);
 };
@@ -3459,6 +3661,7 @@ YourInclusion.prototype.initKeyboardNavigation = function () {
             } else {
                 this.disableKeyboardNavigation();
                 this.hideKeyboardNavigationPopup();
+                this.clearAllSelectionHighlight();
             }
         }
     });
@@ -3505,11 +3708,11 @@ YourInclusion.prototype.handleKeyboardNavigation = function (event) {
         },
         ArrowLeft: () => {
             event.preventDefault();
-            this.scrollPage('left');
+           
         },
         ArrowRight: () => {
             event.preventDefault();
-            this.scrollPage('right');
+            
         },
         Enter: () => {
             if (document.activeElement) {
@@ -3648,7 +3851,6 @@ YourInclusion.prototype.handleKeyboardNavigation = function (event) {
 
         KeyE: () => {
             if (event.shiftKey) {
-                // this.navigateHeading1()
                 console.log("Key e triggered with Shift");
             } else {
                 this.navigateToNextInputField();
@@ -3658,20 +3860,27 @@ YourInclusion.prototype.handleKeyboardNavigation = function (event) {
 
         KeyD: () => {
             if (event.shiftKey) {
-                this.navigateToNextJumpTag()
+                this.navigateToNextJumpTag();
             } else {
                 this.scrollPage('right');
             }
         },
 
-    
-    
+        KeyW: () => {
+            if (event.shiftKey) {
+               
+            } else {
+                this.scrollPage("up");
+            }
+        },
+
+   
         KeyG: () => this.navigateToNextImage(), 
         KeyH: () => this.navigateToNextHeading(),
         KeyJ: () => this.navigateToNextListEntry(),
         KeyO: () => this.navigateToNextCombobox(),
         KeyQ: () => this.navigateToNextEmbedded(),
-        keyW: () => this.scrollPage("up"),
+       
         Digit1: () => this.navigateHeading1(),
         Digit2: () => this.navigateHeading2(),
         Digit3: () => this.navigateHeading3(),
@@ -3698,29 +3907,44 @@ YourInclusion.prototype.focusElement = function (element) {
 
 // Scroll the Page
 YourInclusion.prototype.scrollPage = function (direction) {
-    const scrollAmount = 90;
-    const scrollMap = {
-        up: (target) => target.scrollBy({ top: -scrollAmount, behavior: 'smooth' }),
-        down: (target) => target.scrollBy({ top: scrollAmount, behavior: 'smooth' }),
-        left: (target) => target.scrollBy({ left: -scrollAmount, behavior: 'smooth' }),
-        right: (target) => target.scrollBy({ left: scrollAmount, behavior: 'smooth' }),
+    const scrollAmount = 800;
+    const scrollOptions = {
+        behavior: 'smooth',
+        left: 0,
+        top: 0
     };
 
-    // Determine the scrollable container
-    const target = document.scrollingElement || document.documentElement || document.body;
+    const scrollContainer = document.querySelector('.scroll-container') || document.documentElement;
 
-    if (scrollMap[direction]) {
-        scrollMap[direction](target);
+    switch (direction) {
+        case 'up':
+            scrollOptions.top = -scrollAmount;
+            break;
+        case 'down':
+            scrollOptions.top = scrollAmount;
+            break;
+        case 'left':
+            scrollOptions.left = -scrollAmount;
+            break;
+        case 'right':
+            scrollOptions.left = scrollAmount;
+            break;
+        default:
+            console.log('Invalid scroll direction:', direction);
+            return;
     }
+
+    scrollContainer.scrollBy(scrollOptions);
 };
+
 
 // Function to clear all highlights
 YourInclusion.prototype.clearAllSelectionHighlight = function () {
-    const highlightedElements = document.querySelectorAll('.highlighted'); // Replace 'highlighted' with your actual highlight class name
+    const highlightedElements = document.querySelectorAll('.highlighted'); 
     highlightedElements.forEach(element => {
-        element.classList.remove('highlighted'); // Remove the highlight class
-        element.style.outline = ''; // Remove any inline styles like outlines
-        element.style.backgroundColor = ''; // Clear any background highlights if applicable
+        element.classList.remove('highlighted'); 
+        element.style.outline = ''; 
+        element.style.backgroundColor = ''; 
     });
 }
 
