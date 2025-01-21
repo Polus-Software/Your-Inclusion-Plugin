@@ -19,6 +19,8 @@ export class ForgetPasswordComponent {
   private router = inject(Router);
   private spinnerServices = inject(SpinnerServicesService);
 
+  currentLanguage = localStorage.getItem('language') || 'en-US';
+
   email: string = '';
   userEmail: any = {
     "Email": ""
@@ -35,7 +37,7 @@ export class ForgetPasswordComponent {
         next: (response) => {
           if (response?.success) {
             this.toastService.showToast("toastMessages.forgetPassword.success", "success");
-            this.router.navigateByUrl("/sign-IN");
+            this.router.navigate([`/${this.currentLanguage}/sign-IN`]);
           } else {
             const errorMessage = response?.message || "toastMessages.forgetPassword.error";
             this.toastService.showToast(errorMessage, "error");
