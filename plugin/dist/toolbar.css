@@ -125,6 +125,7 @@
     justify-content: center;
     box-shadow: 0px 3px 4px rgb(0 0 0 / 3%);
     cursor: pointer;
+    white-space: unset;
     transition: transform 0.2s, background-color 0.3s;
     width: 100%; /* Takes full grid cell width */
     /* max-width: 90px; */

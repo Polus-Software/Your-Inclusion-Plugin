@@ -96,7 +96,6 @@ YourInclusion.prototype.getDashesForButton = function (id) {
 
     const stateManager = this.createStateManager('AppState'); 
     const state = stateManager.getState(); 
-    console.log("Zoom dash",state.zoomIncrement);
 
     switch (id) {
         case 'text-spacing-btn':
@@ -428,7 +427,6 @@ YourInclusion.prototype.closeToolboxFromButton = function () {
     const popup = document.getElementById('read-aloud-toolbar');
     if (popup) {
         popup.remove(); 
-        console.log('Read Aloud toolbar removed.');
     }
     
 };
@@ -503,12 +501,6 @@ YourInclusion.prototype.initializeProperties = function () {
     const state = stateManager.getState(); 
 
     const anyPopupActive = state.isFontSizePopupActive || state.isSettingsPopupActive || state.isContrastPopupActive;
-
-    console.log(`Font Size Popup Active: ${state.isFontSizePopupActive}`);
-    console.log(`Settings Popup Active: ${state.isSettingsPopupActive}`);
-    console.log(`Contrast Popup Active: ${state.isContrastPopupActive}`);
-    console.log(`Are all popups inactive? ${!anyPopupActive}`);
-
     return !anyPopupActive;
 };
 
@@ -532,7 +524,6 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
             visibilityCounter++;
             if (visibilityCounter === 1) {
                 this.updateToolboxColor();
-                console.log('Toolbox color updated for the first time.');
             }
         }
     });
@@ -543,10 +534,8 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
         if (isToolboxActive && popupsInactive) {
             if (!toolbox.contains(event.target) && !sideButton.contains(event.target)) {
                 toolbox.classList.remove('visible');
-                console.log('Toolbox closed as all popups are inactive.');
             }
         } else if (!popupsInactive) {
-            console.log('Toolbox remains open because a popup is active.');
         }
     });
     toolboxdiv.appendChild(toolbox);
@@ -662,14 +651,12 @@ YourInclusion.prototype.updateSideButtonState = function () {
       
         if (checkmark) {
             checkmark.style.visibility = 'visible';
-            console.log("true");
         }
         sideButton.style.border = '2px solid #28a745'; 
     } else {
       
         if (checkmark) {
             checkmark.style.visibility = 'hidden'; 
-            console.log("False");
         }
         sideButton.style.border = 'none';
     }
@@ -864,7 +851,6 @@ YourInclusion.prototype.addFontSizePopup = function () {
     const stateManager = this.createStateManager('AppState');
    
     this.fontSizeChange = this.fontSizeChange || 0; 
-    console.log('Initialized fontSizeChange in addFontSizePopup:', this.fontSizeChange);
 
     fontSizeDiv.addEventListener('click', () => {
         let fontSizePopup = document.querySelector('.syi-font-size-popup');
@@ -1001,7 +987,6 @@ YourInclusion.prototype.toggleNightMode = function () {
         }
     });
     this.setActiveButton('night-mode-btn', isNightModeEnabled);
-    console.log(`Night Mode ${isNightModeEnabled ? 'enabled' : 'disabled'}.`);
 };
 
 /*** Text Spacing Feature */
@@ -1043,8 +1028,6 @@ YourInclusion.prototype.toggleTextSpacing = function (buttonId) {
     this.updateTextSpacingProgressBar(buttonId, newTextSpacingIncrement);
   
     this.setActiveButton(buttonId, spacingLevel !== 'normal');
-
-    console.log(`Text spacing set to: ${spacingLevel}`);
 };
 
 
@@ -1139,8 +1122,6 @@ YourInclusion.prototype.resetButtonStates = function () {
         button.classList.remove('active-button'); 
         button.removeAttribute('data-active'); 
     });
-
-    console.log('All buttons have been reset to their default state.');
 };
 
 /*** Reset Function */
@@ -1179,7 +1160,6 @@ YourInclusion.prototype.resetToolbox = function () {
     this.resetReadAloud();
     this.validateAndStartPluginReset();
     this.progressBarReset();
-    console.log('Toolbox reset to the original state.');
 };
 
 
@@ -1198,11 +1178,9 @@ YourInclusion.prototype.restoreDefaultFontStyles = function () {
         fontPopup.style.display = 'block';
         fontPopup.classList.add('visible');
         resetButton.click();
-        console.log('Font popup reset triggered.');
         setTimeout(() => {
             fontPopup.style.display = 'none';
             fontPopup.classList.remove('visible');
-            console.log('Font popup closed.');
         }, 10); 
         this.addFontSizePopup();
     } else {
@@ -1221,7 +1199,6 @@ YourInclusion.prototype.restoreImages = function () {
     const removeImageButton = document.getElementById('remove-images-btn');
     if (this.imagesHidden && removeImageButton) {
         removeImageButton.click();
-        console.log('Remove Images button triggered via reset.');
     }
 };
 
@@ -1232,12 +1209,10 @@ YourInclusion.prototype.resetAudioSettings = function () {
         const isAlreadyMuted = Array.from(soundElements).every(el => el.muted);
         const isAudioButtonActive = audioButton.classList.contains('active') || audioButton.dataset.active === 'true';
         if (isAudioButtonActive) {
-            console.log('Audio button is active. Deactivating it...');
             audioButton.classList.remove('active'); 
             audioButton.dataset.active = 'false';  
         }
         if (isAlreadyMuted) {
-            console.log('Audio is muted. Unmuting audio...');
             soundElements.forEach(el => el.muted = false);  
         }
 
@@ -1303,7 +1278,6 @@ YourInclusion.prototype.resetButtonStates = function () {
         button.classList.remove('active-button'); 
         button.removeAttribute('data-active'); 
     });
-    console.log('All buttons reset.');
 };
 
 YourInclusion.prototype.resetPopupSettings = function () {
@@ -1365,7 +1339,6 @@ YourInclusion.prototype.resetPopupSettings = function () {
 YourInclusion.prototype.clearStorage = function () {
     localStorage.clear();
     sessionStorage.clear();
-    console.log('Local storage and session storage cleared.');
 };
 YourInclusion.prototype.resetReadAloud = function () {
     this.disableDefaultClickToRead();
@@ -1376,7 +1349,6 @@ YourInclusion.prototype.resetReadAloud = function () {
     const toolbar = document.getElementById('read-aloud-toolbar');
     if (toolbar) {
         toolbar.remove();
-        console.log('Read Aloud toolbar removed.');
     }
 
     const readAloudButton = document.getElementById('read-aloud-btn'); 
@@ -1389,8 +1361,6 @@ YourInclusion.prototype.resetReadAloud = function () {
     this.currentSpeed = 1; 
     this.currentVolume = 1; 
     localStorage.setItem('readAloudActive', false);
-
-    console.log('Read Aloud reset to default state.');
 };
 
 YourInclusion.prototype.resetActiveButtons = function () {
@@ -1429,13 +1399,11 @@ YourInclusion.prototype.updateSideButtonState = function () {
     if (isActive) {
         if (checkmark) {
             checkmark.style.visibility = 'visible';
-            console.log("Side button state: Active");
         }
         sideButton.style.border = '2px solid #28a745'; 
     } else {
         if (checkmark) {
             checkmark.style.visibility = 'hidden';
-            console.log("Side button state: Inactive");
         }
         sideButton.style.border = 'none';
     }
@@ -1655,8 +1623,6 @@ YourInclusion.prototype.applyBackgroundColor = function (color) {
         element.style.backgroundColor = color;
     });
     this.customBackgroundColor = color;
-
-    console.log(`Background applied to all elements: ${color}`);
 };
 
 YourInclusion.prototype.applyCustomTextColor = function (color) {
@@ -1676,8 +1642,6 @@ YourInclusion.prototype.applyCustomTextColor = function (color) {
         textElements.forEach((element) => {
             if (excludeToolbarAndPopup(element)) {
                 element.style.color = color; 
-            } else {
-                console.log('Excluded element:', element); 
             }
         });
 
@@ -1701,7 +1665,6 @@ YourInclusion.prototype.resetContrast = function () {
     });
 
     this.updateContrastFlag(false);
-    console.log('Contrast settings reset to original.');
 };
 
 YourInclusion.prototype.toggleContrastMode = function (mode, button) {
@@ -1711,10 +1674,8 @@ YourInclusion.prototype.toggleContrastMode = function (mode, button) {
     if (!isActive) {
         document.body.classList.add(mode);
         this.updateContrastFlag(true);
-        console.log(`${mode} mode activated.`);
     } else {
         this.updateContrastFlag(false); 
-        console.log(`${mode} mode deactivated.`);
     }
     this.updateContrastButtonStates(button, !isActive);
 };
@@ -1748,12 +1709,10 @@ YourInclusion.prototype.setContrastMode = function (savedState) {
 
     if (contrastMode) {
         document.body.classList.add(contrastMode);
-        console.log(`Restored contrast mode: ${contrastMode}`);
     }
 
     if (bgColor) {
         document.body.style.backgroundColor = bgColor;
-        console.log(`Restored background color: ${bgColor}`);
     }
 
     if (textColor) {
@@ -1763,7 +1722,6 @@ YourInclusion.prototype.setContrastMode = function (savedState) {
         textElements.forEach((element) => {
             element.style.color = textColor;
         });
-        console.log(`Restored text color: ${textColor}`);
     }
 };
 
@@ -1776,7 +1734,6 @@ YourInclusion.prototype.initSaveFeature = function () {
     if (saveButton) {
         saveButton.addEventListener('click', () => {
             this.saveToolbarState();
-            console.log('Settings saved.');
         });
     } else {
         console.error('Save button not found.');
@@ -1953,7 +1910,6 @@ if (audioButton) {
    // Restore Contrast Mode
    if (savedState.contrastMode) {
     document.body.classList.add(savedState.contrastMode);
-    console.log(`Restored contrast mode: ${savedState.contrastMode}`);
 }
 
    // Restore background color
@@ -1965,7 +1921,6 @@ if (audioButton) {
     if (savedState.accessibleFont) {
         document.body.classList.add('accessible-font');
         this.setActiveButton('accessible-font-btn', true);
-        console.log('Restored: Accessible font enabled.');
     }
 
 
@@ -2028,7 +1983,6 @@ if (audioButton) {
                     inner.setAttribute('stroke', savedState.popupColor);
                 });
             });
-            console.log('SVG icon colors updated.');
         } else {
             console.log('No SVG icons found to style.');
         }
@@ -2036,7 +1990,6 @@ if (audioButton) {
 
     // Check if icons exist; apply styles or wait for them to load
     if (document.querySelectorAll('.syi-toolbox-body svg').length === 0) {
-        console.log('SVG icons not found yet. Retrying...');
         setTimeout(applyIconStyles, 500); 
     } else {
         applyIconStyles();
@@ -2072,21 +2025,16 @@ YourInclusion.prototype.simulateFontSizeAdjustment = function (change) {
     const performAdjustment = async () => {
         try {
             const toolbox = await waitForElement('.syi-toolbox');
-            console.log('Toolbox found:', toolbox);
             const fontSizeButton = await waitForElement('.font-size-btn');
-            console.log('Font size button found:', fontSizeButton);
             fontSizeButton.click();
-            console.log('Font size button clicked.');
             const fontSizePopup = await waitForElement('.syi-font-size-popup');
             if (fontSizePopup.style.display !== 'block') {
                 throw new Error('Font size popup is not visible.');
-            }
-            console.log('Font size popup opened.');
+            };
             const steps = Math.abs(change);
             const isIncrease = change > 0;
 
             if (steps === 0) {
-                console.log('No font size adjustment needed (change = 0).');
                 return;
             }
 
@@ -3089,8 +3037,9 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
     closeButton.id = 'close-toolbar';
     closeButton.textContent = '✖';
     closeButton.addEventListener('click', () => {
-        toolbar.remove();
-        this.disableDefaultClickToRead();
+        // toolbar.remove();
+        // this.disableDefaultClickToRead();
+        this.closeReadAloud();
     });
 
     header.appendChild(title);
@@ -3122,7 +3071,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
     const cursorSwitch = document.createElement('label');
     cursorSwitch.htmlFor = 'cursor-read-aloud';
     cursorSwitch.className = 'switch';
-cursorInput.addEventListener('change', (event) => {
+    cursorInput.addEventListener('change', (event) => {
     const isChecked = event.target.checked; 
     if (isChecked) {
         console.log('Cursor Read Aloud activated.');
@@ -3195,12 +3144,10 @@ cursorInput.addEventListener('change', (event) => {
     const minusButton = document.createElement('button');
     minusButton.className = 'speed-minus';
 
-    // Add Font Awesome Minus Icon
     const minusIcon = document.createElement('i');
     minusIcon.className = 'fas fa-minus'; 
     minusButton.appendChild(minusIcon);
 
-    // Add Event Listener
     minusButton.addEventListener('click', () => {
         this.currentSpeed = Math.max(this.currentSpeed - 0.1, 0.5);
         speedDisplay.textContent = this.currentSpeed.toFixed(1);
@@ -3212,13 +3159,11 @@ cursorInput.addEventListener('change', (event) => {
 
     const plusButton = document.createElement('button');
     plusButton.className = 'speed-plus';
-    
-    // Add Font Awesome Plus Icon
+
     const plusIcon = document.createElement('i');
     plusIcon.className = 'fas fa-plus'; 
     plusButton.appendChild(plusIcon);
     
-    // Add Event Listener
     plusButton.addEventListener('click', () => {
         this.currentSpeed = Math.min(this.currentSpeed + 0.1, 2);
         speedDisplay.textContent = this.currentSpeed.toFixed(1);
@@ -3282,6 +3227,29 @@ cursorInput.addEventListener('change', (event) => {
     toolbar.appendChild(controls);
     document.body.appendChild(toolbar);
 };
+YourInclusion.prototype.closeReadAloud = function () {
+    // Simulate clicking the Read Aloud button if it exists
+    const readAloudButton = document.getElementById('read-aloud-btn');
+    if (readAloudButton) {
+        console.log('Simulating click on the Read Aloud button.');
+        readAloudButton.click();
+    } else {
+        console.log('Read Aloud button not found.');
+    }
+
+    // Remove any highlights on the page
+    const highlightedElements = document.querySelectorAll('.highlighted');
+    highlightedElements.forEach(element => {
+        element.classList.remove('highlighted');
+    });
+
+    const toolbar = document.getElementById('read-aloud-toolbar');
+    if (toolbar) {
+        toolbar.remove()
+    }
+
+};
+
 
 YourInclusion.prototype.createSliderControl = function (labelText, id, min, max, step, value, onInput) {
     const wrapper = document.createElement('div');
@@ -3341,7 +3309,7 @@ YourInclusion.prototype.enableDefaultClickToRead = function () {
     elements.forEach((element) => {
         element.addEventListener('click', this.readElementContentBound);
     });
-    console.log('Default Click-to-Read enabled.');
+   
 };
 
 // Disable Default Click-to-Read
@@ -3350,18 +3318,16 @@ YourInclusion.prototype.disableDefaultClickToRead = function () {
     elements.forEach((element) => {
         element.removeEventListener('click', this.readElementContentBound);
     });
-    console.log('Default Click-to-Read disabled.');
+    
 };
 
 // Read Element Content with Highlighting
 YourInclusion.prototype.readElementContent = function (event) {
     const element = event.target;
     if (element.closest('#read-aloud-toolbar') || element.tagName === 'BUTTON') {
-        console.log('Read-aloud ignored for toolbar elements.');
         return;
     }
     if (this.readElementsCache.has(element)) {
-        console.log('This element has already been read. Skipping...');
         return;
     }
     this.readElementsCache.add(element);
@@ -3396,14 +3362,12 @@ YourInclusion.prototype.readElementContent = function (event) {
 // Play Entire Page Read Aloud with Highlighting
 YourInclusion.prototype.playReadAloud = function () {
     if (!this.isReadAloudActive) {
-        console.log('Read Aloud is not active. Please enable it first.');
         return;
     }
     const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, img');
     this.contentToRead = Array.from(elements).filter(el => el.innerText.trim());
 
     if (!this.contentToRead.length) {
-        console.log('No readable content found.');
         return;
     }
     this.currentContentIndex = parseInt(localStorage.getItem('currentContentIndex'), 10) || 0;
@@ -3415,7 +3379,6 @@ YourInclusion.prototype.playReadAloud = function () {
 
 YourInclusion.prototype.readCurrentContent = function () {
     if (this.currentContentIndex >= this.contentToRead.length) {
-        console.log('Finished reading the page.');
         return;
     }
 
@@ -3469,12 +3432,10 @@ YourInclusion.prototype.addStylesForHighlight = function() {
 // Cursor Read-Aloud Toggle
 YourInclusion.prototype.toggleCursorReadAloud = function (toggleState) {
     if (toggleState) {
-        console.log('Activating Cursor Read Aloud...');
         this.disableDefaultClickToRead(); 
         this.enableCursorReadAloud();
         this.isCursorReadAloudActive = true;
     } else {
-        console.log('Deactivating Cursor Read Aloud...');
         this.disableCursorReadAloud(); 
         this.enableDefaultClickToRead(); 
         this.isCursorReadAloudActive = false;
@@ -3484,7 +3445,6 @@ YourInclusion.prototype.toggleCursorReadAloud = function (toggleState) {
 // Enable Cursor Read Aloud
 YourInclusion.prototype.enableCursorReadAloud = function () {
     if (this.isCursorReadAloudActive) {
-        console.log('Cursor Read Aloud is already active.');
         return;
     }
     if (!this.readElementsCache) {
@@ -3502,14 +3462,12 @@ YourInclusion.prototype.enableCursorReadAloud = function () {
     });
 
     this.isCursorReadAloudActive = true;
-    console.log('Cursor Read Aloud enabled.');
 };
 
 
 // Disable Cursor Read Aloud
 YourInclusion.prototype.disableCursorReadAloud = function () {
     if (!this.isCursorReadAloudActive) {
-        console.log('Cursor Read Aloud is not active.');
         return;
     }
 
@@ -3524,7 +3482,6 @@ YourInclusion.prototype.disableCursorReadAloud = function () {
     }
 
     this.isCursorReadAloudActive = false;
-    console.log('Cursor Read Aloud disabled.');
 };
 
 
@@ -3532,37 +3489,29 @@ YourInclusion.prototype.readPreviousLine = function () {
     const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span');
 
     if (!elements.length) {
-        console.log('No readable elements found.');
         return;
     }
 
     if (this.currentParagraphIndex === undefined || this.currentParagraphIndex <= 0) {
-        console.log('Already at the first element.');
         return;
     }
     this.currentParagraphIndex--;
 
     const currentElement = elements[this.currentParagraphIndex];
     const text = currentElement.innerText.trim();
-    console.log(this.currentParagraphIndex);
 
     if (!text) {
-        console.log('Empty element, moving to the previous.');
         this.readPreviousLine(); 
         return;
     }
-
-    console.log(`Reading previous element ${this.currentParagraphIndex + 1}/${elements.length}:`, text);
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.volume = this.currentVolume || 1;
     utterance.rate = this.currentSpeed || 1;
     currentElement.style.backgroundColor = 'yellow'; 
     utterance.onend = () => {
         currentElement.style.backgroundColor = ''; 
-        console.log('Finished reading:', text);
     };
     utterance.onerror = (e) => {
-        console.error('Error in speech synthesis:', e);
         currentElement.style.backgroundColor = ''; 
     };
     speechSynthesis.cancel(); 
@@ -3574,7 +3523,6 @@ YourInclusion.prototype.readNextLine = function () {
     const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span'); 
 
     if (!elements.length) {
-        console.log('No readable elements found.');
         return;
     }
     if (this.currentParagraphIndex === undefined || this.currentParagraphIndex >= elements.length) {
@@ -3583,30 +3531,24 @@ YourInclusion.prototype.readNextLine = function () {
 
     const currentElement = elements[this.currentParagraphIndex];
     const text = currentElement.innerText.trim();
-    console.log(this.currentParagraphIndex);
 
     if (!text) {
-        console.log('Empty element, moving to the next.');
         this.currentParagraphIndex++;
         if (this.currentParagraphIndex < elements.length) {
             this.readNextLine();
-        } else {
-            console.log('No more elements to read.');
-        }
+        } 
         return;
     }
 
-    console.log(`Reading element ${this.currentParagraphIndex + 1}/${elements.length}:`, text);
+   
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.volume = this.currentVolume || 1;
     utterance.rate = this.currentSpeed || 1;
     currentElement.style.backgroundColor = 'yellow'; 
     utterance.onend = () => {
-        currentElement.style.backgroundColor = ''; 
-        console.log('Finished reading:', text);
+        currentElement.style.backgroundColor = '';       
     };
     utterance.onerror = (e) => {
-        console.error('Error in speech synthesis:', e);
         currentElement.style.backgroundColor = ''; 
     };
     speechSynthesis.cancel();
@@ -3620,7 +3562,6 @@ YourInclusion.prototype.readCurrentLine = function () {
     const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span'); 
 
     if (!elements.length) {
-        console.log('No readable elements available.');
         return;
     }
 
@@ -3628,13 +3569,11 @@ YourInclusion.prototype.readCurrentLine = function () {
         this.currentParagraphIndex === undefined ||
         this.currentParagraphIndex >= elements.length
     ) {
-        console.log('Invalid index or no more elements to read.');
         return;
     }
 
     const currentElement = elements[this.currentParagraphIndex];
     this.speakText(currentElement);
-    console.log(this.currentParagraphIndex);
 };
 
 YourInclusion.prototype.speakText = function (element) {
@@ -3644,8 +3583,6 @@ YourInclusion.prototype.speakText = function (element) {
     msg.rate = this.currentSpeed || 1;
     speechSynthesis.cancel();
     speechSynthesis.speak(msg);
-
-    console.log(`Speaking: ${text}`);
 };
 
 // Stop Read Aloud
@@ -3658,11 +3595,7 @@ YourInclusion.prototype.stopReadAloud = function () {
     const popup = document.getElementById('read-aloud-toolbar');
     if (popup) {
         popup.remove();
-        console.log('Read Aloud toolbar removed.');
     }
-    
-
-    console.log('Read Aloud stopped, and all highlights cleared.');
 };
 
 YourInclusion.prototype.stopAllReadAloud = function () {
@@ -3676,8 +3609,6 @@ YourInclusion.prototype.stopAllReadAloud = function () {
     this.isReadAloudActive = false;
     localStorage.setItem('readAloudActive', false);
     this.currentWordIndex = 0;
-
-    console.log('All Read Aloud functionality stopped and cleaned up.');
 };
 
 
@@ -3721,7 +3652,7 @@ YourInclusion.prototype.initKeyboardNavigation = function () {
         });
     }
 
-    // Listen for Alt + T to toggle keyboard navigation
+    // Listen for Alt to toggle keyboard navigation
     document.addEventListener('keydown', (event) => {
         if (event.altKey) {
             event.preventDefault();
@@ -3744,14 +3675,12 @@ YourInclusion.prototype.initKeyboardNavigation = function () {
 
 // Enable Keyboard Navigation
 YourInclusion.prototype.enableKeyboardNavigation = function () {
-    console.log('Keyboard Navigation Enabled');
     document.addEventListener('keydown', this.handleKeyboardNavigation.bind(this));
     document.body.classList.add('keyboard-navigation-active');
 };
 
 // Disable Keyboard Navigation
 YourInclusion.prototype.disableKeyboardNavigation = function () {
-    console.log('Keyboard Navigation Disabled');
     document.removeEventListener('keydown', this.handleKeyboardNavigation.bind(this));
     document.body.classList.remove('keyboard-navigation-active');
     this.clearSelectionHighlight();
@@ -3968,8 +3897,6 @@ YourInclusion.prototype.handleKeyboardNavigation = function (event) {
     }
 };
 
-
-
 // Focus on an Element
 YourInclusion.prototype.focusElement = function (element) {
     if (element) {
@@ -3980,36 +3907,70 @@ YourInclusion.prototype.focusElement = function (element) {
 
 // Scroll the Page
 YourInclusion.prototype.scrollPage = function (direction) {
-    const scrollAmount = 800;
-    const scrollOptions = {
-        behavior: 'smooth',
-        left: 0,
-        top: 0
+    const scrollAmount = 800; // Adjust the scroll distance
+    let scrollTop = 0;
+    let scrollLeft = 0;
+
+    // Function to determine the maximum scrollable container
+    const findScrollableContainer = () => {
+        let container = document.documentElement; // Default to the root
+        const elements = [document.body, ...document.querySelectorAll('*')]; // Check all elements
+        
+        elements.forEach((el) => {
+            const isScrollable =
+                el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth;
+            const hasVisibleContent = el.offsetParent !== null;
+            
+            if (isScrollable && hasVisibleContent) {
+                container = el;
+            }
+        });
+
+        return container;
     };
 
-    const scrollContainer = document.querySelector('.scroll-container') || document.documentElement;
+    // Get the scrollable container
+    const container = findScrollableContainer();
 
+    // Calculate the direction of scrolling
     switch (direction) {
         case 'up':
-            scrollOptions.top = -scrollAmount;
+            scrollTop = -scrollAmount;
             break;
         case 'down':
-            scrollOptions.top = scrollAmount;
+            scrollTop = scrollAmount;
             break;
         case 'left':
-            scrollOptions.left = -scrollAmount;
+            scrollLeft = -scrollAmount;
             break;
         case 'right':
-            scrollOptions.left = scrollAmount;
+            scrollLeft = scrollAmount;
             break;
         default:
-            console.log('Invalid scroll direction:', direction);
+            console.error('Invalid scroll direction:', direction);
             return;
     }
 
-    scrollContainer.scrollBy(scrollOptions);
-};
+    // Force the scroll operation
+    try {
+        // Try using scrollBy if supported
+        container.scrollBy({
+            top: scrollTop,
+            left: scrollLeft,
+            behavior: 'smooth',
+        });
+    } catch (error) {
+        // Fallback: Directly set scrollTop and scrollLeft
+        console.warn('Fallback to direct manipulation of scroll properties.');
+        container.scrollTop += scrollTop;
+        container.scrollLeft += scrollLeft;
 
+        // If the fallback fails, attempt a window scroll
+        if (container === document.documentElement || container === document.body) {
+            window.scrollBy(scrollLeft, scrollTop);
+        }
+    }
+};
 
 // Function to clear all highlights
 YourInclusion.prototype.clearAllSelectionHighlight = function () {
@@ -4326,9 +4287,7 @@ YourInclusion.prototype.startPlugin = async function () {
     const instance = new YourInclusion();
 };
 
-YourInclusion.prototype.validateAndStartPlugin = async function () {
-    
-   
+YourInclusion.prototype.validateAndStartPlugin = async function () {  
     let isLicenseValid = false;
 
     try {
