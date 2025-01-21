@@ -771,15 +771,15 @@ YourInclusion.prototype.initBlueFilter = function () {
             const blueOverlay = document.querySelector('.syi-blue-overlay');
 
             if (blueOverlay) {
-              
+                // Remove existing overlay
                 blueOverlay.remove();
                 this.setActiveButton('blue-filter-btn', false);
             } else {
-               
+                // Create a new overlay and append it to the <html> tag
                 const newBlueOverlay = this.createDiv('syi-blue-overlay');
-                document.body.appendChild(newBlueOverlay);
+                document.documentElement.appendChild(newBlueOverlay); // Append to <html>
                 newBlueOverlay.classList.add('active');
-                this.setActiveButton('blue-filter-btn', true); 
+                this.setActiveButton('blue-filter-btn', true);
             }
         });
     } else {
@@ -3868,13 +3868,14 @@ YourInclusion.prototype.handleKeyboardNavigation = function (event) {
             }
         },
 
-        KeyW: () => {
+        KeyW: (event) => {
             if (event.shiftKey) {
-               
+                // Shift+W behavior
             } else {
-                this.scrollPage("up");
+                this.simulatePageUp();  // Simulate Page Up when 'W' is pressed
             }
         },
+        
 
    
         KeyG: () => this.navigateToNextImage(), 
@@ -3897,6 +3898,20 @@ YourInclusion.prototype.handleKeyboardNavigation = function (event) {
     }
 };
 
+YourInclusion.prototype.triggerPageUp = function () {
+    const pageUpEvent = new KeyboardEvent('keydown', {
+        keyCode: 33,  // Page Up key code
+        which: 33,    // Page Up key code
+        bubbles: true,
+        cancelable: true,
+    });
+
+    // Dispatch the event on the document
+    document.dispatchEvent(pageUpEvent);
+};
+
+
+
 // Focus on an Element
 YourInclusion.prototype.focusElement = function (element) {
     if (element) {
@@ -3907,70 +3922,75 @@ YourInclusion.prototype.focusElement = function (element) {
 
 // Scroll the Page
 YourInclusion.prototype.scrollPage = function (direction) {
-    const scrollAmount = 800; // Adjust the scroll distance
-    let scrollTop = 0;
-    let scrollLeft = 0;
-
-    // Function to determine the maximum scrollable container
-    const findScrollableContainer = () => {
-        let container = document.documentElement; // Default to the root
-        const elements = [document.body, ...document.querySelectorAll('*')]; // Check all elements
-        
-        elements.forEach((el) => {
-            const isScrollable =
-                el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth;
-            const hasVisibleContent = el.offsetParent !== null;
-            
-            if (isScrollable && hasVisibleContent) {
-                container = el;
-            }
-        });
-
-        return container;
+    const scrollAmount = 800; // Adjust the scrolling distance as needed
+    const scrollOptions = {
+        behavior: 'smooth',
+        left: 0,
+        top: 0,
     };
 
-    // Get the scrollable container
-    const container = findScrollableContainer();
+    // Function to find the scrollable container
+    const findScrollableContainer = () => {
+        // Common selectors for scrollable containers
+        const scrollableSelectors = [
+            'html',                     // Fallback to the root element
+            'body',                     // Fallback to the body
+            '.scroll-container',        // Custom-defined container
+            'router-outlet',            // Angular router outlet
+            '.mat-sidenav-content',     // Angular Material sidenav content
+            '[class*="content"]',       // General content containers
+        ];
 
-    // Calculate the direction of scrolling
+        // Try each selector to find a scrollable element
+        for (const selector of scrollableSelectors) {
+            const element = document.querySelector(selector);
+            if (element && (element.scrollHeight > element.clientHeight || element.scrollWidth > element.clientWidth)) {
+                return element; // Return the first valid scrollable element
+            }
+        }
+
+        // Default to `document.documentElement` or `document.body`
+        return document.documentElement || document.body;
+    };
+
+    // Detect the scroll container
+    const scrollContainer = findScrollableContainer();
+
+    if (!scrollContainer) {
+        console.error('No scrollable container found. Scrolling is not possible.');
+        return;
+    }
+
+    // Determine the scroll direction
     switch (direction) {
         case 'up':
-            scrollTop = -scrollAmount;
+            triggerKeyPress(33);
             break;
         case 'down':
-            scrollTop = scrollAmount;
+            scrollOptions.down = -scrollAmount;
             break;
         case 'left':
-            scrollLeft = -scrollAmount;
+            scrollOptions.left = -scrollAmount;
             break;
         case 'right':
-            scrollLeft = scrollAmount;
+            scrollOptions.left = scrollAmount;
             break;
         default:
             console.error('Invalid scroll direction:', direction);
             return;
     }
 
-    // Force the scroll operation
+    // Perform the scroll
     try {
-        // Try using scrollBy if supported
-        container.scrollBy({
-            top: scrollTop,
-            left: scrollLeft,
-            behavior: 'smooth',
-        });
+        scrollContainer.scrollBy(scrollOptions);
     } catch (error) {
-        // Fallback: Directly set scrollTop and scrollLeft
-        console.warn('Fallback to direct manipulation of scroll properties.');
-        container.scrollTop += scrollTop;
-        container.scrollLeft += scrollLeft;
-
-        // If the fallback fails, attempt a window scroll
-        if (container === document.documentElement || container === document.body) {
-            window.scrollBy(scrollLeft, scrollTop);
-        }
+        console.warn('scrollBy not supported on the detected container. Falling back to window scrolling.');
+        // Fallback for older browsers or non-scrollable containers
+        window.scrollBy(scrollOptions);
     }
 };
+
+    
 
 // Function to clear all highlights
 YourInclusion.prototype.clearAllSelectionHighlight = function () {
