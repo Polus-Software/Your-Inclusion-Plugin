@@ -57,22 +57,22 @@ export class MyProfileComponent implements OnInit {
   }
 
   resetPassword(): void {
-    this.authServices.resetPassword(this.newPassword).subscribe(
-      (response) => {
+    this.authServices.resetPassword(this.newPassword).subscribe({
+      next: (response) => {
+        if (response?.success) {
+          this.closeModal();
+          this.toastService.showToast('toastMessages.myProfile.success', 'success');
+        } else {
+          this.toastService.showToast(response?.message || 'toastMessages.myProfile.error', 'error');
+        }
         this.closeModal();
-        this.toastService.showToast('toastMessages.myProfile.success', 'success');
-
-
       },
-      (error) => {
-        this.closeModal();
-        this.showToast = true;
+      error: () => {
         this.toastService.showToast('toastMessages.myProfile.error', 'error');
-
+        this.closeModal();
       }
-    );
+    });
   }
-
 
   closeModal(): void {
     const myModalElement = document.getElementById('exampleModal');

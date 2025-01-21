@@ -40,7 +40,7 @@
 
         <label for="website-url" class="fw-semibold mb-1">{{'configuration_UI.languageLabel' | translate}}</label>
         <select id="Language" class="p-3 w-100" [(ngModel)]="selectedLanguageId" (change)="changeLanguage()">
-            <option *ngFor="let language of languages" [value]="language.iSoCode">{{ language.cultureName }}</option>
+            <option *ngFor="let language of languages" [ngValue]="language.iSoCode">{{ language.cultureName }}</option>
         </select>
     </div>
 

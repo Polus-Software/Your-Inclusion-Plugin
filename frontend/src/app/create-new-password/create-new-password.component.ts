@@ -82,22 +82,33 @@ export class CreateNewPasswordComponent implements OnInit {
   onSubmit(): void {
     if (this.passwordForm.valid) {
       this.spinnerService.showLoading();
+
       const { password } = this.passwordForm.value;
+
       this.newPassword = {
         Token: this.token,
-        NewPassword: password
-      }
-      this.authService.createNewPassword(this.newPassword).subscribe((responce) => {
-        this.toastService.showToast("toastMessages.createNewPassword.success", "success");
-        this.spinnerService.hideLoading();
-        this.router.navigate(['/']);
+        NewPassword: password,
+      };
 
-      }, (error) => {
-        this.spinnerService.hideLoading();
-        this.toastService.showToast("toastMessages.createNewPassword.error", "error")
-      })
+      this.authService.createNewPassword(this.newPassword).subscribe({
+        next: (response) => {
+          if (response?.success) {
+            this.toastService.showToast("toastMessages.createNewPassword.success", "success");
+            this.router.navigate([`/${this.currentLanguage}/home`]);
+          } else {
+            const errorMessage = response?.message || "toastMessages.createNewPassword.error";
+            this.toastService.showToast(errorMessage, "error");
+          }
+          this.spinnerService.hideLoading();
+        },
+        error: () => {
+          this.toastService.showToast("toastMessages.createNewPassword.error", "error");
+          this.spinnerService.hideLoading();
+        },
+      });
     } else {
       this.toastService.showToast("toastMessages.createNewPassword.invalid", "error");
     }
   }
+
 }

@@ -9,6 +9,7 @@ import { SharedServicesService } from '../services/shared-services.service';
 import { SpinnerServicesService } from '../services/spinner-services.service';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../services/language-service.service';
+import { ToastServiceService } from '../services/toast-service.service';
 
 @Component({
   selector: 'app-sign-in',
@@ -21,7 +22,7 @@ export class SignINComponent implements AfterViewInit, OnInit {
   email: string = '';
   password: string = '';
   errorMessage: string = '';
-  currentLanguage: string = 'en';
+  currentLanguage: string = 'en-US';
 
 
   private googleAuthService = inject(GoogleAuthService);
@@ -31,10 +32,11 @@ export class SignINComponent implements AfterViewInit, OnInit {
   private spinnerServices = inject(SpinnerServicesService);
   private languageService = inject(LanguageService);
   private translate = inject(TranslateService);
+  private toast = inject(ToastServiceService);
 
 
   ngOnInit() {
-    const savedLang = localStorage.getItem('language') || 'en';
+    const savedLang = localStorage.getItem('language') || 'en-US';
     this.translate.setDefaultLang(savedLang);
     this.translate.use(savedLang);
 
@@ -54,35 +56,50 @@ export class SignINComponent implements AfterViewInit, OnInit {
       this.errorMessage = "sigin_in.Error_message_enter_details";
       return;
     }
+
     const credentials = { email: this.email, password: this.password };
     this.spinnerServices.showLoading();
+
     this.authService.signIn(credentials).subscribe({
       next: (response) => {
-        const token = response.token;
-        this.authService.saveToken(token);
-        this.getuserProfile();
         this.spinnerServices.hideLoading();
-        this.router.navigate([`/${this.currentLanguage}/my-orders`])
 
+        if (response?.success) {
+          const token = response.data?.token;
+          this.authService.saveToken(token);
+          this.getUserProfile();
+          this.router.navigate([`/${this.currentLanguage}/my-orders`]);
+        } else {
+          this.errorMessage = response?.message || "sigin_in.Error_message_failed";
+        }
       },
       error: (error) => {
-        this.errorMessage = "sigin_in.Error_message_failed";
         this.spinnerServices.hideLoading();
+        this.toast.showToast("authorizationError.error", "error");
+        this.router.navigate([`/${this.currentLanguage}/sign-IN`]);
       },
     });
   }
 
-  getuserProfile() {
-    this.authService.getUserProfile().subscribe((response) => {
-      this.sharedServices.setUserProfile(response);
-    }, (error) => {
-      console.log("Error in getting user profile", error);
-
+  getUserProfile() {
+    this.authService.getUserProfile().subscribe({
+      next: (response) => {
+        if (response?.success) {
+          this.sharedServices.setUserProfile(response.data);
+        } else {
+          this.toast.showToast(response?.message || "authorizationError.error", "error");
+        }
+      },
+      error: () => {
+        this.toast.showToast("authorizationError.error", "error");
+      }
     });
   }
+
   gotoRegisterPage() {
     this.router.navigate([`/${this.currentLanguage}/registration-page`])
   }
+
   gotoForgetPasswordPage() {
     this.router.navigate([`/${this.currentLanguage}/forgotpassword-email`])
   }

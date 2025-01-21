@@ -225,12 +225,12 @@
     },
     "createNewPassword": {
       "success": "Password changed successfully! Please Login",
-      "error": "Error occured",
+      "error": "Something went wrong, Please try again",
       "invalid": "Password not valid"
     },
     "forgetPassword": {
       "success": "Password reset link sent to your email",
-      "error": "Error occured",
+      "error": "Something went wrong, Please try again",
       "invalid": "Please enter a valid email"
     },
     "myProfile": {
@@ -254,5 +254,10 @@
     "submitButton": "Submit",
     "validationLength": "Password must be at least 10 characters long.",
     "validationMatch": "Passwords must match."
+  },
+  "authorizationError":{
+    "error": "Something went wrong, Please try again",
+    "languageError":"Error fetching languages",
+    "userNotFound":"User not found, Please Login again"
   }
 }

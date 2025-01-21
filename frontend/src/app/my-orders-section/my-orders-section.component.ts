@@ -10,6 +10,7 @@ import { map } from 'rxjs';
 import { SpinnerServicesService } from '../services/spinner-services.service';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../services/language-service.service';
+import { ToastServiceService } from '../services/toast-service.service';
 
 interface Order {
   id: any;
@@ -57,6 +58,8 @@ export class MyOrdersSectionComponent implements OnInit {
   private spinnerServices = inject(SpinnerServicesService);
   private languageService = inject(LanguageService);
   private translate = inject(TranslateService);
+  private toast = inject(ToastServiceService);
+
 
   orders: Order[] = [];
   currentPage: number = 1;
@@ -77,16 +80,27 @@ export class MyOrdersSectionComponent implements OnInit {
   }
 
   fetchOrders() {
-    this.authService.getPluginDetails().subscribe((response: any) => {
-      this.orders = response.map((order: Order) => {
-        return {
-          ...order,
-          createdOn: this.datePipe.transform(order.createdOn, 'dd/MM/yyyy'),
-          endDate: this.datePipe.transform(order.endDate, 'dd/MM/yyyy')
-        };
-      });
-
-      this.totalPages = Math.ceil(this.orders.length / this.itemsPerPage);
+    this.spinnerServices.showLoading();
+    this.authService.getPluginDetails().subscribe({
+      next: (response: any) => {
+        if (response?.success && Array.isArray(response?.data)) {
+          this.spinnerServices.hideLoading();
+          this.orders = response.data.map((order: Order) => ({
+            ...order,
+            createdOn: this.datePipe.transform(order.createdOn, 'dd/MM/yyyy'),
+            endDate: this.datePipe.transform(order.endDate, 'dd/MM/yyyy'),
+          }));
+          this.totalPages = Math.ceil(this.orders.length / this.itemsPerPage);
+        } else {
+          this.spinnerServices.hideLoading();
+          this.toast.showToast(response?.message || "authorizationError.error", "error");
+        }
+      },
+      error: (error) => {
+        this.spinnerServices.hideLoading();
+        this.authService.logout();
+        this.toast.showToast("authorizationError.error", "error");
+      },
     });
   }
 
@@ -146,20 +160,23 @@ export class MyOrdersSectionComponent implements OnInit {
       const userProfile = localStorage.getItem("userProfile");
       this.authService.getPluginConfigurations(purchaseID).subscribe(
         (response) => {
-          this.currentInvoice = {
-            purchaseID: response ? response.paymentPeriodId : '',
-            invoiceNumber: 'INV12345',
-            websiteURL: response ? response.websiteUrl : '',
-            createdOn: this.datePipe.transform(response ? response.createdOn : '', 'dd/MM/yyyy'),
-            endDate: this.datePipe.transform(response ? response.endDate : '', 'dd/MM/yyyy'),
-            amount: 1000,
-            userFullName: userProfile ? JSON.parse(userProfile).name : '',
-            userEmailID: userProfile ? JSON.parse(userProfile).email : ''
-          };
-          resolve();
+          if (response?.success) {
+            this.currentInvoice = {
+              purchaseID: response ? response.data.paymentPeriodId : '',
+              invoiceNumber: 'INV12345',
+              websiteURL: response ? response.data.websiteUrl : '',
+              createdOn: this.datePipe.transform(response ? response.data.createdOn : '', 'dd/MM/yyyy'),
+              endDate: this.datePipe.transform(response ? response.data.endDate : '', 'dd/MM/yyyy'),
+              amount: 1000,
+              userFullName: userProfile ? JSON.parse(userProfile).name : '',
+              userEmailID: userProfile ? JSON.parse(userProfile).email : ''
+            };
+            resolve();
+          } else {
+            this.toast.showToast(response?.message, "error")
+          }
         },
         (error) => {
-          console.error(error);
           reject(error);
         }
       );

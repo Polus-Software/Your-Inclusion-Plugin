@@ -32,7 +32,7 @@ export class AuthService {
    * @param credentials - Object containing email and password.
    * @returns Observable with the API response.
    */
-  signIn(credentials: { email: string; password: string }): Observable<any> {
+  signIn(credentials: { email: string; password: string }): Observable<any> {  
     return this.http.post(this.apiUrl, credentials);
   }
 
@@ -41,7 +41,7 @@ export class AuthService {
    * @param user - New user object.
    * @returns Observable with the API response.
    */
-  registerNewUser(user: any): Observable<any> {
+  registerNewUser(user: any): Observable<any> {   
     return this.http.post(this.registerUrl, user);
   }
 
@@ -50,7 +50,7 @@ export class AuthService {
    * @param pluginDetails - Details of the plugin to save.
    * @returns Observable with the API response.
    */
-  savePluginDetails(pluginDetails: any): Observable<any> {
+  savePluginDetails(pluginDetails: any): Observable<any> {   
     const headers = this.createAuthorizationHeader();
     return this.http.post(this.pluginDetails, pluginDetails, { headers });
   }
@@ -61,7 +61,7 @@ export class AuthService {
    * @returns Observable with the API response.
    */
 
-  updatePluginDetails(pluginDetails: any): Observable<any> {
+  updatePluginDetails(pluginDetails: any): Observable<any> {  
     const headers = this.createAuthorizationHeader();
     return this.http.put(this.pluginDetails, pluginDetails, { headers });
   }
@@ -70,7 +70,7 @@ export class AuthService {
    * Get plugin details for the user.
    * @returns Observable with the plugin details.
    */
-  getPluginDetails(): Observable<any> {
+  getPluginDetails(): Observable<any> {     
     const headers = this.createAuthorizationHeader();
     return this.http.get(this.pluginDetailsGet, { headers });
   }
@@ -78,7 +78,7 @@ export class AuthService {
    * Get plugin configuration for the user.
    * @returns Observable with the plugin configuration.
    */
-  getPluginConfigurations(id: number): Observable<any> {
+  getPluginConfigurations(id: number): Observable<any> {   
     const headers = this.createAuthorizationHeader();
     return this.http.get(`${this.configurationDetails}${id}`, { headers });
   }
@@ -88,7 +88,7 @@ export class AuthService {
    * @param password - New password.
    * @returns Observable with the API response.
    */
-  resetPassword(password: any) {
+  resetPassword(password: string): Observable<any> {  
     const headers = this.createAuthorizationHeader();
     return this.http.post(this.resetPasswordUrl, password, { headers });
   }
@@ -96,16 +96,20 @@ export class AuthService {
   /**
    * Logout the current user and clear local storage.
    */
-  logout(): void {
-    this.clearlocalStorageData();
-    this.router.navigate(['']);
+  logout(): void {                                    
+    const keysToRemove = ['authToken', 'userProfile'];
+    keysToRemove.forEach((key) => {
+      localStorage.removeItem(key);
+    });
+    const currentLanguage = localStorage.getItem('language') || 'en-US'
+    this.router.navigate([`/${currentLanguage}/home`]);
   }
 
   /**
    * Get user profile data.
    * @returns Observable with the user's profile.
    */
-  getUserProfile(): Observable<any> {
+  getUserProfile(): Observable<any> {     
     const headers = this.createAuthorizationHeader();
     return this.http.get(this.userProfile, { headers });
   }
@@ -114,7 +118,7 @@ export class AuthService {
    * Get the user's preferred language.
    * @returns Observable with the language data.
    */
-  getUserLanguage(): Observable<any> {
+  getUserLanguage(): Observable<any> {      
     return this.http.get(this.getLanguage);
   }
 
@@ -122,7 +126,7 @@ export class AuthService {
    * Get payment period information.
    * @returns Observable with the payment period data.
    */
-  getPaymentPeriod(): Observable<any> {
+  getPaymentPeriod(): Observable<any> {       
     return this.http.get(this.getPayment);
   }
 
@@ -131,7 +135,7 @@ export class AuthService {
  * @returns Send a mail with reset password link.
  */
 
-  forgotPassword(email: any) {
+  forgotPassword(email: any): Observable<any> {       
     return this.http.post(this.forgetPasswordApi, email);
   }
 
@@ -140,7 +144,7 @@ export class AuthService {
  * @returns Send a mail with reset password link.
  */
 
-  createNewPassword(newPassword: any) {
+  createNewPassword(newPassword: any): Observable<any> {    
     return this.http.post(this.changePasswordApi, newPassword);
   }
 
@@ -160,12 +164,6 @@ export class AuthService {
     return localStorage.getItem(this.tokenKey);
   }
 
-  /**
-   * Clear all data from local storage.
-   */
-  clearlocalStorageData(): void {
-    localStorage.clear();
-  }
 
   /**
    * Check if the user is logged in.
@@ -183,6 +181,31 @@ export class AuthService {
     return new HttpHeaders({
       'Content-Type': 'application/json',
       Authorization: `Bearer ${this.getToken()}`,
+    });
+  }
+
+  /**
+ * Create an HTTP language header.
+ * @returns HttpHeaders object with the  current language the site is.
+ */
+  private postDataWithLanguage(): HttpHeaders {
+    const currentLanguage = localStorage.getItem('language') || 'en-US'
+    return new HttpHeaders({
+      'Accept-Language': currentLanguage
+    })
+  }
+
+  /**
+   * Create an HTTP authorization header with language.
+   * @returns HttpHeaders object with both Authorization and Accept-Language headers.
+   */
+  private createAuthorizationHeaderWithLanguage(): HttpHeaders {
+    const currentLanguage = localStorage.getItem('language') || 'en-US';
+
+    return new HttpHeaders({
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${this.getToken()}`,
+      'Accept-Language': currentLanguage,
     });
   }
 }

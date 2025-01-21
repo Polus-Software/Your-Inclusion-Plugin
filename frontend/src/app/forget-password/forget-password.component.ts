@@ -28,17 +28,27 @@ export class ForgetPasswordComponent {
   onSubmit(): void {
     if (this.email && this.validateEmail(this.email)) {
       this.spinnerServices.showLoading();
+
       this.userEmail.Email = this.email;
-      this.authservice.forgotPassword(this.userEmail).subscribe((responce) => {
-        this.toastService.showToast("toastMessages.forgetPassword.success", "success");
-        this.spinnerServices.hideLoading();
-        this.router.navigateByUrl("/sign-IN");
-      }, (error) => {
-        this.spinnerServices.hideLoading();
-        this.toastService.showToast("toastMessages.forgetPassword.error", "error")
+
+      this.authservice.forgotPassword(this.userEmail).subscribe({
+        next: (response) => {
+          if (response?.success) {
+            this.toastService.showToast("toastMessages.forgetPassword.success", "success");
+            this.router.navigateByUrl("/sign-IN");
+          } else {
+            const errorMessage = response?.message || "toastMessages.forgetPassword.error";
+            this.toastService.showToast(errorMessage, "error");
+          }
+          this.spinnerServices.hideLoading();
+        },
+        error: () => {
+          this.toastService.showToast("toastMessages.forgetPassword.error", "error");
+          this.spinnerServices.hideLoading();
+        },
       });
     } else {
-      this.toastService.showToast("toastMessages.forgetPassword.invalid", "error")
+      this.toastService.showToast("toastMessages.forgetPassword.invalid", "error");
     }
   }
 

@@ -81,7 +81,7 @@ export class GoogleAuthService {
         this.authService.saveToken(token);
         this.spinnerServices.hideLoading();
         this.router.navigate(['/my-orders']);
-        this.getuserProfile();
+        this.getUserProfile();
       },
       error: (err) => {
         this.spinnerServices.hideLoading();
@@ -91,12 +91,19 @@ export class GoogleAuthService {
     });
   }
 
-  getuserProfile() {
-    this.authService.getUserProfile().subscribe((response) => {
-      this.sharedServices.setUserProfile(response);
-    }, (error) => {
-      console.log("Error in getting user profile", error);
-
+  getUserProfile(): void {
+    this.authService.getUserProfile().subscribe({
+      next: (response) => {
+        if (response?.success) {
+          this.sharedServices.setUserProfile(response.data);
+        } else {
+          const errorMessage = response?.message || 'toastMessages.googleLogin.error';
+          this.toastService.showToast(errorMessage, 'error');
+        }
+      },
+      error: () => {
+        this.toastService.showToast('toastMessages.googleLogin.error', 'error');
+      },
     });
   }
 

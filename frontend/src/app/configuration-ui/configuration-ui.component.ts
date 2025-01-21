@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink, ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { HeaderComponent } from "../shared/header/header.component";
 import { BreadcrumbComponent } from "../common/breadcrumb/breadcrumb.component";
 import { AuthService } from '../services/auth.service';
@@ -62,9 +62,6 @@ export class ConfigurationUIComponent implements OnInit {
   resetLabel: string = '';
   saveLabel: string = '';
   currentLanguage: string = 'en-US';
-
-
-
   translations: any = {};
 
   constructor(private http: HttpClient) { }
@@ -126,57 +123,94 @@ export class ConfigurationUIComponent implements OnInit {
     this.colorDisplay = selectedColor;
     this.colorCode = selectedColor;
   }
+
   getlanguage() {
-    this.authService.getUserLanguage().subscribe((data: any) => {
-      this.languages = data;
-      if (this.languages.length > 0) {
-        this.selectedLanguageId = this.languages[0].iSoCode;
-        this.loadlanguageJSON();
-      }
+    this.authService.getUserLanguage().subscribe({
+      next: (response) => {
+        if (response?.success && Array.isArray(response.data)) {
+          this.languages = response?.data;
+          if (this.languages.length > 0) {
+            this.selectedLanguageId = this.languages[0].iSoCode;
+            this.loadlanguageJSON();
+          }
+        } else {
+          this.toastService.showToast(response?.message || "authorizationError.languageError", "error");
+        }
+      },
+      error: () => {
+        this.toastService.showToast("authorizationError.languageError", "error");
+      },
     });
   }
 
   setDataToSharedService() {
     this.sharedServicesService.setValue('LanguageIsoCode', this.languages.find((lang) => lang.iSoCode === this.selectedLanguageId)?.iSoCode);
     this.sharedServicesService.setValue('ColorCode', this.colorCode);
-    this.router.navigate([`/${this.currentLanguage}/purchase-plan`])
+    this.router.navigate([`/${this.currentLanguage}/purchase-plan`]);
   }
 
   updateConfigurationData() {
-    this.pluginDetailsUpdate = {
-      "Id": this.purchaseID,
-      "UserId": JSON.parse(localStorage.getItem('userProfile') || '{}').id,
-      "LanguageIsoCode": this.selectedLanguageId,
-      "ColorCode": this.colorCode
+    const userProfile = JSON.parse(localStorage.getItem('userProfile') || '{}');
+
+    if (!userProfile?.id) {
+      this.toastService.showToast('authorizationError.userNotFound', 'error');
+      this.authService.logout();
+      return;
     }
-    this.authService.updatePluginDetails(this.pluginDetailsUpdate).subscribe((response) => {
-      this.toastService.showToast('toastMessages.configurationUI.success', 'success');
-      this.router.navigate([`/${this.currentLanguage}/my-orders`])
-    }, (error) => {
-      this.toastService.showToast('toastMessages.configurationUI.error', 'error');
+
+    this.pluginDetailsUpdate = {
+      Id: this.purchaseID,
+      UserId: userProfile.id,
+      LanguageIsoCode: this.selectedLanguageId,
+      ColorCode: this.colorCode
+    };
+
+    this.authService.updatePluginDetails(this.pluginDetailsUpdate).subscribe({
+      next: (response) => {
+        console.log('response', response)
+        if (response?.success) {
+          this.toastService.showToast('toastMessages.configurationUI.success', 'success');
+          this.router.navigate([`/${this.currentLanguage}/my-orders`]);
+        } else {
+          this.toastService.showToast(response?.message || 'toastMessages.configurationUI.error', 'error');
+        }
+      },
+      error: (error) => {        
+        this.toastService.showToast('toastMessages.configurationUI.error', 'error');
+      }
     });
   }
+
   saveDetails() {
     if (!this.isEditMode) {
       this.setDataToSharedService();
     } else {
       this.updateConfigurationData();
-      //this.router.navigate(['/my-orders']);
     }
   }
 
   setConfigurationDetails(purchaseID: number) {
-    this.authService.getPluginConfigurations(purchaseID).subscribe((response) => {
-      if (response.colorCode === "#393636") {
-        this.selectedOption = "default";
-      } else {
-        this.selectedOption = "custom";
-        this.isCustomFieldDisabled = false;
+    this.authService.getPluginConfigurations(purchaseID).subscribe({
+      next: (response) => {
+        if (response?.success) {
+          const { colorCode, languageIsoCode } = response?.data;
+          this.colorDisplay = colorCode;
+          this.colorCode = colorCode;
+          this.selectedLanguageId = languageIsoCode;
 
-      }
-      this.colorDisplay = response.colorCode;
-      this.colorCode = response.colorCode;
-      this.selectedLanguageId = response.languageIsoCode;
+          if (colorCode === "#393636") {
+            this.selectedOption = "default";
+          } else {
+            this.selectedOption = "custom";
+            this.isCustomFieldDisabled = false;
+          }
+        } else {
+          this.toastService.showToast(response?.message || "authorizationError.error", "error");
+        }
+      },
+      error: () => {
+        this.toastService.showToast("authorizationError.error", "error");
+      },
     });
   }
 

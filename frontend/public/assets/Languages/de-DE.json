@@ -225,12 +225,12 @@
     },
     "createNewPassword": {
       "success": "Passwort erfolgreich geändert! Bitte einloggen",
-      "error": "Fehler aufgetreten",
+      "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
       "invalid": "Passwort ungültig"
     },
     "forgetPassword": {
       "success": "Passwort-Zurücksetzungslink wurde an Ihre E-Mail gesendet",
-      "error": "Fehler aufgetreten",
+      "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
       "invalid": "Bitte eine gültige E-Mail eingeben"
     },
     "myProfile": {
@@ -254,5 +254,12 @@
     "submitButton": "Absenden",
     "validationLength": "Das Passwort muss mindestens 10 Zeichen lang sein.",
     "validationMatch": "Passwörter müssen übereinstimmen."
+  },
+  "authorizationError":{
+    "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+    "languageError":"Fehler beim Abrufen der Sprachen",
+    "userNotFound":"Benutzer nicht gefunden. Bitte melden Sie sich erneut an."
+
+
   }
 }

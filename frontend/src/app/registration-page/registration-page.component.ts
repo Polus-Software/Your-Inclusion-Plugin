@@ -56,29 +56,35 @@ export class RegistrationPageComponent {
   }
 
 
-  newUserRegistration() {
-    if (this.user.Email === '' || this.user.Password === '' || this.user.Name === '') {
+  newUserRegistration(): void {
+    if (!this.user.Email || !this.user.Password || !this.user.Name) {
       this.errorMessage = "signup.error_completeAll";
-      return
+      return;
     }
 
     if (this.user.Password.length < 10) {
       this.errorMessage = "signup.error_password_length";
-      return
+      return;
     }
+
     this.spinnerServices.showLoading();
+
     this.authService.registerNewUser(this.user).subscribe({
       next: (response) => {
-        this.spinnerServices.hideLoading();
-        this.toastService.showToast('toastMessages.registration.success', 'success');
-        this.router.navigate([`/${this.currentLanguage}/home`])
+        if (response?.success) {
+          this.spinnerServices.hideLoading();
+          this.toastService.showToast('toastMessages.registration.success', 'success');
+          this.router.navigate([`/${this.currentLanguage}/home`]);
+        } else {
+          this.spinnerServices.hideLoading();
+          const errorMessage = response?.message || 'toastMessages.configurationUI.error';
+          this.toastService.showToast(errorMessage, 'error');
+        }
       },
-      error: (error) => {
+      error: () => {
         this.spinnerServices.hideLoading();
         this.toastService.showToast('toastMessages.registration.error', 'error');
-      }
+      },
     });
   }
-
-
 }

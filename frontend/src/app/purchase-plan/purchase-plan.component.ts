@@ -8,10 +8,11 @@ import { SharedServicesService } from '../services/shared-services.service';
 import { CommonModule } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../services/language-service.service';
+import { ToastServiceService } from '../services/toast-service.service';
 
 @Component({
   selector: 'app-purchase-plan',
-  imports: [ BreadcrumbComponent, HeaderComponent, PurchasePlanCardComponent, CommonModule, TranslateModule],
+  imports: [BreadcrumbComponent, HeaderComponent, PurchasePlanCardComponent, CommonModule, TranslateModule],
   templateUrl: './purchase-plan.component.html',
   styleUrl: './purchase-plan.component.scss'
 })
@@ -34,6 +35,7 @@ export class PurchasePlanComponent implements OnInit {
   private router = inject(Router);
   private languageService = inject(LanguageService);
   private translate = inject(TranslateService);
+  private toast = inject(ToastServiceService);
 
 
   paymentPeriod: { id: number; name: string, validityInDays: number, amount: number }[] = [];
@@ -51,8 +53,18 @@ export class PurchasePlanComponent implements OnInit {
   }
 
   getPaymentPeriod() {
-    this.authService.getPaymentPeriod().subscribe((data: any) => {
-      this.paymentPeriod = data;
+    this.authService.getPaymentPeriod().subscribe({
+      next: (response) => {
+        if (response?.success) {
+          this.paymentPeriod = response?.data;
+        } else {
+          const errorMessage = response?.message || "authorizationError.error";
+          this.toast.showToast(errorMessage, "error");
+        }
+      },
+      error: (error) => {
+        this.toast.showToast("authorizationError.error", "error");
+      }
     });
   }
 
@@ -65,21 +77,30 @@ export class PurchasePlanComponent implements OnInit {
     this.sharedServicesService.setValue('PaymentPeriodId', this.selectedPlanId);
     this.submitPluginDetails();
   }
+
   gobackButton() {
-    this.router.navigate([`/${this.currentLanguage}/configuration-ui`])
+    this.router.navigate([`/${this.currentLanguage}/configuration-ui`]);
   }
+
   submitPluginDetails() {
     const pluginDetails = this.sharedServicesService.getAllData();
-    this.authService.savePluginDetails(pluginDetails).subscribe((response) => {
-      this.router.navigate([`/${this.currentLanguage}/payment-status`], {
-        queryParams: { success: 'true' }
-      });
-    }, (error) => {
-      this.router.navigate([`/${this.currentLanguage}/payment-status`], {
-        queryParams: { success: 'false' }
-      });
-    }
-    );
+    this.authService.savePluginDetails(pluginDetails).subscribe({
+      next: (response) => {        
+        if (response?.success) {
+          this.router.navigate([`/${this.currentLanguage}/payment-status`], {
+            queryParams: { success: 'true' },
+          });
+        } else {
+          const errorMessage = response?.message || "authorizationError.error";
+          this.toast.showToast(errorMessage, "error");
+        }
+      },
+      error: (error) => {
+        this.router.navigate([`/${this.currentLanguage}/payment-status`], {
+          queryParams: { success: 'false' },
+        });
+      }
+    });
   }
 
 }
