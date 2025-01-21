@@ -2666,17 +2666,13 @@ YourInclusion.prototype.getHighlightedButtons = function () {
 // Stop Animation Functionality
 YourInclusion.prototype.stopAnimations = function () {
     const isDisabled = document.body.classList.toggle('disable-animations'); 
-
-    // Persist the state in localStorage
     localStorage.setItem('animationsDisabled', isDisabled);
-
-    // Toggle the active button state using setActiveButton
     if (isDisabled) {
         console.log('Animations and transitions disabled.');
-        this.setActiveButton('stop-animations-btn', true);  // Activate button
+        this.setActiveButton('stop-animations-btn', true);  
     } else {
         console.log('Animations and transitions re-enabled.');
-        this.setActiveButton('stop-animations-btn', false); // Deactivate button
+        this.setActiveButton('stop-animations-btn', false); 
     }
 };;
 
@@ -2693,7 +2689,7 @@ YourInclusion.prototype.stopAnimations = function () {
         this.setActiveButton('stop-animations-btn', true);  // Activate button
     } else {
         console.log('Animations and transitions re-enabled.');
-        this.setActiveButton('stop-animations-btn', false); // Deactivate button
+        this.setActiveButton('stop-animations-btn', false); 
     }
 };
 
@@ -2715,8 +2711,8 @@ YourInclusion.prototype.initialApp = function () {
  * Zoom
  */
 YourInclusion.prototype.initZoomToggleFeature = function () {
-    this.zoomStates = [1, 1.1, 1.2, 1.3]; // Define the zoom levels
-    this.zoomIndex = 0; // Initial zoom index
+    this.zoomStates = [1, 1.1, 1.2, 1.3]; 
+    this.zoomIndex = 0; 
 
     const zoomToggleButton = document.getElementById('zoom-toggle-btn');
     if (zoomToggleButton) {
@@ -2754,10 +2750,7 @@ YourInclusion.prototype.toggleZoom = function () {
 
 YourInclusion.prototype.applyZoom = function (zoomLevel) {
     const body = document.body;
-    
-    
     body.style.zoom = zoomLevel;
-    
     const excludedElements = document.querySelectorAll('#syi-toolbox, #openToolboxButton, #read-aloud-toolbar');
     excludedElements.forEach(element => {
         
