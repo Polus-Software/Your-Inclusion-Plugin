@@ -350,7 +350,7 @@ button:hover {
     display: block;
 }
 
-.color-picker-container {
+.syi-color-picker-container {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -1186,5 +1186,5 @@ input:checked + .switch::after {
 
 /* Active Dashes */
 .dash.active {
-    background-color: #007BFF; 
+    background-color: var(--bg-color); 
 }

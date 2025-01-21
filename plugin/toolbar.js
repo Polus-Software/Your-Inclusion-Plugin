@@ -519,6 +519,9 @@ YourInclusion.prototype.initializeProperties = function () {
 YourInclusion.prototype.initializeAccessibilityToolbox = function () {
     this.createToolbox();
     this.createSideButton();
+    const toolboxdiv = this.createDiv('syi-toolboxdiv');
+    const toolboxdiv1 = this.createDiv('syi-toolboxdiv1');
+    const toolboxdiv2 = this.createDiv('syi-toolboxdiv2');
     const toolbox = document.getElementById('syi-toolbox');
     const sideButton = document.getElementById('openToolboxButton');
     let visibilityCounter = 0; 
@@ -546,6 +549,11 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
             console.log('Toolbox remains open because a popup is active.');
         }
     });
+    toolboxdiv.appendChild(toolbox);
+    toolboxdiv.appendChild(sideButton)
+    toolboxdiv1.appendChild(toolboxdiv);
+    toolboxdiv2.appendChild(toolboxdiv1);
+    document.body.appendChild(toolboxdiv2);
     this.loadToolbarState();
     this.initializeProperties();
     this.createStateManager();
@@ -612,6 +620,7 @@ YourInclusion.prototype.createSideButton = function () {
   sideButton.appendChild(checkmark);
     this.makeSideButtonDraggable(sideButton);
     document.body.appendChild(sideButton);
+    
 };
 
 YourInclusion.prototype.createSideButtonCheckmark = function (svgPath) {
@@ -723,23 +732,27 @@ YourInclusion.prototype.updateToolboxPosition = function (x, y, sideButton) {
     let toolboxLeft = x + sideButton.offsetWidth / 2 - toolbox.offsetWidth / 2;
     let toolboxTop = y - toolbox.offsetHeight - 60;
 
-    // Adjust toolbox position to stay within screen bounds
     const windowWidth = window.innerWidth;
     const windowHeight = window.innerHeight;
+    const scrollY = window.scrollY;
 
+    // Adjust for screen bounds and scrolling
     toolboxLeft = Math.max(10, Math.min(toolboxLeft, windowWidth - toolbox.offsetWidth - 10));
-    toolboxTop = Math.max(10, Math.min(toolboxTop, windowHeight - toolbox.offsetHeight - 10));
+    toolboxTop = Math.max(scrollY + 10, Math.min(toolboxTop, scrollY + windowHeight - toolbox.offsetHeight - 10));
 
     toolbox.style.left = `${toolboxLeft}px`;
     toolbox.style.top = `${toolboxTop}px`;
 
     // Adjust side button to stay below the toolbox
-    sideButton.style.top = `${toolboxTop + toolbox.offsetHeight + 10}px`;
+    const sideButtonTop = toolboxTop + toolbox.offsetHeight + 10;
+    sideButton.style.top = `${Math.min(sideButtonTop, scrollY + windowHeight - sideButton.offsetHeight - 10)}px`;
 
-    
+    // Check if toolbox is on the left or right side of the screen
     const isToolboxOnLeft = toolboxLeft < windowWidth / 2;
     this.updatePopupPositions(isToolboxOnLeft);
 };
+
+
 
 /**
  * Updates the positions of all popups dynamically based on the toolbox location.
@@ -1164,7 +1177,7 @@ YourInclusion.prototype.resetToolbox = function () {
     this.updateSideButtonState();
     this.resetActiveButtons();
     this.resetReadAloud();
-    this.validateAndStartPlugin();
+    this.validateAndStartPluginReset();
     this.progressBarReset();
     console.log('Toolbox reset to the original state.');
 };
@@ -1284,17 +1297,100 @@ YourInclusion.prototype.resetKeyboardNavigation = function () {
 };
 
 YourInclusion.prototype.resetButtonStates = function () {
+    const buttons = document.querySelectorAll('.syi-toolbox-button');
+    buttons.forEach((button) => {
+        
+        button.classList.remove('active-button'); 
+        button.removeAttribute('data-active'); 
+    });
     console.log('All buttons reset.');
 };
 
 YourInclusion.prototype.resetPopupSettings = function () {
-    console.log('Popup settings reset.');
+    const defaultSettings = { 
+        color: this.selectedHeaderColor, 
+        language: CONFIG.LANGUAGE 
+    };
+
+    // Reset the popup header color
+    if (header) {
+        header.style.backgroundColor = defaultSettings.color;
+    }
+
+    // Reset the color picker value
+    if (colorPicker) {
+        const colorPickerInput = colorPicker.querySelector('#color-picker');
+        if (colorPickerInput) {
+            colorPickerInput.value = defaultSettings.color;
+        }
+    }
+
+    // Reset the toolbox header color
+    const toolboxHeader = document.querySelector('.syi-toolbox-header');
+    if (toolboxHeader) {
+        toolboxHeader.style.backgroundColor = defaultSettings.color;
+    }
+
+    // Reset the icons' colors
+    const toolboxIcons = document.querySelectorAll('.syi-toolbox-body svg');
+    toolboxIcons.forEach(svg => {
+        svg.style.fill = defaultSettings.color;
+        svg.style.stroke = defaultSettings.color;
+
+        const innerElements = svg.querySelectorAll('*');
+        innerElements.forEach(inner => {
+            inner.style.fill = defaultSettings.color;
+            inner.style.stroke = defaultSettings.color;
+        });
+    });
+
+    // Reset the toolbox buttons
+    const toolboxButtons = document.querySelectorAll('.syi-toolbox-body .syi-toolbox-btn, .syi-toolbox-button');
+    toolboxButtons.forEach(button => {
+        button.style.backgroundColor = defaultSettings.color;
+        button.style.borderColor = defaultSettings.color;
+        button.style.color = defaultSettings.color;
+    });
+
+    // Reset the language selector
+    const languageSelect = document.getElementById('language-select');
+    if (languageSelect) {
+        languageSelect.value = defaultSettings.language;
+    }
+
+    // Reset the CSS variable
+    document.documentElement.style.setProperty('--bg-color', defaultSettings.color, 'important');
 };
 
 YourInclusion.prototype.clearStorage = function () {
     localStorage.clear();
     sessionStorage.clear();
     console.log('Local storage and session storage cleared.');
+};
+YourInclusion.prototype.resetReadAloud = function () {
+    this.disableDefaultClickToRead();
+    this.disableCursorReadAloud();
+    this.stopReadAloud();
+
+
+    const toolbar = document.getElementById('read-aloud-toolbar');
+    if (toolbar) {
+        toolbar.remove();
+        console.log('Read Aloud toolbar removed.');
+    }
+
+    const readAloudButton = document.getElementById('read-aloud-btn'); 
+    if (readAloudButton) {
+        this.setActiveButton(readAloudButton.id, false);
+    }
+
+    this.isReadAloudActive = false;
+    this.isCursorReadAloudActive = false;
+    this.currentSpeed = 1; 
+    this.currentVolume = 1; 
+    localStorage.setItem('readAloudActive', false);
+
+    console.log('Read Aloud reset to default state.');
 };
 
 YourInclusion.prototype.resetActiveButtons = function () {
@@ -1344,31 +1440,7 @@ YourInclusion.prototype.updateSideButtonState = function () {
         sideButton.style.border = 'none';
     }
 };
-YourInclusion.prototype.resetReadAloud = function () {
-    this.disableDefaultClickToRead();
-    this.disableCursorReadAloud();
-    this.stopReadAloud();
 
-
-    const toolbar = document.getElementById('read-aloud-toolbar');
-    if (toolbar) {
-        toolbar.remove();
-        console.log('Read Aloud toolbar removed.');
-    }
-
-    const readAloudButton = document.getElementById('read-aloud-btn'); 
-    if (readAloudButton) {
-        this.setActiveButton(readAloudButton.id, false);
-    }
-
-    this.isReadAloudActive = false;
-    this.isCursorReadAloudActive = false;
-    this.currentSpeed = 1; 
-    this.currentVolume = 1; 
-    localStorage.setItem('readAloudActive', false);
-
-    console.log('Read Aloud reset to default state.');
-};
 
 
 
@@ -2237,6 +2309,12 @@ YourInclusion.prototype.updateToolbarLanguage = function () {
     const readAloudToolbar = document.getElementById('read-aloud-toolbar');
     if (readAloudToolbar) {
         readAloudToolbar.remove();
+        this.createReadAloudToolbar(); 
+    }
+    const keyboardnavpopup = document.querySelector('#keyboard-navigation-popup');
+    if (keyboardnavpopup) {
+        keyboardnavpopup.remove();
+        this.showKeyboardNavigationPopup();
     }
 };
 
@@ -2699,8 +2777,7 @@ YourInclusion.prototype.initZoomToggleFeature = function () {
 YourInclusion.prototype.toggleZoom = function () {
     this.zoomIndex = (this.zoomIndex + 1) % this.zoomStates.length; 
     const zoomLevel = this.zoomStates[this.zoomIndex];
-    this.applyZoom(zoomLevel);
-    this.saveZoomState(zoomLevel);
+    this.applyZoom(zoomLevel);;
     const stateManager = this.createStateManager('AppState');
     const currentState = stateManager.getState();
     let newZoomIncrement = currentState.zoomIncrement;
@@ -3955,7 +4032,7 @@ YourInclusion.prototype.showKeyboardNavigationPopup = function () {
 
     const header = document.createElement('div');
     header.className = 'popup-header';
-    header.innerHTML = '<h3>Instructions for the use of keyboard shortcuts</h3><button class="close-popup-btn">✖</button>';
+    header.innerHTML = `<h3>${language[CONFIG.LANGUAGE]['INSTRUCTIONS FOR THE USE OF KEYBOARD SHORTCUTS']}</h3><button class="close-popup-btn">✖</button>`;
     header.querySelector('.close-popup-btn').addEventListener('click', (event) => {
         event.stopPropagation();
         popup.remove(); 
@@ -3963,48 +4040,48 @@ YourInclusion.prototype.showKeyboardNavigationPopup = function () {
     popup.appendChild(header);
 
     const shortcuts = [
-        { key: 'Esc', action: 'Exit web page navigation' },
-        { key: 'F2', action: 'Show this guide' },
-        { key: 'F3', action: 'Toggle speech output' },
-        { key: 'Tab', action: 'Select next item' },
-        { key: 'Shift + Tab', action: 'Select previous item' },
-        { key: 'U', action: 'Reset focus to start' },
-        { key: 'H', action: 'Next heading' },
-        { key: 'G', action: 'Next image/graphic' },
-        { key: 'K', action: 'Next link' },
-        { key: 'L', action: 'Next list' },
-        { key: 'E', action: 'Next input field' },
-        { key: 'J', action: 'Next list entry' },  
-        { key: 'O', action: 'Next combobox' },    
-        { key: 'Q', action: 'Next embedded object' },
-        { key: 'P', action: 'Imcrease Font Size' },
-        { key: 'M', action: 'Decrease Font Size' },
-        { key: 'C', action: 'Cursor Size ' },
-        { key: 'Z', action: 'Remove Audio' },
-        { key: '1', action: 'Heading 1' },
-        { key: '2', action: 'Heading 2' },
-        { key: '3', action: 'Heading 3' },
-        { key: '4', action: 'Heading 4' },
-        { key: '5', action: 'Heading 5' },
-        { key: '6', action: 'Heading 6' },
-        { key: 'ALT', action: 'Start KeyBoard Navigation' },
-        { key: 'Shift + D', action: 'Next jump tag' },
-        { key: 'Shift + F', action: 'Next form field' },
-        { key: 'Shift + B', action: 'Blue Filter' },
-        { key: 'Shift + I', action: 'Remove Images' },
-        { key: 'Shift + R', action: 'Read Aloud' },
-        { key: 'Shift + P', action: 'Highlight Links' },
-        { key: 'Shift + M', action: 'Highlight Headers' },
-        { key: 'Shift + Z', action: 'Zoom Toggle' },
-        { key: 'Shift + N', action: 'Night Mode' },
-        { key: 'Shift + T', action: 'Text Spacing' },
-        { key: 'Shift + L', action: 'Line Height' },
-        { key: 'Shift + A', action: 'Stop Animations ' },
-        { key: 'Shift + K', action: 'Accessible Font ' },
-        { key: 'Shift + C', action: 'Contrast ' },
-        { key: 'Shift + S', action: 'Save ' },
-        { key: 'Shift + R', action: 'Reset ' },
-        
+        { key: 'Esc', action: language[CONFIG.LANGUAGE]['EXIT_WEB_PAGE_NAVIGATION']},
+        { key: 'F2', action: language[CONFIG.LANGUAGE]['SHOW_THIS_GUIDE']},
+        { key: 'F3', action: language[CONFIG.LANGUAGE]['TOGGLE_SPEECH_OUTPUT']},
+        { key: 'Tab', action: language[CONFIG.LANGUAGE]['SELECT_NEXT_ITEM']},
+        { key: 'Shift + Tab', action: language[CONFIG.LANGUAGE]['SELECT_PREVIOUS_ITEM']},
+        { key: 'U', action: language[CONFIG.LANGUAGE]['RESET_FOCUS_TO_START'] },
+        { key: 'H', action: language[CONFIG.LANGUAGE]['NEXT_HEADING'] },
+        { key: 'G', action: language[CONFIG.LANGUAGE]['NEXT_IMAGE_GRAPHIC'] },
+        { key: 'K', action: language[CONFIG.LANGUAGE]['NEXT_LINK'] },
+        { key: 'L', action: language[CONFIG.LANGUAGE]['NEXT_LIST'] },
+        { key: 'E', action: language[CONFIG.LANGUAGE]['NEXT_INPUT_FIELD'] },
+        { key: 'J', action: language[CONFIG.LANGUAGE]['NEXT_LIST_ENTRY'] },
+        { key: 'O', action: language[CONFIG.LANGUAGE]['NEXT_COMBOBOX'] },
+        { key: 'Q', action: language[CONFIG.LANGUAGE]['NEXT_EMBEDDED_OBJECT'] },
+        { key: 'P', action: language[CONFIG.LANGUAGE]['INCREASE_FONT_SIZE'] },
+        { key: 'M', action: language[CONFIG.LANGUAGE]['DECREASE_FONT_SIZE'] },
+        { key: 'C', action: language[CONFIG.LANGUAGE]['CURSOR_SIZE'] },
+        { key: 'Z', action: language[CONFIG.LANGUAGE]['REMOVE_AUDIO'] },
+        { key: '1', action: language[CONFIG.LANGUAGE]['HEADING_1'] },
+        { key: '2', action: language[CONFIG.LANGUAGE]['HEADING_2'] },
+        { key: '3', action: language[CONFIG.LANGUAGE]['HEADING_3'] },
+        { key: '4', action: language[CONFIG.LANGUAGE]['HEADING_4'] },
+        { key: '5', action: language[CONFIG.LANGUAGE]['HEADING_5'] },
+        { key: '6', action: language[CONFIG.LANGUAGE]['HEADING_6'] },
+        { key: 'ALT', action: language[CONFIG.LANGUAGE]['START_KEYBOARD_NAVIGATION'] },
+        { key: 'Shift + D', action: language[CONFIG.LANGUAGE]['NEXT_JUMP_TAG'] },
+        { key: 'Shift + F', action: language[CONFIG.LANGUAGE]['NEXT_FORM_FIELD'] },
+        { key: 'Shift + B', action: language[CONFIG.LANGUAGE]['BLUE_FILTER'] },
+        { key: 'Shift + I', action: language[CONFIG.LANGUAGE]['REMOVE_IMAGES'] },
+        { key: 'Shift + R', action: language[CONFIG.LANGUAGE]['READ_ALOUD'] },
+        { key: 'Shift + P', action: language[CONFIG.LANGUAGE]['HIGHLIGHT_LINKS'] },
+        { key: 'Shift + M', action: language[CONFIG.LANGUAGE]['HIGHLIGHT_HEADERS'] },
+        { key: 'Shift + Z', action: language[CONFIG.LANGUAGE]['ZOOM_TOGGLE'] },
+        { key: 'Shift + N', action: language[CONFIG.LANGUAGE]['NIGHT_MODE'] },
+        { key: 'Shift + T', action: language[CONFIG.LANGUAGE]['TEXT_SPACING'] },
+        { key: 'Shift + L', action: language[CONFIG.LANGUAGE]['LINE_HEIGHT'] },
+        { key: 'Shift + A', action: language[CONFIG.LANGUAGE]['STOP_ANIMATIONS'] },
+        { key: 'Shift + K', action: language[CONFIG.LANGUAGE]['ACCESSIBLE_FONT'] },
+        { key: 'Shift + C', action: language[CONFIG.LANGUAGE]['CONTRAST'] },
+        { key: 'Shift + S', action: language[CONFIG.LANGUAGE]['SAVE'] },
+        { key: 'Shift + R', action: language[CONFIG.LANGUAGE]['RESET'] }
+            
     ];
 
     const body = document.createElement('div');
@@ -4206,13 +4283,13 @@ YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const licenseMetaTag = document.querySelector('meta[name="license"]');
     console.log("Lisence",licenseMetaTag.content);
 
-    const payload = {
-        websiteUrl: "https://codepen.io",
-    };
     // const payload = {
-    //     websiteUrl: window.location.href,
-    //         license: licenseMetaTag.content,
+    //     websiteUrl: "https://youtube.com",
     // };
+    const payload = {
+        websiteUrl: window.location.href,
+            license: licenseMetaTag.content,
+    };
     
     console.log("Payload:", payload);
 
@@ -4250,7 +4327,7 @@ YourInclusion.prototype.startPlugin = async function () {
 };
 
 YourInclusion.prototype.validateAndStartPlugin = async function () {
-    this.startPlugin();
+    
    
     let isLicenseValid = false;
 
@@ -4327,6 +4404,29 @@ if (isLicenseValid) {
     }
 
     return isLicenseValid;
+};
+YourInclusion.prototype.validateAndStartPluginReset = async function () {
+    try {
+        const apiJson = await this.fetchAndValidateLicense();
+        sessionStorage.setItem('pluginLicense', JSON.stringify(apiJson));
+        console.log("Valid license stored in session storage:", apiJson);
+        const config = {
+            languageIsoCode: apiJson.pluginDetails.languageIsoCode || 'en-US',
+            colorCode: apiJson.pluginDetails.colorCode || '#393636',
+        };
+        localStorage.setItem('config', JSON.stringify(config));
+        console.log("Config data stored in local storage:", config);
+        this.selectedHeaderColor = config.colorCode;
+        this.defaultLanguage = config.languageIsoCode;
+        document.documentElement.style.setProperty('--bg-color', this.selectedHeaderColor);
+        console.log("Selected Header Color:", this.selectedHeaderColor);
+        console.log("Default Language:", this.defaultLanguage);
+        this.updateToolbarLanguage();
+
+        console.log("Configuration and appearance updated successfully.");
+    } catch (error) {
+        console.error("Error during license validation and configuration:", error);
+    }
 };
 
 
