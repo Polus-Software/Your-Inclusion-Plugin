@@ -9,6 +9,7 @@ import { CommonModule } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../services/language-service.service';
 import { ToastServiceService } from '../services/toast-service.service';
+import { SpinnerServicesService } from '../services/spinner-services.service';
 
 @Component({
   selector: 'app-purchase-plan',
@@ -36,6 +37,7 @@ export class PurchasePlanComponent implements OnInit {
   private languageService = inject(LanguageService);
   private translate = inject(TranslateService);
   private toast = inject(ToastServiceService);
+  private spinnerService = inject(SpinnerServicesService)
 
 
   paymentPeriod: { id: number; name: string, validityInDays: number, amount: number }[] = [];
@@ -83,19 +85,25 @@ export class PurchasePlanComponent implements OnInit {
   }
 
   submitPluginDetails() {
+    this.spinnerService.showLoading();
     const pluginDetails = this.sharedServicesService.getAllData();
     this.authService.savePluginDetails(pluginDetails).subscribe({
-      next: (response) => {        
+      next: (response) => {
         if (response?.success) {
-          this.router.navigate([`/${this.currentLanguage}/payment-status`], {
-            queryParams: { success: 'true' },
-          });
+          const redirectUrl = response?.data.approvalUrl;
+          this.spinnerService.hideLoading();
+          if (redirectUrl) {
+            window.location.href = redirectUrl;
+            return;
+          }
         } else {
+          this.spinnerService.hideLoading();
           const errorMessage = response?.message || "authorizationError.error";
           this.toast.showToast(errorMessage, "error");
         }
       },
       error: (error) => {
+        this.spinnerService.hideLoading();
         this.router.navigate([`/${this.currentLanguage}/payment-status`], {
           queryParams: { success: 'false' },
         });

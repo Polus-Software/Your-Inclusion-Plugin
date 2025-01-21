@@ -14,6 +14,8 @@ import { InvoiceGeneratorComponent } from './invoice-generator/invoice-generator
 import { ToastComponentComponent } from './shared/toast-component/toast-component.component';
 import { ForgetPasswordComponent } from './forget-password/forget-password.component';
 import { CreateNewPasswordComponent } from './create-new-password/create-new-password.component';
+import { PaymentInitializedComponent } from './payment-initialized/payment-initialized.component';
+import { PaymentCancelledComponent } from './payment-cancelled/payment-cancelled.component';
 
 export const routes: Routes = [
     { path: '', redirectTo: "en-US/home", pathMatch: 'full'},
@@ -31,4 +33,6 @@ export const routes: Routes = [
     { path: 'generated-invoice', component: InvoiceGeneratorComponent },
     { path: ':lang/forgotpassword-email', component: ForgetPasswordComponent },
     { path: ':lang/forgotpassword', component: CreateNewPasswordComponent },
+    { path: 'paymentinitialized', component: PaymentInitializedComponent  },
+    { path: 'paymentcancelled', component: PaymentCancelledComponent  }
 ];
