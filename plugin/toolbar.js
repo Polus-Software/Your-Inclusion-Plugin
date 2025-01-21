@@ -2302,7 +2302,7 @@ YourInclusion.prototype.createColorPicker = function (header) {
         id: 'color-code', 
         value: savedColor, 
         readonly: true, 
-        class: 'color-code-input' 
+        class: 'syi-color-code-input' 
     });
     colorInput.addEventListener('input', (event) => {
         const selectedColor = event.target.value;
@@ -2670,24 +2670,30 @@ YourInclusion.prototype.stopAnimations = function () {
     // Persist the state in localStorage
     localStorage.setItem('animationsDisabled', isDisabled);
 
+    // Toggle the active button state using setActiveButton
     if (isDisabled) {
         console.log('Animations and transitions disabled.');
-        this.setActiveButton('stop-animations-btn'); 
+        this.setActiveButton('stop-animations-btn', true);  // Activate button
     } else {
         console.log('Animations and transitions re-enabled.');
-        this.setActiveButton(null); 
+        this.setActiveButton('stop-animations-btn', false); // Deactivate button
     }
-};
+};;
 
 // Restore Animation State on Load
-YourInclusion.prototype.restoreAnimationState = function () {
-    const isDisabled = localStorage.getItem('animationsDisabled') === 'true';
+YourInclusion.prototype.stopAnimations = function () {
+    const isDisabled = document.body.classList.toggle('disable-animations'); 
+
+    // Persist the state in localStorage
+    localStorage.setItem('animationsDisabled', isDisabled);
+
+    // Toggle the active button state using setActiveButton
     if (isDisabled) {
-        document.body.classList.add('disable-animations');
-        console.log('Restored: Animations are disabled.');
-        this.setActiveButton('stop-animations-btn'); 
+        console.log('Animations and transitions disabled.');
+        this.setActiveButton('stop-animations-btn', true);  // Activate button
     } else {
-        this.setActiveButton(null);
+        console.log('Animations and transitions re-enabled.');
+        this.setActiveButton('stop-animations-btn', false); // Deactivate button
     }
 };
 
@@ -2752,7 +2758,7 @@ YourInclusion.prototype.toggleZoom = function () {
 // Apply Zoom to Body Without Affecting Toolbox
 YourInclusion.prototype.applyZoom = function (zoomLevel) {
     const body = document.body;
-    body.style.transform = `scale(${zoomLevel})`;
+    
     body.style.transformOrigin = '0 0'; 
     body.style.width = `${100 / zoomLevel}%`;
     const excludedElements = document.querySelectorAll('#syi-toolbox, #openToolboxButton, #read-aloud-toolbar');
@@ -2803,7 +2809,7 @@ YourInclusion.prototype.toggleAccessibleFont = function (buttonId) {
     
     const isFontApplied = document.body.classList.toggle('syi-accessible-font');
     this.setActiveButton(buttonId, isFontApplied);
-    this.saveToolbarState();
+   
 };
 
 
@@ -3688,6 +3694,9 @@ YourInclusion.prototype.disableKeyboardNavigation = function () {
 
 // Handle Keyboard Navigation
 YourInclusion.prototype.handleKeyboardNavigation = function (event) {
+    if (!this.keyboardNavigationActive) {
+        return; 
+    }
     const focusableSelectors = 'a, button, input, textarea, select, [tabindex]:not([tabindex="-1"])';
     const focusableElements = Array.from(document.querySelectorAll(focusableSelectors)).filter(
         (el) => !el.disabled && el.offsetParent !== null
@@ -3867,15 +3876,14 @@ YourInclusion.prototype.handleKeyboardNavigation = function (event) {
                 this.scrollPage('right');
             }
         },
-
         KeyW: (event) => {
             if (event.shiftKey) {
-                // Shift+W behavior
+               
             } else {
-                this.simulatePageUp();  // Simulate Page Up when 'W' is pressed
+                event.preventDefault(); 
+                this.scrollPage('up');  
             }
         },
-        
 
    
         KeyG: () => this.navigateToNextImage(), 
@@ -3898,17 +3906,7 @@ YourInclusion.prototype.handleKeyboardNavigation = function (event) {
     }
 };
 
-YourInclusion.prototype.triggerPageUp = function () {
-    const pageUpEvent = new KeyboardEvent('keydown', {
-        keyCode: 33,  // Page Up key code
-        which: 33,    // Page Up key code
-        bubbles: true,
-        cancelable: true,
-    });
 
-    // Dispatch the event on the document
-    document.dispatchEvent(pageUpEvent);
-};
 
 
 
@@ -3922,52 +3920,41 @@ YourInclusion.prototype.focusElement = function (element) {
 
 // Scroll the Page
 YourInclusion.prototype.scrollPage = function (direction) {
-    const scrollAmount = 800; // Adjust the scrolling distance as needed
+    const scrollAmount = 800; 
     const scrollOptions = {
         behavior: 'smooth',
         left: 0,
         top: 0,
     };
-
-    // Function to find the scrollable container
     const findScrollableContainer = () => {
-        // Common selectors for scrollable containers
         const scrollableSelectors = [
-            'html',                     // Fallback to the root element
-            'body',                     // Fallback to the body
-            '.scroll-container',        // Custom-defined container
-            'router-outlet',            // Angular router outlet
-            '.mat-sidenav-content',     // Angular Material sidenav content
-            '[class*="content"]',       // General content containers
+            'html',                     
+            'body',                     
+            '.scroll-container',        
+            'router-outlet',           
+            '.mat-sidenav-content',     
+            '[class*="content"]',       
         ];
-
-        // Try each selector to find a scrollable element
         for (const selector of scrollableSelectors) {
             const element = document.querySelector(selector);
             if (element && (element.scrollHeight > element.clientHeight || element.scrollWidth > element.clientWidth)) {
-                return element; // Return the first valid scrollable element
+                return element; 
             }
         }
-
-        // Default to `document.documentElement` or `document.body`
         return document.documentElement || document.body;
     };
-
-    // Detect the scroll container
     const scrollContainer = findScrollableContainer();
 
     if (!scrollContainer) {
         console.error('No scrollable container found. Scrolling is not possible.');
         return;
     }
-
-    // Determine the scroll direction
     switch (direction) {
         case 'up':
-            triggerKeyPress(33);
+            scrollOptions.top = -scrollAmount;
             break;
         case 'down':
-            scrollOptions.down = -scrollAmount;
+            scrollOptions.top = scrollAmount;
             break;
         case 'left':
             scrollOptions.left = -scrollAmount;
@@ -3979,13 +3966,10 @@ YourInclusion.prototype.scrollPage = function (direction) {
             console.error('Invalid scroll direction:', direction);
             return;
     }
-
-    // Perform the scroll
     try {
         scrollContainer.scrollBy(scrollOptions);
     } catch (error) {
         console.warn('scrollBy not supported on the detected container. Falling back to window scrolling.');
-        // Fallback for older browsers or non-scrollable containers
         window.scrollBy(scrollOptions);
     }
 };

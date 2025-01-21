@@ -7,7 +7,7 @@ const CONFIG = {
     },
 
     // Language Strings
-    LANGUAGE: 'de-DE', 
+    LANGUAGE: 'en-US', 
 
     // URLs and Endpoints
     URLS: {
