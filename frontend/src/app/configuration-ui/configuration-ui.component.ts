@@ -131,7 +131,7 @@ export class ConfigurationUIComponent implements OnInit {
           this.languages = response?.data;
           if (this.languages.length > 0) {
             this.selectedLanguageId = this.languages[0].iSoCode;
-            this.loadlanguageJSON();
+            this.changeLanguage();
           }
         } else {
           this.toastService.showToast(response?.message || "authorizationError.languageError", "error");
@@ -214,32 +214,27 @@ export class ConfigurationUIComponent implements OnInit {
     });
   }
 
-  loadlanguageJSON() {
-    this.http.get('assets/languages.json').subscribe((data: any) => {
-      this.translations = data;
-      this.changeLanguage();
-    });
-  }
-
   // Language translation dictionary
   changeLanguage() {
-    this.blueFilterLabel = this.translations[this.selectedLanguageId]['BLUE_FILTER'];
-    this.contrastModeLabel = this.translations[this.selectedLanguageId]['CONTRAST_MODES'];
-    this.removeImagesLabel = this.translations[this.selectedLanguageId]['REMOVE_IMAGES'];
-    this.fontSizeLabel = this.translations[this.selectedLanguageId]['FONT_SIZE'];
-    this.nightModeLabel = this.translations[this.selectedLanguageId]['NIGHT_MODE'];
-    this.textSpacingLabel = this.translations[this.selectedLanguageId]['TEXT_SPACING'];
-    this.lineHeightLabel = this.translations[this.selectedLanguageId]['LINE_HEIGHT'];
-    this.removeAudioLabel = this.translations[this.selectedLanguageId]['REMOVE_AUDIO'];
-    this.highlightLinksLabel = this.translations[this.selectedLanguageId]['HIGHLIGHT_LINKS'];
-    this.highlightHeadersLabel = this.translations[this.selectedLanguageId]['HIGHLIGHT_HEADERS'];
-    this.stopAnimationsLabel = this.translations[this.selectedLanguageId]['STOP_ANIMATIONS'];
-    this.zoomLabel = this.translations[this.selectedLanguageId]['ZOOM_TOGGLE'];
-    this.changeCursorSizeLabel = this.translations[this.selectedLanguageId]['CURSOR_SIZE'];
-    this.accessibleFontLabel = this.translations[this.selectedLanguageId]['ACCESSIBLE_FONT'];
-    this.readAloudLabel = this.translations[this.selectedLanguageId]['READ_ALOUD'];
-    this.resetLabel = this.translations[this.selectedLanguageId]['RESET'];
-    this.saveLabel = this.translations[this.selectedLanguageId]['SAVE_SETTINGS'];
+    this.http.get(`assets/Languages/${this.selectedLanguageId}.json`).subscribe((data: any) => {
+      this.blueFilterLabel = data.BLUE_FILTER;
+      this.contrastModeLabel = data.CONTRAST_MODES;
+      this.removeImagesLabel = data.REMOVE_IMAGES;
+      this.fontSizeLabel = data.FONT_SIZE;
+      this.nightModeLabel = data.NIGHT_MODE;
+      this.textSpacingLabel = data.TEXT_SPACING;
+      this.lineHeightLabel = data.LINE_HEIGHT;
+      this.removeAudioLabel = data.REMOVE_AUDIO;
+      this.highlightLinksLabel = data.HIGHLIGHT_LINKS;
+      this.highlightHeadersLabel = data.HIGHLIGHT_HEADERS;
+      this.stopAnimationsLabel = data.STOP_ANIMATIONS;
+      this.zoomLabel = data.ZOOM_TOGGLE;
+      this.changeCursorSizeLabel = data.CURSOR_SIZE;
+      this.accessibleFontLabel = data.ACCESSIBLE_FONT;
+      this.readAloudLabel = data.READ_ALOUD;
+      this.resetLabel = data.RESET;
+      this.saveLabel = data.SAVE_SETTINGS;
+    });
 
   }
 }

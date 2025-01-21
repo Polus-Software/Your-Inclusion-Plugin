@@ -261,5 +261,32 @@
     "userNotFound":"Benutzer nicht gefunden. Bitte melden Sie sich erneut an."
 
 
-  }
+  },
+  "BLUE_FILTER": "Blaufilter",
+  "CONTRAST_MODES": "Kontrastmodi",
+  "REMOVE_IMAGES": "Bilder entfernen",
+  "FONT_SIZE": "Schriftgröße",
+  "NIGHT_MODE": "Nachtmodus",
+  "TEXT_SPACING": "Textabstand",
+  "LINE_HEIGHT": "Zeilenhöhe",
+  "REMOVE_AUDIO": "Audio entfernen",
+  "HIGHLIGHT_LINKS": "Links hervorheben",
+  "HIGHLIGHT_HEADERS": "Überschriften hervorheben",
+  "STOP_ANIMATIONS": "Animationen stoppen",
+  "ZOOM_TOGGLE": "Zoom",
+  "CURSOR_SIZE": "Zeigergröße ändern",
+  "ACCESSIBLE_FONT": "Barrierefreie Schriftart",
+  "READ_ALOUD": "Vorlesen",
+  "RESET": "Zurücksetzen",
+  "SAVE_SETTINGS": "Speichern",
+  "SITE_TITLE": "Sehpunkthilfe-Assistent",
+  "SETTINGS": "Einstellungen",
+  "SELECT_LANGUAGES": "Sprachen auswählen:",
+  "PICK_COLOR": "Wähle eine Farbe",
+  "CONTRAST": "Kontrasteinstellungen",
+  "UNCOLORED_DISPLAY": "Ungefärbte Anzeige",
+  "BACKGROUND": "Hintergrund: ",
+  "TEXT_COLOR": "Textfarbe: ",
+  "RESET_CONTRAST": "Kontrast zurücksetzen: ",
+  "FONT_SIZE_SETTINGS": "Schriftgrößeneinstellungen"
 }
