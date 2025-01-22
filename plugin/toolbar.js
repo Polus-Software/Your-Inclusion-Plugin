@@ -1038,7 +1038,12 @@ YourInclusion.prototype.initLineHeightFeature = function () {
 
 
 YourInclusion.prototype.toggleLineHeight = function (buttonId) {
-    const elementsToAdjust = document.querySelectorAll('body *:not(.syi-toolbox):not(.syi-toolbox *):not(.keyboard-popup)');
+    const elementsToAdjust = Array.from(document.querySelectorAll('body *'))
+    .filter(element => {
+        const isExcluded = element.closest('#syi-toolbox, .syi-popup, .syi-header, .syi-button, .syi-checkmark');
+        const hasTextContent = Array.from(element.childNodes).some(node => node.nodeType === Node.TEXT_NODE);
+        return !isExcluded && hasTextContent;
+    });
     const lineHeightStates = ['normal', '1.5', '2', '2.5'];
 
    
@@ -4278,7 +4283,7 @@ YourInclusion.prototype.startPlugin = async function () {
 };
 
 YourInclusion.prototype.validateAndStartPlugin = async function () {  
-    
+    this.startPlugin();
     let isLicenseValid = false;
 
     try {
