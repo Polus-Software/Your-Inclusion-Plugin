@@ -101,7 +101,9 @@
     "message_text": "Ihre Nachricht",
     "button_text": "Schicken",
     "phone_text": "Wagen Sie den Heldenanruf",
-    "email_text_sitepoint": "Senden Sie uns eine E-Mail"
+    "email_text_sitepoint": "Senden Sie uns eine E-Mail",
+    "needAssistance_Success": "Nachricht erfolgreich gesendet",
+    "needAssistance_Error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
   },
   "footer": {
     "partner": "Site Point GmbH - Umbraco Silver Partner",
@@ -255,12 +257,10 @@
     "validationLength": "Das Passwort muss mindestens 10 Zeichen lang sein.",
     "validationMatch": "Passwörter müssen übereinstimmen."
   },
-  "authorizationError":{
+  "authorizationError": {
     "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
-    "languageError":"Fehler beim Abrufen der Sprachen",
-    "userNotFound":"Benutzer nicht gefunden. Bitte melden Sie sich erneut an."
-
-
+    "languageError": "Fehler beim Abrufen der Sprachen",
+    "userNotFound": "Benutzer nicht gefunden. Bitte melden Sie sich erneut an."
   },
   "BLUE_FILTER": "Blaufilter",
   "CONTRAST_MODES": "Kontrastmodi",

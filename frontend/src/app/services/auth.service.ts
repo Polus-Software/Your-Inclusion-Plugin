@@ -20,6 +20,7 @@ export class AuthService {
   private forgetPasswordApi = 'api/user/forgotpassword/';
   private changePasswordApi = 'api/user/resetforgotpassword/';
   private paymentPost = 'api/payment/execute';
+  private assistance = '/api/contact';
 
   // Token Key
   private tokenKey = 'authToken';
@@ -34,7 +35,8 @@ export class AuthService {
    * @returns Observable with the API response.
    */
   signIn(credentials: { email: string; password: string }): Observable<any> {
-    return this.http.post(this.apiUrl, credentials);
+    const headers = this.postDataWithLanguage();
+    return this.http.post(this.apiUrl, credentials, { headers });
   }
 
   /**
@@ -43,7 +45,8 @@ export class AuthService {
    * @returns Observable with the API response.
    */
   registerNewUser(user: any): Observable<any> {
-    return this.http.post(this.registerUrl, user);
+    const headers = this.postDataWithLanguage();
+    return this.http.post(this.registerUrl, user, { headers });
   }
 
   /**
@@ -52,7 +55,7 @@ export class AuthService {
    * @returns Observable with the API response.
    */
   savePluginDetails(pluginDetails: any): Observable<any> {
-    const headers = this.createAuthorizationHeader();
+    const headers = this.createAuthorizationHeaderWithLanguage();
     return this.http.post(this.pluginDetails, pluginDetails, { headers });
   }
 
@@ -63,7 +66,7 @@ export class AuthService {
    */
 
   updatePluginDetails(pluginDetails: any): Observable<any> {
-    const headers = this.createAuthorizationHeader();
+    const headers = this.createAuthorizationHeaderWithLanguage();
     return this.http.put(this.pluginDetails, pluginDetails, { headers });
   }
 
@@ -72,7 +75,7 @@ export class AuthService {
    * @returns Observable with the plugin details.
    */
   getPluginDetails(): Observable<any> {
-    const headers = this.createAuthorizationHeader();
+    const headers = this.createAuthorizationHeaderWithLanguage();
     return this.http.get(this.pluginDetailsGet, { headers });
   }
   /**
@@ -80,7 +83,7 @@ export class AuthService {
    * @returns Observable with the plugin configuration.
    */
   getPluginConfigurations(id: number): Observable<any> {
-    const headers = this.createAuthorizationHeader();
+    const headers = this.createAuthorizationHeaderWithLanguage();
     return this.http.get(`${this.configurationDetails}${id}`, { headers });
   }
 
@@ -90,7 +93,7 @@ export class AuthService {
    * @returns Observable with the API response.
    */
   resetPassword(password: string): Observable<any> {
-    const headers = this.createAuthorizationHeader();
+    const headers = this.createAuthorizationHeaderWithLanguage();
     return this.http.post(this.resetPasswordUrl, password, { headers });
   }
 
@@ -111,7 +114,7 @@ export class AuthService {
    * @returns Observable with the user's profile.
    */
   getUserProfile(): Observable<any> {
-    const headers = this.createAuthorizationHeader();
+    const headers = this.createAuthorizationHeaderWithLanguage();
     return this.http.get(this.userProfile, { headers });
   }
 
@@ -120,7 +123,8 @@ export class AuthService {
    * @returns Observable with the language data.
    */
   getUserLanguage(): Observable<any> {
-    return this.http.get(this.getLanguage);
+    const headers = this.postDataWithLanguage();
+    return this.http.get(this.getLanguage, { headers });
   }
 
   /**
@@ -128,19 +132,33 @@ export class AuthService {
    * @returns Observable with the payment period data.
    */
   getPaymentPeriod(): Observable<any> {
-    return this.http.get(this.getPayment);
+    const headers = this.postDataWithLanguage();
+    return this.http.get(this.getPayment, { headers });
   }
 
+  /**
+   * Post payment period information.
+   * @returns Observable with the payment to the database.
+   */
+
   postPaymentDetails(paymentDetails: any): Observable<any> {
-    return this.http.post(this.paymentPost, paymentDetails)
+    const headers = this.postDataWithLanguage();
+    return this.http.post(this.paymentPost, paymentDetails, { headers })
   }
+
+  needAssistance(contactDetails: any): Observable<any> {
+    const headers = this.postDataWithLanguage();
+    return this.http.post(this.assistance, contactDetails, { headers });
+  }
+
   /**
  * Set New password.
  * @returns Send a mail with reset password link.
  */
 
   forgotPassword(email: any): Observable<any> {
-    return this.http.post(this.forgetPasswordApi, email);
+    const headers = this.postDataWithLanguage();
+    return this.http.post(this.forgetPasswordApi, email, { headers });
   }
 
   /**
@@ -149,7 +167,8 @@ export class AuthService {
  */
 
   createNewPassword(newPassword: any): Observable<any> {
-    return this.http.post(this.changePasswordApi, newPassword);
+    const headers = this.postDataWithLanguage();
+    return this.http.post(this.changePasswordApi, newPassword, { headers });
   }
 
   /**

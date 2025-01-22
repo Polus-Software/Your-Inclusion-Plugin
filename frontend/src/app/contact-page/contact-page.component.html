@@ -9,17 +9,18 @@
             <div class="col-lg-12">
                 <div class="row contact-container">
                     <div class="col-lg-8 col-sm-12 contact-left">
-                        <form>
+                        <form (ngSubmit)="onSubmit()">
                             <div class="form-floating mb-3">
-                                <input type="email" class="form-control" id="emailInput" placeholder="Your email">
+                                <input type="email" name="email" class="form-control" id="emailInput" placeholder="Your email" [(ngModel)]="email">
                                 <label for="emailInput">{{"contact_page.email_text"|translate}}</label>
                             </div>
                             <div class="form-floating mb-3">
-                                <textarea class="form-control" id="messageInput" placeholder="Your Message"
-                                    style="height: 120px;"></textarea>
+                                <textarea name="message" class="form-control" id="messageInput" placeholder="Your Message"
+                                    style="height: 120px;" [(ngModel)]="message"></textarea>
                                 <label for="messageInput">{{"contact_page.message_text"|translate}}</label>
                             </div>
-                            <button type="submit" class="btn-send px-5">{{"contact_page.button_text"|translate}}</button>
+                            <button type="submit"
+                                class="btn-send px-5">{{"contact_page.button_text"|translate}}</button>
                         </form>
                     </div>
                     <div class="col-lg-4 col-sm-12 contact-right">

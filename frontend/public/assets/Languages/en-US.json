@@ -101,7 +101,9 @@
     "message_text": "Your Message",
     "button_text": "Send",
     "phone_text": "Dare to make the hero call",
-    "email_text_sitepoint": "Send us an email"
+    "email_text_sitepoint": "Send us an email",
+    "needAssistance_Success":"Message send successfully",
+    "needAssistance_Error":"Something went wrong, please try again"
   },
   "footer": {
     "partner": "Site Point GmbH - Umbraco Silver Partner",

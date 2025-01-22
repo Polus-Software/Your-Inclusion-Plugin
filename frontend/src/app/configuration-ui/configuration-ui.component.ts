@@ -166,17 +166,13 @@ export class ConfigurationUIComponent implements OnInit {
     };
 
     this.authService.updatePluginDetails(this.pluginDetailsUpdate).subscribe({
-      next: (response) => {
-        console.log('response', response)
-        if (response?.success) {
-          this.toastService.showToast('toastMessages.configurationUI.success', 'success');
-          this.router.navigate([`/${this.currentLanguage}/my-orders`]);
-        } else {
-          this.toastService.showToast(response?.message || 'toastMessages.configurationUI.error', 'error');
-        }
+      next: () => {
+        this.toastService.showToast('toastMessages.configurationUI.success', 'success');
+        this.router.navigate([`/${this.currentLanguage}/my-orders`]);
       },
-      error: (error) => {        
+      error: (error) => {
         this.toastService.showToast('toastMessages.configurationUI.error', 'error');
+        console.error('Error updating plugin details:', error);
       }
     });
   }
