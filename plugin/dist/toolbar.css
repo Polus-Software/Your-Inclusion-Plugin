@@ -508,7 +508,7 @@ button:hover {
 
 .syi-settings-popup {
     position: fixed !important;
-    top: 20%;
+    top: 25% !important;
     left: 50% !important; 
     transform: translate(-50%, -50%);
     background: #ffffff; 
@@ -857,13 +857,14 @@ label {
     position: relative; 
 }
 
-.checkmark-wrapper {
+.syi-checkmark-wrapper {
     position: absolute;
     top: 5px;
     right: 4px;
     width: 16px;
     height: 16px;
     pointer-events: none; 
+    
 
 }
 
@@ -1089,28 +1090,33 @@ input:checked + .switch::after {
 
 .keyboard-popup {
     position: fixed;
-    top: 2%;
+    top: 12%;
     left: 35%;
     right: 5%;
-    max-height: 41%;
+    max-height: 430px;
     background: #fff;
     border: 1px solid #ccc;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    padding: 8px;
+    padding: 0;
     z-index: 1000;
     font-family: Arial, sans-serif;
-    overflow-y: auto;
-    border-radius: 6px;
-    width: 20%;
+    border-radius: 10px;
+    width: 20%; 
+    display: flex;
+    flex-direction: column; 
 }
 
 .popup-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 4px;
     border-bottom: 1px solid #ccc;
-    padding-bottom: 4px;
+    padding: 10px;
+    color: #fff;
+    background: var(--bg-color); 
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    border-radius: 10px 10px 0 0;
 }
 
 .popup-header h3 {
@@ -1123,20 +1129,23 @@ input:checked + .switch::after {
     border: none;
     font-size: 12px;
     cursor: pointer;
-    color: #333;
+    color: #fff;
     padding: 2px;
     border-radius: 3px;
     transition: background 0.2s;
 }
 
 .popup-header .close-popup-btn:hover {
-    background: #f0f0f0;
+    background: var(--bg-color);
 }
 
 .popup-body {
-    margin-top: 4px;
+    padding: 10px;
     font-size: 14px;
     line-height: 1.4;
+    overflow-y: auto; 
+    flex-grow: 1;
+    border-radius: 10px;
 }
 
 .shortcut-item {

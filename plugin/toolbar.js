@@ -202,7 +202,7 @@ YourInclusion.prototype.updateCursorSizeProgressBar = function (buttonId, increm
 // Function to create a checkmark from a local SVG file
 YourInclusion.prototype.createCheckmarkFromLocal = function (svgPath) {
     const wrapper = document.createElement('div');
-    wrapper.className = 'checkmark-wrapper';
+    wrapper.className = 'syi-checkmark-wrapper';
 
     // Style the wrapper to make it a circle
     wrapper.style.position = 'absolute';
@@ -722,19 +722,13 @@ YourInclusion.prototype.updateToolboxPosition = function (x, y, sideButton) {
     const windowWidth = window.innerWidth;
     const windowHeight = window.innerHeight;
     const scrollY = window.scrollY;
-
-    // Adjust for screen bounds and scrolling
     toolboxLeft = Math.max(10, Math.min(toolboxLeft, windowWidth - toolbox.offsetWidth - 10));
     toolboxTop = Math.max(scrollY + 10, Math.min(toolboxTop, scrollY + windowHeight - toolbox.offsetHeight - 10));
 
     toolbox.style.left = `${toolboxLeft}px`;
     toolbox.style.top = `${toolboxTop}px`;
-
-    // Adjust side button to stay below the toolbox
     const sideButtonTop = toolboxTop + toolbox.offsetHeight + 10;
     sideButton.style.top = `${Math.min(sideButtonTop, scrollY + windowHeight - sideButton.offsetHeight - 10)}px`;
-
-    // Check if toolbox is on the left or right side of the screen
     const isToolboxOnLeft = toolboxLeft < windowWidth / 2;
     this.updatePopupPositions(isToolboxOnLeft);
 };
@@ -777,7 +771,7 @@ YourInclusion.prototype.initBlueFilter = function () {
             } else {
                 // Create a new overlay and append it to the <html> tag
                 const newBlueOverlay = this.createDiv('syi-blue-overlay');
-                document.documentElement.appendChild(newBlueOverlay); // Append to <html>
+                document.documentElement.appendChild(newBlueOverlay);
                 newBlueOverlay.classList.add('active');
                 this.setActiveButton('blue-filter-btn', true);
             }
@@ -1000,7 +994,7 @@ YourInclusion.prototype.initTextSpacingFeature = function () {
 };
 
 YourInclusion.prototype.toggleTextSpacing = function (buttonId) {
-    const elementsToAdjust = document.querySelectorAll('body *:not(.syi-toolbox):not(.syi-toolbox *)');
+    const elementsToAdjust = document.querySelectorAll('body *:not(.syi-toolbox):not(.syi-toolbox *):not(.syi-checkmark-wrapper):not(.syi-checkmark-wrapper *');
     const spacingStates = ['normal', '0.1em', '0.2em', '0.3em'];
 
     if (this.currentTextSpacingIndex === undefined) {
@@ -1094,14 +1088,14 @@ YourInclusion.prototype.setActiveButton = function (activeButtonId, isActive = n
         if (newState) {
             button.classList.add('active-button');
             button.dataset.active = 'true';
-            const checkmark = button.querySelector('.checkmark-wrapper');
+            const checkmark = button.querySelector('.syi-checkmark-wrapper');
             if (checkmark) {
                 checkmark.style.display = 'block';
             }
         } else {
             button.classList.remove('active-button');
             button.dataset.active = 'false';
-            const checkmark = button.querySelector('.checkmark-wrapper');
+            const checkmark = button.querySelector('.syi-checkmark-wrapper');
             if (checkmark) {
                 checkmark.style.display = 'none';
             }
@@ -1369,7 +1363,7 @@ YourInclusion.prototype.resetActiveButtons = function () {
         button.classList.remove('active-button');
         button.dataset.active = 'false';
 
-        const checkmark = button.querySelector('.checkmark-wrapper');
+        const checkmark = button.querySelector('.syi-checkmark-wrapper');
         if (checkmark) {
             checkmark.style.display = 'none';
         }
