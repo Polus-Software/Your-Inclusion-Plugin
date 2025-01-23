@@ -1,5 +1,5 @@
 // 'use strict';
-import { debug } from "webpack";
+
 import CONFIG from "./config";
 import language  from './languages.json';
 
