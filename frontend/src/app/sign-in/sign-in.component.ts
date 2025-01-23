@@ -65,8 +65,10 @@ export class SignINComponent implements AfterViewInit, OnInit {
         this.spinnerServices.hideLoading();
 
         if (response?.success) {
-          const token = response.data?.token;
+          const token = response?.data.token;
+          const refreshToken = response.data?.refreshToken;
           this.authService.saveToken(token);
+          this.authService.saveRefreshToken(refreshToken);
           this.getUserProfile();
           this.router.navigate([`/${this.currentLanguage}/my-orders`]);
         } else {

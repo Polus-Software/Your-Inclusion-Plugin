@@ -3,7 +3,6 @@ import { InfoCardComponent } from "../common/info-card/info-card.component";
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { HttpClientModule } from '@angular/common/http';
 import { LanguageService } from '../services/language-service.service';
 import { AuthService } from '../services/auth.service';
 
@@ -12,7 +11,6 @@ import { AuthService } from '../services/auth.service';
   imports: [
     CommonModule,
     RouterModule,
-    HttpClientModule,
     TranslateModule,
   ],
   templateUrl: './landing-page.component.html',

@@ -16,15 +16,17 @@ import { ForgetPasswordComponent } from './forget-password/forget-password.compo
 import { CreateNewPasswordComponent } from './create-new-password/create-new-password.component';
 import { PaymentInitializedComponent } from './payment-initialized/payment-initialized.component';
 import { PaymentCancelledComponent } from './payment-cancelled/payment-cancelled.component';
+import { AdminLoginComponent } from './admin-page/admin-login/admin-login.component';
+import { AdminDashboardComponent } from './admin-page/admin-dashboard/admin-dashboard.component';
 
 export const routes: Routes = [
-    { path: '', redirectTo: "en-US/home", pathMatch: 'full'},
-    { path: ':lang/home', component: HomeComponent, }, 
+    { path: '', redirectTo: "en-US/home", pathMatch: 'full' },
+    { path: ':lang/home', component: HomeComponent, },
     { path: ':lang/sign-IN', component: SignINComponent },
     { path: ':lang/registration-page', component: RegistrationPageComponent },
-    { path: ':lang/configuration-ui', component: ConfigurationUIComponent, canActivate: [AuthGuardService] }, 
+    { path: ':lang/configuration-ui', component: ConfigurationUIComponent, canActivate: [AuthGuardService] },
     { path: ':lang/purchase-plan', component: PurchasePlanComponent, canActivate: [AuthGuardService] },
-    { path: ':lang/website-url', component: WebsiteUrlComponent, canActivate: [AuthGuardService] }, 
+    { path: ':lang/website-url', component: WebsiteUrlComponent, canActivate: [AuthGuardService] },
     { path: ':lang/generate-script', component: ScriptGenerationSectionComponent, canActivate: [AuthGuardService] },
     { path: ':lang/my-orders', component: MyOrdersSectionComponent, canActivate: [AuthGuardService] },
     { path: ':lang/user-profile', component: MyProfileComponent, canActivate: [AuthGuardService] },
@@ -33,6 +35,8 @@ export const routes: Routes = [
     { path: 'generated-invoice', component: InvoiceGeneratorComponent },
     { path: ':lang/forgotpassword-email', component: ForgetPasswordComponent },
     { path: ':lang/forgotpassword', component: CreateNewPasswordComponent },
-    { path: 'paymentinitialized', component: PaymentInitializedComponent  },
-    { path: 'paymentcancelled', component: PaymentCancelledComponent  }
+    { path: 'paymentinitialized', component: PaymentInitializedComponent },
+    { path: 'paymentcancelled', component: PaymentCancelledComponent },
+    { path: 'admin/login', component: AdminLoginComponent },
+    { path: 'admin/dashboard', component: AdminDashboardComponent }
 ];

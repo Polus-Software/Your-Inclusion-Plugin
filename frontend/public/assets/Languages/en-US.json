@@ -194,6 +194,7 @@
       "websiteURL": "Website URL",
       "purchaseDate": "Purchase Date",
       "expireDate": "Expiry Date",
+      "paymentStatus": "Payment Status",
       "actions": "Action"
     },
     "actionList": {

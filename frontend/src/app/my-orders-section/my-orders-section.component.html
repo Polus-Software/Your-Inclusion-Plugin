@@ -10,6 +10,7 @@
                     <th scope="col">{{'my_orders.table.websiteURL' | translate}}</th>
                     <th scope="col">{{'my_orders.table.purchaseDate' | translate}}</th>
                     <th scope="col">{{'my_orders.table.expireDate' | translate}}</th>
+                    <th scope="col">{{'my_orders.table.paymentStatus' | translate}}</th>
                     <th scope="col">{{'my_orders.table.actions' | translate}}</th>
                 </tr>
             </thead>
@@ -19,6 +20,7 @@
                     <td>{{ order.websiteUrl }}</td>
                     <td>{{ order.createdOn }}</td>
                     <td>{{ order.endDate }}</td>
+                    <td>{{ order.paymentStatus }}</td>
                     <td>
                         <i class="fa-solid fa-download me-3" role="button" title="{{'my_orders.actionList.download' | translate}}" (click)="generateInvoice(order.id)"></i>
                         <i class="fa-solid fa-gear me-3" role="button" title="{{'my_orders.actionList.settings' | translate}}"

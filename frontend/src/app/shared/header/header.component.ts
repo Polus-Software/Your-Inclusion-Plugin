@@ -1,26 +1,42 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, Input, OnInit } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { SharedServicesService } from '../../services/shared-services.service';
 import { TranslateModule } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
 import { LanguageService } from '../../services/language-service.service';
 
-
 @Component({
   selector: 'app-header',
-  imports: [CommonModule, TranslateModule, FormsModule, TranslateModule],
+  imports: [CommonModule, TranslateModule, FormsModule],
   templateUrl: './header.component.html',
-  styleUrl: './header.component.scss'
+  styleUrls: ['./header.component.scss']
 })
 export class HeaderComponent implements OnInit {
+  @Input() isVisible: boolean = true;
 
   currentLanguage: string = 'en-US';
   availableLanguages = [
     { code: 'en-US', name: 'English' },
     { code: 'de-DE', name: 'German' },
   ];
+
+  dropdownOpen = false;
+  sidebarOpen = false;  // Track the navbar state
+
+  user: any = {
+    id: 0,
+    username: "",
+    email: "",
+    name: "",
+    contentTypeAlias: ""
+  };
+
+  private authService = inject(AuthService);
+  private sharedServices = inject(SharedServicesService);
+  private router = inject(Router);
+  private languageService = inject(LanguageService);
 
   ngOnInit() {
     this.getUserProfile();
@@ -35,15 +51,13 @@ export class HeaderComponent implements OnInit {
     }
 
     const newUrl = urlSegments.join('/');
-    this.router.navigateByUrl(newUrl); // Navigate to the corrected URL
+    this.router.navigateByUrl(newUrl);
   }
 
-  private authService = inject(AuthService);
-  private sharedServices = inject(SharedServicesService);
-  private router = inject(Router);
-  private languageService = inject(LanguageService);
-
-  @Input() isVisible: boolean = true;
+  // Toggle the sidebar (for the mobile view)
+  toggleSidebar() {
+    this.sidebarOpen = !this.sidebarOpen; // Toggle the state
+  }
 
   isSignInRoute(): boolean {
     return this.router.url === `/${this.currentLanguage}/sign-IN`;
@@ -54,16 +68,6 @@ export class HeaderComponent implements OnInit {
     if (element) {
       element.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-  }
-
-  dropdownOpen = false;
-
-  user: any = {
-    id: 0,
-    username: "",
-    email: "",
-    name: "",
-    contentTypeAlias: ""
   }
 
   changeLanguage(event: Event) {
@@ -101,21 +105,20 @@ export class HeaderComponent implements OnInit {
 
   gotohome() {
     if (this.router.url === `/${this.currentLanguage}/home`) {
-      this.scrollTo("home")
+      this.scrollTo("home");
     }
-    this.router.navigate([`/${this.currentLanguage}/home`])
+    this.router.navigate([`/${this.currentLanguage}/home`]);
   }
+
   gotoOrders() {
-    this.router.navigate([`/${this.currentLanguage}/my-orders`])
-
+    this.router.navigate([`/${this.currentLanguage}/my-orders`]);
   }
+
   gotoProfile() {
-    this.router.navigate([`/${this.currentLanguage}/user-profile`])
-
+    this.router.navigate([`/${this.currentLanguage}/user-profile`]);
   }
-  gotologin() {
-    this.router.navigate([`/${this.currentLanguage}/sign-IN`])
 
+  gotologin() {
+    this.router.navigate([`/${this.currentLanguage}/sign-IN`]);
   }
 }
-

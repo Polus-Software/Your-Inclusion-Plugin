@@ -4,12 +4,10 @@
             <a class="navbar-brand" (click)="gotohome()">
                 <img class="w-75" src="assets/Images/logo.png" alt="Logo">
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
-                aria-label="Toggle navigation">
+            <button class="navbar-toggler" type="button" id="navbarToggler" (click)="toggleSidebar()">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <div class="collapse navbar-collapse" id="navbarSupportedContent" [ngClass]="{'show': sidebarOpen}">
                 <ul class="navbar-nav ms-auto mb-2 mb-lg-0 px-4">
                     <li *ngIf="isVisible" class="nav-item">
                         <a class="nav-link" (click)="scrollTo('services')">{{"header.services"|translate}}</a>
@@ -30,7 +28,6 @@
                                 {{ language.name }}
                             </option>
                         </select>
-
                     </li>
                     <li class="nav-item" *ngIf="!isLoggedIn() && !isSignInRoute()">
                         <a class="btn btn-signin" (click)="gotologin()">{{"header.signIn"|translate}}</a>
@@ -47,7 +44,8 @@
                             <div class="dropdown" *ngIf="dropdownOpen">
                                 <a (click)="gotoOrders()">
                                     <div class="sp-dropdown-icon-background"><i
-                                            class="fa-regular fa-rectangle-list "></i></div>{{"header.orderText"|translate}}
+                                            class="fa-regular fa-rectangle-list "></i></div>
+                                    {{"header.orderText"|translate}}
                                 </a>
                                 <a (click)="gotoProfile()">
                                     <div class="sp-dropdown-icon-background"><i class="fa-regular fa-circle-user "></i>
@@ -55,7 +53,8 @@
                                 </a>
                                 <a (click)="logout()">
                                     <div class="sp-dropdown-icon-background"><i
-                                            class="fa-solid fa-arrow-right-from-bracket "></i></div>{{"header.logout"|translate}}
+                                            class="fa-solid fa-arrow-right-from-bracket "></i></div>
+                                    {{"header.logout"|translate}}
                                 </a>
                             </div>
                         </div>

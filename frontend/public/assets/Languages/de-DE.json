@@ -194,6 +194,7 @@
       "websiteURL": "Webseiten-URL",
       "purchaseDate": "Kaufdatum",
       "expireDate": "Ablaufdatum",
+      "paymentStatus": "Zahlungsstatus",
       "actions": "Aktion"
     },
     "actionList": {

@@ -16,6 +16,7 @@ interface Order {
   id: any;
   websiteUrl: any;
   createdOn: any;
+  paymentStatus: any;
   endDate: any;
 }
 
@@ -85,8 +86,14 @@ export class MyOrdersSectionComponent implements OnInit {
       next: (response: any) => {
         if (response?.success && Array.isArray(response?.data)) {
           this.spinnerServices.hideLoading();
+          const paymentStatusMap: { [key: number]: string } = {
+            0: "Pending",
+            1: "Failed",
+            2: "Success",
+          };
           this.orders = response.data.map((order: Order) => ({
             ...order,
+            paymentStatus: paymentStatusMap[order.paymentStatus] || "Unknown",
             createdOn: this.datePipe.transform(order.createdOn, 'dd/MM/yyyy'),
             endDate: this.datePipe.transform(order.endDate, 'dd/MM/yyyy'),
           }));
