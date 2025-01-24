@@ -4232,7 +4232,7 @@ YourInclusion.prototype.checkToolbarState = function () {
   
 
 // Initialize on Page Load and Validation
-YourInclusion.prototype.fetchAndValidateLicense = async function () {debugger
+YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
     const licenseMetaTag = document.querySelector('meta[name="license"]');
     console.log("Lisence",licenseMetaTag.content);
@@ -4365,6 +4365,8 @@ YourInclusion.prototype.validateAndStartPluginReset = async function () {
             if (toolbox) {
                 toolbox.remove();
             }
+            const sideButtons = document.querySelectorAll('.syi-side-button'); 
+            sideButtons.forEach(button => button.remove());
         }
         sessionStorage.setItem('pluginLicense', JSON.stringify(apiJson));
         const config = {
