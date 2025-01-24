@@ -582,8 +582,11 @@ YourInclusion.prototype.listenForControlOne = function (sideButton) {
         updateState(updates) {
             const currentState = this.getState();
             const updatedState = { ...currentState, ...updates };
+            
             this.saveState(updatedState);
         },
+
+        
         clearState() {
             localStorage.removeItem(this.storageKey);
         }
@@ -3023,8 +3026,6 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
     closeButton.id = 'close-toolbar';
     closeButton.textContent = '✖';
     closeButton.addEventListener('click', () => {
-        // toolbar.remove();
-        // this.disableDefaultClickToRead();
         this.closeReadAloud();
     });
 
@@ -3094,7 +3095,16 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
     const playButton = document.createElement('button');
     playButton.id = 'play-read-btn';
     playButton.textContent = '▶';
-    playButton.addEventListener('click', this.playReadAloud.bind(this));
+    playButton.addEventListener('click', () => {
+        if (this.isReadAloudActive) {
+            this.stopAllReadAloud();
+            playButton.textContent = '▶';  
+        } else {
+            this.playReadAloud();
+            playButton.textContent = '⏸️';  
+            playButton.style.setProperty('color', 'black', 'important');
+        }
+    });
 
     const stopButton = document.createElement('button');
     stopButton.id = 'stop-read-btn';
@@ -3228,6 +3238,7 @@ YourInclusion.prototype.closeReadAloud = function () {
     if (toolbar) {
         toolbar.remove()
     }
+    this.stopReadAloud();
 
 };
 
@@ -3337,14 +3348,14 @@ YourInclusion.prototype.readElementContent = function (event) {
     speechSynthesis.speak(msg);
 };
 
-
-
-
 // Play Entire Page Read Aloud with Highlighting
 YourInclusion.prototype.playReadAloud = function () {
     if (!this.isReadAloudActive) {
-        return;
+        this.isReadAloudActive = true;
+    
+
     }
+    speechSynthesis.speak;
     const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, img');
     this.contentToRead = Array.from(elements).filter(el => el.innerText.trim());
 
@@ -3354,6 +3365,10 @@ YourInclusion.prototype.playReadAloud = function () {
     this.currentContentIndex = parseInt(localStorage.getItem('currentContentIndex'), 10) || 0;
     this.currentWordIndex = 0;  
     this.readCurrentContent();
+};
+YourInclusion.prototype.pauseReadAloud = function () {
+    speechSynthesis.pause();  // Pause the speech
+    this.isReadAloudActive = false;
 };
 
 YourInclusion.prototype.readCurrentContent = function () {
@@ -3391,9 +3406,6 @@ YourInclusion.prototype.readCurrentContent = function () {
     speechSynthesis.cancel();
     speechSynthesis.speak(utterance);
 };
-
-
-
 // You can style the highlighted element with CSS
 YourInclusion.prototype.addStylesForHighlight = function() {
     const style = document.createElement('style');
@@ -3405,9 +3417,6 @@ YourInclusion.prototype.addStylesForHighlight = function() {
     `;
     document.head.appendChild(style);
 };
-
-
-
 // Cursor Read-Aloud Toggle
 YourInclusion.prototype.toggleCursorReadAloud = function (toggleState) {
     if (toggleState) {
@@ -3442,8 +3451,6 @@ YourInclusion.prototype.enableCursorReadAloud = function () {
 
     this.isCursorReadAloudActive = true;
 };
-
-
 // Disable Cursor Read Aloud
 YourInclusion.prototype.disableCursorReadAloud = function () {
     if (!this.isCursorReadAloudActive) {
@@ -3462,8 +3469,6 @@ YourInclusion.prototype.disableCursorReadAloud = function () {
 
     this.isCursorReadAloudActive = false;
 };
-
-
 YourInclusion.prototype.readPreviousLine = function () {
     const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span');
 
@@ -3496,8 +3501,6 @@ YourInclusion.prototype.readPreviousLine = function () {
     speechSynthesis.cancel(); 
     speechSynthesis.speak(utterance);
 };
-
-
 YourInclusion.prototype.readNextLine = function () {
     const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span'); 
 
@@ -3534,9 +3537,6 @@ YourInclusion.prototype.readNextLine = function () {
     speechSynthesis.speak(utterance);
     this.currentParagraphIndex++;
 };
-
-
-
 YourInclusion.prototype.readCurrentLine = function () {
     const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span'); 
 
@@ -3567,6 +3567,8 @@ YourInclusion.prototype.speakText = function (element) {
 // Stop Read Aloud
 YourInclusion.prototype.stopReadAloud = function () {
     speechSynthesis.cancel();
+    this.stopAllReadAloud();
+    this.disableDefaultClickToRead();
     this.currentParagraphIndex = this.currentWordIndex;
     document.querySelectorAll('[data-original-text]').forEach((element) => {
         this.clearHighlight(element);
@@ -3580,7 +3582,7 @@ YourInclusion.prototype.stopReadAloud = function () {
 YourInclusion.prototype.stopAllReadAloud = function () {
     
     speechSynthesis.cancel();
-
+    this.disableDefaultClickToRead();
     this.currentParagraphIndex = this.currentWordIndex;
     document.querySelectorAll('[data-original-text]').forEach((element) => {
         this.clearHighlight(element);
@@ -4200,8 +4202,37 @@ YourInclusion.prototype.decreaseFontSize = function () {
     }
 };
 
+YourInclusion.prototype.checkToolbarState = function () {
+    const toolbarState = JSON.parse(localStorage.getItem('toolbarState'));
+    
+    if (!toolbarState) {
+      localStorage.removeItem('syi-nightMode');
+      localStorage.removeItem('readAloudActive');
+      const appState = JSON.parse(localStorage.getItem('appState')) || {}; 
+      appState.zoomIncrement = 0;
+      appState.lineHeightIncrement = 0;
+      appState.cursorSizeIncrement = 0;
+      localStorage.setItem('appState', JSON.stringify(appState));
+      return;
+    }
+
+    const { activeButtons } = toolbarState;
+  
+    const isNightModeActive = activeButtons.includes("night-mode-btn");
+    const isReadAloudActive = activeButtons.includes('read-aloud-btn');
+    if (!isNightModeActive) {
+      localStorage.removeItem('syi-nightMode');
+    }
+    if (!isReadAloudActive) {
+      localStorage.removeItem('readAloudActive');
+    }
+};
+
+  
+  
+
 // Initialize on Page Load and Validation
-YourInclusion.prototype.fetchAndValidateLicense = async function () {
+YourInclusion.prototype.fetchAndValidateLicense = async function () {debugger
     const url = CONFIG.URLS.API_Endpoint;
     const licenseMetaTag = document.querySelector('meta[name="license"]');
     console.log("Lisence",licenseMetaTag.content);
@@ -4245,6 +4276,7 @@ YourInclusion.prototype.startPlugin = async function () {
     console.log("Initializing the plugin...");
     this.initializeAccessibilityToolbox();
     loadScript();
+    this.checkToolbarState();
     const readAloudToolbar = document.getElementById('read-aloud-toolbar');
     const instance = new YourInclusion();
 };
@@ -4328,6 +4360,12 @@ if (isLicenseValid) {
 YourInclusion.prototype.validateAndStartPluginReset = async function () {
     try {
         const apiJson = await this.fetchAndValidateLicense();
+        if (!apiJson || !apiJson.pluginDetails || apiJson.pluginDetails.invalidLicense) {
+            const toolbox = document.querySelector('.syi-toolbox');
+            if (toolbox) {
+                toolbox.remove();
+            }
+        }
         sessionStorage.setItem('pluginLicense', JSON.stringify(apiJson));
         const config = {
             languageIsoCode: apiJson.pluginDetails.languageIsoCode || 'en-US',
