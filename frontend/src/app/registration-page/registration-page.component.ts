@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { HeaderComponent } from "../shared/header/header.component";
 import { AuthService } from '../services/auth.service';
 import { FormsModule } from '@angular/forms';
@@ -17,7 +17,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
   templateUrl: './registration-page.component.html',
   styleUrl: './registration-page.component.scss'
 })
-export class RegistrationPageComponent {
+export class RegistrationPageComponent implements OnInit {
   isSectionVisible = false;
   errorMessage: string = '';
   currentLanguage: string = 'en-US';

@@ -263,6 +263,16 @@
     "languageError": "Fehler beim Abrufen der Sprachen",
     "userNotFound": "Benutzer nicht gefunden. Bitte melden Sie sich erneut an."
   },
+  "admin_signup": {
+    "header": "Administrator Registrierung",
+    "description": "Mit E-Mail registrieren",
+    "name": "Vollständiger Name",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "signupButton": "Registrieren",
+    "error_completeAll": "Registrierung fehlgeschlagen! Bitte füllen Sie alle erforderlichen Felder aus.",
+    "error_password_length": "Registrierung fehlgeschlagen! Das Passwort muss mindestens 10 Zeichen lang sein."
+  },
   "BLUE_FILTER": "Blaufilter",
   "CONTRAST_MODES": "Kontrastmodi",
   "REMOVE_IMAGES": "Bilder entfernen",

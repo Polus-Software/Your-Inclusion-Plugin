@@ -22,6 +22,7 @@ export class AuthService {
   private paymentPost = 'api/payment/execute';
   private assistance = '/api/contact';
   private refreshTokenAPI = 'api/user/refresh';
+  private invoiceBaseURL = '/api/PluginDetail/invoice'
 
   // Token Key
   private tokenKey = 'authToken';
@@ -199,6 +200,16 @@ export class AuthService {
   }
 
   /**
+   * Sends a POST request to generate an invoice for a specific plugin.
+   * @param pluginID - The unique identifier of the plugin for which the invoice is to be generated.
+   * @returns Observable<any> - An observable containing the response from the API.
+    */
+  generateInvoice(pluginID: any): Observable<any> {
+    const url = `${this.invoiceBaseURL}/${pluginID}`;
+    return this.http.get(url);
+  }
+
+  /**
    * Save the authentication token to local storage.
    * @param token - The token to save.
    */
@@ -230,38 +241,38 @@ export class AuthService {
     return !!this.getToken();
   }
 
-  /**
-   * Create an HTTP authorization header.
-   * @returns HttpHeaders object with the Authorization header set.
-   */
-  private createAuthorizationHeader(): HttpHeaders {
-    return new HttpHeaders({
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${this.getToken()}`,
-    });
-  }
+  //   /**
+  //    * Create an HTTP authorization header.
+  //    * @returns HttpHeaders object with the Authorization header set.
+  //    */
+  //   private createAuthorizationHeader(): HttpHeaders {
+  //     return new HttpHeaders({
+  //       'Content-Type': 'application/json',
+  //       Authorization: `Bearer ${this.getToken()}`,
+  //     });
+  //   }
 
-  /**
-   * Create an HTTP language header.
-   * @returns HttpHeaders object with the current language.
-   */
-  private postDataWithLanguage(): HttpHeaders {
-    const currentLanguage = localStorage.getItem('language') || 'en-US';
-    return new HttpHeaders({
-      'Accept-Language': currentLanguage,
-    });
-  }
+  //   /**
+  //    * Create an HTTP language header.
+  //    * @returns HttpHeaders object with the current language.
+  //    */
+  //   private postDataWithLanguage(): HttpHeaders {
+  //     const currentLanguage = localStorage.getItem('language') || 'en-US';
+  //     return new HttpHeaders({
+  //       'Accept-Language': currentLanguage,
+  //     });
+  //   }
 
-  /**
-   * Create an HTTP authorization header with language.
-   * @returns HttpHeaders object with both Authorization and Accept-Language headers.
-   */
-  private createAuthorizationHeaderWithLanguage(): HttpHeaders {
-    const currentLanguage = localStorage.getItem('language') || 'en-US';
-    return new HttpHeaders({
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${this.getToken()}`,
-      'Accept-Language': currentLanguage,
-    });
-  }
+  //   /**
+  //    * Create an HTTP authorization header with language.
+  //    * @returns HttpHeaders object with both Authorization and Accept-Language headers.
+  //    */
+  //   private createAuthorizationHeaderWithLanguage(): HttpHeaders {
+  //     const currentLanguage = localStorage.getItem('language') || 'en-US';
+  //     return new HttpHeaders({
+  //       'Content-Type': 'application/json',
+  //       Authorization: `Bearer ${this.getToken()}`,
+  //       'Accept-Language': currentLanguage,
+  //     });
+  //   }
 }

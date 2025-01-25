@@ -21,12 +21,14 @@ interface Order {
 }
 
 export interface Invoice {
-  purchaseID: number;
+  transationId: number;
   invoiceNumber: string;
   websiteURL: string;
   createdOn: any;
   endDate: any;
   amount: number;
+  tax: number;
+  totalAmount: number;
   userFullName: string;
   userEmailID: string;
 }
@@ -41,12 +43,14 @@ export interface Invoice {
 export class MyOrdersSectionComponent implements OnInit {
 
   currentInvoice: Invoice = {
-    purchaseID: 0,
+    transationId: 0,
     invoiceNumber: '',
     websiteURL: '',
     createdOn: new Date(),
     endDate: new Date(),
-    amount: 1000,
+    amount: 0,
+    tax: 0,
+    totalAmount: 0,
     userFullName: '',
     userEmailID: ''
   };
@@ -165,25 +169,30 @@ export class MyOrdersSectionComponent implements OnInit {
   getInvoiceDetails(purchaseID: number): Promise<void> {
     return new Promise((resolve, reject) => {
       const userProfile = localStorage.getItem("userProfile");
-      this.authService.getPluginConfigurations(purchaseID).subscribe(
+      this.authService.generateInvoice(purchaseID).subscribe(
         (response) => {
+          console.log(response);
           if (response?.success) {
             this.currentInvoice = {
-              purchaseID: response ? response.data.paymentPeriodId : '',
+              transationId: response ? response.data.successfullPayment.transationId : '',
               invoiceNumber: 'INV12345',
-              websiteURL: response ? response.data.websiteUrl : '',
-              createdOn: this.datePipe.transform(response ? response.data.createdOn : '', 'dd/MM/yyyy'),
-              endDate: this.datePipe.transform(response ? response.data.endDate : '', 'dd/MM/yyyy'),
-              amount: 1000,
+              websiteURL: response ? response.data.pluginDetail.data.websiteUrl : '',
+              createdOn: this.datePipe.transform(response ? response.data.pluginDetail.data.createdOn : '', 'dd/MM/yyyy'),
+              endDate: this.datePipe.transform(response ? response.data.pluginDetail.data.endDate : '', 'dd/MM/yyyy'),
+              amount: response ? response.data.successfullPayment.amount : '',
+              tax: response ? response.data.successfullPayment.tax : '',
+              totalAmount: response ? response.data.successfullPayment.totalAmount : '',
               userFullName: userProfile ? JSON.parse(userProfile).name : '',
               userEmailID: userProfile ? JSON.parse(userProfile).email : ''
             };
             resolve();
           } else {
+            this.spinnerServices.hideLoading();
             this.toast.showToast(response?.message, "error")
           }
         },
         (error) => {
+          this.spinnerServices.hideLoading();
           reject(error);
         }
       );

@@ -31,7 +31,7 @@
     max-width: 90%;
 }
 
-@media (max-width: 764px) {
+@media (max-width: 1024px) {
     .sp-parent-container {
         display: flex;
         flex-direction: column;
@@ -54,4 +54,10 @@
     .sp-main-heading {
         padding-top: 10px;
     }
+}
+@media (max-height: 600px) {
+    .sp-main-heading {
+        padding-top: 125px;
+    }
+
 }

@@ -263,6 +263,16 @@
     "languageError":"Error fetching languages",
     "userNotFound":"User not found, Please Login again"
   },
+  "admin_signup":{
+    "header": "Admin Sign Up",
+    "description": "Sign up with email",
+    "name": "Full Name",
+    "email": "Email",
+    "password": "Password",
+    "signupButton": "Sign Up",
+    "error_completeAll": "Registration failed! Please complete all the required fields.",
+    "error_password_length": "Registration failed! Password must be at least 10 characters long."
+  },
   "BLUE_FILTER": "Blue Filter",
   "CONTRAST_MODES": "Contrast Modes",
   "REMOVE_IMAGES": "Remove Images",

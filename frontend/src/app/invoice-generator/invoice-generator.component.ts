@@ -23,17 +23,8 @@ export class InvoiceGeneratorComponent implements OnInit {
 
   @Input() invoiceData: Invoice | null = null;
 
-  subTotal = 0;
-  total = 0;
-  tax = 0;
-
   ngOnInit(): void {
     this.generateTodayDate();
-    if (this.invoiceData) {
-      this.subTotal = this.invoiceData.amount;
-      this.tax = this.subTotal * 0.19;
-      this.total = this.subTotal + this.tax;
-    }
   }
 
   generateTodayDate(): void {
@@ -60,7 +51,7 @@ export class InvoiceGeneratorComponent implements OnInit {
 
       // Add image to the PDF and download it
       pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-      pdf.save('invoice_' + this.invoiceData?.invoiceNumber + '.pdf');
+      pdf.save('invoice_' + this.invoiceData?.transationId + '.pdf');
     });
   }
 }

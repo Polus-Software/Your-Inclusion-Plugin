@@ -67,8 +67,9 @@
     list-style-type: none;
     padding-left: 0.5rem;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
+    flex-direction: column;
+    justify-content: end;
+    align-items: end;
 }
 
 @media (max-width: 1200px) {

@@ -1,12 +1,12 @@
 <article class="sp-invoice" #offscreenInvoice *ngIf="invoiceData">
   <header class="sp-header">
     <h1 class="sp-header-invoice">
-      <div class="sp-invoice-date" contenteditable="true">
+      <div class="sp-invoice-date">
         {{ todayDate }}
       </div>
-      <div class="sp-invoice-number">
-        INVOICE #
-        <span contenteditable="true">MB-5</span>
+      <div class="sp-invoice-number d-flex flex-column">
+        INVOICE # MB-5
+        <span>Transaktions-ID:&nbsp; {{invoiceData.transationId}}</span>
       </div>
       <div class="sp-invoice-recipient">
         {{invoiceData.userFullName}} <br />
@@ -15,7 +15,7 @@
     </h1>
     <nav class="sp-header-logo">
       <img src="assets/Images/logo.png" alt="Logo" />
-      <div class="sp-logo-address" contenteditable="true">
+      <div class="sp-logo-address">
         Musterstraße 42
         <br />
         12345 Berlin, Germany
@@ -61,11 +61,11 @@
         </tr>
         <tr>
           <td colspan="3" style="text-align: right;"><strong>zzgl. MwSt 19%:</strong></td>
-          <td>€ {{tax}}</td>
+          <td>€ {{invoiceData.tax}}</td>
         </tr>
         <tr>
           <td colspan="3" style="text-align: right;"><strong>Gesamtsumme:</strong></td>
-          <td>€ {{total}}</td>
+          <td>€ {{invoiceData.totalAmount}}</td>
         </tr>
       </tfoot>
     </table>

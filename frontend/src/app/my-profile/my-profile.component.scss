@@ -2,11 +2,16 @@
     background: linear-gradient(to bottom left, #F9F9F9 70%, #d49f9c83 100%);
 }
 
+.sp-user-details-parent {
+    width: 25%;
+}
+
 .sp-user-details {
     small {
         color: var(--secondary-color);
     }
 }
+
 
 .sp-reset-password {
     a {
@@ -30,3 +35,15 @@
     }
 }
 
+@media(max-width:1024px) {
+    .sp-user-details-parent{
+        width: 50% !important;
+    }
+    
+}
+@media(max-width:700px) {
+    .sp-user-details-parent{
+        width: 100% !important;
+    }
+    
+}

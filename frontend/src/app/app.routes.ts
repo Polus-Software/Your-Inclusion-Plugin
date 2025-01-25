@@ -16,8 +16,8 @@ import { ForgetPasswordComponent } from './forget-password/forget-password.compo
 import { CreateNewPasswordComponent } from './create-new-password/create-new-password.component';
 import { PaymentInitializedComponent } from './payment-initialized/payment-initialized.component';
 import { PaymentCancelledComponent } from './payment-cancelled/payment-cancelled.component';
-import { AdminLoginComponent } from './admin-page/admin-login/admin-login.component';
 import { AdminDashboardComponent } from './admin-page/admin-dashboard/admin-dashboard.component';
+import { AdminRegisterComponent } from './admin-page/admin-register/admin-register.component';
 
 export const routes: Routes = [
     { path: '', redirectTo: "en-US/home", pathMatch: 'full' },
@@ -37,6 +37,6 @@ export const routes: Routes = [
     { path: ':lang/forgotpassword', component: CreateNewPasswordComponent },
     { path: 'paymentinitialized', component: PaymentInitializedComponent },
     { path: 'paymentcancelled', component: PaymentCancelledComponent },
-    { path: 'admin/login', component: AdminLoginComponent },
+    { path: 'admin/register', component: AdminRegisterComponent },
     { path: 'admin/dashboard', component: AdminDashboardComponent }
 ];
