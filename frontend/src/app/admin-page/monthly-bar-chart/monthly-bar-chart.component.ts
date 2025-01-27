@@ -1,4 +1,4 @@
-import { Component, OnInit, viewChild } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { NgApexchartsModule, ChartComponent, ApexOptions } from 'ng-apexcharts';
 
 
@@ -10,9 +10,8 @@ import { NgApexchartsModule, ChartComponent, ApexOptions } from 'ng-apexcharts';
   styleUrl: './monthly-bar-chart.component.scss'
 })
 export class MonthlyBarChartComponent implements OnInit {
-  chart = viewChild.required<ChartComponent>('chart');
-  chartOptions!: Partial<ApexOptions>;
-
+  @ViewChild('chart', { static: false }) chart!: ChartComponent;
+  chartOptions: Partial<ApexOptions> = {};
   ngOnInit() {
     document.querySelector('.chart-income.week')?.classList.add('active');
     this.chartOptions = {
