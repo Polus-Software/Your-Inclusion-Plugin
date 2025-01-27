@@ -1,4 +1,4 @@
-import { Component, OnInit, viewChild } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { ApexOptions, ChartComponent, NgApexchartsModule } from 'ng-apexcharts';
 import { CardComponent } from '../card/card.component';
 
@@ -10,8 +10,8 @@ import { CardComponent } from '../card/card.component';
 })
 export class IncomeOverviewChartComponent implements OnInit {
   // public props
-  chart = viewChild.required<ChartComponent>('chart');
-  chartOptions!: Partial<ApexOptions>;
+  @ViewChild('chart', { static: false }) chart!: ChartComponent;
+  chartOptions: Partial<ApexOptions> = {};
 
   // life cycle hook
   ngOnInit() {
