@@ -793,24 +793,15 @@ YourInclusion.prototype.initRemoveImages = function () {
 };
 
 YourInclusion.prototype.toggleImages = function () {
-    
     const images = document.querySelectorAll('img:not(.syi-toolbox-image):not(.syi-side-button-image):not(.syi-toolbox-logo)');
-
-    
-    if (this.imagesHidden) {
-    
-        images.forEach(img => {
-            img.classList.remove('hidden-image');
-        });
+    const isAnyImageHidden = Array.from(images).some(img => img.classList.contains('hidden-image'));
+    if (isAnyImageHidden) {
+        images.forEach(img => img.classList.remove('hidden-image'));
+        this.imagesHidden = false;
     } else {
-      
-        images.forEach(img => {
-            img.classList.add('hidden-image');
-        });
+        images.forEach(img => img.classList.add('hidden-image'));
+        this.imagesHidden = true; 
     }
-
-    
-    this.imagesHidden = !this.imagesHidden;
 };
 
 
@@ -4004,7 +3995,7 @@ YourInclusion.prototype.showKeyboardNavigationPopup = function () {
         { key: 'Shift + A', action: language[CONFIG.LANGUAGE]['STOP_ANIMATIONS'] },
         { key: 'Shift + K', action: language[CONFIG.LANGUAGE]['ACCESSIBLE_FONT'] },
         { key: 'Shift + C', action: language[CONFIG.LANGUAGE]['CONTRAST'] },
-        { key: 'Shift + S', action: language[CONFIG.LANGUAGE]['SAVE'] },
+        { key: 'Shift + S', action: language[CONFIG.LANGUAGE]['SAVE_SETTINGS'] },
         { key: 'Shift + R', action: language[CONFIG.LANGUAGE]['RESET'] }
             
     ];
