@@ -462,15 +462,15 @@ YourInclusion.prototype.createToolboxBody = function (selectedLanguage = CONFIG.
         { id: 'remove-images-btn', textKey: 'REMOVE_IMAGES', iconClass: `${CONFIG.URLS.BASE_URL}/assets/image-off.svg` },
         { id: 'font-size-btn', textKey: 'FONT_SIZE', iconClass: `${CONFIG.URLS.BASE_URL}/assets/fontsize.svg` },
         { id: 'night-mode-btn', textKey: 'NIGHT_MODE', iconClass: `${CONFIG.URLS.BASE_URL}/assets/mode-night.svg` },
+        { id: 'accessible-font-btn', textKey: 'ACCESSIBLE_FONT', iconClass: `${CONFIG.URLS.BASE_URL}/assets/font-1.svg` },
         { id: 'text-spacing-btn', textKey: 'TEXT_SPACING', iconClass: `${CONFIG.URLS.BASE_URL}/assets/ri_text-spacing-2.svg` },
         { id: 'line-height-btn', textKey: 'LINE_HEIGHT', iconClass: `${CONFIG.URLS.BASE_URL}/assets/ri_line-height-1.svg` },
         { id: 'remove-audio-btn', textKey: 'REMOVE_AUDIO', iconClass: `${CONFIG.URLS.BASE_URL}/assets/mdi_mute-1.svg` },
         { id: 'highlight-links-btn', textKey: 'HIGHLIGHT_LINKS', iconClass: `${CONFIG.URLS.BASE_URL}/assets/link-1.svg` },
         { id: 'highlight-headers-btn', textKey: 'HIGHLIGHT_HEADERS', iconClass: `${CONFIG.URLS.BASE_URL}/assets/cil_header-1.svg` },
-        { id: 'stop-animations-btn', textKey: 'STOP_ANIMATIONS', iconClass: `${CONFIG.URLS.BASE_URL}/assets/stop-1.svg` },
         { id: 'zoom-toggle-btn', textKey: 'ZOOM_TOGGLE', iconClass: `${CONFIG.URLS.BASE_URL}/assets/zoom-1.svg` },
+        { id: 'stop-animations-btn', textKey: 'STOP_ANIMATIONS', iconClass: `${CONFIG.URLS.BASE_URL}/assets/stop-1.svg` },
         { id: 'cursor-size-btn', textKey: 'CURSOR_SIZE', iconClass: `${CONFIG.URLS.BASE_URL}/assets/cursor-1.svg` },
-        { id: 'accessible-font-btn', textKey: 'ACCESSIBLE_FONT', iconClass: `${CONFIG.URLS.BASE_URL}/assets/font-1.svg` },
         { id: 'read-aloud-btn', textKey: 'READ_ALOUD', iconClass: `${CONFIG.URLS.BASE_URL}/assets/read-aloud.svg` },
         { id: 'keyboard-navigation-btn', textKey: 'KEYBOARD-NAVIGATION', iconClass: `${CONFIG.URLS.BASE_URL}/assets/keyboard.svg` },
         { id: 'reset-btn1', textKey: 'RESET', iconClass: `${CONFIG.URLS.BASE_URL}/assets/reset-1.svg` },
@@ -985,7 +985,7 @@ YourInclusion.prototype.initTextSpacingFeature = function () {
 };
 
 YourInclusion.prototype.toggleTextSpacing = function (buttonId) {
-    const elementsToAdjust = document.querySelectorAll('body *:not(.syi-toolbox):not(.syi-toolbox *):not(.syi-checkmark-wrapper):not(.syi-checkmark-wrapper *');
+    const elementsToAdjust = document.querySelectorAll('body *:not(.syi-toolbox):not(.syi-toolbox *):not(.syi-checkmark-wrapper):not(.syi-checkmark-wrapper *):not(#keyboard-navigation-popup)');
     const spacingStates = ['normal', '0.1em', '0.2em', '0.3em'];
 
     if (this.currentTextSpacingIndex === undefined) {
@@ -1031,7 +1031,7 @@ YourInclusion.prototype.initLineHeightFeature = function () {
 YourInclusion.prototype.toggleLineHeight = function (buttonId) {
     const elementsToAdjust = Array.from(document.querySelectorAll('body *'))
     .filter(element => {
-        const isExcluded = element.closest('#syi-toolbox, .syi-popup, .syi-header, .syi-button, .syi-checkmark');
+        const isExcluded = element.closest('#syi-toolbox, .syi-popup, .syi-header, .syi-button, .syi-checkmark, #keyboard-navigation-popup ');
         const hasTextContent = Array.from(element.childNodes).some(node => node.nodeType === Node.TEXT_NODE);
         return !isExcluded && hasTextContent;
     });
@@ -1150,6 +1150,7 @@ YourInclusion.prototype.resetToolbox = function () {
     this.resetReadAloud();
     this.validateAndStartPluginReset();
     this.progressBarReset();
+    this.clearAllSelectionHighlight();
 };
 
 
@@ -3018,6 +3019,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
     closeButton.textContent = '✖';
     closeButton.addEventListener('click', () => {
         this.closeReadAloud();
+        this.setActiveButton('read-aloud-btn', false);
     });
 
     header.appendChild(title);
