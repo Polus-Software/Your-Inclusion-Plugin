@@ -410,6 +410,9 @@ YourInclusion.prototype.createHeaderRightSection = function () {
     const infoButton = this.createButtonWithIcon('info-btn', 'fas fa-info-circle');
     infoButton.style.fontSize = '14px'
     headerRight.appendChild(infoButton);
+    infoButton.addEventListener('click', () => {
+        this.toggleExtralargeToolbox(); 
+      })
 
    
     const closeButton = this.createButtonWithIcon('close-btn', 'fas fa-times');
@@ -419,6 +422,26 @@ YourInclusion.prototype.createHeaderRightSection = function () {
 
     return headerRight;
 };
+YourInclusion.prototype.toggleExtralargeToolbox = function () {
+    const toolboxBody = document.querySelector('.syi-toolbox-body');
+    if (toolboxBody) {
+      toolboxBody.classList.toggle('Large-mode');
+    }
+    const toolboxButtons = document.querySelectorAll('.syi-toolbox-button span');
+    toolboxButtons.forEach((span) => {
+      span.classList.toggle('Large-mode');
+    });
+
+    const toolboxTitles = document.querySelectorAll('.syi-toolbox-title');
+    toolboxTitles.forEach((title) => {
+      title.classList.toggle('Large-mode');
+    });
+  
+  };
+  
+
+
+  
 YourInclusion.prototype.closeToolboxFromButton = function () {
     const toolbox = document.querySelector('.syi-toolbox');
     if (toolbox) {
@@ -3949,7 +3972,7 @@ YourInclusion.prototype.showKeyboardNavigationPopup = function () {
     popup.className = 'keyboard-popup';
 
     const header = document.createElement('div');
-    header.className = 'popup-header';
+    header.className = 'keyboard-popup-header';
     header.innerHTML = `<h3>${language[CONFIG.LANGUAGE]['INSTRUCTIONS FOR THE USE OF KEYBOARD SHORTCUTS']}</h3><button class="close-popup-btn">✖</button>`;
     header.querySelector('.close-popup-btn').addEventListener('click', (event) => {
         event.stopPropagation();
@@ -4003,7 +4026,7 @@ YourInclusion.prototype.showKeyboardNavigationPopup = function () {
     ];
 
     const body = document.createElement('div');
-    body.className = 'popup-body';
+    body.className = 'keyboard-popup-body';
 
     shortcuts.forEach(({ key, action }) => {
         const item = document.createElement('div');

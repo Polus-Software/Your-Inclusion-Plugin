@@ -1106,7 +1106,7 @@ input:checked + .switch::after {
     flex-direction: column; 
 }
 
-.popup-header {
+.keyboard-popup-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -1119,12 +1119,12 @@ input:checked + .switch::after {
     border-radius: 10px 10px 0 0;
 }
 
-.popup-header h3 {
+.keyboard-popup-header h3 {
     margin: 0;
     font-size: 14px;
 }
 
-.popup-header .close-popup-btn {
+.keyboard-popup-header .close-popup-btn {
     background: none;
     border: none;
     font-size: 12px;
@@ -1135,13 +1135,13 @@ input:checked + .switch::after {
     transition: background 0.2s;
 }
 
-.popup-header .close-popup-btn:hover {
+.keyboard-popup-header .close-popup-btn:hover {
     background: var(--bg-color);
 }
 
-.popup-body {
+.keyboard-popup-body {
     padding: 10px;
-    font-size: 14px;
+    font-size: 20px;
     line-height: 1.4;
     overflow-y: auto; 
     flex-grow: 1;
@@ -1197,4 +1197,18 @@ input:checked + .switch::after {
 /* Active Dashes */
 .dash.active {
     background-color: var(--bg-color); 
+}
+
+/* Oversize Button */
+
+.syi-toolbox-body.Large-mode {
+    grid-template-columns: repeat(2, 1fr) !important;
+    max-height: calc(80vh - 90px) !important;
+}
+
+.syi-toolbox-button span.Large-mode {
+    font-size: 18px !important;
+}
+.syi-toolbox-title.Large-mode {
+    font-size: 14px !important;
 }
