@@ -1,7 +1,5 @@
 import { Component, inject } from '@angular/core';
 import { CardComponent } from "../card/card.component";
-import { IconService } from '@ant-design/icons-angular';
-import { FallOutline, GiftOutline, MessageOutline, RiseOutline, SettingOutline } from '@ant-design/icons-angular/icons';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IncomeOverviewChartComponent } from "../income-overview-chart/income-overview-chart.component";
@@ -42,7 +40,6 @@ export class AdminDashboardComponent {
     }
   ];
 
-  //////////////////////////////////////////////////
   payments: Payment[] = [
     { id: '1', website: 'example.com', purchaseDate: '2023-01-15', status: 'Success' },
     { id: '2', website: 'test.com', purchaseDate: '2023-01-17', status: 'Failed' },
