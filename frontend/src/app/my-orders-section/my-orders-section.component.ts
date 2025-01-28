@@ -100,7 +100,8 @@ export class MyOrdersSectionComponent implements OnInit {
             paymentStatus: paymentStatusMap[order.paymentStatus] || "Unknown",
             createdOn: this.datePipe.transform(order.createdOn, 'dd/MM/yyyy'),
             endDate: this.datePipe.transform(order.endDate, 'dd/MM/yyyy'),
-          }));
+          }))
+            .filter((order: Order) => order.paymentStatus === "Success");
           this.totalPages = Math.ceil(this.orders.length / this.itemsPerPage);
         } else {
           this.spinnerServices.hideLoading();
@@ -175,7 +176,7 @@ export class MyOrdersSectionComponent implements OnInit {
           if (response?.success) {
             this.currentInvoice = {
               transationId: response ? response.data.successfullPayment.transationId : '',
-              invoiceNumber: 'INV12345',
+              invoiceNumber: response ? response.data.successfullPayment.invoiceNumber : '',
               websiteURL: response ? response.data.pluginDetail.data.websiteUrl : '',
               createdOn: this.datePipe.transform(response ? response.data.pluginDetail.data.createdOn : '', 'dd/MM/yyyy'),
               endDate: this.datePipe.transform(response ? response.data.pluginDetail.data.endDate : '', 'dd/MM/yyyy'),

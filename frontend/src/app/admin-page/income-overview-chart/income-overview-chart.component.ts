@@ -9,7 +9,6 @@ import { CardComponent } from '../card/card.component';
   styleUrl: './income-overview-chart.component.scss'
 })
 export class IncomeOverviewChartComponent implements OnInit {
-  // public props
   @ViewChild('chart', { static: false }) chart!: ChartComponent;
   chartOptions: Partial<ApexOptions> = {};
 

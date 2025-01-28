@@ -1,86 +1,99 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CardComponent } from "../card/card.component";
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IncomeOverviewChartComponent } from "../income-overview-chart/income-overview-chart.component";
+// import { IncomeOverviewChartComponent } from "../income-overview-chart/income-overview-chart.component";
 import { MonthlyBarChartComponent } from "../monthly-bar-chart/monthly-bar-chart.component";
+import { AuthService } from '../../services/auth.service';
+import { TransactionListComponent } from "../transaction-list/transaction-list.component";
+import { PluginDetailsComponent } from "../plugin-details/plugin-details.component";
+import { HeaderComponent } from "../../shared/header/header.component";
 
-interface Payment {
-  id: string;
-  website: string;
-  purchaseDate: string;
-  status: string;
+
+interface AnalyticData {
+  title: string;
+  amount: string | number;
+  color: string;
+  number: string | number;
 }
+
+const DEFAULT_ANALYTIC_ECOMMERCE: AnalyticData[] = [
+  {
+    title: 'Total Users',
+    amount: '',
+    color: 'text-primary',
+    number: '10'
+  },
+  {
+    title: 'Total Plugin',
+    amount: '',
+    color: 'text-info',
+    number: '5'
+  },
+  {
+    title: 'Total Sales',
+    amount: '',
+    color: 'text-success',
+    number: '€ 1000'
+  }
+];
 
 @Component({
   selector: 'app-admin-dashboard',
-  imports: [CardComponent, CommonModule, FormsModule, IncomeOverviewChartComponent, MonthlyBarChartComponent],
+  imports: [
+    CardComponent,
+    CommonModule,
+    FormsModule,
+    MonthlyBarChartComponent,
+    TransactionListComponent,
+    PluginDetailsComponent,
+    HeaderComponent
+],
   templateUrl: './admin-dashboard.component.html',
-  styleUrl: './admin-dashboard.component.scss'
+  styleUrl: './admin-dashboard.component.scss',
+  providers: [DatePipe]
 })
-export class AdminDashboardComponent {
-  AnalyticEcommerce = [
-    {
-      title: 'Total Users',
-      amount: '78,250',
-      color: 'text-primary',
-      number: '8,900'
-    },
-    {
-      title: 'Total Order',
-      amount: '18,800',
-      color: 'text-warning',
-      number: '1,943'
-    },
-    {
-      title: 'Total Sales',
-      amount: '€ 35,078',
-      color: 'text-warning',
-      number: '$20,395'
-    }
-  ];
+export class AdminDashboardComponent implements OnInit {
 
-  payments: Payment[] = [
-    { id: '1', website: 'example.com', purchaseDate: '2023-01-15', status: 'Success' },
-    { id: '2', website: 'test.com', purchaseDate: '2023-01-17', status: 'Failed' },
-    { id: '3', website: 'demo.com', purchaseDate: '2023-01-19', status: 'Pending' },
-    { id: '4', website: 'example.com', purchaseDate: '2023-01-20', status: 'Success' },
-    { id: '5', website: 'sample.com', purchaseDate: '2023-01-25', status: 'Failed' },
-  ];
+  private authServices = inject(AuthService);
 
-  statuses = ['Success', 'Failed', 'Pending'];
+  AnalyticEcommerce: AnalyticData[] = [...DEFAULT_ANALYTIC_ECOMMERCE];
 
-  filters = {
-    statuses: [] as string[],
-    fromDate: '',
-    toDate: '',
-  };
+  ngOnInit(): void {
+    this.getCount();
+  }
 
-  filteredPayments: Payment[] = [...this.payments];
-
-  applyFilters() {
-    this.filteredPayments = this.payments.filter((payment) => {
-      const matchesStatus =
-        this.filters.statuses.length === 0 ||
-        this.filters.statuses.includes(payment.status);
-
-      const matchesDate =
-        (!this.filters.fromDate || new Date(payment.purchaseDate) >= new Date(this.filters.fromDate)) &&
-        (!this.filters.toDate || new Date(payment.purchaseDate) <= new Date(this.filters.toDate));
-
-      return matchesStatus && matchesDate;
+  getCount() {
+    this.authServices.getAdminCounts().subscribe({
+      next: (response) => {
+        if (response?.success) {
+          this.AnalyticEcommerce = [
+            {
+              title: 'Total Users',
+              amount: response?.data.endUserCount || '',
+              color: 'text-primary',
+              number: response?.data.endUserCount || '10'
+            },
+            {
+              title: 'Total Plugin',
+              amount: response?.data.pluginDetailsCount || '',
+              color: 'text-warning',
+              number: response?.data.pluginDetailsCount || '5'
+            },
+            {
+              title: 'Total Sales',
+              amount: '€ ' + (response?.data.totalAmountReceived || ''),
+              color: 'text-warning',
+              number: '€ ' + (response?.data.totalAmountReceived || '1000')
+            }
+          ];
+        }
+      },
+      error: () => {
+        console.error("Error fetching analytics data. Using default values.");
+      }
     });
   }
 
-  toggleStatusFilter(status: string, event: Event) {
-    const checkbox = event.target as HTMLInputElement;
 
-    if (checkbox.checked) {
-      this.filters.statuses.push(status);
-    } else {
-      this.filters.statuses = this.filters.statuses.filter((s) => s !== status);
-    }
-
-    this.applyFilters();
-  }
 }

@@ -1,119 +1,37 @@
-<div class="ms-5 mt-3">
-    <img class="w-10" src="assets/Images/logo.png" alt="Logo">
-</div>
-
 <div class="sp-admin-dashboard-parent p-5">
-    <h1>Admin Dashboard</h1>
-    <div class="row gap-3 mt-3">
-        @for (analytic of AnalyticEcommerce; track analytic) {
-        <div class="col-md-6 col-xl-3">
-            <app-card [showHeader]="false" blockClass="dashboard-card">
-                <h6 class="mb-2 f-w-400 text-muted">{{ analytic.title }}</h6>
-                <h4 class="mb-3">
-                    {{ analytic.amount }}
-                </h4>
-                <p class="mb-0 text-muted text-sm">
-                    You made an extra
-                    <span class="{{ analytic.color }}">{{ analytic.number }}</span>
-                    this year
-                </p>
-            </app-card>
-        </div>
-        }
+  <div class="mb-5">
+    <app-header [isVisible]="false" />
+  </div>
+  <h1>Admin Dashboard</h1>
+  <div class="row gap-3 mt-3">
+    @for (analytic of AnalyticEcommerce; track analytic) {
+    <div class="col-md-6 col-xl-3">
+      <app-card [showHeader]="false" blockClass="dashboard-card">
+        <h6 class="mb-2 f-w-400 text-muted">{{ analytic.title }}</h6>
+        <h4 class="mb-3">
+          {{ analytic.amount }}
+        </h4>
+        <p class="mb-0 text-muted text-sm">
+          You made an extra
+          <span class="{{ analytic.color }}">{{ analytic.number }}</span>
+          this year
+        </p>
+      </app-card>
     </div>
-    <div class="d-flex gap-3 mt-3">
-        <div class="w-75">
-            <app-monthly-bar-chart/>
-        </div>
-        <div class="w-25">
-            <app-income-overview-chart/>
-        </div>    
+    }
+  </div>
+  <div class="d-flex gap-3 mt-3">
+    <div class="w-100">
+      <app-monthly-bar-chart />
     </div>
-    <div class="container mt-3">
-        <table class="table table-bordered table-hover">
-          <thead class="thead-dark">
-            <tr>
-              <th>Payment ID</th>
-              <th>Website URL</th>
-              <th>
-                Purchase Date
-                <div class="dropdown d-inline">
-                  <button
-                    class="btn btn-lg dropdown-toggle"
-                    type="button"
-                    data-bs-toggle="dropdown"
-                    aria-expanded="false"
-                  >
-                  </button>
-                  <div class="dropdown-menu p-3">
-                    <div class="form-group">
-                      <label for="fromDate">From</label>
-                      <input
-                        type="date"
-                        class="form-control"
-                        id="fromDate"
-                        [(ngModel)]="filters.fromDate"
-                        (change)="applyFilters()"
-                      />
-                    </div>
-                    <div class="form-group mt-2">
-                      <label for="toDate">To</label>
-                      <input
-                        type="date"
-                        class="form-control"
-                        id="toDate"
-                        [(ngModel)]="filters.toDate"
-                        (change)="applyFilters()"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </th>
-              <th>
-                Payment Status
-                <div class="dropdown d-inline">
-                  <button
-                    class="btn btn-lg dropdown-toggle"
-                    type="button"
-                    data-bs-toggle="dropdown"
-                    aria-expanded="false"
-                  >
-                  </button>
-                  <div class="dropdown-menu p-3">
-                    <div *ngFor="let status of statuses">
-                      <input
-                        type="checkbox"
-                        [id]="status"
-                        [value]="status"
-                        [checked]="filters.statuses.includes(status)"
-                        (change)="toggleStatusFilter(status, $event)"
-                      />
-                      <label [for]="status">{{ status }}</label>
-                    </div>
-                  </div>
-                </div>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let payment of filteredPayments">
-              <td>{{ payment.id }}</td>
-              <td>{{ payment.website }}</td>
-              <td>{{ payment.purchaseDate | date }}</td>
-              <td>
-                <span
-                  [ngStyle]="{
-                    color: payment.status === 'Success' ? 'green' : payment.status === 'Failed' ? 'red' : 'orange'
-                  }"
-                >
-                  {{ payment.status }}
-                </span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <!-- <div class="w-25">
-      </div> -->
-      
+    <!-- <div class="w-25">
+      <app-income-overview-chart />
+    </div> -->
+  </div>
+  <div class="mt-5">
+    <app-transaction-list />
+  </div>
+  <div class="mt-5">
+    <app-plugin-details />
+  </div>
 </div>

@@ -241,6 +241,35 @@ export class AuthService {
     return !!this.getToken();
   }
 
+  getAdminPayment(pageNumber: number, pageSize: number): Observable<any> {
+    const params = {
+      pageNumber: pageNumber.toString(),
+      pageSize: pageSize.toString(),
+    };
+
+    return this.http.get('api/admin/payments', { params });
+  }
+
+  getPluginsPerMonth(currentYear: any): Observable<any> {
+    const params = {
+      year: currentYear.toString(),
+    }
+    return this.http.get('api/admin/pluginspermonth', { params });
+  }
+
+  getAdminPluginDetails(pageNumber: number, pageSize: number): Observable<any> {
+    const params = {
+      pageNumber: pageNumber.toString(),
+      pageSize: pageSize.toString(),
+    };
+
+    return this.http.get('api/admin/plugindetails', { params });
+  }
+
+  getAdminCounts(): Observable<any> {
+    return this.http.get('api/admin/counts');
+  }
+
   //   /**
   //    * Create an HTTP authorization header.
   //    * @returns HttpHeaders object with the Authorization header set.

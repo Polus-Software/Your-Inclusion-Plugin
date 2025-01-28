@@ -51,7 +51,7 @@ export class InvoiceGeneratorComponent implements OnInit {
 
       // Add image to the PDF and download it
       pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-      pdf.save('invoice_' + this.invoiceData?.transationId + '.pdf');
+      pdf.save('invoice_' + this.invoiceData?.invoiceNumber + '.pdf');
     });
   }
 }
