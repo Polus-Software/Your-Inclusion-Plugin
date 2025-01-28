@@ -172,7 +172,6 @@ export class MyOrdersSectionComponent implements OnInit {
       const userProfile = localStorage.getItem("userProfile");
       this.authService.generateInvoice(purchaseID).subscribe(
         (response) => {
-          console.log(response);
           if (response?.success) {
             this.currentInvoice = {
               transationId: response ? response.data.successfullPayment.transationId : '',

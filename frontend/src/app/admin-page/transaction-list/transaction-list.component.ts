@@ -57,7 +57,6 @@ export class TransactionListComponent implements OnInit {
 
     this.authServices.getAdminPayment(pageNumber, pageSize).subscribe({
       next: (response) => {
-        console.log(response);
         
         if (response?.data?.items && Array.isArray(response.data.items)) {
           this.spinnerService.hideLoading();

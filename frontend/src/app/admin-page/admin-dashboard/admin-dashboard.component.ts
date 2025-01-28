@@ -2,12 +2,11 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CardComponent } from "../card/card.component";
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-// import { IncomeOverviewChartComponent } from "../income-overview-chart/income-overview-chart.component";
 import { MonthlyBarChartComponent } from "../monthly-bar-chart/monthly-bar-chart.component";
 import { AuthService } from '../../services/auth.service';
 import { TransactionListComponent } from "../transaction-list/transaction-list.component";
 import { PluginDetailsComponent } from "../plugin-details/plugin-details.component";
-import { HeaderComponent } from "../../shared/header/header.component";
+import { AdminHeaderComponent } from "../admin-header/admin-header.component";
 
 
 interface AnalyticData {
@@ -47,7 +46,7 @@ const DEFAULT_ANALYTIC_ECOMMERCE: AnalyticData[] = [
     MonthlyBarChartComponent,
     TransactionListComponent,
     PluginDetailsComponent,
-    HeaderComponent
+    AdminHeaderComponent
 ],
   templateUrl: './admin-dashboard.component.html',
   styleUrl: './admin-dashboard.component.scss',

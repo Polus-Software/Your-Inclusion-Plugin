@@ -257,6 +257,13 @@ export class AuthService {
     return this.http.get('api/admin/pluginspermonth', { params });
   }
 
+  getIncomePerMonth(currentYear: any): Observable<any> {
+    const params = {
+      year: currentYear.toString(),
+    }
+    return this.http.get('api/admin/paymentspermonth', { params });
+  }
+
   getAdminPluginDetails(pageNumber: number, pageSize: number): Observable<any> {
     const params = {
       pageNumber: pageNumber.toString(),

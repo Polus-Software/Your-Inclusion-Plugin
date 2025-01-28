@@ -1,6 +1,7 @@
 <div class="sp-admin-dashboard-parent p-5">
-  <div class="mb-5">
-    <app-header [isVisible]="false" />
+  <div class="mb-3">
+    <app-admin-header/>
+    <!-- <img class="w-10" src="assets/Images/logo.png" alt="Logo"> -->
   </div>
   <h1>Admin Dashboard</h1>
   <div class="row gap-3 mt-3">
@@ -24,9 +25,6 @@
     <div class="w-100">
       <app-monthly-bar-chart />
     </div>
-    <!-- <div class="w-25">
-      <app-income-overview-chart />
-    </div> -->
   </div>
   <div class="mt-5">
     <app-transaction-list />
