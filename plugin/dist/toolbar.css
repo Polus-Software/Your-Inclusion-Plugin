@@ -1209,7 +1209,7 @@ input:checked + .switch::after {
     font-size: 23px !important;
 }
 .syi-toolbox-button.Large-mode {
-    height: 100px;
+    height: 113px;
 }
 
 .syi-toolbox-title.Large-mode {
