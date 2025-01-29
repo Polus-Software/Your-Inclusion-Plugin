@@ -7,6 +7,8 @@ import { AuthService } from '../../services/auth.service';
 import { TransactionListComponent } from "../transaction-list/transaction-list.component";
 import { PluginDetailsComponent } from "../plugin-details/plugin-details.component";
 import { AdminHeaderComponent } from "../admin-header/admin-header.component";
+import { DecimalPipe, registerLocaleData } from '@angular/common';
+import localeDe from '@angular/common/locales/de';
 
 
 interface AnalyticData {
@@ -52,17 +54,23 @@ const DEFAULT_ANALYTIC_ECOMMERCE: AnalyticData[] = [
     MonthlyBarChartComponent,
     TransactionListComponent,
     PluginDetailsComponent,
-    AdminHeaderComponent
+    AdminHeaderComponent,
+
   ],
   templateUrl: './admin-dashboard.component.html',
   styleUrl: './admin-dashboard.component.scss',
-  providers: [DatePipe]
+  providers: [DecimalPipe, DatePipe]
 })
 export class AdminDashboardComponent implements OnInit {
 
   private authServices = inject(AuthService);
+  private decimalPipe = inject(DecimalPipe);
 
   AnalyticEcommerce: AnalyticData[] = [...DEFAULT_ANALYTIC_ECOMMERCE];
+
+  constructor() {
+    registerLocaleData(localeDe);
+  }
 
   ngOnInit(): void {
     this.getCount();
@@ -72,7 +80,6 @@ export class AdminDashboardComponent implements OnInit {
     const currentYear = new Date().getFullYear();
     this.authServices.getAdminCounts(currentYear).subscribe({
       next: (response) => {
-        console.log(response);
         if (response?.success) {
           this.AnalyticEcommerce = [
             {
@@ -89,9 +96,9 @@ export class AdminDashboardComponent implements OnInit {
             },
             {
               title: 'Total Sales',
-              amount: '€ ' + (response?.data.totalAmountReceived || ''),
+              amount: '€ ' + (this.decimalPipe.transform(response?.data.totalAmountReceived, '1.2-2', 'de') || ''),
               color: 'text-success',
-              number: '€ ' + (response?.data.totalAmountReceivedPerYear || '1000')
+              number: '€ ' + (this.decimalPipe.transform(response?.data.totalAmountReceivedPerYear, '1.2-2', 'de') || '')
             },
             {
               title: 'Total Successful Payments',

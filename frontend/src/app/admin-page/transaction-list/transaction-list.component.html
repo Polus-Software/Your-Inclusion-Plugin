@@ -49,7 +49,7 @@
                 <tr *ngFor="let payment of filteredPayments">
                     <td>{{ payment.transationId }}</td>
                     <td>{{ payment.pluginDetailId }}</td>
-                    <td>{{ payment.totalAmount }}</td>
+                    <td>{{ payment.totalAmount | number:'1.2-2':'de' }}</td>
                     <td>{{ payment.createdOn | date: 'dd/MM/yyyy' }}</td>
                     <td>
                         <span [ngStyle]="{

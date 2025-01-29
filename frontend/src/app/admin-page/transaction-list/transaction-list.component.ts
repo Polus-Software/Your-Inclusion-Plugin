@@ -2,8 +2,10 @@ import { Component, inject, OnInit } from '@angular/core';
 import { AuthService } from '../../services/auth.service';
 import { SpinnerServicesService } from '../../services/spinner-services.service';
 import { ToastServiceService } from '../../services/toast-service.service';
-import { CommonModule, DatePipe } from '@angular/common';
+import { CommonModule, DatePipe, DecimalPipe, registerLocaleData } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import localeDe from '@angular/common/locales/de';
+
 interface Payment {
   transationId: any;
   pluginDetailId: any;
@@ -21,7 +23,7 @@ interface Pagination {
 
 @Component({
   selector: 'app-transaction-list',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, DecimalPipe],
   templateUrl: './transaction-list.component.html',
   styleUrl: './transaction-list.component.scss'
 })
@@ -47,6 +49,9 @@ export class TransactionListComponent implements OnInit {
     toDate: '',
   };
 
+  constructor() {
+    registerLocaleData(localeDe);
+  }
 
   ngOnInit(): void {
     this.getPayments();
@@ -56,8 +61,7 @@ export class TransactionListComponent implements OnInit {
     this.spinnerService.showLoading();
 
     this.authServices.getAdminPayment(pageNumber, pageSize).subscribe({
-      next: (response) => {
-        
+      next: (response) => {        
         if (response?.data?.items && Array.isArray(response.data.items)) {
           this.spinnerService.hideLoading();
 
@@ -68,11 +72,11 @@ export class TransactionListComponent implements OnInit {
           };
 
           this.payments = response.data.items.map((order: any) => ({
-            transationId: order.id,
+            transationId: order.transationId,
             pluginDetailId: order.pluginDetailId,
             totalAmount: order.totalAmount,
             paymentStatus: paymentStatusMap[order.paymentStatus] || 'Unknown',
-            createdOn: new Date(order.createdOn), // Store as Date object
+            createdOn: new Date(order.createdOn), 
           }));
 
           this.filteredPayments = [...this.payments];
