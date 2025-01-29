@@ -428,6 +428,7 @@ YourInclusion.prototype.createExtraLargeButtonContainer = function (id, text) {
     checkbox.id = id;
     const switchLabel = document.createElement('label');
     switchLabel.setAttribute('for', id);
+    switchLabel.classList.add('syi-extraLargeLabel');
     switchContainer.appendChild(checkbox);
     switchContainer.appendChild(switchLabel);
     container.style.borderBottom = '1px solid #ccc';
@@ -453,6 +454,7 @@ YourInclusion.prototype.toggleExtralargeToolbox = function () {
     };
 
     toggleClassForElements('.syi-toolbox-button span', 'Large-mode');
+    toggleClassForElements('.syi-toolbox-button ', 'Large-mode');
     toggleClassForElements('.syi-toolbox-title', 'Large-mode');
     toggleClassForElements('.syi-font-size-popup', 'Large-mode');
     toggleClassForElements('.syi-font-popup-header', 'Large-mode');

@@ -1206,8 +1206,12 @@ input:checked + .switch::after {
 }
 
 .syi-toolbox-button span.Large-mode {
-    font-size: 20px !important;
+    font-size: 23px !important;
 }
+.syi-toolbox-button.Large-mode {
+    height: 100px;
+}
+
 .syi-toolbox-title.Large-mode {
     font-size: 14px !important;
 }
@@ -1266,13 +1270,16 @@ input:checked + .switch::after {
     align-items: center;
     padding: 10px 0;
     width: 100%;
-    padding: 5px !important;
+    padding: 10px !important;
 }
 
 .syi-extralarge-title {
     font-size: 16px;
     font-weight: bold;
     color:var(--bg-color);
+}
+.syi-extraLargeLabel{
+    margin: 0 !important;
 }
 
 .syi-switch-container {
