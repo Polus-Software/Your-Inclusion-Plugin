@@ -22,7 +22,11 @@ export class AuthService {
   private paymentPost = 'api/payment/execute';
   private assistance = '/api/contact';
   private refreshTokenAPI = 'api/user/refresh';
-  private invoiceBaseURL = '/api/PluginDetail/invoice'
+  private invoiceBaseURL = '/api/PluginDetail/invoice';
+  private pluginsPerMonth = 'api/admin/pluginspermonth';
+  private paymentsPerMonth = 'api/admin/paymentspermonth';
+  private adminPluginDetails = 'api/admin/plugindetails';
+  private adminCounts = 'api/admin/counts';
 
   // Token Key
   private tokenKey = 'authToken';
@@ -59,7 +63,7 @@ export class AuthService {
    * @returns Observable with the API response.
    */
   signIn(credentials: { email: string; password: string }): Observable<any> {
-    // const headers = this.postDataWithLanguage();
+
     return this.http.post(this.apiUrl, credentials);
   }
 
@@ -69,7 +73,7 @@ export class AuthService {
    * @returns Observable with the API response.
    */
   registerNewUser(user: any): Observable<any> {
-    // const headers = this.postDataWithLanguage();
+
     return this.http.post(this.registerUrl, user);
   }
 
@@ -147,7 +151,7 @@ export class AuthService {
    * @returns Observable with the language data.
    */
   getUserLanguage(): Observable<any> {
-    // const headers = this.postDataWithLanguage();
+
     return this.http.get(this.getLanguage);
   }
 
@@ -156,7 +160,7 @@ export class AuthService {
    * @returns Observable with the payment period data.
    */
   getPaymentPeriod(): Observable<any> {
-    // const headers = this.postDataWithLanguage();
+
     return this.http.get(this.getPayment);
   }
 
@@ -165,7 +169,7 @@ export class AuthService {
    * @returns Observable with the payment to the database.
    */
   postPaymentDetails(paymentDetails: any): Observable<any> {
-    // const headers = this.postDataWithLanguage();
+
     return this.http.post(this.paymentPost, paymentDetails);
   }
 
@@ -175,7 +179,7 @@ export class AuthService {
    * @returns Observable with the assistance request response.
    */
   needAssistance(contactDetails: any): Observable<any> {
-    // const headers = this.postDataWithLanguage();
+
     return this.http.post(this.assistance, contactDetails);
   }
 
@@ -185,7 +189,7 @@ export class AuthService {
    * @returns Observable with the response.
    */
   forgotPassword(email: any): Observable<any> {
-    // const headers = this.postDataWithLanguage();
+
     return this.http.post(this.forgetPasswordApi, email);
   }
 
@@ -195,7 +199,7 @@ export class AuthService {
    * @returns Observable with the response.
    */
   createNewPassword(newPassword: any): Observable<any> {
-    // const headers = this.postDataWithLanguage();
+
     return this.http.post(this.changePasswordApi, newPassword);
   }
 
@@ -241,6 +245,12 @@ export class AuthService {
     return !!this.getToken();
   }
 
+  /**
+ * Get the admin payment data.
+ * @param pageNumber - Page number for pagination.
+ * @param pageSize - Page size for pagination.
+ * @returns Observable with the admin payment data.
+ */
   getAdminPayment(pageNumber: number, pageSize: number): Observable<any> {
     const params = {
       pageNumber: pageNumber.toString(),
@@ -250,69 +260,56 @@ export class AuthService {
     return this.http.get('api/admin/payments', { params });
   }
 
+  /**
+   * Get the number of plugins used per month for a given year.
+   * @param currentYear - The year for which the data is requested.
+   * @returns Observable with the plugins per month data.
+   */
   getPluginsPerMonth(currentYear: any): Observable<any> {
     const params = {
       year: currentYear.toString(),
     }
-    return this.http.get('api/admin/pluginspermonth', { params });
+    return this.http.get(this.pluginsPerMonth, { params });
   }
 
+  /**
+   * Get the income per month for a given year.
+   * @param currentYear - The year for which the data is requested.
+   * @returns Observable with the income per month data.
+   */
   getIncomePerMonth(currentYear: any): Observable<any> {
     const params = {
       year: currentYear.toString(),
     }
-    return this.http.get('api/admin/paymentspermonth', { params });
+    return this.http.get(this.paymentsPerMonth, { params });
   }
 
+  /**
+   * Get the admin plugin details with pagination.
+   * @param pageNumber - Page number for pagination.
+   * @param pageSize - Page size for pagination.
+   * @returns Observable with the admin plugin details.
+   */
   getAdminPluginDetails(pageNumber: number, pageSize: number): Observable<any> {
     const params = {
       pageNumber: pageNumber.toString(),
       pageSize: pageSize.toString(),
     };
 
-    return this.http.get('api/admin/plugindetails', { params });
+    return this.http.get(this.adminPluginDetails, { params });
   }
 
+  /**
+   * Get the total counts for a given year.
+   * @param currentYear - The year for which the counts are requested.
+   * @returns Observable with the admin counts.
+   */
   getAdminCounts(currentYear: any): Observable<any> {
     const params = {
       year: currentYear.toString(),
     }
 
-    return this.http.get('api/admin/counts', { params });
+    return this.http.get(this.adminCounts, { params });
   }
 
-  //   /**
-  //    * Create an HTTP authorization header.
-  //    * @returns HttpHeaders object with the Authorization header set.
-  //    */
-  //   private createAuthorizationHeader(): HttpHeaders {
-  //     return new HttpHeaders({
-  //       'Content-Type': 'application/json',
-  //       Authorization: `Bearer ${this.getToken()}`,
-  //     });
-  //   }
-
-  //   /**
-  //    * Create an HTTP language header.
-  //    * @returns HttpHeaders object with the current language.
-  //    */
-  //   private postDataWithLanguage(): HttpHeaders {
-  //     const currentLanguage = localStorage.getItem('language') || 'en-US';
-  //     return new HttpHeaders({
-  //       'Accept-Language': currentLanguage,
-  //     });
-  //   }
-
-  //   /**
-  //    * Create an HTTP authorization header with language.
-  //    * @returns HttpHeaders object with both Authorization and Accept-Language headers.
-  //    */
-  //   private createAuthorizationHeaderWithLanguage(): HttpHeaders {
-  //     const currentLanguage = localStorage.getItem('language') || 'en-US';
-  //     return new HttpHeaders({
-  //       'Content-Type': 'application/json',
-  //       Authorization: `Bearer ${this.getToken()}`,
-  //       'Accept-Language': currentLanguage,
-  //     });
-  //   }
 }

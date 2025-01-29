@@ -37,16 +37,18 @@ export class AdminLoginComponent {
 
     this.authService.signIn(credentials).subscribe({
       next: (response) => {
-        this.spinnerServices.hideLoading();
-
         if (response?.success) {
           const token = response?.data.token;
           const refreshToken = response.data?.refreshToken;
           this.authService.saveToken(token);
           this.authService.saveRefreshToken(refreshToken);
           this.getUserProfile();
-          this.router.navigate(["/admin/dashboard"]);
+          setTimeout(() => {
+            this.spinnerServices.hideLoading();
+            this.router.navigate(["/admin/dashboard"]);
+          }, 500);
         } else {
+          this.spinnerServices.hideLoading();
           this.errorMessage = response?.message || "Signin Failed! Incorrect username or password.";
         }
       },

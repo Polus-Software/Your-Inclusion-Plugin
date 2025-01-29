@@ -47,25 +47,25 @@
           <td>{{invoiceData.websiteURL}}</td>
           <td>{{invoiceData.createdOn}}</td>
           <td>{{invoiceData.endDate}}</td>
-          <td>€ {{invoiceData.amount | number:'1.2-2':'de'}}</td>
+          <td style="text-align: end !important;">€ {{invoiceData.amount | number:'1.2-2':'de'}}</td>
         </tr>
       </tbody>
       <tfoot>
         <tr>
-          <td colspan="4" style="text-align: right; position: relative;">
+          <td colspan="4" style="text-align: end; position: relative;">
             <div class="line-above-tax"></div>
           </td>
         <tr>
-          <td colspan="3" style="text-align: right;"><strong>Zwischensumme:</strong></td>
-          <td>€ {{invoiceData.amount | number:'1.2-2':'de'}}</td>
+          <td colspan="3" style="text-align: end;"><strong>Zwischensumme:</strong></td>
+          <td style="text-align: end;">€ {{invoiceData.amount | number:'1.2-2':'de'}}</td>
         </tr>
         <tr>
-          <td colspan="3" style="text-align: right;"><strong>zzgl. MwSt 19%:</strong></td>
-          <td>€ {{invoiceData.tax | number:'1.2-2':'de'}}</td>
+          <td colspan="3" style="text-align: end;"><strong>zzgl. MwSt 19%:</strong></td>
+          <td style="text-align: end;">€ {{invoiceData.tax | number:'1.2-2':'de'}}</td>
         </tr>
         <tr>
-          <td colspan="3" style="text-align: right;"><strong>Gesamtsumme:</strong></td>
-          <td>€ {{invoiceData.totalAmount | number:'1.2-2':'de'}}</td>
+          <td colspan="3" style="text-align: end;"><strong>Gesamtsumme:</strong></td>
+          <td style="text-align: end;">€ {{invoiceData.totalAmount | number:'1.2-2':'de'}}</td>
         </tr>
       </tfoot>
     </table>

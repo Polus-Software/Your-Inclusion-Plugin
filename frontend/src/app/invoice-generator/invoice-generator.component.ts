@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, inject, Input, OnInit, ViewChild } from '@angular/core';
+import {  Component, ElementRef, inject, Input, OnInit, ViewChild } from '@angular/core';
 import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas';
 import { CommonModule, DecimalPipe, registerLocaleData } from '@angular/common';
@@ -15,7 +15,6 @@ import localeDe from '@angular/common/locales/de';
 
 export class InvoiceGeneratorComponent implements OnInit {
 
-  private cdr = inject(ChangeDetectorRef);
 
   todayDate: string = '';
 

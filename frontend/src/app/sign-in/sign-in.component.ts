@@ -62,15 +62,16 @@ export class SignINComponent implements AfterViewInit, OnInit {
 
     this.authService.signIn(credentials).subscribe({
       next: (response) => {
-        this.spinnerServices.hideLoading();
-
         if (response?.success) {
           const token = response?.data.token;
           const refreshToken = response.data?.refreshToken;
           this.authService.saveToken(token);
           this.authService.saveRefreshToken(refreshToken);
           this.getUserProfile();
-          this.router.navigate([`/${this.currentLanguage}/my-orders`]);
+          setTimeout(() => {
+            this.spinnerServices.hideLoading();
+            this.router.navigate([`/${this.currentLanguage}/my-orders`]);
+          }, 500);
         } else {
           this.errorMessage = response?.message || "sigin_in.Error_message_failed";
         }
