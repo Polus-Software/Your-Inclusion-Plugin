@@ -91,6 +91,23 @@ $paragraph-colour: #000000;
         object-fit: contain;
         object-position: center;
     }
+
+    .sp-accessibility-group-one {
+        position: absolute;
+        left: 0;
+    }
+
+    .sp-accessibility-group-two {
+        position: absolute;
+        top: 10%;
+        left: 20%;
+    }
+
+    .sp-accessibility-group-three {
+        position: absolute;
+        left: 0;
+        top: 20%;
+    }
 }
 
 .sp-main-heading {
@@ -110,7 +127,9 @@ $paragraph-colour: #000000;
     }
 
     .sp-ellipse-left,
-    .sp-ellipse-right {
+    .sp-ellipse-right .sp-accessibility-group-one,
+    .sp-accessibility-group-two,
+    .sp-accessibility-group-three {
         display: none;
     }
 
@@ -164,7 +183,11 @@ $paragraph-colour: #000000;
     }
 
     .sp-ellipse-left,
-    .sp-ellipse-right {
+    .sp-ellipse-right,
+    .sp-accessibility-group-one,
+    .sp-accessibility-group-two,
+    .sp-accessibility-group-three {
+
         display: none !important;
     }
 }
