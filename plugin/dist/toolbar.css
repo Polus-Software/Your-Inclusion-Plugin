@@ -98,7 +98,7 @@
     padding: 10px;
     text-align: center;
     overflow-y: auto;
-    max-height: calc(80vh - 60px); /* Updated height for scrolling */
+    max-height: calc(86vh - 213px);
     overflow-x: hidden;
 }
 
@@ -127,9 +127,8 @@
     box-shadow: 0px 3px 4px rgb(0 0 0 / 3%);
     cursor: pointer;
     white-space: unset;
-    width: 100%; /* Takes full grid cell width */
-    /* max-width: 90px; */
-    height: 94px; /* Standardizes button height */
+    width: 100%; 
+    height: 94px; 
 }
 
 .syi-toolbox-button i {
@@ -738,7 +737,7 @@ label {
     border: none;
     border-radius: 8px; 
     padding: 10px 20px;
-    font-size: 20px;
+    font-size: 24px;
     font-weight: bold; 
     cursor: pointer;
     transition: background-color 0.3s ease;
@@ -1159,7 +1158,7 @@ input:checked + .switch::after {
     color: #fff;
     padding: 3px 5px;
     border-radius: 3px;
-    font-size: 10px;
+    font-size: 16px;
 }
 
 .keyboard-focus {
@@ -1207,8 +1206,112 @@ input:checked + .switch::after {
 }
 
 .syi-toolbox-button span.Large-mode {
-    font-size: 18px !important;
+    font-size: 20px !important;
 }
 .syi-toolbox-title.Large-mode {
     font-size: 14px !important;
 }
+.syi-font-size-popup.Large-mode{
+    width: 337px;
+}
+.syi-font-popup-header.Large-mode {
+    font-size: 24px;
+}
+.syi-font-popup-btn.Large-mode {
+    font-size: 40px;
+}
+
+.syi-font-popup-display.Large-mode {
+    width: 44%;
+    font-size: 38px;
+}
+.reset-popup-btn.Large-mode{
+    font-size: 24px;
+}
+.syi-contrast-popup-title.Large-mode{
+    font-size: 26px;
+}
+.syi-contrast-custom-colors label.Large-mode{
+    font-size: 24px;
+}
+.syi-contrast-reset-button.Large-mode{
+    font-size: 22px;
+}
+.switch-container p.Large-mode{
+    font-size: 26px
+}
+.syi-settings-popup h3.Large-mode{
+    font-size: 22px;
+}
+.syi-settings-popup-body label.Large-mode{
+    font-size: 22px;
+}
+.popup-reset.Large-mode{
+    font-size: 22px;
+}
+.corner-svg-icon.Large-mode {
+    width: 80%;
+    height: 80%;
+}
+.syi-toolbox-button svg.Large-mode {
+    height: 23px;
+    width: 23px;
+}
+
+/* Extralarge Button */
+.syi-Extralarge {
+    border-bottom: 1px solid #ccc;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    width: 100%;
+    padding: 5px !important;
+}
+
+.syi-extralarge-title {
+    font-size: 16px;
+    font-weight: bold;
+    color:var(--bg-color);
+}
+
+.syi-switch-container {
+    display: flex;
+    align-items: center;
+}
+
+.mz-switch-rounded {
+    display: none;
+}
+
+.mz-switch-rounded + label {
+    position: relative;
+    display: inline-block;
+    width: 40px;
+    height: 20px;
+    background: #ccc;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.mz-switch-rounded + label:after {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    background: white;
+    border-radius: 50%;
+    top: 2px;
+    left: 2px;
+    transition: transform 0.3s;
+}
+
+.mz-switch-rounded:checked + label {
+    background: var(--bg-color);
+}
+
+.mz-switch-rounded:checked + label:after {
+    transform: translateX(20px);
+}
+

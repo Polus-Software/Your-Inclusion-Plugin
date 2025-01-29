@@ -349,16 +349,14 @@ YourInclusion.prototype.createToolbox = function () {
 
     
     const header = this.createToolboxHeader(); 
-    const body = this.createToolboxBody();     
+    const body = this.createToolboxBody();   
+    const extra = this.createExtraLargeButtonContainer();  
 
    
     toolbox.appendChild(header);
+    toolbox.appendChild(extra);
     toolbox.appendChild(body);
-
-    
     document.body.appendChild(toolbox);
-
-
     this.resetButtonStates();
 };
 
@@ -410,10 +408,7 @@ YourInclusion.prototype.createHeaderRightSection = function () {
     const infoButton = this.createButtonWithIcon('info-btn', 'fas fa-info-circle');
     infoButton.style.fontSize = '14px'
     headerRight.appendChild(infoButton);
-    infoButton.addEventListener('click', () => {
-        this.toggleExtralargeToolbox(); 
-      })
-
+    
    
     const closeButton = this.createButtonWithIcon('close-btn', 'fas fa-times');
     closeButton.style.fontSize = '14px';
@@ -422,22 +417,58 @@ YourInclusion.prototype.createHeaderRightSection = function () {
 
     return headerRight;
 };
+YourInclusion.prototype.createExtraLargeButtonContainer = function (id, text) {
+    const container = this.createDiv('syi-Extralarge');
+    const title = this.createDiv('syi-extralarge-title');
+    title.textContent = 'Extra Large';
+    const switchContainer = this.createDiv('syi-toggle-container');
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.className = 'mz-switch-rounded';
+    checkbox.id = id;
+    const switchLabel = document.createElement('label');
+    switchLabel.setAttribute('for', id);
+    switchContainer.appendChild(checkbox);
+    switchContainer.appendChild(switchLabel);
+    container.style.borderBottom = '1px solid #ccc';
+
+    container.appendChild(title);
+    container.appendChild(switchContainer);
+    checkbox.addEventListener('change', (e) => {
+        this.toggleExtralargeToolbox(); 
+    });
+
+    return container;
+};
 YourInclusion.prototype.toggleExtralargeToolbox = function () {
     const toolboxBody = document.querySelector('.syi-toolbox-body');
     if (toolboxBody) {
-      toolboxBody.classList.toggle('Large-mode');
+        toolboxBody.classList.toggle('Large-mode');
     }
-    const toolboxButtons = document.querySelectorAll('.syi-toolbox-button span');
-    toolboxButtons.forEach((span) => {
-      span.classList.toggle('Large-mode');
-    });
 
-    const toolboxTitles = document.querySelectorAll('.syi-toolbox-title');
-    toolboxTitles.forEach((title) => {
-      title.classList.toggle('Large-mode');
-    });
-  
-  };
+    const toggleClassForElements = (selector, className) => {
+        document.querySelectorAll(selector).forEach(element => {
+            element.classList.toggle(className);
+        });
+    };
+
+    toggleClassForElements('.syi-toolbox-button span', 'Large-mode');
+    toggleClassForElements('.syi-toolbox-title', 'Large-mode');
+    toggleClassForElements('.syi-font-size-popup', 'Large-mode');
+    toggleClassForElements('.syi-font-popup-header', 'Large-mode');
+    toggleClassForElements('.syi-font-popup-btn', 'Large-mode');
+    toggleClassForElements('.syi-font-popup-display', 'Large-mode');
+    toggleClassForElements('.reset-popup-btn', 'Large-mode');
+    toggleClassForElements('.syi-contrast-popup-title', 'Large-mode');
+    toggleClassForElements('.syi-contrast-custom-colors label', 'Large-mode');
+    toggleClassForElements('.syi-contrast-reset-button', 'Large-mode');
+    toggleClassForElements('.switch-container p', 'Large-mode');
+    toggleClassForElements('.syi-settings-popup h3', 'Large-mode');
+    toggleClassForElements('.syi-settings-popup-body label', 'Large-mode');
+    toggleClassForElements('.popup-reset', 'Large-mode');
+    toggleClassForElements('.corner-svg-icon', 'Large-mode');
+    toggleClassForElements('.syi-toolbox-button svg', 'Large-mode');
+};
   
 
 
@@ -872,9 +903,9 @@ YourInclusion.prototype.addFontSizePopup = function () {
                     <button id="close-font-popup" class="close-popup-btn">✖</button>
                 </div>
                 <div class="syi-font-popup-content">
-                    <button id="decrease-font-btn" class="syi-font-popup-btn">-</button>
+                    <button id="decrease-font-btn" class="syi-font-popup-btn"><i class="fa-solid fa-minus"></i></button>
                     <span id="font-size-display" class="syi-font-popup-display">${this.fontSizeChange}</span>
-                    <button id="increase-font-btn" class="syi-font-popup-btn">+</button>
+                    <button id="increase-font-btn" class="syi-font-popup-btn"><i class="fa-solid fa-plus"></i></button>
                 </div>
                 <div class="syi-popup-reset" style="padding: 10px;">
                     <button id="reset-font-btn" class="reset-popup-btn">${language[CONFIG.LANGUAGE]['RESET']}</button>
@@ -4253,13 +4284,13 @@ YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const licenseMetaTag = document.querySelector('meta[name="license"]');
     console.log("Lisence",licenseMetaTag.content);
 
-    const payload = {
-        websiteUrl: "http://localhost:4200/",
-    };
     // const payload = {
-    //     websiteUrl: window.location.href,
-    //         license: licenseMetaTag.content,
+    //     websiteUrl: "http://localhost:4200/",
     // };
+    const payload = {
+        websiteUrl: window.location.href,
+            license: licenseMetaTag.content,
+    };
     
     console.log("Payload:", payload);
 
