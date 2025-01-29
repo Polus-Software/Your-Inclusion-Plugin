@@ -168,3 +168,13 @@ $paragraph-colour: #000000;
         display: none !important;
     }
 }
+
+@keyframes float {
+    50% {
+        transform: translate(0, 20px);
+    }
+}
+
+.dotted-circle {
+    animation: float 3s ease-out infinite;
+}
