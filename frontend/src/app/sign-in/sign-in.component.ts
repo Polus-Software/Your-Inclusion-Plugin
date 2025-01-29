@@ -57,11 +57,11 @@ export class SignINComponent implements AfterViewInit, OnInit {
       return;
     }
 
-    const credentials = { email: this.email, password: this.password };
+    const credentials = { email: this.email, password: this.password, isAdmin: false };
     this.spinnerServices.showLoading();
 
     this.authService.signIn(credentials).subscribe({
-      next: (response) => {
+      next: (response) => {        
         if (response?.success) {
           const token = response?.data.token;
           const refreshToken = response.data?.refreshToken;
@@ -73,6 +73,7 @@ export class SignINComponent implements AfterViewInit, OnInit {
             this.router.navigate([`/${this.currentLanguage}/my-orders`]);
           }, 500);
         } else {
+          this.spinnerServices.hideLoading();
           this.errorMessage = response?.message || "sigin_in.Error_message_failed";
         }
       },

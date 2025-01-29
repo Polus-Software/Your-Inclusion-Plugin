@@ -32,11 +32,11 @@ export class AdminLoginComponent {
       return;
     }
 
-    const credentials = { email: this.email, password: this.password };
+    const credentials = { email: this.email, password: this.password, isAdmin: true };
     this.spinnerServices.showLoading();
 
     this.authService.signIn(credentials).subscribe({
-      next: (response) => {
+      next: (response) => {        
         if (response?.success) {
           const token = response?.data.token;
           const refreshToken = response.data?.refreshToken;
