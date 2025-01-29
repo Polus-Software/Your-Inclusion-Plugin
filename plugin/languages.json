@@ -59,7 +59,10 @@
     "START_KEYBOARD_NAVIGATION": "Start Keyboard Navigation",
     "NEXT_JUMP_TAG": "Next jump tag",
     "NEXT_FORM_FIELD": "Next form field",
-    "INSTRUCTIONS FOR THE USE OF KEYBOARD SHORTCUTS": "Instructions For The Use Of Keyboard Shortcuts"
+    "INSTRUCTIONS FOR THE USE OF KEYBOARD SHORTCUTS": "Instructions For The Use Of Keyboard Shortcuts",
+    "INFO_TEXT" : "This PlugIn was created in 2025",
+    "SUPER_SIZED_WIDGET" : "Super Sized Widget",
+    "INFO" : "Information"
   },
 
   "de-DE": {
@@ -121,6 +124,9 @@
     "START_KEYBOARD_NAVIGATION": "Tastaturnavigation starten",
     "NEXT_JUMP_TAG": "Nächstes Sprungmarke",
     "NEXT_FORM_FIELD": "Nächstes Formularfeld",
-    "INSTRUCTIONS FOR THE USE OF KEYBOARD SHORTCUTS" : "Anleitung zur Verwendung von Tastenkürzeln"
+    "INSTRUCTIONS FOR THE USE OF KEYBOARD SHORTCUTS" : "Anleitung zur Verwendung von Tastenkürzeln",
+    "INFO_TEXT" : "Dieses Plugin wurde 2025 erstellt",
+    "SUPER_SIZED_WIDGET" : "Super großes Widget",
+    "INFO" : "Informationen"
   }
 }

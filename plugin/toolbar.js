@@ -407,6 +407,7 @@ YourInclusion.prototype.createHeaderRightSection = function () {
      
     const infoButton = this.createButtonWithIcon('info-btn', 'fas fa-info-circle');
     infoButton.style.fontSize = '14px'
+    infoButton.addEventListener('click', () => this.createInfoPopup());
     headerRight.appendChild(infoButton);
     
    
@@ -417,10 +418,32 @@ YourInclusion.prototype.createHeaderRightSection = function () {
 
     return headerRight;
 };
+YourInclusion.prototype.createInfoPopup = function () {
+    this.closeAllPopups();
+    if (document.querySelector('.syi-info-popup')) return;
+    const popup = this.createDiv('syi-info-popup');
+    const header = this.createDiv('syi-info-popup-header');
+    header.innerHTML = `
+        <span class="info-popup-title">${language[CONFIG.LANGUAGE]['INFO']}</span>
+        <button id="close-info-popup" class="close-popup-btn">
+            <i class="fa-solid fa-times"></i>
+        </button>
+    `;
+    const body = this.createDiv('syi-info-popup-body');
+    body.innerHTML = `<p>${language[CONFIG.LANGUAGE]['INFO_TEXT']}</p>`;
+    popup.appendChild(header);
+    popup.appendChild(body);
+    document.body.appendChild(popup);
+    const closeButton = header.querySelector('#close-info-popup');
+    closeButton.addEventListener('click', () => {
+        popup.remove();
+    });
+};
+
 YourInclusion.prototype.createExtraLargeButtonContainer = function (id, text) {
     const container = this.createDiv('syi-Extralarge');
     const title = this.createDiv('syi-extralarge-title');
-    title.textContent = 'Extra Large';
+    title.textContent = language[CONFIG.LANGUAGE]['SUPER_SIZED_WIDGET'] 
     const switchContainer = this.createDiv('syi-toggle-container');
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
@@ -435,6 +458,15 @@ YourInclusion.prototype.createExtraLargeButtonContainer = function (id, text) {
 
     container.appendChild(title);
     container.appendChild(switchContainer);
+      const existingPopup = document.getElementById('keyboard-navigation-popup');
+      const stateManager = this.createStateManager('AppState');
+      const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive;
+      if (isExtraLargeToolboxActive) {
+          checkbox.checked = true;
+      }
+      else{
+        checkbox.checked = false;
+    }
     checkbox.addEventListener('change', (e) => {
         this.toggleExtralargeToolbox(); 
     });
@@ -454,7 +486,7 @@ YourInclusion.prototype.toggleExtralargeToolbox = function () {
     };
 
     toggleClassForElements('.syi-toolbox-button span', 'Large-mode');
-    toggleClassForElements('.syi-toolbox-button ', 'Large-mode');
+    toggleClassForElements('.syi-toolbox-button', 'Large-mode');
     toggleClassForElements('.syi-toolbox-title', 'Large-mode');
     toggleClassForElements('.syi-font-size-popup', 'Large-mode');
     toggleClassForElements('.syi-font-popup-header', 'Large-mode');
@@ -470,6 +502,20 @@ YourInclusion.prototype.toggleExtralargeToolbox = function () {
     toggleClassForElements('.popup-reset', 'Large-mode');
     toggleClassForElements('.corner-svg-icon', 'Large-mode');
     toggleClassForElements('.syi-toolbox-button svg', 'Large-mode');
+    toggleClassForElements('.read-aloud-toolbar', 'Large-mode');
+    toggleClassForElements('.cursor-label', 'Large-mode');
+    toggleClassForElements('.website-label', 'Large-mode');
+    toggleClassForElements('.speed-label', 'Large-mode');
+    toggleClassForElements('.volume-label', 'Large-mode');
+    toggleClassForElements('.keyboard-popup', 'Large-mode');
+    toggleClassForElements('.keyboard-popup-body', 'Large-mode');
+    toggleClassForElements('.keyboard-popup-header h3', 'Large-mode');
+
+    const isLargeMode = toolboxBody.classList.contains('Large-mode');
+    
+    // Store the state in AppState
+    const stateManager = this.createStateManager('AppState');
+    stateManager.updateState({ isExtraLargeToolboxActive: isLargeMode });
 };
   
 
@@ -989,6 +1035,22 @@ if (fontSizePopup.style.display === 'block') {
     this.closeAllPopups(); 
     fontSizePopup.style.display = 'block';
     stateManager.updateState({ isFontSizePopupActive: true }); 
+}
+const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive;
+
+// If active, apply the Large-mode class to elements
+if (isExtraLargeToolboxActive) {
+    const toggleClassForElements = (selector, className) => {
+        document.querySelectorAll(selector).forEach(element => {
+            element.classList.add(className);
+        });
+    };
+
+    toggleClassForElements('.syi-font-size-popup', 'Large-mode');
+    toggleClassForElements('.syi-font-popup-header', 'Large-mode');
+    toggleClassForElements('.syi-font-popup-btn', 'Large-mode');
+    toggleClassForElements('.syi-font-popup-display', 'Large-mode');
+    toggleClassForElements('.reset-popup-btn', 'Large-mode');
 }
 });
 };
@@ -1539,6 +1601,20 @@ YourInclusion.prototype.createContrastPopup = function () {
     document.body.appendChild(popup);
 
     stateManager.updateState({ isContrastPopupActive: true });
+    const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive;
+
+    if (isExtraLargeToolboxActive) {
+        const toggleClassForElements = (selector, className) => {
+            document.querySelectorAll(selector).forEach(element => {
+                element.classList.add(className);
+            });
+        };
+
+        toggleClassForElements('.syi-contrast-popup-title', 'Large-mode');
+        toggleClassForElements('.syi-contrast-custom-colors label', 'Large-mode');
+        toggleClassForElements('.syi-contrast-reset-button', 'Large-mode');
+        toggleClassForElements('.switch-container p', 'Large-mode');
+    }
 };
 
 
@@ -1787,6 +1863,8 @@ YourInclusion.prototype.initSaveFeature = function () {
     }
 };
 YourInclusion.prototype.saveToolbarState = function () {
+    const stateManager = this.createStateManager('AppState');
+    const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive || false;
     const state = {
         blueFilterActive: document.querySelector('.syi-blue-overlay')?.classList.contains('active') || false,
         imagesHidden: this.imagesHidden || false,
@@ -1809,7 +1887,8 @@ YourInclusion.prototype.saveToolbarState = function () {
         highlightedHeaders: document.querySelector('.highlight-headers') !== null,
         selectedHeaderColor: localStorage.getItem('popupHeaderColor') || null,
         popupLanguage: CONFIG.LANGUAGE || 'en-US',
-        popupColor: document.getElementById('syi-color-picker')?.value || this.selectedHeaderColor
+        popupColor: document.getElementById('syi-color-picker')?.value || this.selectedHeaderColor,
+        isExtraLargeToolboxActive: isExtraLargeToolboxActive
     };
 
     localStorage.setItem('toolbarState', JSON.stringify(state));
@@ -1841,6 +1920,15 @@ YourInclusion.prototype.loadToolbarState = function () {
         }
     } else {
         console.error('Blue Filter button is missing.');
+    }
+
+     // Restore Extra Large Toolbox Mode
+     if (savedState.isExtraLargeToolboxActive) {
+        this.toggleExtralargeToolbox(); 
+        const extraLargeCheckbox = document.getElementById('extra-large-toolbox-checkbox');
+        if (extraLargeCheckbox) {
+            extraLargeCheckbox.checked = true;
+        }
     }
     // Restore Image Visibility
     if (savedState.imagesHidden) {
@@ -2039,7 +2127,7 @@ if (audioButton) {
             console.log('No SVG icons found to style.');
         }
     };
-
+    
     // Check if icons exist; apply styles or wait for them to load
     if (document.querySelectorAll('.syi-toolbox-body svg').length === 0) {
         setTimeout(applyIconStyles, 500); 
@@ -2223,6 +2311,19 @@ YourInclusion.prototype.createSettingsPopup = function () {
 
     const isToolboxOnLeft = this.determineToolboxPosition(popup);
     this.updatePopupPositions(isToolboxOnLeft);
+    const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive;
+
+    if (isExtraLargeToolboxActive) {
+        const toggleClassForElements = (selector, className) => {
+            document.querySelectorAll(selector).forEach(element => {
+                element.classList.add(className);
+            });
+        };
+
+        toggleClassForElements('.syi-settings-popup h3', 'Large-mode');
+        toggleClassForElements('.syi-settings-popup-body label', 'Large-mode');
+        toggleClassForElements('.popup-reset', 'Large-mode');
+    }
 };
 YourInclusion.prototype.createPopupContainer = function () {
     const popup = this.createDiv('syi-settings-popup');
@@ -2277,7 +2378,10 @@ YourInclusion.prototype.updateToolbarLanguage = function () {
             }
         }
     });
-
+    const superSizedTitle = document.querySelector('.syi-extralarge-title');
+    if (superSizedTitle) {
+        superSizedTitle.innerText = language[CONFIG.LANGUAGE]['SUPER_SIZED_WIDGET'] || 'Super Sized Widget';
+    }
     const settingsPopup = document.querySelector('.syi-settings-popup');
     if (!settingsPopup) return;
 
@@ -3043,6 +3147,7 @@ YourInclusion.prototype.toggleReadAloud = function (buttonId) {
 // Create the Read Aloud Toolbar
 YourInclusion.prototype.createReadAloudToolbar = function () {
     const toolbox = document.getElementById('syi-toolbox');
+    const stateManager = this.createStateManager('AppState');
     if (!toolbox || !toolbox.classList.contains('visible')) {
         const existingToolbar = document.getElementById('read-aloud-toolbar');
         if (existingToolbar) {
@@ -3269,6 +3374,21 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
     controls.appendChild(volumeSection);
     toolbar.appendChild(controls);
     document.body.appendChild(toolbar);
+    const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive;
+
+    if (isExtraLargeToolboxActive) {
+        const toggleClassForElements = (selector, className) => {
+            document.querySelectorAll(selector).forEach(element => {
+                element.classList.add(className);
+            });
+        };
+        toggleClassForElements('.read-aloud-toolbar', 'Large-mode');
+    toggleClassForElements('.cursor-label', 'Large-mode');
+    toggleClassForElements('.website-label', 'Large-mode');
+    toggleClassForElements('.speed-label', 'Large-mode');
+    toggleClassForElements('.volume-label', 'Large-mode');
+}
+
 };
 YourInclusion.prototype.closeReadAloud = function () {
     // Simulate clicking the Read Aloud button if it exists
@@ -3998,6 +4118,9 @@ YourInclusion.prototype.clearAllSelectionHighlight = function () {
 // Show Keyboard Shortcuts Popup
 YourInclusion.prototype.showKeyboardNavigationPopup = function () {
     const existingPopup = document.getElementById('keyboard-navigation-popup');
+    const stateManager = this.createStateManager('AppState');
+
+   
     if (existingPopup) return;
 
     const popup = document.createElement('div');
@@ -4070,6 +4193,18 @@ YourInclusion.prototype.showKeyboardNavigationPopup = function () {
 
     popup.appendChild(body);
     document.body.appendChild(popup);
+    const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive;
+
+    if (isExtraLargeToolboxActive) {
+        const toggleClassForElements = (selector, className) => {
+            document.querySelectorAll(selector).forEach(element => {
+                element.classList.add(className);
+            });
+        };
+    toggleClassForElements('.keyboard-popup', 'Large-mode');
+    toggleClassForElements('.keyboard-popup-body', 'Large-mode');
+    toggleClassForElements('.keyboard-popup-header h3', 'Large-mode'); 
+}
 };
 
 // Hide Keyboard Shortcuts Popup
@@ -4251,7 +4386,7 @@ YourInclusion.prototype.decreaseFontSize = function () {
     }
 };
 
-YourInclusion.prototype.checkToolbarState = function () {
+YourInclusion.prototype.checkToolbarState = function () {debugger
     const toolbarState = JSON.parse(localStorage.getItem('toolbarState'));
     
     if (!toolbarState) {
@@ -4261,6 +4396,16 @@ YourInclusion.prototype.checkToolbarState = function () {
       appState.zoomIncrement = 0;
       appState.lineHeightIncrement = 0;
       appState.cursorSizeIncrement = 0;
+
+      const stateManager = this.createStateManager('AppState');
+      const currentState = stateManager.getState() || {};
+      currentState.isExtraLargeToolboxActive = "False";
+      delete currentState.isExtraLargeToolboxActive; 
+      
+      localStorage.setItem('Appstate', JSON.stringify(currentState));
+      
+      
+
       localStorage.setItem('appState', JSON.stringify(appState));
       return;
     }
@@ -4275,6 +4420,7 @@ YourInclusion.prototype.checkToolbarState = function () {
     if (!isReadAloudActive) {
       localStorage.removeItem('readAloudActive');
     }
+    
 };
 
   
