@@ -273,8 +273,12 @@ export class AuthService {
     return this.http.get('api/admin/plugindetails', { params });
   }
 
-  getAdminCounts(): Observable<any> {
-    return this.http.get('api/admin/counts');
+  getAdminCounts(currentYear: any): Observable<any> {
+    const params = {
+      year: currentYear.toString(),
+    }
+
+    return this.http.get('api/admin/counts', { params });
   }
 
   //   /**

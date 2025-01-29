@@ -47,7 +47,7 @@
           <td>{{invoiceData.websiteURL}}</td>
           <td>{{invoiceData.createdOn}}</td>
           <td>{{invoiceData.endDate}}</td>
-          <td>€ {{invoiceData.amount}}</td>
+          <td>€ {{invoiceData.amount | number:'1.2-2':'de'}}</td>
         </tr>
       </tbody>
       <tfoot>
@@ -57,15 +57,15 @@
           </td>
         <tr>
           <td colspan="3" style="text-align: right;"><strong>Zwischensumme:</strong></td>
-          <td>€ {{invoiceData.amount}}</td>
+          <td>€ {{invoiceData.amount | number:'1.2-2':'de'}}</td>
         </tr>
         <tr>
           <td colspan="3" style="text-align: right;"><strong>zzgl. MwSt 19%:</strong></td>
-          <td>€ {{invoiceData.tax}}</td>
+          <td>€ {{invoiceData.tax | number:'1.2-2':'de'}}</td>
         </tr>
         <tr>
           <td colspan="3" style="text-align: right;"><strong>Gesamtsumme:</strong></td>
-          <td>€ {{invoiceData.totalAmount}}</td>
+          <td>€ {{invoiceData.totalAmount | number:'1.2-2':'de'}}</td>
         </tr>
       </tfoot>
     </table>

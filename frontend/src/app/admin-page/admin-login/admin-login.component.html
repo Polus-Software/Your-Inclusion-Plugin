@@ -1,1 +1,21 @@
-<p>admin-login works!</p>
+<div class="sp-signin-parent">
+    <div class="form-wrapper">
+        <h2 class="text-center mb-4">Admin Login</h2>
+        <div class="text-center divider">
+            <span>Log in with your email</span>
+        </div>
+        <form class="mt-3" (ngSubmit)="onLogin()">
+            <div class="mb-3">
+                <input type="email" class="sp-sign-up-input w-100 p-3" placeholder="Email" [(ngModel)]="email"
+                    name="email">
+            </div>
+            <div class="mb-3">
+                <input type="password" class="sp-sign-up-input w-100 p-3" placeholder="Password" [(ngModel)]="password"
+                    name="password">
+            </div>
+
+            <button type="submit" class="sp-sign-up-button fw-semibold w-100">Login</button>
+        </form>
+        <div class="mt-1 fw-bold fs-6 text-danger" *ngIf="errorMessage!==''">{{errorMessage}}</div>
+    </div>
+</div>

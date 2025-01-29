@@ -17,6 +17,7 @@ import { CreateNewPasswordComponent } from './create-new-password/create-new-pas
 import { PaymentInitializedComponent } from './payment-initialized/payment-initialized.component';
 import { PaymentCancelledComponent } from './payment-cancelled/payment-cancelled.component';
 import { AdminDashboardComponent } from './admin-page/admin-dashboard/admin-dashboard.component';
+import { AdminLoginComponent } from './admin-page/admin-login/admin-login.component';
 
 export const routes: Routes = [
     { path: '', redirectTo: "en-US/home", pathMatch: 'full' },
@@ -31,10 +32,11 @@ export const routes: Routes = [
     { path: ':lang/user-profile', component: MyProfileComponent, canActivate: [AuthGuardService] },
     { path: ':lang/payment-status', component: PaymentConfirmationPageComponent, canActivate: [AuthGuardService] },
     { path: 'toast', component: ToastComponentComponent, canActivate: [AuthGuardService] },
-    { path: 'generated-invoice', component: InvoiceGeneratorComponent },
+    { path: 'generated-invoice', component: InvoiceGeneratorComponent, canActivate: [AuthGuardService] },
     { path: ':lang/forgotpassword-email', component: ForgetPasswordComponent },
     { path: ':lang/forgotpassword', component: CreateNewPasswordComponent },
     { path: 'paymentinitialized', component: PaymentInitializedComponent },
     { path: 'paymentcancelled', component: PaymentCancelledComponent },
-    { path: 'admin/dashboard', component: AdminDashboardComponent}
+    { path: 'admin/login', component: AdminLoginComponent},
+    { path: 'admin/dashboard', component: AdminDashboardComponent, canActivate: [AuthGuardService]}
 ];

@@ -21,19 +21,25 @@ const DEFAULT_ANALYTIC_ECOMMERCE: AnalyticData[] = [
     title: 'Total Users',
     amount: '',
     color: 'text-primary',
-    number: '10'
+    number: ''
   },
   {
     title: 'Total Plugin',
     amount: '',
     color: 'text-info',
-    number: '5'
+    number: ''
   },
   {
     title: 'Total Sales',
     amount: '',
     color: 'text-success',
-    number: '€ 1000'
+    number: ''
+  },
+  {
+    title: 'Total Successful Payments',
+    amount: '',
+    color: 'text-success',
+    number: ''
   }
 ];
 
@@ -47,7 +53,7 @@ const DEFAULT_ANALYTIC_ECOMMERCE: AnalyticData[] = [
     TransactionListComponent,
     PluginDetailsComponent,
     AdminHeaderComponent
-],
+  ],
   templateUrl: './admin-dashboard.component.html',
   styleUrl: './admin-dashboard.component.scss',
   providers: [DatePipe]
@@ -63,27 +69,35 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   getCount() {
-    this.authServices.getAdminCounts().subscribe({
+    const currentYear = new Date().getFullYear();
+    this.authServices.getAdminCounts(currentYear).subscribe({
       next: (response) => {
+        console.log(response);
         if (response?.success) {
           this.AnalyticEcommerce = [
             {
               title: 'Total Users',
               amount: response?.data.endUserCount || '',
               color: 'text-primary',
-              number: response?.data.endUserCount || '10'
+              number: response?.data.endUserCountPerYear || ''
             },
             {
               title: 'Total Plugin',
               amount: response?.data.pluginDetailsCount || '',
-              color: 'text-warning',
-              number: response?.data.pluginDetailsCount || '5'
+              color: 'text-info',
+              number: response?.data.pluginDetailsCountPerYear || ''
             },
             {
               title: 'Total Sales',
               amount: '€ ' + (response?.data.totalAmountReceived || ''),
-              color: 'text-warning',
-              number: '€ ' + (response?.data.totalAmountReceived || '1000')
+              color: 'text-success',
+              number: '€ ' + (response?.data.totalAmountReceivedPerYear || '1000')
+            },
+            {
+              title: 'Total Successful Payments',
+              amount: (response?.data.paymentDetailsCount || ''),
+              color: 'text-success',
+              number: (response?.data.paymentDetailsCountPerYear || '')
             }
           ];
         }

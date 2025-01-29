@@ -6,7 +6,7 @@ import { HttpClient } from '@angular/common/http';
 import { AppComponent } from './app/app.component';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { routes } from './app/app.routes';
-import { interceptorFn  } from './app/services/interceptor.service';
+import { interceptorFn } from './app/services/interceptor.service';
 
 // Define a function to create the HttpLoader for translations
 export function HttpLoaderFactory(http: HttpClient) {
