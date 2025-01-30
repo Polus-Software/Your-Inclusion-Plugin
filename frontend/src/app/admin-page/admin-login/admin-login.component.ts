@@ -28,7 +28,7 @@ export class AdminLoginComponent {
 
   onLogin() {
     if (!this.email || !this.password) {
-      this.errorMessage = "Signin Failed! Please enter username and password.";
+      this.errorMessage = "Login Failed! Please enter username and password.";
       return;
     }
 

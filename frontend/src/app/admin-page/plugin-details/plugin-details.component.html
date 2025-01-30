@@ -26,26 +26,25 @@
     </div>
 
     <div class="pagination mt-3 d-flex flex-wrap justify-content-center" style="gap: 5px;">
+        <button class="btn btn-primary p-2" [disabled]="pagination.pageNumber === 1"
+            (click)="goToPage(pagination.pageNumber - 1)">
+            Previous
+        </button>
         <button *ngFor="let page of pagination.pageNumbers" class="btn btn-outline-primary p-2"
             [class.active]="page === pagination.pageNumber" (click)="goToPage(page)">
             {{ page }}
         </button>
+        <button class="btn btn-primary p-2" [disabled]="pagination.pageNumber === pagination.totalPages"
+            (click)="goToPage(pagination.pageNumber + 1)">
+            Next
+        </button>
+
     </div>
 
 
 
     <!-- Pagination Controls -->
-    <div class="d-flex justify-content-between align-items-center mt-3">
-        <button class="btn btn-primary p-2" [disabled]="pagination.pageNumber === 1"
-            (click)="goToPage(pagination.pageNumber - 1)">
-            Previous
-        </button>
-
+    <div class="d-flex justify-content-center align-items-center mt-3">
         <span>Page {{ pagination.pageNumber }} of {{ pagination.totalPages }}</span>
-
-        <button class="btn btn-primary p-2" [disabled]="pagination.pageNumber === pagination.totalPages"
-            (click)="goToPage(pagination.pageNumber + 1)">
-            Next
-        </button>
     </div>
 </div>

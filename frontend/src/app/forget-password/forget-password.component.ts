@@ -1,23 +1,37 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../services/auth.service';
 import { ToastServiceService } from '../services/toast-service.service';
 import { Router } from '@angular/router';
 import { SpinnerServicesService } from '../services/spinner-services.service';
 import { HeaderComponent } from "../shared/header/header.component";
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { LanguageService } from '../services/language-service.service';
 
 @Component({
   selector: 'app-forget-password',
-  imports: [FormsModule, HeaderComponent],
+  imports: [FormsModule, HeaderComponent, TranslateModule],
   templateUrl: './forget-password.component.html',
   styleUrls: ['./forget-password.component.scss']
 })
-export class ForgetPasswordComponent {
+export class ForgetPasswordComponent implements OnInit {
 
   private authservice = inject(AuthService);
   private toastService = inject(ToastServiceService);
   private router = inject(Router);
   private spinnerServices = inject(SpinnerServicesService);
+  private translate = inject(TranslateService);
+  private languageService = inject(LanguageService);
+
+  ngOnInit() {
+    const savedLang = localStorage.getItem('language') || 'en-US';
+    this.translate.setDefaultLang(savedLang);
+    this.translate.use(savedLang);
+
+    this.languageService.currentLanguage$.subscribe((lang) => {
+      this.currentLanguage = lang;
+    });
+  }
 
   currentLanguage = localStorage.getItem('language') || 'en-US';
 

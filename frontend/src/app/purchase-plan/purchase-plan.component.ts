@@ -59,6 +59,10 @@ export class PurchasePlanComponent implements OnInit {
       next: (response) => {
         if (response?.success) {
           this.paymentPeriod = response?.data;
+          if (this.paymentPeriod.length > 0) {
+            this.selectedPlanId = this.paymentPeriod[0].id;
+            this.isPlanSelected = true;
+          }
         } else {
           const errorMessage = response?.message || "authorizationError.error";
           this.toast.showToast(errorMessage, "error");
@@ -111,4 +115,5 @@ export class PurchasePlanComponent implements OnInit {
     });
   }
 
+  
 }

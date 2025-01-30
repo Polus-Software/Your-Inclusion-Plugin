@@ -169,7 +169,7 @@
     "description": "Oder Einloggen dich mit deiner E-Mail",
     "email": "E-Mail",
     "password": "Passwort",
-    "forgotPassword": "Passwort vergessen?",
+    "forgotPassword": "Passwort vergessen ?",
     "loginButton": "Einloggen",
     "Error_message_enter_details": "Anmeldung fehlgeschlagen! Bitte geben Sie Ihren Benutzernamen und Ihr Passwort ein.",
     "Error_message_failed": "Anmeldung fehlgeschlagen! Falscher Benutzername oder falsches Passwort.",
@@ -270,8 +270,14 @@
     "email": "E-Mail",
     "password": "Passwort",
     "signupButton": "Registrieren",
-    "error_completeAll": "Registrierung fehlgeschlagen! Bitte füllen Sie alle erforderlichen Felder aus.",
+    "error_completeAll": "Registrierung fehlgeschlagen! Alle Felder sind Pflichtfelder",
     "error_password_length": "Registrierung fehlgeschlagen! Das Passwort muss mindestens 10 Zeichen lang sein."
+  },
+  "forget_password_page": {
+    "header": "Passwort vergessen?",
+    "description": "Bitte geben Sie Ihre E-Mail-Adresse ein, um Ihr Passwort zurückzusetzen.",
+    "enterEmail": "Geben Sie Ihre E-Mail ein",
+    "buttonText": "Absenden"
   },
   "BLUE_FILTER": "Blaufilter",
   "CONTRAST_MODES": "Kontrastmodi",

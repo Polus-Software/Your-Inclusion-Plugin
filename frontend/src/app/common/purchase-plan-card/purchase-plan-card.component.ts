@@ -11,11 +11,11 @@ import { LanguageService } from '../../services/language-service.service';
 })
 export class PurchasePlanCardComponent {
 
-  @Input() planDetails: { id: number; name: string, validityInDays: number, amount: number }[] = [];
+  @Input() planDetails!: { id: number; name: string; amount: number; }; @Input() isSelected: boolean = false;
 
-  @Output() planSelected = new EventEmitter<{ id: number; name: string; validityInDays: number; amount: number }>();
+  @Output() planSelected = new EventEmitter<void>();
 
-  onSelectPlan(plan: { id: number; name: string; validityInDays: number; amount: number }) {
-    this.planSelected.emit(plan);
+  onSelectPlan() {
+    this.planSelected.emit(); // Emit selection event
   }
 }

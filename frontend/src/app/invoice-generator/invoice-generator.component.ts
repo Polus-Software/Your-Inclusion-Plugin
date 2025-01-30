@@ -1,4 +1,4 @@
-import {  Component, ElementRef, inject, Input, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, Input, OnInit, ViewChild } from '@angular/core';
 import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas';
 import { CommonModule, DecimalPipe, registerLocaleData } from '@angular/common';
@@ -34,9 +34,8 @@ export class InvoiceGeneratorComponent implements OnInit {
     const today = new Date();
     const dd = String(today.getDate()).padStart(2, '0');
     const mm = String(today.getMonth() + 1).padStart(2, '0');
-    const yyyy = today.getFullYear();
-
-    this.todayDate = `${mm}/${dd}/${yyyy}`;
+    const yy = String(today.getFullYear()).slice(-2);
+    this.todayDate = `${dd}.${mm}.${yy}`;
   }
 
   downloadInvoice(): void {

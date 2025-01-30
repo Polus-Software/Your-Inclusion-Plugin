@@ -11,12 +11,18 @@
     <div class="w-100">
         <div class="container mt-5">
             <div class="pricing-options mx-auto">
-                <app-purchase-plan-card [planDetails]="paymentPeriod" (planSelected)="onPlanSelected($event)"/>
+                <div *ngFor="let plan of paymentPeriod; let first = first">
+                    <app-purchase-plan-card [planDetails]="plan" [isSelected]="selectedPlanId === plan.id"
+                        (planSelected)="onPlanSelected(plan)">
+                    </app-purchase-plan-card>
+                </div>
             </div>
         </div>
     </div>
     <div class="sp-purchase-configuration-buttons d-flex gap-2">
-        <button class="mt-5 p-1 sp-back-button" (click)="gobackButton()">{{'purchase_plan.backButton' | translate}}</button>
-        <button [disabled]="!isPlanSelected" class="mt-5 p-1 sp-next-button" (click)="setDataToSharedService()">{{'purchase_plan.nextButton' | translate}}</button>
+        <button class="mt-5 p-1 sp-back-button" (click)="gobackButton()">{{'purchase_plan.backButton' |
+            translate}}</button>
+        <button [disabled]="!isPlanSelected" class="mt-5 p-1 sp-next-button"
+            (click)="setDataToSharedService()">{{'purchase_plan.nextButton' | translate}}</button>
     </div>
 </div>
