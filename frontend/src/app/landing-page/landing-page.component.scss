@@ -201,3 +201,35 @@ $paragraph-colour: #000000;
 .dotted-circle {
     animation: float 3s ease-out infinite;
 }
+
+
+  
+.fade-in-image {
+    opacity: 0;
+    visibility: hidden; /* Hide images initially */
+    animation: fadeIn 3s ease-in-out forwards;
+  }
+  
+  .image-3 {
+    animation-delay: 0s; /* Image 3 shows first */
+  }
+  
+  .image-2 {
+    animation-delay: 3s; /* Image 2 shows second */
+  }
+  
+  .image-1 {
+    animation-delay: 6s; /* Image 1 shows last */
+  }
+  
+  @keyframes fadeIn {
+    0% {
+      opacity: 0;
+      visibility: hidden;
+    }
+    100% {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+  
