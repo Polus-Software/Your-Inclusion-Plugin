@@ -37,14 +37,12 @@ export class MyProfileComponent implements OnInit {
     });
   }
 
-  userProfile = this.sharedService.getProfileFromLocalStorage();
 
   user: any = {
     email: "",
     name: "",
   }
   newPassword: any = {
-    email: this.userProfile.email,
     oldPassword: "",
     newPassword: ""
   }
