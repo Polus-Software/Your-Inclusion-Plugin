@@ -436,6 +436,7 @@ YourInclusion.prototype.createExtralargeButton = function () {
 
     button.appendChild(icon);
     button.addEventListener('click', () => {
+        event.stopPropagation();
         this.toggleExtralargeToolbox();
     });
 
@@ -797,17 +798,11 @@ YourInclusion.prototype.updateToolboxPosition = function (x, y, sideButton) {
     const windowWidth = window.innerWidth;
     const windowHeight = window.innerHeight;
     const scrollY = window.scrollY;
-
-    // Determine the position of the toolbox
     let toolboxLeft = x + sideButton.offsetWidth / 2 - toolbox.offsetWidth / 2;
     let toolboxTop = y - toolbox.offsetHeight - 60;
-
-    // Constrain toolbox position within the window
     toolboxLeft = Math.max(10, Math.min(toolboxLeft, windowWidth - toolbox.offsetWidth - 10));
     toolboxTop = Math.max(scrollY + 10, Math.min(toolboxTop, scrollY + windowHeight - toolbox.offsetHeight - 10));
     const isToolboxOnLeft = toolboxLeft + toolbox.offsetWidth / 2 < windowWidth / 2;
-
-    // Position the toolbox at the left or right based on the toolboxLeft position
     if (toolboxLeft + toolbox.offsetWidth / 2 < windowWidth / 2) {
         toolbox.style.left = '10px';
         toolbox.style.right = 'auto';
@@ -817,8 +812,6 @@ YourInclusion.prototype.updateToolboxPosition = function (x, y, sideButton) {
     }
 
     toolbox.style.top = `${toolboxTop}px`;
-
-    // Adjust side button position
     const sideButtonTop = toolboxTop + toolbox.offsetHeight + 10;
     sideButton.style.top = `${Math.min(sideButtonTop, scrollY + windowHeight - sideButton.offsetHeight - 10)}px`;
     
