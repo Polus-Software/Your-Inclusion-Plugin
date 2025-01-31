@@ -24,6 +24,7 @@ export class MyProfileComponent implements OnInit {
   private toastService = inject(ToastServiceService);
   private languageService = inject(LanguageService);
   private translate = inject(TranslateService);
+  private sharedService = inject(SharedServicesService);
 
   ngOnInit() {
     this.getUserProfile();
@@ -36,15 +37,14 @@ export class MyProfileComponent implements OnInit {
     });
   }
 
-
-
+  userProfile = this.sharedService.getProfileFromLocalStorage();
 
   user: any = {
     email: "",
     name: "",
   }
   newPassword: any = {
-    email: "",
+    email: this.userProfile.email,
     oldPassword: "",
     newPassword: ""
   }
@@ -63,26 +63,21 @@ export class MyProfileComponent implements OnInit {
           this.closeModal();
           this.toastService.showToast('toastMessages.myProfile.success', 'success');
         } else {
+          this.closeModal();
           this.toastService.showToast(response?.message || 'toastMessages.myProfile.error', 'error');
         }
-        this.closeModal();
       },
       error: () => {
-        this.toastService.showToast('toastMessages.myProfile.error', 'error');
         this.closeModal();
+        this.toastService.showToast('toastMessages.myProfile.error', 'error');
       }
     });
   }
 
   closeModal(): void {
-    const myModalElement = document.getElementById('exampleModal');
-    if (myModalElement) {
-      const modal = bootstrap.Modal.getInstance(myModalElement) || new bootstrap.Modal(myModalElement);
-      modal.hide();
-      const backdrop = document.querySelector('.modal-backdrop');
-      if (backdrop) {
-        backdrop.remove();
-      }
+    const closeButton = document.querySelector('[data-bs-dismiss="modal"]') as HTMLElement;
+    if (closeButton) {
+      closeButton.click();
     }
   }
 }

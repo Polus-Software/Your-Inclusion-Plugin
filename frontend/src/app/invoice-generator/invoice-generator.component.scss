@@ -11,8 +11,8 @@
   background: #fff;
   height: auto;
   position: absolute;
-  left: -9999px;
-  top: -9999px;
+  left: -9999px; //Used to hide the component (For editing comment this line - will be visible on the my-orders section)
+  top: -9999px; //Used to hide the component (For editing comment this line - will be visible on the my-orders section)
 }
 
 .sp-header {

@@ -14,9 +14,7 @@ export class LanguageService {
     private router: Router,
     private translate: TranslateService
   ) {
-    const storedLang = localStorage.getItem('language') || 'en-US';
-    console.log(storedLang);
-    
+    const storedLang = localStorage.getItem('language') || 'en-US';    
     this.setLanguage(storedLang);
   }
 
