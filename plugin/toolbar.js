@@ -596,11 +596,16 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
         event.stopPropagation();
         const isVisible = toolbox.classList.toggle('visible'); 
         if (isVisible) {
-            extra.classList.add('visible');
+            extra.style.visibility = 'visible';
+            extra.style.opacity = '1';
+        } else {
+            extra.style.visibility = 'hidden';
+            extra.style.opacity = '0';
+        }
             visibilityCounter++;
             if (visibilityCounter === 1) {
                 this.updateToolboxColor();
-            }
+            
         }
     });
     document.addEventListener('click', (event) => {
@@ -4407,7 +4412,6 @@ YourInclusion.prototype.checkToolbarState = function () {
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
-
     const payload = {
         websiteUrl: "http://google.com",
     };

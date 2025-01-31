@@ -1286,7 +1286,7 @@ input:checked + .switch::after {
 /* Extralarge Button */
 .syi-extralargebutton {
     position: absolute;
-    visibility: hidden;
+    visibility: hidden; 
     top: 50%;
     right: 360px;
     height: 64px;
@@ -1299,6 +1299,7 @@ input:checked + .switch::after {
     align-items: center;
     justify-content: center;
 }
+
 
 .syi-extralargebutton i {
     color: #ffffff;
