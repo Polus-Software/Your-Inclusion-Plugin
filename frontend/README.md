@@ -4,78 +4,88 @@
 
 ### Prerequisites
 
-- Node.js v22+
-- Angular CLI v19.0.2.+
+Ensure you have the following installed before proceeding:
 
-### Project Structure
+- **Node.js v22+**
+- **Angular CLI v19.0.2+**
 
+---
+
+## **Project Structure**
+
+```plaintext
 src/
-|-- app/
-    | -- common/
-        | -- breadcrumb/
-        | -- info-card/
-        | -- pricing-card/
-        | -- purchase-plan-card/
-    | -- services/
-        | -- auth-guard/
-        | -- auth-services/
-        | -- google-auth-services/
-        | -- language-services/
-        | -- shared-services/
-        | -- spiner-services/
-        | -- toast-service/
-        | -- interceptor/
-    | -- shared/
-        | -- footer/
-        | -- header/
-        | -- spinner/
-        | -- toast-component/
-    | -- about-page/
-    | -- admin-page/
-        | -- admin-dashboard/
-        | -- admin-header/
-        | -- admin-login/
-        | -- card/
-        | -- monthly-bar-chart/
-        | -- plugin-details/
-        | -- transaction-list/
-    | -- configuration-ui/
-    | -- contact-page/
-    | -- create-new-password/
-    | -- forget-password/
-    | -- home/ 
-    | -- invoice-generator/
-    | -- landing-page/
-    | -- my-orders-section/
-    | -- my-profile/
-    | -- payment-cancelled/
-    | -- payment-confirmation-page/
-    | -- payment-initialized
-    | -- pricing-page/
-    | -- purchase-plan/
-    | -- registration-page/
-    | -- script-generation-section/
-    | -- sigin-in/
-    | -- website url/
-| -- public/
-    |-- assets/
-        | -- Images/
-        | -- Languages/
-            | -- de-DE.json/
-            | -- en-US.json/
+│-- app/
+│   ├── common/
+│   │   ├── breadcrumb/
+│   │   ├── info-card/
+│   │   ├── pricing-card/
+│   │   ├── purchase-plan-card/
+│   ├── services/
+│   │   ├── auth-guard/
+│   │   ├── auth-services/
+│   │   ├── google-auth-services/
+│   │   ├── language-services/
+│   │   ├── shared-services/
+│   │   ├── spinner-services/
+│   │   ├── toast-service/
+│   │   ├── interceptor/
+│   ├── shared/
+│   │   ├── footer/
+│   │   ├── header/
+│   │   ├── spinner/
+│   │   ├── toast-component/
+│   ├── about-page/
+│   ├── admin-page/
+│   │   ├── admin-dashboard/
+│   │   ├── admin-header/
+│   │   ├── admin-login/
+│   │   ├── card/
+│   │   ├── monthly-bar-chart/
+│   │   ├── plugin-details/
+│   │   ├── transaction-list/
+│   ├── configuration-ui/
+│   ├── contact-page/
+│   ├── create-new-password/
+│   ├── forget-password/
+│   ├── home/
+│   ├── invoice-generator/
+│   ├── landing-page/
+│   ├── my-orders-section/
+│   ├── my-profile/
+│   ├── payment-cancelled/
+│   ├── payment-confirmation-page/
+│   ├── payment-initialized/
+│   ├── pricing-page/
+│   ├── purchase-plan/
+│   ├── registration-page/
+│   ├── script-generation-section/
+│   ├── sign-in/
+│   ├── website-url/
+│-- public/
+│   ├── assets/
+│   │   ├── Images/
+│   │   ├── Languages/
+│   │   │   ├── de-DE.json
+│   │   │   ├── en-US.json
 
 ## Back-End proxy connection file
 
-| --File Name - proxy.conf.json
-| --For new back-end connection - Change the "target": "http://10.199.100.60:1212/", to the required one
+File Name: proxy.conf.json
+To change the back-end connection: Modify the target field:
+
+{
+  "target": "http://10.199.100.60:1212/"
+}
+
 
 ## Change website content
 | -- public/
-    |-- assets/
-        | -- Images/
-        | -- Languages/
-            | -- de-DE.json/
-            | -- en-US.json/
+|    |-- assets/
+|    |    | -- Images/
+|    |  | -- Languages/
+|    |  |     | -- de-DE.json/
+|    |  |    | -- en-US.json/
 
 ### Chnage existing content
 
@@ -86,9 +96,9 @@ src/
     | -- Add new key value pair on to the JSON
 
 ## Root component file
-    
-    | -- home/  
- 
+
+    | -- home/
+
 
 ### Dependencies
 
@@ -111,3 +121,4 @@ src/
 "rxjs": "~7.8.0",
 "tslib": "^2.3.0",
 "zone.js": "~0.15.0"
+```
