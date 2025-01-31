@@ -63,6 +63,7 @@ export class ConfigurationUIComponent implements OnInit {
   saveLabel: string = '';
   currentLanguage: string = 'en-US';
   translations: any = {};
+  isPreviewVisible = true;
 
   constructor(private http: HttpClient) { }
 
@@ -232,5 +233,13 @@ export class ConfigurationUIComponent implements OnInit {
       this.saveLabel = data.SAVE_SETTINGS;
     });
 
+  }
+
+  closePreview() {
+    this.isPreviewVisible = false;
+  }
+
+  togglePreview() {
+    this.isPreviewVisible = !this.isPreviewVisible;
   }
 }
