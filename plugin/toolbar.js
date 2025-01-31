@@ -10,15 +10,13 @@ function YourInclusion(init) {
     this.imagesHidden = false;
     this.isMuted = false;
     
-    this.initBlueFilter();
+    
     this.initRemoveImages();
-    this.addFontSizePopup();
     this.initNightModeFeature();
     this.initTextSpacingFeature();
     this.initLineHeightFeature();
     this.initResetFeature();
     this.initContrastFeature();
-    this.addSettingsButtonListener();
     this.initAudioRemoval();
     this.initHighlightButtons();
     this.initStopAnimationsButton();
@@ -26,9 +24,9 @@ function YourInclusion(init) {
     this.initAccessibleFontToggle();
     this.initCursorSizeAdjustment();
     this.initKeyboardNavigation();
-    this.initSaveFeature(); 
     this.initReadAloud();
     this.addStylesForHighlight();
+   
 
 }
 
@@ -627,6 +625,10 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
     this.initializeProperties();
     this.createStateManager();
     this.listenForControlOne(sideButton);
+    this.initBlueFilter();
+    this.initSaveFeature(); 
+    this.addSettingsButtonListener(); 
+    this.addFontSizePopup();
 };
 YourInclusion.prototype.listenForControlOne = function (sideButton) {
     document.addEventListener('keydown', (event) => {
@@ -718,7 +720,6 @@ YourInclusion.prototype.updateSideButtonState = function () {
     const sideButton = document.getElementById('openToolboxButton');
 
     if (!sideButton) {
-        console.error('Side button not found.');
         return;
     }
     const isActive = Array.from(document.querySelectorAll('.syi-toolbox-button'))
@@ -1490,7 +1491,6 @@ YourInclusion.prototype.updateSideButtonState = function () {
     const sideButton = document.getElementById('openToolboxButton');
 
     if (!sideButton) {
-        console.error('Side button not found.');
         return;
     }
 
@@ -1890,7 +1890,7 @@ YourInclusion.prototype.saveToolbarState = function () {
     };
 
     localStorage.setItem('toolbarState', JSON.stringify(state));
-    console.log('Toolbar state saved:', state);
+    
 };
 
 // Load Toolbar State
@@ -1898,11 +1898,11 @@ YourInclusion.prototype.loadToolbarState = function () {
     const savedState = JSON.parse(localStorage.getItem('toolbarState')) || null;
 
     if (!savedState) {
-        console.log('No saved state found. Using default settings.');
+        
         return;
     }
 
-    console.log('Restoring toolbar state:', savedState);
+ 
     
 
     // Restore Blue Filter
@@ -1966,10 +1966,10 @@ if (audioButton) {
         setTimeout(() => {
             const nightModeButton = document.getElementById('night-mode-btn');
             if (nightModeButton) {
-                console.log('Simulating night mode button click after 2 seconds...');
+               
                 nightModeButton.click();
             } else {
-                console.error('Night mode button not found.');
+                
             }
         }, 2000); 
     }
@@ -2121,9 +2121,7 @@ if (audioButton) {
                     inner.setAttribute('stroke', savedState.popupColor);
                 });
             });
-        } else {
-            console.log('No SVG icons found to style.');
-        }
+        } 
     };
     
     // Check if icons exist; apply styles or wait for them to load
@@ -2185,13 +2183,11 @@ YourInclusion.prototype.simulateFontSizeAdjustment = function (change) {
 
             for (let i = 0; i < steps; i++) {
                 adjustmentButton.click();
-                console.log(
-                    `Simulated ${isIncrease ? 'increase' : 'decrease'} font size button click (${i + 1}/${steps}).`
-                );
+                
             }
             fontSizePopup.style.display = 'none';
             this.isFontSizePopupActive = false;
-            console.log('Font size popup closed.');
+            
         } catch (error) {
             console.error('Error in simulateFontSizeAdjustment:', error);
         }
@@ -2243,7 +2239,7 @@ YourInclusion.prototype.getCurrentFontSize = function () {
     });
 
     const averageFontSize = count > 0 ? totalFontSize / count : 16;
-    console.log(`Calculated average font size: ${averageFontSize}px`);
+
     return averageFontSize;
 };
 
@@ -2273,7 +2269,6 @@ YourInclusion.prototype.getHighlightedButtons = function () {
 YourInclusion.prototype.resetSettings = function () {
     localStorage.removeItem('toolbarState');
     this.resetToolbox();
-    console.log('Toolbar state reset.');
 };
 
 
@@ -2518,7 +2513,6 @@ YourInclusion.prototype.resetPopupSettings = function (header, colorPicker) {
         const storedConfig = localStorage.getItem('config');
         if (storedConfig) {
             const config = JSON.parse(storedConfig);
-            console.log("Retrieved config from local storage:", config);
             return { 
                 color: config.colorCode || this.selectedHeaderColor, 
                 language: config.languageIsoCode || CONFIG.LANGUAGE 
@@ -2594,8 +2588,6 @@ YourInclusion.prototype.createSettingsPopupCloseButton = function (popup) {
         event.stopPropagation();
         popup.remove();
         stateManager.updateState({ isSettingsPopupActive: false });
-
-        console.log('Settings popup closed. State updated to inactive.');
     });
     return closeButton;
 };
@@ -2636,16 +2628,11 @@ YourInclusion.prototype.updateToolboxColor = function (header, color) {
         button.style.borderColor = selectedColor;
     });
 
-    const root = document.documentElement; // Update root CSS variable
+    const root = document.documentElement; 
     root.style.setProperty('--bg-color', selectedColor, 'important');
 
-    this.selectedHeaderColor = selectedColor; // Update internal state
-    console.log(`Toolbox updated with color: ${selectedColor}`);
-
-   
+    this.selectedHeaderColor = selectedColor; 
 };
-
-
 
 // Function to determine toolbox position
 YourInclusion.prototype.determineToolboxPosition = function (popup) {
@@ -2822,10 +2809,8 @@ YourInclusion.prototype.stopAnimations = function () {
     const isDisabled = document.body.classList.toggle('disable-animations'); 
     localStorage.setItem('animationsDisabled', isDisabled);
     if (isDisabled) {
-        console.log('Animations and transitions disabled.');
         this.setActiveButton('stop-animations-btn', true);  
     } else {
-        console.log('Animations and transitions re-enabled.');
         this.setActiveButton('stop-animations-btn', false); 
     }
 };;
@@ -2839,10 +2824,8 @@ YourInclusion.prototype.stopAnimations = function () {
 
     // Toggle the active button state using setActiveButton
     if (isDisabled) {
-        console.log('Animations and transitions disabled.');
         this.setActiveButton('stop-animations-btn', true);  // Activate button
-    } else {
-        console.log('Animations and transitions re-enabled.');
+    } else {;
         this.setActiveButton('stop-animations-btn', false); 
     }
 };
@@ -2858,7 +2841,6 @@ YourInclusion.prototype.initStopAnimationsButton = function () {
 // Initialize the app and restore state
 YourInclusion.prototype.initialApp = function () {
     this.restoreAnimationState();
-    console.log('Accessibility toolbox initialized.');
 };
 
 /***
@@ -3121,7 +3103,6 @@ YourInclusion.prototype.toggleReadAloud = function (buttonId) {
         this.isCursorReadAloudActive = false;
         localStorage.setItem('readAloudActive', false); 
 
-        console.log('Read Aloud deactivated.');
     } else {
         
         if (!toolbar) {
@@ -3138,7 +3119,6 @@ YourInclusion.prototype.toggleReadAloud = function (buttonId) {
         this.isCursorReadAloudActive = false; 
         localStorage.setItem('readAloudActive', true); 
 
-        console.log('Read Aloud activated.');
     }
 };
 
@@ -4428,7 +4408,6 @@ YourInclusion.prototype.checkToolbarState = function () {
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
     const licenseMetaTag = document.querySelector('meta[name="license"]');
-    console.log("Lisence",licenseMetaTag.content);
 
     const payload = {
         websiteUrl: "http://google.com",
@@ -4437,9 +4416,6 @@ YourInclusion.prototype.fetchAndValidateLicense = async function () {
     //     websiteUrl: window.location.href,
     //         license: licenseMetaTag.content,
     // };
-    
-    console.log("Payload:", payload);
-
     try {
         const response = await fetch(url, {
             method: 'POST',
@@ -4457,7 +4433,6 @@ YourInclusion.prototype.fetchAndValidateLicense = async function () {
 
         const data = await response.json();
         this.apiJson = data;
-        console.log("API Response:", this.apiJson);
         return this.apiJson;
     } catch (error) {
         console.error("Error fetching license:", error);
@@ -4466,7 +4441,6 @@ YourInclusion.prototype.fetchAndValidateLicense = async function () {
 };
 
 YourInclusion.prototype.startPlugin = async function () {
-    console.log("Initializing the plugin...");
     this.initializeAccessibilityToolbox();
     loadScript();
     this.checkToolbarState();
@@ -4483,9 +4457,7 @@ YourInclusion.prototype.validateAndStartPlugin = async function () {
         const storedLicense = sessionStorage.getItem('pluginLicense');
         if (storedLicense) {
             apiJson = JSON.parse(storedLicense);
-            console.log("License loaded from session storage:", apiJson);
             if (new Date(apiJson.expireDate) <= new Date()) {
-                console.log("License is expired. Fetching a new license...");
                 sessionStorage.removeItem('pluginLicense');
                 apiJson = await this.fetchAndValidateLicense(); 
             }
@@ -4494,7 +4466,6 @@ YourInclusion.prototype.validateAndStartPlugin = async function () {
         }
         if (apiJson.isValid && new Date(apiJson.expireDate) > new Date()) {
             sessionStorage.setItem('pluginLicense', JSON.stringify(apiJson));
-            console.log("Valid license stored in session storage.");
         }
         const storedConfig = localStorage.getItem('config');
         if (!storedConfig) {
@@ -4503,16 +4474,10 @@ YourInclusion.prototype.validateAndStartPlugin = async function () {
                 colorCode: apiJson.pluginDetails.colorCode,
             };
             localStorage.setItem('config', JSON.stringify(config));
-            console.log("Config data stored in local storage:", config);
-        } else {
-            console.log("Config data already exists in local storage:", JSON.parse(storedConfig));
-        }
+        } 
         if (apiJson.isValid && new Date(apiJson.expireDate) > new Date()) {
             isLicenseValid = true;
-            console.log("License is valid and not expired.");
-        } else {
-            console.error("License is invalid or expired.");
-        }
+        } 
 if (isLicenseValid) {
     this.startPlugin();
     const savedState = JSON.parse(localStorage.getItem('toolbarState')) || {};
@@ -4537,15 +4502,11 @@ if (isLicenseValid) {
     localStorage.setItem('config', JSON.stringify(config));
 
 
-} else {
-    console.log("Plugin will not start as the license is invalid.");
 }
-
         
         
     } catch (error) {
         console.error("Error during license validation:", error);
-        // alert("Failed to fetch license details. The plugin will not function.");
     }
 
     return isLicenseValid;
@@ -4586,7 +4547,6 @@ YourInclusion.prototype.updateLanguageInConfig = function (apiLanguage) {
         config = JSON.parse(config);
         config.LANGUAGE = apiLanguage;
         localStorage.setItem('config', JSON.stringify(config));
-        console.log("Updated config with new language:", config);
     } else {
         console.warn("Config file not found in local storage.");
     }
