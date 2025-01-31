@@ -4407,14 +4407,13 @@ YourInclusion.prototype.checkToolbarState = function () {
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
-    const licenseMetaTag = document.querySelector('meta[name="license"]');
 
     const payload = {
         websiteUrl: "http://google.com",
     };
     // const payload = {
     //     websiteUrl: window.location.href,
-    //         license: licenseMetaTag.content,
+    //        
     // };
     try {
         const response = await fetch(url, {
