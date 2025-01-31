@@ -89,18 +89,13 @@ To change the back-end connection: Modify the target field:
 |    |  | -- Languages/
 |    |  |     | -- de-DE.json/
 |    |  |    | -- en-US.json/
-```
 
-### Change existing content
+Change existing content
 
-    ```plaintext
-    | -- chanage the values corresponding to the keys on the language json file
+| -- change the values corresponding to the keys on the language json file
 
-    ```
+Add new content
 
-### Add new content
-
-```plaintext
     | -- Add new key value pair on to the JSON
 ```
 
@@ -131,5 +126,3 @@ To change the back-end connection: Modify the target field:
 "rxjs": "~7.8.0",
 "tslib": "^2.3.0",
 "zone.js": "~0.15.0"
-
-
