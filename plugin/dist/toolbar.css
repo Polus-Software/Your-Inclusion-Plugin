@@ -1303,6 +1303,10 @@ input:checked + .switch::after {
     color: #ffffff;
     padding: 7px;
 }
+.syi-extralargebutton.toolbar-left {
+    right: auto; 
+    left: 360px;
+}
 
 
 /* Info Popup */

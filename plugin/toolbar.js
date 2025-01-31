@@ -819,6 +819,7 @@ YourInclusion.prototype.updateToolboxPosition = function (x, y, sideButton) {
     // Constrain toolbox position within the window
     toolboxLeft = Math.max(10, Math.min(toolboxLeft, windowWidth - toolbox.offsetWidth - 10));
     toolboxTop = Math.max(scrollY + 10, Math.min(toolboxTop, scrollY + windowHeight - toolbox.offsetHeight - 10));
+    const isToolboxOnLeft = toolboxLeft + toolbox.offsetWidth / 2 < windowWidth / 2;
 
     // Position the toolbox at the left or right based on the toolboxLeft position
     if (toolboxLeft + toolbox.offsetWidth / 2 < windowWidth / 2) {
@@ -834,6 +835,18 @@ YourInclusion.prototype.updateToolboxPosition = function (x, y, sideButton) {
     // Adjust side button position
     const sideButtonTop = toolboxTop + toolbox.offsetHeight + 10;
     sideButton.style.top = `${Math.min(sideButtonTop, scrollY + windowHeight - sideButton.offsetHeight - 10)}px`;
+    
+    const extralargeButton = document.querySelector('.syi-extralargebutton');
+    if (extralargeButton) {
+        if (isToolboxOnLeft) {
+            extralargeButton.classList.add('toolbar-left');
+        } else {
+            extralargeButton.classList.remove('toolbar-left');
+        }
+    }
+
+    // Update popup positions
+    this.updatePopupPositions(isToolboxOnLeft);
 };
 
 
