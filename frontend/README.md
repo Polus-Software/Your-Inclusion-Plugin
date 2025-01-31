@@ -107,6 +107,7 @@ Add new content
 
 ### Dependencies
 
+```plaintext
 "@angular/common": "^19.0.0",
 "@angular/compiler": "^19.0.0",
 "@angular/core": "^19.0.0",
@@ -126,3 +127,4 @@ Add new content
 "rxjs": "~7.8.0",
 "tslib": "^2.3.0",
 "zone.js": "~0.15.0"
+```
