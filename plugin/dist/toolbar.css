@@ -38,7 +38,7 @@
     border-radius: 15px; 
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
     position: fixed;
-    right: 1%;
+    right: 10px;
     bottom: 80px;
     width: 350px;
     height: 80vh; 
@@ -1293,7 +1293,8 @@ input:checked + .switch::after {
     width: 64px;
     background: var(--bg-color);
     font-size: 1.5rem;
-    /* border-radius: 15px; */
+    border-top-left-radius: 15px;
+    border-bottom-left-radius: 15px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1306,6 +1307,10 @@ input:checked + .switch::after {
 .syi-extralargebutton.toolbar-left {
     right: auto; 
     left: 360px;
+    border-top-left-radius: 0px !important;
+    border-bottom-left-radius: 0px !important;
+    border-top-right-radius: 15px;
+    border-bottom-right-radius: 15px;
 }
 
 

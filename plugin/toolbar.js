@@ -1803,6 +1803,10 @@ YourInclusion.prototype.resetContrast = function () {
     });
 
     this.updateContrastFlag(false);
+    const checkbox = document.getElementById('mz-switch-rounded');
+    if (checkbox) {
+        checkbox.checked = false;
+    }
 };
 
 YourInclusion.prototype.toggleContrastMode = function (mode, button) {
