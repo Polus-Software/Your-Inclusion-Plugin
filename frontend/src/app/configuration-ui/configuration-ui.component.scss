@@ -349,6 +349,10 @@
     max-height: 80vh; 
 }
 
+::ng-deep .syi-toolboxdiv2 {
+    display: none;
+}
+
 /* --- RESPONSIVE STYLING --- */
 
 /* For very small screens (less than 480px) */
