@@ -4451,13 +4451,13 @@ YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const licenseMetaTag = document.querySelector('meta[name="license"]');
     console.log("Lisence",licenseMetaTag.content);
 
-    // const payload = {
-    //     websiteUrl: "http://localhost:4200/",
-    // };
     const payload = {
-        websiteUrl: window.location.href,
-            license: licenseMetaTag.content,
+        websiteUrl: "http://google.com",
     };
+    // const payload = {
+    //     websiteUrl: window.location.href,
+    //         license: licenseMetaTag.content,
+    // };
     
     console.log("Payload:", payload);
 
@@ -4495,7 +4495,7 @@ YourInclusion.prototype.startPlugin = async function () {
     const instance = new YourInclusion();
 };
 
-YourInclusion.prototype.validateAndStartPlugin = async function () {   this.startPlugin(); return;
+YourInclusion.prototype.validateAndStartPlugin = async function () {   
   
     let isLicenseValid = false;
 
