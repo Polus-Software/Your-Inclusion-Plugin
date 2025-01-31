@@ -144,13 +144,10 @@ YourInclusion.prototype.createProgressBar = function (filledDashes, totalDashes)
 YourInclusion.prototype.updateZoomButtonProgressBar = function (id) {
     const zoomButton = document.getElementById(id);
     if (zoomButton) {
-        // Remove the existing progress bar if it exists
         const existingProgressBar = zoomButton.querySelector('.syi-progress-bar-container');
         if (existingProgressBar) {
             existingProgressBar.remove();
         }
-
-        // Get the updated progress bar data
         const { filledDashes, totalDashes } = this.getDashesForButton(id);
         const progressBar = this.createProgressBar(Math.min(filledDashes, totalDashes), totalDashes);
         zoomButton.appendChild(progressBar);
@@ -204,8 +201,6 @@ YourInclusion.prototype.updateCursorSizeProgressBar = function (buttonId, increm
 YourInclusion.prototype.createCheckmarkFromLocal = function (svgPath) {
     const wrapper = document.createElement('div');
     wrapper.className = 'syi-checkmark-wrapper';
-
-    // Style the wrapper to make it a circle
     wrapper.style.position = 'absolute';
     wrapper.style.top = '5px';
     wrapper.style.right = '5px';
@@ -216,10 +211,6 @@ YourInclusion.prototype.createCheckmarkFromLocal = function (svgPath) {
     wrapper.style.display = 'none'; 
     wrapper.style.alignItems = 'center';
     wrapper.style.justifyContent = 'center';
-    
-    
-
-    // Fetch and append the SVG inside the circle
     this.fetchAndAppendSVG(svgPath, wrapper);
 
     return wrapper;
@@ -240,12 +231,9 @@ YourInclusion.prototype.createIconWrapper = function (iconUrl, altText) {
 
     const iconWrapper = document.createElement('div');
     iconWrapper.className = 'icon-wrapper';
-
-    // Check if the icon is an SVG and fetch it
     if (iconUrl.endsWith('.svg')) {
         this.fetchAndAppendSVG(iconUrl, iconWrapper);
     } else if (iconUrl.endsWith('.png') || iconUrl.endsWith('.jpg') || iconUrl.endsWith('.jpeg')) {
-        // Handle non-SVG images
         const imgIcon = this.createImageIcon(iconUrl, altText);
         iconWrapper.appendChild(imgIcon);
     }
@@ -253,8 +241,6 @@ YourInclusion.prototype.createIconWrapper = function (iconUrl, altText) {
     return iconWrapper;
 };
 
-
-// Function to fetch and append SVG
 YourInclusion.prototype.fetchAndAppendSVG = function (icon, wrapper) {
     fetch(icon)
         .then(response => response.text())
