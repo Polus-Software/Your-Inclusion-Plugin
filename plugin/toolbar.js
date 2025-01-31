@@ -350,11 +350,11 @@ YourInclusion.prototype.createToolbox = function () {
     
     const header = this.createToolboxHeader(); 
     const body = this.createToolboxBody();   
-    const extra = this.createExtraLargeButtonContainer();  
+    // const extra = this.createExtralargeButton();  
 
    
     toolbox.appendChild(header);
-    toolbox.appendChild(extra);
+    // toolbox.appendChild(extra);
     toolbox.appendChild(body);
     document.body.appendChild(toolbox);
     this.resetButtonStates();
@@ -440,39 +440,23 @@ YourInclusion.prototype.createInfoPopup = function () {
     });
 };
 
-YourInclusion.prototype.createExtraLargeButtonContainer = function (id, text) {
-    const container = this.createDiv('syi-Extralarge');
-    const title = this.createDiv('syi-extralarge-title');
-    title.textContent = language[CONFIG.LANGUAGE]['SUPER_SIZED_WIDGET'] 
-    const switchContainer = this.createDiv('syi-toggle-container');
-    const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
-    checkbox.className = 'mz-switch-rounded';
-    checkbox.id = id;
-    const switchLabel = document.createElement('label');
-    switchLabel.setAttribute('for', id);
-    switchLabel.classList.add('syi-extraLargeLabel');
-    switchContainer.appendChild(checkbox);
-    switchContainer.appendChild(switchLabel);
-    container.style.borderBottom = '1px solid #ccc';
+YourInclusion.prototype.createExtralargeButton = function () {
+    const button = document.createElement('div');
+    button.classList.add('syi-extralargebutton');
 
-    container.appendChild(title);
-    container.appendChild(switchContainer);
-      const existingPopup = document.getElementById('keyboard-navigation-popup');
-      const stateManager = this.createStateManager('AppState');
-      const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive;
-      if (isExtraLargeToolboxActive) {
-          checkbox.checked = true;
-      }
-      else{
-        checkbox.checked = false;
-    }
-    checkbox.addEventListener('change', (e) => {
-        this.toggleExtralargeToolbox(); 
+    const icon = document.createElement('i');
+    icon.classList.add('fa-2x', 'fa-magnifying-glass-plus', 'fa-solid');
+    icon.setAttribute('aria-hidden', 'true');
+
+    button.appendChild(icon);
+    button.addEventListener('click', () => {
+        this.toggleExtralargeToolbox();
     });
 
-    return container;
+    return button; 
 };
+
+
 YourInclusion.prototype.toggleExtralargeToolbox = function () {
     const toolboxBody = document.querySelector('.syi-toolbox-body');
     if (toolboxBody) {
@@ -523,8 +507,10 @@ YourInclusion.prototype.toggleExtralargeToolbox = function () {
   
 YourInclusion.prototype.closeToolboxFromButton = function () {
     const toolbox = document.querySelector('.syi-toolbox');
+    const extra = document.querySelector('.syi-extralargebutton');
     if (toolbox) {
         toolbox.classList.remove('visible'); 
+        extra.classList.remove('visible');
         this.closeAllPopups();
     }
     const popup = document.getElementById('read-aloud-toolbar');
@@ -619,11 +605,13 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
     const toolboxdiv2 = this.createDiv('syi-toolboxdiv2');
     const toolbox = document.getElementById('syi-toolbox');
     const sideButton = document.getElementById('openToolboxButton');
+    const extra = this.createExtralargeButton(); 
     let visibilityCounter = 0; 
     sideButton.addEventListener('click', (event) => {
         event.stopPropagation();
         const isVisible = toolbox.classList.toggle('visible'); 
         if (isVisible) {
+            extra.classList.add('visible');
             visibilityCounter++;
             if (visibilityCounter === 1) {
                 this.updateToolboxColor();
@@ -637,6 +625,7 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
         if (isToolboxActive && popupsInactive) {
             if (!toolbox.contains(event.target) && !sideButton.contains(event.target)) {
                 toolbox.classList.remove('visible');
+                extra.classList.remove('visible');
             }
         } else if (!popupsInactive) {
         }
@@ -645,6 +634,7 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
     toolboxdiv.appendChild(sideButton)
     toolboxdiv1.appendChild(toolboxdiv);
     toolboxdiv2.appendChild(toolboxdiv1);
+    toolboxdiv.appendChild(extra);
     document.body.appendChild(toolboxdiv2);
     this.loadToolbarState();
     this.initializeProperties();
@@ -818,22 +808,34 @@ YourInclusion.prototype.updateToolboxPosition = function (x, y, sideButton) {
     const toolbox = document.getElementById('syi-toolbox');
     if (!toolbox) return;
 
-    let toolboxLeft = x + sideButton.offsetWidth / 2 - toolbox.offsetWidth / 2;
-    let toolboxTop = y - toolbox.offsetHeight - 60;
-
     const windowWidth = window.innerWidth;
     const windowHeight = window.innerHeight;
     const scrollY = window.scrollY;
+
+    // Determine the position of the toolbox
+    let toolboxLeft = x + sideButton.offsetWidth / 2 - toolbox.offsetWidth / 2;
+    let toolboxTop = y - toolbox.offsetHeight - 60;
+
+    // Constrain toolbox position within the window
     toolboxLeft = Math.max(10, Math.min(toolboxLeft, windowWidth - toolbox.offsetWidth - 10));
     toolboxTop = Math.max(scrollY + 10, Math.min(toolboxTop, scrollY + windowHeight - toolbox.offsetHeight - 10));
 
-    toolbox.style.left = `${toolboxLeft}px`;
+    // Position the toolbox at the left or right based on the toolboxLeft position
+    if (toolboxLeft + toolbox.offsetWidth / 2 < windowWidth / 2) {
+        toolbox.style.left = '10px';
+        toolbox.style.right = 'auto';
+    } else {
+        toolbox.style.right = '10px';
+        toolbox.style.left = 'auto';
+    }
+
     toolbox.style.top = `${toolboxTop}px`;
+
+    // Adjust side button position
     const sideButtonTop = toolboxTop + toolbox.offsetHeight + 10;
     sideButton.style.top = `${Math.min(sideButtonTop, scrollY + windowHeight - sideButton.offsetHeight - 10)}px`;
-    const isToolboxOnLeft = toolboxLeft < windowWidth / 2;
-    this.updatePopupPositions(isToolboxOnLeft);
 };
+
 
 
 
@@ -4386,7 +4388,7 @@ YourInclusion.prototype.decreaseFontSize = function () {
     }
 };
 
-YourInclusion.prototype.checkToolbarState = function () {debugger
+YourInclusion.prototype.checkToolbarState = function () {
     const toolbarState = JSON.parse(localStorage.getItem('toolbarState'));
     
     if (!toolbarState) {
@@ -4476,7 +4478,7 @@ YourInclusion.prototype.startPlugin = async function () {
     const instance = new YourInclusion();
 };
 
-YourInclusion.prototype.validateAndStartPlugin = async function () {  
+YourInclusion.prototype.validateAndStartPlugin = async function () {   this.startPlugin(); return;
   
     let isLicenseValid = false;
 

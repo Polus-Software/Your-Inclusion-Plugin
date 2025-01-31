@@ -46,7 +46,8 @@
     opacity: 0;
     transition: opacity 0.3s ease, visibility 0.3s ease;
     z-index: 1000;
-    overflow: hidden; 
+    overflow-y: hidden; 
+    overflow-x: auto;
    
 }
 
@@ -98,7 +99,7 @@
     padding: 10px;
     text-align: center;
     overflow-y: auto;
-    max-height: calc(86vh - 213px);
+    max-height: calc(86vh - 90px);
     overflow-x: hidden;
 }
 
@@ -172,7 +173,7 @@
     background-color: transparent;
     border: none;
     position: fixed;
-    right: 20px; /* Initial position */
+    right: 20px; 
     bottom: 0%; 
     transform: translateY(-50%);
     cursor: pointer;
@@ -185,7 +186,7 @@
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
     border-radius: 50%;
     transition: all 0.3s ease;
-    z-index: 1000; /* Ensure it appears above other elements */
+    z-index: 1000;
 }
 
 .syi-side-button img {
@@ -1283,64 +1284,26 @@ input:checked + .switch::after {
 }
 
 /* Extralarge Button */
-.syi-Extralarge {
-    border-bottom: 1px solid #ccc;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 0;
-    width: 100%;
-    padding: 10px !important;
-}
-
-.syi-extralarge-title {
-    font-size: 16px;
-    font-weight: bold;
-    color:var(--bg-color);
-}
-.syi-extraLargeLabel{
-    margin: 0 !important;
-}
-
-.syi-switch-container {
-    display: flex;
-    align-items: center;
-}
-
-.mz-switch-rounded {
-    display: none;
-}
-
-.mz-switch-rounded + label {
-    position: relative;
-    display: inline-block;
-    width: 40px;
-    height: 20px;
-    background: #ccc;
-    border-radius: 10px;
-    cursor: pointer;
-    transition: background 0.3s;
-}
-
-.mz-switch-rounded + label:after {
-    content: "";
+.syi-extralargebutton {
     position: absolute;
-    width: 16px;
-    height: 16px;
-    background: white;
-    border-radius: 50%;
-    top: 2px;
-    left: 2px;
-    transition: transform 0.3s;
-}
-
-.mz-switch-rounded:checked + label {
+    visibility: hidden;
+    top: 50%;
+    right: 360px;
+    height: 64px;
+    width: 64px;
     background: var(--bg-color);
+    font-size: 1.5rem;
+    /* border-radius: 15px; */
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-.mz-switch-rounded:checked + label:after {
-    transform: translateX(20px);
+.syi-extralargebutton i {
+    color: #ffffff;
+    padding: 7px;
 }
+
 
 /* Info Popup */
 .syi-info-popup {
@@ -1402,3 +1365,5 @@ input:checked + .switch::after {
     flex-grow: 1;
     border-radius: 10px;
 }
+
+
