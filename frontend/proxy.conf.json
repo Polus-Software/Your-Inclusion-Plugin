@@ -1,6 +1,6 @@
 {
     "/api": {
-      "target": "http://10.199.100.60:1212/",
+      "target": "https://jukebox.runasp.net",
       "secure": false,
       "changeOrigin": true,
       "logLevel": "debug"
