@@ -499,7 +499,7 @@ YourInclusion.prototype.closeToolboxFromButton = function () {
     const extra = document.querySelector('.syi-extralargebutton');
     if (toolbox) {
         toolbox.classList.remove('visible'); 
-        extra.classList.remove('visible');
+        extra.style.visibility = 'hidden';
         this.closeAllPopups();
     }
     const popup = document.getElementById('read-aloud-toolbar');
