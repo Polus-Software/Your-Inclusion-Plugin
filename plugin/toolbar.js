@@ -1750,7 +1750,7 @@ YourInclusion.prototype.addCustomColorControls = function (container) {
 
 YourInclusion.prototype.applyBackgroundColor = function (color) { 
     const elements = document.querySelectorAll(
-        '*:not(button):not(input):not(.syi-toolbox):not(.syi-toolbox *):not(.syi-contrast-popup):not(.syi-contrast-popup *):not(.syi-blue-overlay)'
+        'body *:not(button):not(input):not(.syi-toolbox, .syi-toolbox *):not(.syi-contrast-popup, .syi-contrast-popup *):not(.syi-blue-overlay):not(.syi-extralargebutton):not(img):not(svg):not(video):not(.fa-2x):not(.fa-magnifying-glass-plus):not(.fa-solid)'
     );
 
     elements.forEach((element) => {
