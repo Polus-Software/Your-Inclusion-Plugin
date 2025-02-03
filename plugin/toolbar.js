@@ -882,7 +882,7 @@ YourInclusion.prototype.initBlueFilter = function () {
             }
         });
     } else {
-        console.error('Blue Filter button is missing.');
+       
     }
 };
 
@@ -932,7 +932,7 @@ YourInclusion.prototype.addFontSizePopup = function () {
     const toolbox = document.querySelector('.syi-toolbox-body');
 
     if (!fontSizeDiv || !toolbox) {
-        console.error('Font Size button or toolbox not found.');
+        
         return;
     }
 
@@ -1877,7 +1877,7 @@ YourInclusion.prototype.initSaveFeature = function () {
             this.saveToolbarState();
         });
     } else {
-        console.error('Save button not found.');
+       
     }
 };
 YourInclusion.prototype.saveToolbarState = function () { 
@@ -2298,7 +2298,7 @@ YourInclusion.prototype.addSettingsButtonListener = function () {
             this.createSettingsPopup();
         });
     } else {
-        console.error('Settings button not found');
+        
     }
 };
 
