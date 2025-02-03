@@ -8,25 +8,26 @@ import { Observable, of, tap, timer } from 'rxjs';
 })
 export class AuthService {
   // API Endpoints
-  private apiUrl = 'api/user/login';
-  private registerUrl = '/api/user';
-  private getLanguage = '/api/Language/';
-  private getPayment = '/api/paymentPeriod';
-  private pluginDetails = '/api/PluginDetail';
-  private pluginDetailsGet = '/api/PluginDetail/user';
-  private userProfile = '/api/user';
-  private resetPasswordUrl = '/api/user/resetpassword';
-  private configurationDetails = 'api/plugindetail/';
-  private forgetPasswordApi = 'api/user/forgotpassword/';
-  private changePasswordApi = 'api/user/resetforgotpassword/';
-  private paymentPost = 'api/payment/execute';
-  private assistance = '/api/contact';
-  private refreshTokenAPI = 'api/user/refresh';
-  private invoiceBaseURL = '/api/PluginDetail/invoice';
-  private pluginsPerMonth = 'api/admin/pluginspermonth';
-  private paymentsPerMonth = 'api/admin/paymentspermonth';
-  private adminPluginDetails = 'api/admin/plugindetails';
-  private adminCounts = 'api/admin/counts';
+  private BASE_URL = 'https://jukebox.runasp.net'
+  private apiUrl = this.BASE_URL + '/api/user/login';
+  private registerUrl = this.BASE_URL + '/api/user';
+  private getLanguage = this.BASE_URL + '/api/Language/';
+  private getPayment = this.BASE_URL + '/api/paymentPeriod';
+  private pluginDetails = this.BASE_URL + '/api/PluginDetail';
+  private pluginDetailsGet = this.BASE_URL + '/api/PluginDetail/user';
+  private userProfile = this.BASE_URL + '/api/user';
+  private resetPasswordUrl = this.BASE_URL + '/api/user/resetpassword';
+  private configurationDetails = this.BASE_URL + '/api/plugindetail/';
+  private forgetPasswordApi = this.BASE_URL + '/api/user/forgotpassword/';
+  private changePasswordApi = this.BASE_URL + '/api/user/resetforgotpassword/';
+  private paymentPost = this.BASE_URL + '/api/payment/execute';
+  private assistance = this.BASE_URL + '/api/contact';
+  private refreshTokenAPI = this.BASE_URL + '/api/user/refresh';
+  private invoiceBaseURL = this.BASE_URL + '/api/PluginDetail/invoice';
+  private pluginsPerMonth = this.BASE_URL + '/api/admin/pluginspermonth';
+  private paymentsPerMonth = this.BASE_URL + '/api/admin/paymentspermonth';
+  private adminPluginDetails = this.BASE_URL + '/api/admin/plugindetails';
+  private adminCounts = this.BASE_URL + '/api/admin/counts';
 
   // Token Key
   private tokenKey = 'authToken';

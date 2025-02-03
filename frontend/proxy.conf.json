@@ -1,9 +1,0 @@
-{
-    "/api": {
-      "target": "https://jukebox.runasp.net",
-      "secure": false,
-      "changeOrigin": true,
-      "logLevel": "debug"
-    }
-  }
-  
