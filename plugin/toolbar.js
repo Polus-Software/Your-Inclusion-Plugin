@@ -1,5 +1,6 @@
 // 'use strict';
 
+import { debug } from "webpack";
 import CONFIG from "./config";
 import language  from './languages.json';
 
@@ -609,6 +610,7 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
         }
     });
     document.addEventListener('click', (event) => {
+        event.stopPropagation();
         const isToolboxActive = toolbox.classList.contains('visible');
         const popupsInactive = this.areAllPopupsInactive();
 
@@ -616,6 +618,7 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
             if (!toolbox.contains(event.target) && !sideButton.contains(event.target)) {
                 toolbox.classList.remove('visible');
                 extra.classList.remove('visible');
+                extra.style.visibility = 'hidden';
             }
         } else if (!popupsInactive) {
         }
@@ -1525,13 +1528,23 @@ YourInclusion.prototype.updateSideButtonState = function () {
 
 YourInclusion.prototype.initContrastFeature = function () {
     const contrastButton = document.getElementById('contrast-btn');
+     const stateManager = this.createStateManager('AppState');
+    
     if (contrastButton) {
         contrastButton.addEventListener('click', () => {
-            this.createContrastPopup();
-           
+            const existingPopup = document.querySelector('.syi-contrast-popup');
+
+            if (existingPopup) {
+                existingPopup.remove(); 
+                this.resetContrast();
+                stateManager.updateState({ isContrastPopupActive: false });     
+            } else {
+                this.createContrastPopup(); 
+            }
         });
     }
 };
+
 
 YourInclusion.prototype.createContrastPopup = function () {
     this.closeAllPopups(); 
@@ -1745,6 +1758,7 @@ YourInclusion.prototype.applyBackgroundColor = function (color) {
         element.style.backgroundColor = color;
     });
     this.customBackgroundColor = color;
+
 };
 
 YourInclusion.prototype.applyCustomTextColor = function (color) {
@@ -1865,7 +1879,7 @@ YourInclusion.prototype.initSaveFeature = function () {
         console.error('Save button not found.');
     }
 };
-YourInclusion.prototype.saveToolbarState = function () {
+YourInclusion.prototype.saveToolbarState = function () { debugger
     const stateManager = this.createStateManager('AppState');
     const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive || false;
     const state = {
