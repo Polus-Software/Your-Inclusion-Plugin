@@ -26,6 +26,10 @@ function YourInclusion(init) {
     this.initKeyboardNavigation();
     this.initReadAloud();
     this.addStylesForHighlight();
+    this.initBlueFilter();
+    this.initSaveFeature(); 
+    this.addSettingsButtonListener(); 
+    this.addFontSizePopup();
    
 
 }
@@ -632,10 +636,7 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
     this.initializeProperties();
     this.createStateManager();
     this.listenForControlOne(sideButton);
-    this.initBlueFilter();
-    this.initSaveFeature(); 
-    this.addSettingsButtonListener(); 
-    this.addFontSizePopup();
+
 };
 YourInclusion.prototype.listenForControlOne = function (sideButton) {
     document.addEventListener('keydown', (event) => {
@@ -1747,7 +1748,7 @@ YourInclusion.prototype.addCustomColorControls = function (container) {
     container.appendChild(customColorsSection);
 };
 
-YourInclusion.prototype.applyBackgroundColor = function (color) {
+YourInclusion.prototype.applyBackgroundColor = function (color) { 
     const elements = document.querySelectorAll(
         '*:not(button):not(input):not(.syi-toolbox):not(.syi-toolbox *):not(.syi-contrast-popup):not(.syi-contrast-popup *):not(.syi-blue-overlay)'
     );
@@ -1757,6 +1758,7 @@ YourInclusion.prototype.applyBackgroundColor = function (color) {
         element.style.backgroundColor = color;
     });
     this.customBackgroundColor = color;
+    
 
 };
 
@@ -1878,7 +1880,7 @@ YourInclusion.prototype.initSaveFeature = function () {
         console.error('Save button not found.');
     }
 };
-YourInclusion.prototype.saveToolbarState = function () { debugger
+YourInclusion.prototype.saveToolbarState = function () { 
     const stateManager = this.createStateManager('AppState');
     const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive || false;
     const state = {
@@ -1908,7 +1910,6 @@ YourInclusion.prototype.saveToolbarState = function () { debugger
     };
 
     localStorage.setItem('toolbarState', JSON.stringify(state));
-    
 };
 
 // Load Toolbar State
@@ -2213,9 +2214,6 @@ YourInclusion.prototype.simulateFontSizeAdjustment = function (change) {
 
     performAdjustment();
 };
-
-
-
 
 
 // Helper function to apply font size change
