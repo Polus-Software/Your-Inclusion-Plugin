@@ -1385,8 +1385,14 @@ input:checked + .switch::after {
         left: 50% !important;
         transform: translateX(-50%) translateY(-50%);
       }
+  
+ 
+  .syi-extralargebutton{
+    right: 325px;
   }
  
- 
-
+  .syi-extralargebutton.toolbar-left {
+    left: 325px;
+  }
+}
 
