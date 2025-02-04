@@ -16,6 +16,7 @@ module.exports = {
             },
         ],
     },
-    mode: 'production', // Minify the output
+    // mode: 'production',
+    mode: 'development',
 };
 
