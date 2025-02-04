@@ -4427,9 +4427,9 @@ YourInclusion.prototype.fetchAndValidateLicense = async function () {
     //     websiteUrl: "http://google.com",
     // };
     const payload = {
-        websiteUrl: window.location.href,
-           
+        websiteUrl: new URL(window.location.href).hostname, 
     };
+    
     try {
         const response = await fetch(url, {
             method: 'POST',
