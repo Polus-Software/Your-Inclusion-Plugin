@@ -849,7 +849,7 @@ YourInclusion.prototype.updatePopupPositions = function (isToolboxOnLeft) {
 
     const popupConfigs = [
         { selector: '.syi-font-size-popup', left: isToolboxOnLeft ? '25%' : '72%' },
-        { selector: '.syi-settings-popup', left: isToolboxOnLeft ? '28%' : '72%' },
+        { selector: '.syi-settings-popup', left: isToolboxOnLeft ? '42%' : '72%' },
         { selector: '.syi-contrast-popup', left: isToolboxOnLeft ? '30%' : '69%' },
     ];
 
@@ -1584,7 +1584,7 @@ YourInclusion.prototype.createContrastPopup = function () {
 
      const closeButton = document.createElement('button');
     closeButton.className = 'syi-contrast-close-button';
-    closeButton.textContent = 'X';
+    closeButton.innerHTML = '<i class="fa-solid fa-xmark"></i>'; 
     closeButton.addEventListener('click', () => { 
         event.stopPropagation(); 
         popup.remove();
