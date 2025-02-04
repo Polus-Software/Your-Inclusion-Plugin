@@ -31,8 +31,8 @@ export class ScriptGenerationSectionComponent implements OnInit {
 
   scriptContent: string = `
   <link rel="stylesheet"
-    href="https://your-inclusion.s3.ap-south-1.amazonaws.com/Your_Inclusion/plugin/dist/toolbar.css">
-  <script src="https://your-inclusion.s3.ap-south-1.amazonaws.com/Your_Inclusion/plugin/dist/YourInclusion.js"
+    href="https://yourinclusionweb.polussolutions.com/plugin/toolbar.css">
+  <script src="https://yourinclusionweb.polussolutions.com/plugin/YourInclusion.js"
     defer></script>
  `
 

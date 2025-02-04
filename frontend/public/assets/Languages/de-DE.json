@@ -169,7 +169,7 @@
     "description": "Oder Einloggen dich mit deiner E-Mail",
     "email": "E-Mail",
     "password": "Passwort",
-    "forgotPassword": "Passwort vergessen ?",
+    "forgotPassword": "Passwort vergessen?",
     "loginButton": "Einloggen",
     "Error_message_enter_details": "Anmeldung fehlgeschlagen! Bitte geben Sie Ihren Benutzernamen und Ihr Passwort ein.",
     "Error_message_failed": "Anmeldung fehlgeschlagen! Falscher Benutzername oder falsches Passwort.",
