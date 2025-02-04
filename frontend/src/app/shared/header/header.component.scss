@@ -120,14 +120,14 @@
     display: inline-block;
     position: relative;
     font-family: Arial, sans-serif;
-    padding: 5px 6px;
+    margin-left: 20px;
 
     .profile-info {
         display: flex;
         align-items: center;
         background-color: #f1f1f1;
         color: #333;
-        padding: 10px 16px;
+        padding: 5px 6px;
         border: 1px solid #ccc;
         border-radius: 50px;
         cursor: pointer;
