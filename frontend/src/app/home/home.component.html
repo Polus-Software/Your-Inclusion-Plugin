@@ -1,0 +1,34 @@
+<app-header />
+<div class="sp-parent-container">
+    <div class="sp-landing-page" id="home">
+        <app-landing-page />
+    </div>
+    <div class="sp-card-background" id="services">
+        <div class="container sp-header">
+            <div class="container sp-main-heading pb-0 mt-2 m-0 d-flex flex-column align-items-start justify-content-start gap-1">
+                <p class="fw-semibold m-0">{{"Services Header"|translate}}</p>
+                <h1 class="fw-semibold">{{"Services SubHeader"|translate}}</h1>
+            </div>
+        </div>
+        <div class="sp-info-card-component">
+            <div *ngFor="let card of cards" class="sp-card-child mt-3 pt-3">
+                <app-info-card [heading]="card.heading" [title]="card.title" [description]="card.description"
+                    [buttonText]="card.buttonText" [imageSrc]="card.imageSrc" [swapLayout]="card.swapLayout">
+                </app-info-card>
+            </div>
+        </div>
+    </div>
+    <div class="sp-about-page-container" id="about">
+        <app-about-page />
+    </div>
+    <div class="sp-pricing-page-container" id="pricing">
+        <app-pricing-page />
+    </div>
+    <div class="sp-contact-me-page" id="contact">
+        <app-contact-page />
+    </div>
+    <div class="sp-footer-container d-md-block d-none">
+        <app-footer />
+    </div>
+</div>
+<app-footer class="d-block d-md-none" />

@@ -1,0 +1,78 @@
+<app-header class="p-5" [isVisible]="false"></app-header>
+<div class="container sp-my-orders-parent mt-5">
+    <h4 class="text-center fw-bold mb-3">{{'my_orders.header' | translate}}</h4>
+
+    <div class="sp-my-orders-table shadow-sm mt-5">
+        <table class="table table-hover">
+            <thead class="text-start">
+                <tr>
+                    <th scope="col">{{'my_orders.table.purchaseID' | translate}}</th>
+                    <th scope="col">{{'my_orders.table.websiteURL' | translate}}</th>
+                    <th scope="col">{{'my_orders.table.purchaseDate' | translate}}</th>
+                    <th scope="col">{{'my_orders.table.expireDate' | translate}}</th>
+                    <th scope="col">{{'my_orders.table.paymentStatus' | translate}}</th>
+                    <th scope="col">{{'my_orders.table.actions' | translate}}</th>
+                </tr>
+            </thead>
+            <tbody class="text-start">
+                <tr *ngFor="let order of displayedOrders">
+                    <td>{{ order.id }}</td>
+                    <td>{{ order.websiteUrl }}</td>
+                    <td>{{ order.createdOn }}</td>
+                    <td>{{ order.endDate }}</td>
+                    <td>{{ order.paymentStatus }}</td>
+                    <td>
+                        <i class="fa-solid fa-download me-3" role="button" title="{{'my_orders.actionList.download' | translate}}" (click)="generateInvoice(order.id)"></i>
+                        <i class="fa-solid fa-gear me-3" role="button" title="{{'my_orders.actionList.settings' | translate}}"
+                            (click)="editOrder(order.id)"></i>
+                        <i class="fa-solid fa-scroll" role="button" title="{{'my_orders.actionList.copyScript' | translate}}" (click)="copyScript()"></i>
+                    </td>
+                </tr>
+                <tr *ngIf="orders.length === 0">
+                    <td colspan="6" class="text-center">{{'my_orders.emptyOrder' | translate}}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <nav aria-label="Orders Pagination" class="sp-pagination mt-3" *ngIf="totalPages > 1">
+        <ul class="pagination justify-content-center">
+            <!-- Previous Button -->
+            <li class="page-item" [class.disabled]="currentPage === 1">
+                <button class="page-link" (click)="previousPage()">{{'my_orders.previousButton' | translate}}</button>
+            </li>
+
+            <!-- Page Numbers -->
+            <li class="page-item" *ngFor="let page of [].constructor(totalPages); let i = index"
+                [class.active]="currentPage === i + 1">
+                <button class="page-link" (click)="goToPage(i + 1)">{{ i + 1 }}</button>
+            </li>
+
+            <!-- Next Button -->
+            <li class="page-item" [class.disabled]="currentPage === totalPages">
+                <button class="page-link" (click)="nextPage()">{{'my_orders.nextButton' | translate}}</button>
+            </li>
+        </ul>
+    </nav>
+</div>
+<div>
+    <app-invoice-generator [invoiceData]="currentInvoice"></app-invoice-generator>
+</div>
+<!-- Invoice Modal -->
+<!-- <div class="modal fade" id="invoiceModal" tabindex="-1" aria-labelledby="invoiceModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" style="max-width: 80%; max-height: 90vh;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="invoiceModalLabel">Invoice</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <app-invoice-generator [invoiceData]="currentInvoice"></app-invoice-generator>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-success" data-bs-dismiss="modal" (click)="downloadInvoice()">Download Invoice</button>
+            </div>
+        </div>
+    </div>
+</div> -->

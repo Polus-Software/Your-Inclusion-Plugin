@@ -1,0 +1,40 @@
+<div class="sp-container-fluid d-flex justify-content-center align-items-center">
+    <nav aria-label="breadcrumb">
+        <ol class="sp-breadcrumb d-flex align-items-center justify-content-center">
+            <li class="sp-breadcrumb-item d-flex align-items-center">
+                <div *ngIf="isHtmlContent; else webSiteURLPlainText" [innerHTML]="webSiteURL"
+                    class="sp-circle fw-semibold" [ngClass]="{
+                    'sp-circle-success': currentRoute == '/purchase-plan' || currentRoute =='/configuration-ui',
+                    'sp-circle-danger':currentRoute =='/website-url'
+                     }"></div>
+                <ng-template #webSiteURLPlainText>
+                    <div>{{ webSiteURL }}</div>
+                </ng-template>
+                <span class="sp-breadcrumb-text fw-semibold">{{"breadcrumb.siteURL"| translate }}</span>
+            </li>
+            <div class="sp-breadcrumb-separator"></div>
+            <li class="sp-breadcrumb-item d-flex align-items-center">
+                <div *ngIf="isHtmlContent; else configurationPlainText" [innerHTML]="configuration" class="sp-circle"
+                    [ngClass]="{
+                    'sp-circle-success': currentRoute == '/purchase-plan',
+                    'sp-circle-danger':currentRoute =='/configuration-ui'
+                     }">{{configuration}}</div>
+                <ng-template #configurationPlainText>
+                    <div>{{ webSiteURL}}</div>
+                </ng-template>
+                <span class="sp-breadcrumb-text fw-semibold">{{"breadcrumb.configuration"| translate }}</span>
+            </li>
+            <div class="sp-breadcrumb-separator"></div>
+            <li class="sp-breadcrumb-item d-flex align-items-center">
+                <div class="sp-circle" *ngIf="isHtmlContent; else buyPlainText" [innerHTML]="buy" [ngClass]="{
+                    'sp-circle-danger': currentRoute =='/purchase-plan'
+                }">
+                    {{buy}}</div>
+                <ng-template #buyPlainText>
+                    <div>{{ buy }}</div>
+                </ng-template>
+                <span class="sp-breadcrumb-text fw-semibold">{{"breadcrumb.buy"| translate }}</span>
+            </li>
+        </ol>
+    </nav>
+</div>

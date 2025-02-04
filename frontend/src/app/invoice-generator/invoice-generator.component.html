@@ -1,0 +1,80 @@
+<article class="sp-invoice" #offscreenInvoice *ngIf="invoiceData">
+  <header class="sp-header">
+    <h1 class="sp-header-invoice">
+      <div class="sp-invoice-date">
+        {{ todayDate }}
+      </div>
+      <div class="sp-invoice-number d-flex flex-column">
+        Rechnungsnummer:&nbsp; {{invoiceData.invoiceNumber}}
+        <span>Transaktions-ID:&nbsp; {{invoiceData.transationId}}</span>
+      </div>
+      <div class="sp-invoice-recipient">
+        {{invoiceData.userFullName}} <br />
+        {{invoiceData.userEmailID}}
+      </div>
+    </h1>
+    <nav class="sp-header-logo">
+      <img src="assets/Images/logo.png" alt="Logo" />
+      <div class="sp-logo-address">
+        Musterstraße 42
+        <br />
+        12345 Berlin, Germany
+        <br />
+        <strong>(407) 484-3591</strong>
+        <br />
+        <strong>sitepoint&#64;test.com</strong>
+      </div>
+    </nav>
+  </header>
+
+  <section class="sp-description mt-3 mb-3">
+    <h1> RECHNUNG </h1>
+    <h5>Vielen Dank für den Kauf des Accessibility-Plugins! </h5>
+  </section>
+
+  <section class="line-items">
+    <table class="items--table rounded">
+      <thead>
+        <tr>
+          <td>Website-URL</td>
+          <td>Kaufdatum</td>
+          <td>Verfallsdatum</td>
+          <td>Menge</td>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>{{invoiceData.websiteURL}}</td>
+          <td>{{invoiceData.createdOn}}</td>
+          <td>{{invoiceData.endDate}}</td>
+          <td style="text-align: end !important;">€ {{invoiceData.amount | number:'1.2-2':'de'}}</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="4" style="text-align: end; position: relative;">
+            <div class="line-above-tax"></div>
+          </td>
+        <tr>
+          <td colspan="3" style="text-align: end;"><strong>Zwischensumme:</strong></td>
+          <td style="text-align: end;">€ {{invoiceData.amount | number:'1.2-2':'de'}}</td>
+        </tr>
+        <tr>
+          <td colspan="3" style="text-align: end;"><strong>zzgl. MwSt 19%:</strong></td>
+          <td style="text-align: end;">€ {{invoiceData.tax | number:'1.2-2':'de'}}</td>
+        </tr>
+        <tr>
+          <td colspan="3" style="text-align: end;"><strong>Gesamtsumme:</strong></td>
+          <td style="text-align: end;">€ {{invoiceData.totalAmount | number:'1.2-2':'de'}}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </section>
+
+  <section class="description">
+    <h6 class="mt-5">
+      Diese Rechnung wurde automatisch vom System erstellt. Eventuelle Unstimmigkeiten oder Fehler sollten an
+      sitepoint&#64;test.com gemeldet werden.
+    </h6>
+  </section>
+</article>

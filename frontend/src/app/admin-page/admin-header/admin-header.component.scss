@@ -1,0 +1,17 @@
+.sp-admin-header-parent{
+    .sp-admin-header-list{
+        ul{
+            list-style-type: none;
+            li{
+                cursor: pointer;
+                background-color: var(--primary-color);
+                color: white;
+                padding: 10px;
+                border-radius: 5px;
+                &:hover{
+                    background-color: var(--hover-color);
+                }
+            }
+        }
+    }
+}

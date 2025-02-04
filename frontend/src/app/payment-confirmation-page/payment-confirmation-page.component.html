@@ -1,0 +1,34 @@
+<div class="sp-payment-parent">
+  <div class="sp-payment-content">
+    <div class="sp-payment-success-message">
+      <!-- Success Message -->
+      <div *ngIf="isSuccess">
+        <div class="sp-success-icon"><i class="fa-solid fa-check"></i></div>
+        <h2 class="text-success">{{'payment_confirmation_page.success' | translate}}</h2>
+      </div>
+
+      <!-- Failure Message -->
+      <div *ngIf="!isSuccess">
+        <div class="sp-failure-icon" [ngClass]="isSuccess?'':''"><i class="fa-solid fa-xmark"></i></div>
+        <h2 class="text-danger">{{'payment_confirmation_page.failure' | translate}}</h2>
+      </div>
+
+      <!-- Loader -->
+      <div class="sp-loader-container d-flex justify-content-center align-items-center mb-3">
+        <div class="spinner-border sp-loader" role="status"></div>
+      </div>
+
+      <!-- Countdown -->
+      <div class="sp-countdown-container">
+        <p class="sp-countdown-text">{{'payment_confirmation_page.redirect' | translate}}</p>
+        <div class="sp-countdown-display">
+          <span id="countdown" class="sp-countdown">{{ countdown }}</span>
+        </div>
+      </div>
+
+      <!-- Redirect Message -->
+      <p *ngIf="isSuccess">{{'payment_confirmation_page.description' | translate}} <a (click)="redirectURL()"
+          class="sp-redirect-link">{{'payment_confirmation_page.anchorTag' | translate}}</a>.</p>
+    </div>
+  </div>
+</div>

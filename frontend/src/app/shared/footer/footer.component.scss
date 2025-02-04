@@ -1,0 +1,122 @@
+.sp-contact-parent {
+    background: linear-gradient(to top right, #B23755 0%, #D49F9C 0%, #D4DBDE 100%);
+    padding-bottom: 20px;
+}
+
+/* General Styling for the Contact Section */
+.sp-contact-container {
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.sp-contact-left {
+    background: #fff;
+}
+
+/* Left Section Styling */
+.sp-contact-left {
+    padding: 2rem;
+}
+
+/* Right Section Styling */
+.sp-contact-right {
+    background-color: #F1BF3A;
+    color: #000;
+    padding: 2rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    position: relative;
+    text-align: left;
+    padding-top: 140px;
+}
+
+.sp-semi-circle-img {
+    position: absolute;
+    top: 0px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Contact Items Below the Semicircle */
+.sp-contact-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.sp-contact-icon {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 50%;
+    padding: 0.5rem;
+}
+
+.sp-contact-icon-tele-details {
+    width: 40px;
+    height: 40px;
+    border-radius: none;
+}
+
+.sp-contact-tele-details-parent ul {
+    list-style-type: none;
+    padding-left: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    align-items: end;
+}
+
+@media (max-width: 1200px) {
+
+    .sp-contact-tele-details-parent,
+    .sp-contact-icon-parent {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+}
+
+@media (max-width: 768px) {
+    .sp-contact-container {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .sp-contact-right {
+        padding-top: 120px;
+    }
+
+}
+
+@media (max-width: 576px) {
+    .sp-contact-left {
+        padding: 1rem;
+    }
+
+    .sp-contact-right {
+        padding-top: 100px;
+    }
+
+    .sp-contact-item {
+        margin-bottom: 1rem;
+    }
+
+    .sp-contact-tele-details-parent,
+    .sp-contact-icon-parent {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .sp-contact-tele-details-parent ul {
+        display: list-item;
+    }
+}
