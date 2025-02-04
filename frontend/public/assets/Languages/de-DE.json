@@ -215,7 +215,9 @@
     "emailText": "E-Mail",
     "oldPassword": "Altes Passwort",
     "newPassword": "Neues Passwort",
-    "changePasswordButton": "Passwort ändern"
+    "changePasswordButton": "Passwort ändern",
+    "passwordEmptyError": "Passwortänderung fehlgeschlagen! Bitte füllen Sie beide Felder aus"
+
   },
   "toastMessages": {
     "registration": {

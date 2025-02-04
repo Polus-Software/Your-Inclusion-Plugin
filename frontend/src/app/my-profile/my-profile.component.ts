@@ -47,6 +47,7 @@ export class MyProfileComponent implements OnInit {
     newPassword: ""
   }
   showToast: boolean = false;
+  errorMessage: string = "";
 
   getUserProfile() {
     this.sharedServices.userProfile$.subscribe((profile: any) => {
@@ -55,6 +56,10 @@ export class MyProfileComponent implements OnInit {
   }
 
   resetPassword(): void {
+    if (!this.newPassword.oldPassword || !this.newPassword) {
+      this.errorMessage = 'UserProfile.passwordEmptyError';
+      return;
+    }
     this.authServices.resetPassword(this.newPassword).subscribe({
       next: (response) => {
         if (response?.success) {
