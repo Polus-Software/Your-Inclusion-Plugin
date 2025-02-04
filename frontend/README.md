@@ -71,14 +71,20 @@ src/
 
 ```
 
-## Back-End proxy connection file
+## Back-End Base URL
 
-File Name: proxy.conf.json
-To change the back-end connection: Modify the target field:
+```plaintext
 
-{
-"target": "https://jukebox.runasp.net",
-}
+File Name
+│   ├── services/
+│   │   ├── auth-services/
+│   │   ├── google-auth-services/
+
+To change the back-end connection: Modify the target Base URL:
+
+private BASE_URL = 'https://jukebox.runasp.net'
+
+```
 
 ## Change website content
 

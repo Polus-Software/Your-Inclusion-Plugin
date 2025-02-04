@@ -7,6 +7,7 @@
         cursor: pointer;
     }
 }
+
 .navbar {
     position: fixed;
     top: 0;
@@ -24,9 +25,15 @@
     margin-right: 20px;
     transition: color 0.3s ease;
 
+
     &:hover {
         color: var(--primary-color);
     }
+}
+
+.sp-nav-link-select {
+    margin-right: 0px;
+
 }
 
 // Sign In button styles
@@ -37,6 +44,7 @@
     border-radius: 4px;
     font-weight: 600;
     text-decoration: none;
+    margin-left: 20px;
 
     &:hover {
         background-color: var(--hover-color);
@@ -79,6 +87,8 @@
     .btn-signin {
         display: inline-block;
         margin-top: 10px;
+        margin-left: 0px;
+
     }
 }
 
@@ -110,6 +120,7 @@
     display: inline-block;
     position: relative;
     font-family: Arial, sans-serif;
+    margin-left: 20px;
 
     .profile-info {
         display: flex;

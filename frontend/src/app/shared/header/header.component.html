@@ -22,7 +22,7 @@
                         <a class="nav-link" (click)="scrollTo('contact')">{{"header.contact"|translate}}</a>
                     </li>
                     <li *ngIf="isVisible" class="nav-item dropdown">
-                        <select class="nav-link" name="currentLanguage" id="language" [(ngModel)]="currentLanguage"
+                        <select class="nav-link sp-nav-link-select " name="currentLanguage" id="language" [(ngModel)]="currentLanguage"
                             (change)="changeLanguage($event)">
                             <option *ngFor="let language of availableLanguages" [value]="language.code">
                                 {{ language.name }}
