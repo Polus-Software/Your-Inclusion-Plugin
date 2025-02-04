@@ -1,0 +1,311 @@
+{
+  "Landing Page": {
+    "Header": "Keine Barrieren, keine Grenzen",
+    "Subheader": "Digitale Barrierefreiheit: Für viele unverzichtbar, für alle nützlich!",
+    "Button": "Kaufen",
+    "Link": "TERMIN VEREINBAREN"
+  },
+  "Services Header": "Unsere Leistungen",
+  "Services SubHeader": "Digitale Barrierefreiheit leicht gemacht",
+  "Info Card": {
+    "report": {
+      "heading": "Bericht",
+      "title": "Kontrollzentrum für digitale Barrierefreiheit",
+      "description": "Verbessern Sie Ihre digitale Präsenz mit dem Site Point Report. Scannen Sie Ihr gesamtes System und alle Subsysteme mühelos auf WCAG-Konformität. Sie erhalten einen umfassenden Überblick über alle Probleme auf Ihren Websites, damit Sie Barrierefreiheitsprobleme effizient ansprechen und lösen können.",
+      "buttonText": "Entdecken Sie den Site Point Report"
+    },
+    "audit": {
+      "heading": "Audit",
+      "title": "Browser-Testsoftware für BITV und WCAG",
+      "description": "Testen Sie Ihre Website unabhängig auf WCAG-Konformität. Dieses Tool identifiziert nicht nur Verbesserungsbereiche, sondern bietet auch umsetzbare Schritte zur Optimierung der Barrierefreiheit Ihrer Website. Audit hilft Ihnen, effektiv alle wichtigen Standards einzuhalten, um in der digitalen Inklusion voraus zu sein.",
+      "buttonText": "Entdecken Sie Site Point Audit"
+    },
+    "allyAI": {
+      "heading": "Ally KI-Assistent",
+      "title": "Ihr persönlicher Assistent für digitale Barrierefreiheit",
+      "description": "Lernen Sie Ally kennen, Ihren persönlichen KI-Experten für digitale Barrierefreiheit. Erhalten Sie detaillierte Berichte und Echtzeit-Verbesserungsvorschläge, während Ihre Daten privat bleiben. Erleben Sie KI-gestützte Beratung, die Sie bei jedem Schritt unterstützt.",
+      "buttonText": "Entdecken Sie Ally KI-Assistent"
+    },
+    "plainLanguageAI": {
+      "heading": "KI für einfache Sprache",
+      "title": "Komplexe Texte in klare Inhalte umwandeln",
+      "description": "Unser KI-Tool vereinfacht komplexe Inhalte in leicht verständliche Texte. Verbessern Sie die Barrierefreiheit Ihrer Website mit Echtzeit-Textvereinfachungen und -verbesserungen, sodass Ihre Inhalte für jeden lesbar werden.",
+      "buttonText": "Entdecken Sie KI für einfache Sprache"
+    },
+    "aiTranslation": {
+      "heading": "KI-Websitenübersetzung",
+      "title": "Inhalte weltweit zugänglich machen",
+      "description": "Beseitigen Sie Sprachbarrieren mühelos mit unserer KI-Websitenübersetzung. Übersetzen Sie Ihre Inhalte automatisch in mehrere Sprachen, verwalten Sie Überarbeitungen über ein benutzerfreundliches Dashboard und integrieren Sie sich nahtlos für globale Reichweite.",
+      "buttonText": "Entdecken Sie KI-Websitenübersetzung"
+    },
+    "assist": {
+      "heading": "Assist",
+      "title": "Hilfssoftware zur Anpassung des Webs",
+      "description": "Personalisieren Sie Ihre Barrierefreiheitserfahrung mit Site Point Assist! Es bietet über 25 anpassbare Einstellungen, um Ihr Web-Erlebnis an individuelle Bedürfnisse anzupassen.",
+      "buttonText": "Entdecken Sie Site Point Assist"
+    },
+    "workshopsAndTests": {
+      "heading": "Workshops & Tests",
+      "title": "Workshops und Tests für digitale Barrierefreiheit",
+      "description": "Statten Sie Ihr Team mit den Fähigkeiten und dem Wissen aus, um inklusive digitale Umgebungen zu schaffen! Als ganzheitlicher Anbieter bieten wir umfassende Tests nach BITV und WCAG sowie Schulungen und Workshops zur digitalen Barrierefreiheit.",
+      "buttonText": "Unsere Workshops und Tests"
+    }
+  },
+  "About Page": {
+    "heading": "Um",
+    "SubHeader Span": "Site Point",
+    "SubHeader": "ist ein Innovator im Bereich digitale Barrierefreiheit",
+    "description": "Im Bereich der professionellen Webentwicklung sind vielfältige Fähigkeiten gefragt. Ein guter Internetauftritt im Business-Umfeld muss sowohl funktional überzeugen als auch grafisch ansprechend sein. Für die meisten unserer Webprojekte verwenden wir professionelle Content Management Systeme (CMS) als Basis, um unseren Kunden die Möglichkeit zu geben, die Inhalte ihrer Webseiten jederzeit und mit wenigen Klicks anzupassen."
+  },
+  "Pricing Page": {
+    "heading": "Preise",
+    "SubHeader": "Wählen Sie Ihren Barrierefreiheitsplan",
+    "description": "Entfesseln Sie das volle Potenzial digitaler Barrierefreiheit mit flexiblen Preisoptionen, die auf Ihre Website zugeschnitten sind",
+    "cards": {
+      "small_website": {
+        "title": "Kleine Website",
+        "price": "490",
+        "buttonText": "Starten Sie Ihre kostenlose Testversion",
+        "description": {
+          "itemOne": "Unbegrenzte Website-Seiten",
+          "itemTwo": "Unser 10.000-Dollar-Versprechen an Sie"
+        }
+      },
+      "medium_website": {
+        "title": "Kleine Website",
+        "price": "490",
+        "buttonText": "Starten Sie Ihre kostenlose Testversion",
+        "description": {
+          "itemOne": "Unbegrenzte Website-Seiten",
+          "itemTwo": "Unser 10.000-Dollar-Versprechen an Sie",
+          "itemThree": "Unbegrenzte Website-Seiten",
+          "itemFour": "Unser 10.000-Dollar-Versprechen an Sie"
+        }
+      },
+      "large_website": {
+        "title": "Kleine Website",
+        "price": "490",
+        "buttonText": "Starten Sie Ihre kostenlose Testversion",
+        "description": {
+          "itemOne": "Unbegrenzte Website-Seiten",
+          "itemTwo": "Unser 10.000-Dollar-Versprechen an Sie"
+        }
+      }
+    }
+  },
+  "contact_page": {
+    "heading": "Kontakt",
+    "sub_heading": "Brauchen Sie Hilfe?",
+    "description": "Sehen Sie, wie einfach es ist, mit den branchenführenden Barrierefreiheitslösungen von Site Point Plugin-konform zu werden",
+    "email_text": "Ihre E-Mail",
+    "message_text": "Ihre Nachricht",
+    "button_text": "Schicken",
+    "phone_text": "Wagen Sie den Heldenanruf",
+    "email_text_sitepoint": "Senden Sie uns eine E-Mail",
+    "needAssistance_Success": "Nachricht erfolgreich gesendet",
+    "needAssistance_Error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+  },
+  "footer": {
+    "partner": "Site Point GmbH - Umbraco Silver Partner",
+    "data_protection": "Datenschutz/Impressum"
+  },
+  "header": {
+    "services": "Dienstleistungen",
+    "about_us": "Über uns",
+    "pricing": "Preise",
+    "contact": "Kontakt",
+    "orderText": "Meine Bestellungen",
+    "profileText": "Mein Profil",
+    "logout": "Abmelden",
+    "signIn": "Einloggen"
+  },
+  "website-url": {
+    "header": "Kaufen",
+    "sub_heading": "Webzugänglichkeit der nächsten Generation",
+    "label": "Website-URL",
+    "button_text": "Nächste",
+    "validation_error": "Bitte geben Sie eine gültige Website-URL ein (z. B. https://google.com)."
+  },
+  "breadcrumb": {
+    "siteURL": "Website-URL",
+    "configuration": "Konfiguration",
+    "buy": "Kaufen"
+  },
+  "configuration_UI": {
+    "header": "Kaufen",
+    "headerEdit": "Konfigurieren",
+    "sub_heading": "Webzugänglichkeit der nächsten Generation",
+    "colorSelectLabel": "Theme-Konfiguration",
+    "defaultColor": "Standard",
+    "customColor": "Brauch",
+    "languageLabel": "Wählen Sie Sprache aus",
+    "backButton": "Zurück",
+    "nextButton": "Nächste"
+  },
+  "purchase_plan": {
+    "header": "Kaufen",
+    "sub_heading": "Webzugänglichkeit der nächsten Generation",
+    "backButton": "Zurück",
+    "nextButton": "Jetzt kaufen"
+  },
+  "purchase_plan_component": {
+    "year": "Jahr"
+  },
+  "payment_confirmation_page": {
+    "success": "Zahlung erfolgreich!",
+    "failure": "Zahlung fehlgeschlagen!",
+    "redirect": "Weiterleiten in",
+    "description": "Wenn keine automatische Umleitung erfolgt,",
+    "anchorTag": "Klicken Sie hier, um weiterzuleiten."
+  },
+  "generate_script": {
+    "heading": "Webzugänglichkeit der nächsten Generation",
+    "copyText": "Skript kopieren",
+    "copyButton": "Skript kopieren"
+  },
+  "sigin_in": {
+    "header": "Einloggen",
+    "googleLogin": "Melden Sie sich mit Google an",
+    "description": "Oder Einloggen dich mit deiner E-Mail",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "forgotPassword": "Passwort vergessen?",
+    "loginButton": "Einloggen",
+    "Error_message_enter_details": "Anmeldung fehlgeschlagen! Bitte geben Sie Ihren Benutzernamen und Ihr Passwort ein.",
+    "Error_message_failed": "Anmeldung fehlgeschlagen! Falscher Benutzername oder falsches Passwort.",
+    "newUserText": "Neu bei Site Point?",
+    "anchorTag": "Ein Konto erstellen"
+  },
+  "signup": {
+    "header": "Registrieren",
+    "googleLogin": "Melden Sie sich mit Google an",
+    "description": "Oder registrieren Sie sich mit Ihrer E-Mail-Adresse",
+    "name": "Vollständiger Name",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "signupButton": "Registrieren",
+    "error_completeAll": "Registrierung fehlgeschlagen! Bitte füllen Sie alle erforderlichen Felder aus.",
+    "error_password_length": "Registrierung fehlgeschlagen! Das Passwort muss mindestens 10 Zeichen lang sein."
+  },
+  "my_orders": {
+    "header": "Meine Bestellungen",
+    "table": {
+      "purchaseID": "Bestell-ID",
+      "websiteURL": "Webseiten-URL",
+      "purchaseDate": "Kaufdatum",
+      "expireDate": "Ablaufdatum",
+      "paymentStatus": "Zahlungsstatus",
+      "actions": "Aktion"
+    },
+    "actionList": {
+      "download": "Herunterladen",
+      "settings": "Einstellungen",
+      "copyScript": "Skript kopieren"
+    },
+    "emptyOrder": "Keine Bestellungen verfügbar.",
+    "nextButton": "Nächste",
+    "previousButton": "Vorherige"
+  },
+  "UserProfile": {
+    "my_profile": "Mein Profil",
+    "name": "Vollständiger Name",
+    "email": "E-Mail",
+    "changePassword": "Passwort ändern",
+    "resetPassword": "Passwort zurücksetzen",
+    "emailText": "E-Mail",
+    "oldPassword": "Altes Passwort",
+    "newPassword": "Neues Passwort",
+    "changePasswordButton": "Passwort ändern",
+    "passwordEmptyError": "Passwortänderung fehlgeschlagen! Bitte füllen Sie beide Felder aus"
+
+  },
+  "toastMessages": {
+    "registration": {
+      "success": "Benutzerregistrierung erfolgreich! Bitte einloggen",
+      "error": "Es ist ein Fehler während des Registrierungsprozesses aufgetreten"
+    },
+    "configurationUI": {
+      "success": "Erfolgreich gespeichert",
+      "error": "Fehler beim Speichern aufgetreten"
+    },
+    "createNewPassword": {
+      "success": "Passwort erfolgreich geändert! Bitte einloggen",
+      "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+      "invalid": "Passwort ungültig"
+    },
+    "forgetPassword": {
+      "success": "Passwort-Zurücksetzungslink wurde an Ihre E-Mail gesendet",
+      "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+      "invalid": "Bitte eine gültige E-Mail eingeben"
+    },
+    "myProfile": {
+      "success": "Passwort erfolgreich geändert",
+      "error": "Fehler beim Aktualisieren des Passworts aufgetreten"
+    },
+    "copyScript": {
+      "success": "Skript in die Zwischenablage kopiert!",
+      "error": "Skript konnte nicht kopiert werden!"
+    },
+    "googleLogin": {
+      "error": "Anmeldung fehlgeschlagen"
+    }
+  },
+  "new_Password": {
+    "header": "Neues Passwort erstellen",
+    "newPasswordLabel": "Neues Passwort",
+    "newPasswordPlaceholder": "Neues Passwort eingeben",
+    "confirmPasswordLabel": "Passwort bestätigen",
+    "confirmPasswordPlaceholder": "Passwort bestätigen",
+    "submitButton": "Absenden",
+    "validationLength": "Das Passwort muss mindestens 10 Zeichen lang sein.",
+    "validationMatch": "Passwörter müssen übereinstimmen."
+  },
+  "authorizationError": {
+    "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+    "languageError": "Fehler beim Abrufen der Sprachen",
+    "userNotFound": "Benutzer nicht gefunden. Bitte melden Sie sich erneut an."
+  },
+  "admin_signup": {
+    "header": "Administrator Registrierung",
+    "description": "Mit E-Mail registrieren",
+    "name": "Vollständiger Name",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "signupButton": "Registrieren",
+    "error_completeAll": "Registrierung fehlgeschlagen! Alle Felder sind Pflichtfelder",
+    "error_password_length": "Registrierung fehlgeschlagen! Das Passwort muss mindestens 10 Zeichen lang sein."
+  },
+  "forget_password_page": {
+    "header": "Passwort vergessen?",
+    "description": "Bitte geben Sie Ihre E-Mail-Adresse ein, um Ihr Passwort zurückzusetzen.",
+    "enterEmail": "Geben Sie Ihre E-Mail ein",
+    "buttonText": "Absenden"
+  },
+  "BLUE_FILTER": "Blaufilter",
+  "CONTRAST_MODES": "Kontrastmodi",
+  "REMOVE_IMAGES": "Bilder entfernen",
+  "FONT_SIZE": "Schriftgröße",
+  "NIGHT_MODE": "Nachtmodus",
+  "TEXT_SPACING": "Textabstand",
+  "LINE_HEIGHT": "Zeilenhöhe",
+  "REMOVE_AUDIO": "Audio entfernen",
+  "HIGHLIGHT_LINKS": "Links hervorheben",
+  "HIGHLIGHT_HEADERS": "Überschriften hervorheben",
+  "STOP_ANIMATIONS": "Animationen stoppen",
+  "ZOOM_TOGGLE": "Zoom",
+  "CURSOR_SIZE": "Zeigergröße ändern",
+  "ACCESSIBLE_FONT": "Barrierefreie Schriftart",
+  "READ_ALOUD": "Vorlesen",
+  "RESET": "Zurücksetzen",
+  "SAVE_SETTINGS": "Speichern",
+  "SITE_TITLE": "Sehpunkthilfe-Assistent",
+  "SETTINGS": "Einstellungen",
+  "SELECT_LANGUAGES": "Sprachen auswählen:",
+  "PICK_COLOR": "Wähle eine Farbe",
+  "CONTRAST": "Kontrasteinstellungen",
+  "UNCOLORED_DISPLAY": "Ungefärbte Anzeige",
+  "BACKGROUND": "Hintergrund: ",
+  "TEXT_COLOR": "Textfarbe: ",
+  "RESET_CONTRAST": "Kontrast zurücksetzen: ",
+  "FONT_SIZE_SETTINGS": "Schriftgrößeneinstellungen"
+}

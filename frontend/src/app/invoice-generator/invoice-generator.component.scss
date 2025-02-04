@@ -1,0 +1,98 @@
+.sp-invoice {
+  margin-top: 100px;
+  padding: 0;
+  font-family: "Avenir", serif;
+  font-weight: 100;
+  width: 794px;
+  margin: 2% auto;
+  box-sizing: border-box;
+  padding: 50px;
+  border-radius: 5px;
+  background: #fff;
+  height: auto;
+  position: absolute;
+  left: -9999px; //Used to hide the component (For editing comment this line - will be visible on the my-orders section)
+  top: -9999px; //Used to hide the component (For editing comment this line - will be visible on the my-orders section)
+}
+
+.sp-header {
+  display: flex;
+  width: 100%;
+  border-bottom: 2px solid #eee;
+  align-items: center;
+}
+
+.sp-header-invoice {
+  order: 2;
+  text-align: right;
+  width: 40%;
+  margin: 0;
+  padding: 0;
+}
+
+.sp-invoice-date,
+.sp-invoice-number {
+  font-size: 16px;
+  color: #494949;
+}
+
+.sp-invoice-recipient {
+  margin-top: 20px;
+  margin-bottom: 4px;
+  font-size: 25px;
+  font-family: 'Times New Roman', Times, serif;
+}
+
+.sp-header-logo {
+  order: 1;
+  font-size: 32px;
+  width: 60%;
+  font-weight: 900;
+}
+
+.sp-logo-address {
+  font-size: 16px;
+  padding: 4px;
+}
+
+.sp-description {
+  margin: auto;
+  text-align: justify;
+
+  h1,
+  h5 {
+    text-align: center;
+  }
+}
+
+.items--table {
+  width: 100%;
+  padding: 10px;
+
+  thead {
+    background: var(--primary-color);
+    color: #fff;
+    text-align: center;
+    font-weight: 300;
+    border-radius: 10px 10px 0 0 !important;
+  }
+
+  td {
+    padding: 10px;
+  }
+
+  tbody {
+    text-align: center;
+  }
+
+  .line-above-tax {
+    width: 50%;
+    height: 1px;
+    background-color: #000;
+    margin: 0 auto;
+    margin-bottom: 10px;
+    position: absolute;
+    right: 0;
+  }
+
+}

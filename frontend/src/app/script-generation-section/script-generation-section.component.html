@@ -1,0 +1,28 @@
+<app-header [isVisible]="false" />
+<div class="sp-script-section-parent d-flex justify-content-center align-items-center pt-5">
+    <h1 class="sp-script-title fw-semibold text-center">{{'generate_script.heading' | translate}}</h1>
+    <div class="d-flex justify-content-start align-items-start gap-2 sp-script-top-section w-50">
+        <p class="fw-bold">{{'generate_script.copyText' | translate}}</p>
+        <img src="./assets/Images/icon-question.svg" alt="">
+    </div>
+    <div class="sp-script-card card d-flex">
+        <div class="sp-script-header d-flex justify-content-end">
+            <button class="btn sp-script-copy-btn" (click)="copyContent()" aria-label="Copy Script">
+                <span class="sp-script-copy-icon">
+                    <img src="./assets/Images/icon-copy-script.svg" alt="copy-script-icon">
+                </span>
+            </button>
+        </div>
+
+        <div class="sp-script-content">
+            <pre>{{ scriptContent }}</pre>
+        </div>
+
+    </div>
+    <div class="sp-script-footer">
+        <button class=" sp-script-footer-btn" (click)="copyContent()">
+            {{'generate_script.copyButton' | translate}}
+        </button>
+    </div>
+
+</div>

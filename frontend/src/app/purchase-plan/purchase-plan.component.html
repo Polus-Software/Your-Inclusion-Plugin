@@ -1,0 +1,28 @@
+<app-header [isVisible]="isSectionVisible" />
+<div class="sp-purchase-web-site-url-parent  d-flex justify-content-center align-items-center flex-column">
+    <div class="sp-purchase-content d-flex justify-content-center align-items-center flex-column">
+        <p class="fw-semibold">{{'purchase_plan.header' | translate}}</p>
+        <h1 class="fw-semibold mb-5">{{'purchase_plan.sub_heading' | translate}}</h1>
+    </div>
+
+    <app-breadcrumb [webSiteURL]="webSiteURL" [configuration]="configuration" [buy]="buy"
+        [isHtmlContent]="isHtmlContent" />
+
+    <div class="w-100">
+        <div class="container mt-5">
+            <div class="pricing-options mx-auto">
+                <div *ngFor="let plan of paymentPeriod; let first = first">
+                    <app-purchase-plan-card [planDetails]="plan" [isSelected]="selectedPlanId === plan.id"
+                        (planSelected)="onPlanSelected(plan)">
+                    </app-purchase-plan-card>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="sp-purchase-configuration-buttons d-flex gap-2">
+        <button class="mt-5 p-1 sp-back-button" (click)="gobackButton()">{{'purchase_plan.backButton' |
+            translate}}</button>
+        <button [disabled]="!isPlanSelected" class="mt-5 p-1 sp-next-button"
+            (click)="setDataToSharedService()">{{'purchase_plan.nextButton' | translate}}</button>
+    </div>
+</div>

@@ -1,0 +1,310 @@
+{
+  "Landing Page": {
+    "Header": "No barriers, no limits",
+    "Subheader": "Digital accessibility: Crucial for many, useful for all!",
+    "Button": "Purchase",
+    "Link": "ARRANGE APPOINTMENT"
+  },
+  "Services Header": "Our services",
+  "Services SubHeader": "Digital accessibility made easy",
+  "Info Card": {
+    "report": {
+      "heading": "Report",
+      "title": "Control center for digital accessibility",
+      "description": "Elevate your digital presence with Site point Report. Scan your entire system and all subsystems for WCAG compliance with ease. You get a comprehensive overview of all issues across your websites, empowering you to address and resolve accessibility challenges efficiently.",
+      "buttonText": "Discover site point report"
+    },
+    "audit": {
+      "heading": "Audit",
+      "title": "Browser testing software for BITV and WCAG",
+      "description": "Independently test your website for WCAG compliance. This tool not only identifies areas for improvement, but also provides actionable steps to optimize your site's accessibility. Audit helps you effectively comply with all major standards to stay ahead of the digital inclusion curve.",
+      "buttonText": "Discover Site Point Audit"
+    },
+    "allyAI": {
+      "heading": "Ally AI assistant",
+      "title": "Your personal assistant for digital accessibility",
+      "description": "Meet Ally, your personal AI expert for achieving digital accessibility. Receive detailed reports and real-time improvement suggestions, all while ensuring your data stays private. Experience AI-supported consulting that guides you every step of the way.",
+      "buttonText": "Discover Ally AI Assistant"
+    },
+    "plainLanguageAI": {
+      "heading": "Plain language AI",
+      "title": "Simplify Complex Text into Clear Content",
+      "description": "Our AI tool simplifies complex content into easy-to-understand text. Enhance your website's accessibility with real-time text input simplification and improvements, making your content readable for everyone.",
+      "buttonText": "Discover Plain language AI"
+    },
+    "aiTranslation": {
+      "heading": "AI Website translation",
+      "title": "Making content accessible worldwide",
+      "description": "Easily break down language barriers with our AI website translation. Automatically translate your content into multiple languages, manage revisions from a user-friendly dashboard, and integrate effortlessly for global reach.",
+      "buttonText": "Discover AI Website Translation"
+    },
+    "assist": {
+      "heading": "Assist",
+      "title": "Assistance software for customizing the web",
+      "description": "Personalize your accessibility experience with Site Point Assist! It offers over 25 customizable settings to tailor your web experience to individual needs.",
+      "buttonText": "Discover Site Point Assist"
+    },
+    "workshopsAndTests": {
+      "heading": "Workshops & tests",
+      "title": "Workshops and tests for digital accessibility",
+      "description": "Equip your team with the skills and knowledge to create inclusive digital environments! As a holistic provider, we offer comprehensive tests according to BITV and WCAG, along with training and workshops on digital accessibility.",
+      "buttonText": "Our Workshops and Tests"
+    }
+  },
+  "About Page": {
+    "heading": "About",
+    "SubHeader Span": "Site Point",
+    "SubHeader": "is a Digital Accessibility Innovator",
+    "description": "A wide range of skills are required in the field of professional web development. A good Internet presence in a business environment must be both functionally convincing and graphically appealing. We use professional content management systems (CMS) as the basis for most of our web projects to give our customers the opportunity to adapt the content of their websites at any time and with just a few clicks."
+  },
+  "Pricing Page": {
+    "heading": "Pricing",
+    "SubHeader": "Choose Your Accessibility Plan",
+    "description": "Unlock the full potential of digital accessibility with flexible pricing options tailored to your website",
+    "cards": {
+      "small_website": {
+        "title": "Small Website",
+        "price": "490",
+        "buttonText": "Start your free trial",
+        "description": {
+          "itemOne": "Unlimited website pages",
+          "itemTwo": "Our $10K pledge to you"
+        }
+      },
+      "medium_website": {
+        "title": "Small Website",
+        "price": "490",
+        "buttonText": "Start your free trial",
+        "description": {
+          "itemOne": "Unlimited website pages",
+          "itemTwo": "Our $10K pledge to you",
+          "itemThree": "Unlimited website pages",
+          "itemFour": "Our $10K pledge to you"
+        }
+      },
+      "large_website": {
+        "title": "Small Website",
+        "price": "490",
+        "buttonText": "Start your free trial",
+        "description": {
+          "itemOne": "Unlimited website pages",
+          "itemTwo": "Our $10K pledge to you"
+        }
+      }
+    }
+  },
+  "contact_page": {
+    "heading": "Contact",
+    "sub_heading": "Need assistance?",
+    "description": "See how easy it is to become Plugin compliant with Site Point industry-leading accessibility solutions",
+    "email_text": "Your email",
+    "message_text": "Your Message",
+    "button_text": "Send",
+    "phone_text": "Dare to make the hero call",
+    "email_text_sitepoint": "Send us an email",
+    "needAssistance_Success":"Message send successfully",
+    "needAssistance_Error":"Something went wrong, please try again"
+  },
+  "footer": {
+    "partner": "Site Point GmbH - Umbraco Silver Partner",
+    "data_protection": "data protection/imprint"
+  },
+  "header": {
+    "services": "Services",
+    "about_us": "About us",
+    "pricing": "Pricing",
+    "contact": "Contact",
+    "orderText": "My Orders",
+    "profileText": "My Profile",
+    "logout": "Logout",
+    "signIn": "Sign In"
+  },
+  "website-url": {
+    "header": "Purchase",
+    "sub_heading": "Next-gen web accessibility",
+    "label": "Website URL",
+    "button_text": "Next",
+    "validation_error": "Please enter a valid website URL (e.g., https://google.com)."
+  },
+  "breadcrumb": {
+    "siteURL": "Web Site URL",
+    "configuration": "Configuration",
+    "buy": "Buy"
+  },
+  "configuration_UI": {
+    "header": "Purchase",
+    "headerEdit": "Configure",
+    "sub_heading": "Next-gen web accessibility",
+    "colorSelectLabel": "Theme Configuration",
+    "defaultColor": "Default",
+    "customColor": "Custom",
+    "languageLabel": "Select Language",
+    "backButton": "Back",
+    "nextButton": "Next"
+  },
+  "purchase_plan": {
+    "header": "Purchase",
+    "sub_heading": "Next-gen web accessibility",
+    "backButton": "Back",
+    "nextButton": "Buy Now"
+  },
+  "purchase_plan_component": {
+    "year": "year"
+  },
+  "payment_confirmation_page": {
+    "success": "Payment Successful!",
+    "failure": "Payment Failed!",
+    "redirect": "Redirecting in",
+    "description": "If not redirected automatically,",
+    "anchorTag": "click here to redirect."
+  },
+  "generate_script": {
+    "heading": "Next-gen web accessibility",
+    "copyText": "Copy Script",
+    "copyButton": "Copy Script"
+  },
+  "sigin_in": {
+    "header": "Sign In",
+    "googleLogin": "Sign in with Google",
+    "description": "Or log in with your email",
+    "email": "Email",
+    "password": "Password",
+    "forgotPassword": "Forgot Password?",
+    "loginButton": "Sign In",
+    "Error_message_enter_details": "Sign-in Failed! Please enter Username and Password.",
+    "Error_message_failed": "Sign-in Failed! Incorrect Username or Password.",
+    "newUserText": "New to Site Point?",
+    "anchorTag": " Create an account"
+  },
+  "signup": {
+    "header": "Sign Up",
+    "googleLogin": "Sign in with Google",
+    "description": "Or sign up with your email",
+    "name": "Full Name",
+    "email": "Email",
+    "password": "Password",
+    "signupButton": "Sign Up",
+    "error_completeAll": "Registration failed! All Fields are mandatory",
+    "error_password_length": "Registration failed! Password must be at least 10 characters long."
+  },
+  "my_orders": {
+    "header": "My Orders",
+    "table": {
+      "purchaseID": "Purchase ID",
+      "websiteURL": "Website URL",
+      "purchaseDate": "Purchase Date",
+      "expireDate": "Expiry Date",
+      "paymentStatus": "Payment Status",
+      "actions": "Action"
+    },
+    "actionList": {
+      "download": "Download",
+      "settings": "Settings",
+      "copyScript": "Copy Script"
+    },
+    "emptyOrder": "No orders available.",
+    "nextButton": "Next",
+    "previousButton": "Previous"
+  },
+  "UserProfile": {
+    "my_profile": "My Profile",
+    "name": "Full Name",
+    "email": "Email",
+    "changePassword": "Change Password",
+    "resetPassword": "Reset Password",
+    "emailText": "Email",
+    "oldPassword": "Old Password",
+    "newPassword": "New Password",
+    "changePasswordButton": "Change Password",
+    "passwordEmptyError": "Password change failed! Please fill both the fields"
+  },
+  "toastMessages": {
+    "registration": {
+      "success": "User Registration Successful! Please Login",
+      "error": "There was an error during the registration process"
+    },
+    "configurationUI": {
+      "success": "Saved successfully",
+      "error": "Error occurred while saving"
+    },
+    "createNewPassword": {
+      "success": "Password changed successfully! Please Login",
+      "error": "Something went wrong, Please try again",
+      "invalid": "Password not valid"
+    },
+    "forgetPassword": {
+      "success": "Password reset link sent to your email",
+      "error": "Something went wrong, Please try again",
+      "invalid": "Please enter a valid email"
+    },
+    "myProfile": {
+      "success": "Password changed successfully",
+      "error": "Error occurred while updating password"
+    },
+    "copyScript": {
+      "success": "Script copied to clipboard!",
+      "error": "Failed to copy script!"
+    },
+    "googleLogin": {
+      "error": "Login Failed"
+    }
+  },
+  "new_Password": {
+    "header": "Create a New Password",
+    "newPasswordLabel": "New Password",
+    "newPasswordPlaceholder": "Enter new password",
+    "confirmPasswordLabel": "Confirm Password",
+    "confirmPasswordPlaceholder": "Confirm Password",
+    "submitButton": "Submit",
+    "validationLength": "Password must be at least 10 characters long.",
+    "validationMatch": "Passwords must match."
+  },
+  "authorizationError":{
+    "error": "Something went wrong, Please try again",
+    "languageError":"Error fetching languages",
+    "userNotFound":"User not found, Please Login again"
+  },
+  "admin_signup":{
+    "header": "Admin Sign Up",
+    "description": "Sign up with email",
+    "name": "Full Name",
+    "email": "Email",
+    "password": "Password",
+    "signupButton": "Sign Up",
+    "error_completeAll": "Registration failed! Please complete all the required fields.",
+    "error_password_length": "Registration failed! Password must be at least 10 characters long."
+  },
+  "forget_password_page":{
+    "header":"Forgot Password ?",
+    "description":"Please enter your email address to reset your password.",
+    "enterEmail":"Enter your email",
+    "buttonText":"Submit"
+  },
+  "BLUE_FILTER": "Blue Filter",
+  "CONTRAST_MODES": "Contrast Modes",
+  "REMOVE_IMAGES": "Remove Images",
+  "FONT_SIZE": "Font Size",
+  "NIGHT_MODE": "Night Mode",
+  "TEXT_SPACING": "Text Spacing",
+  "LINE_HEIGHT": "Line Height",
+  "REMOVE_AUDIO": "Remove Audio",
+  "HIGHLIGHT_LINKS": "Highlight Links",
+  "HIGHLIGHT_HEADERS": "Highlight Headers",
+  "STOP_ANIMATIONS": "Stop Animations",
+  "ZOOM_TOGGLE": "Zoom",
+  "CURSOR_SIZE": "Change Cursor Size",
+  "ACCESSIBLE_FONT": "Accessible Font",
+  "READ_ALOUD": "Read Aloud",
+  "RESET": "Reset",
+  "SAVE_SETTINGS": "Save",
+  "SITE_TITLE": "Site Point Eye Assistant",
+  "SETTINGS": "Settings",
+  "SELECT_LANGUAGES" : "Select Languages: ",
+  "PICK_COLOR" : "Pick a Color",
+  "CONTRAST" : "Contrast Settings",
+  "UNCOLORED_DISPLAY" : "Uncolored Display",
+  "BACKGROUND" : "Background: ",
+  "TEXT_COLOR" : "Text Color: ",
+  "RESET_CONTRAST" : "Reset Contrast: ",
+  "FONT_SIZE_SETTINGS" : "Font Size Settings"
+}

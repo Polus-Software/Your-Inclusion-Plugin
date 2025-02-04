@@ -1,0 +1,104 @@
+$primary-color: #007bff;
+$success-color: #28a745;
+$background-color: #f0f8ff;
+$white-color: #fff;
+$loader-size: 30px;
+$font-size-heading: 22px;
+$font-size-countdown: 22px;
+$border-radius: 10px;
+$box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+$large-font-size: 38px;
+
+@mixin center-flex {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.sp-payment-parent {
+    @include center-flex;
+    height: 100vh;
+    background: linear-gradient(to bottom left, #F9F9F9 50%, #d49f9c83 100%);
+}
+
+.sp-success-icon {
+    text-align: center;
+    font-size: 48px;
+    height: 72px;
+    background: #359d00;
+    border-radius: 50%;
+    width: 72px;
+    height: 72px;
+    margin: 18px auto;
+    color: #fff;
+}
+.sp-failure-icon {
+    text-align: center;
+    font-size: 48px;
+    height: 72px;
+    background: #ab0202;
+    border-radius: 50%;
+    width: 72px;
+    height: 72px;
+    margin: 18px auto;
+    color: #fff;
+}
+
+.sp-payment-content {
+    text-align: center;
+    background-color: $white-color;
+    padding: 30px;
+    border-radius: $border-radius;
+    box-shadow: $box-shadow;
+    max-width: 500px;
+    width: 100%;
+}
+
+.sp-payment-success-message {
+    h2 {
+        font-size: $font-size-heading;
+        color: $success-color;
+        margin-bottom: 20px;
+    }
+
+    .sp-loader-container {
+        @include center-flex;
+        margin-bottom: 20px;
+
+        .sp-loader {
+            width: $loader-size;
+            height: $loader-size;
+            margin-right: 10px;
+        }
+    }
+
+    .sp-countdown-container {
+        margin: 20px 0;
+
+        .sp-countdown-text {
+            font-size: $font-size-countdown;
+            font-weight: bold;
+            color: $primary-color;
+        }
+
+        .sp-countdown-display {
+            font-size: $large-font-size;
+            color: $primary-color;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+    }
+
+    p {
+        font-size: 16px;
+
+        .sp-redirect-link {
+            color: $primary-color;
+            text-decoration: none;
+
+            &:hover {
+                text-decoration: underline;
+            }
+        }
+    }
+}

@@ -1,0 +1,15 @@
+<div class="sp-pricing-card">
+    <div class="sp-card-header fw-semibold">{{title | translate}}</div>
+    <div class="sp-card-body">
+        <div class="sp-price fw-bold">${{price | translate}}/<span class="fw-normal">
+                year</span></div>
+        <button class="sp-button">{{buttonText | translate}}</button>
+        <hr>
+        <ul *ngFor="let description of descriptions; let i = index">
+            <li>
+                <img class="p-1" src="assets/Images/material-symbol-check.svg"
+                    alt="material-symbol-check">{{descriptions[i] | translate}}
+            </li>
+        </ul>
+    </div>
+</div>
