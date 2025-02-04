@@ -171,8 +171,8 @@
     "password": "Password",
     "forgotPassword": "Forgot Password?",
     "loginButton": "Sign In",
-    "Error_message_enter_details": "Sign-in Failed! Please enter username and password.",
-    "Error_message_failed": "Sign-in Failed! Incorrect username or password.",
+    "Error_message_enter_details": "Sign-in Failed! Please enter Username and Password.",
+    "Error_message_failed": "Sign-in Failed! Incorrect Username or Password.",
     "newUserText": "New to Site Point?",
     "anchorTag": " Create an account"
   },
