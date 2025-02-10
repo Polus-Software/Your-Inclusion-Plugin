@@ -1,0 +1,13 @@
+<div class="w-100" *ngFor="let data of progressBarData">
+    <div class="m-1" style="font-size: 14px;">
+        <span><i [ngClass]="data.iconClass"></i></span>
+        {{data.label}}
+    </div>
+    <div class="d-flex justify-content-start align-items-center gap-3">
+        <div class="progress w-100" role="progressbar" aria-label="Progress bar" [attr.aria-valuenow]="data.value"
+            aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar" [ngStyle]="{'width': data.value + '%'}"></div>
+        </div>
+        <div class="fw-semibold">{{data.value}}</div>
+    </div>
+</div>

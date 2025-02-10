@@ -1,0 +1,81 @@
+.sp-website-compatible-parent {
+    h2 {
+        font-size: 36px;
+        color: #333333;
+        text-align: center;
+    }
+
+    p {
+        font-size: 16px;
+        color: 000000;
+        text-align: center;
+    }
+}
+
+
+.sp-input-wrapper {
+
+    label {
+        color: #333333;
+    }
+
+    input {
+        padding-left: 35px;
+        height: 50px;
+        color: #635f5f;
+        border: 1px #AAAAAA solid;
+        border-radius: 0px;
+        flex-grow: 1;
+
+        &::placeholder {
+            color: #B4B4B4;
+        }
+    }
+
+    // Icon inside input
+    .fa-globe {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #B4B4B4;
+    }
+
+    select {
+        width: 50%;
+        height: 50px;
+        border: 1px #AAAAAA solid;
+        border-radius: 0px;
+
+    }
+}
+
+.sp-check-website-button {
+    button {
+        background-color: var(--primary-color);
+        color: white;
+
+        &:hover {
+            background-color: var(--hover-color);
+        }
+
+    }
+}
+
+@media(max-width:1024px) {
+    .sp-website-compatible-parent {
+        padding: 20px;
+    }
+}
+
+@media(max-width:800px) {
+    .sp-website-compatible-parent {
+        h2 {
+            font-size: 25px;
+        }
+    
+        p {
+            font-size: 16px;
+        }
+    }
+    }

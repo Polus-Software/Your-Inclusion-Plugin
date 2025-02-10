@@ -38,5 +38,13 @@ export const routes: Routes = [
     { path: 'paymentinitialized', component: PaymentInitializedComponent },
     { path: 'paymentcancelled', component: PaymentCancelledComponent },
     { path: 'admin/login', component: AdminLoginComponent },
-    { path: 'admin/dashboard', component: AdminDashboardComponent, canActivate: [AuthGuardService], data: { role: 'admin' } }
+    { path: 'admin/dashboard', component: AdminDashboardComponent, canActivate: [AuthGuardService], data: { role: 'admin' } },
+    {
+        path: 'compatabilitytest/websiteURLcompatible',
+        loadComponent: () => import('./compatability-test/website-url-compatible/website-url-compatible.component').then(m => m.WebsiteURLCompatibleComponent)
+    },
+    {
+        path: 'compatabilitytest/websiteURLreport',
+        loadComponent: () => import('./compatability-test/website-url-report/website-url-report.component').then(m => m.WebsiteURLReportComponent)
+    },
 ];

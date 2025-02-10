@@ -1,0 +1,28 @@
+<div class="sp-website-URL-Parent w-100 vh-100 p-5 d-flex flex-column gap-3">
+    <app-compliant-check-card />
+    <div class="sp-website-URL-content">
+
+        <div class="row">
+            <!-- First Card -->
+            <div class="col-12 col-md-6 mb-3 mb-md-0">
+                <div class="sp-website-URL-pie-chart h-100">
+                    <div class="fw-bold">
+                        Audit Score
+                    </div>
+                    <app-pie-chart />
+                </div>
+            </div>
+            <!-- Second Card -->
+            <div class="col-12 col-md-6">
+                <div class="sp-website-URL-progress-bar h-100">
+                    <div class="d-flex justify-content-start align-items-center gap-2 fw-bold"><span>WCAG 2.2
+                            Criteria</span>
+                        <span><i class="fa-regular fa-circle-question"></i></span>
+                    </div>
+                    <app-progress-bar [progressBarData]="issueList" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <app-compliant-tab/>
+</div>
