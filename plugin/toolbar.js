@@ -2376,6 +2376,7 @@ YourInclusion.prototype.updateToolbarLanguage = function () {
         { id: 'accessible-font-btn', textKey: 'ACCESSIBLE_FONT' },
         { id: 'read-aloud-btn', textKey: 'READ_ALOUD' },
         { id: 'keyboard-navigation-btn', textKey: 'KEYBOARD-NAVIGATION'},
+        { id: 'easy-language-btn', textKey: 'EASY-LANGUAGE'},
         { id: 'reset-btn1', textKey: 'RESET' },
         { id: 'save-settings-btn', textKey: 'SAVE_SETTINGS' },
     ];
