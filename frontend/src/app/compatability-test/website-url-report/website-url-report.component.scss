@@ -1,8 +1,28 @@
 .sp-website-URL-Parent {
+    height: auto;
+    min-height: 100vh;
     background-color: #F5F5F5;
+
+    .auditReportURL{
+        p{
+            font-size: 16px;
+        }
+    }
+
+    .scanFullDomain {
+        background-color: #FFFFFF;
+        border: 1px #ccc9c977 solid;
+        border-radius: 10px;
+        font-size: 14px;
+
+        i,a {
+            color: var(--primary-color)
+        }
+    }
 }
 
 .sp-website-URL-content {
+
     .sp-website-URL-pie-chart,
     .sp-website-URL-progress-bar {
         background-color: #FFFFFF;

@@ -1,4 +1,14 @@
-<div class="sp-website-URL-Parent w-100 vh-100 p-5 d-flex flex-column gap-3">
+<div class="sp-website-URL-Parent w-100 p-5 d-flex flex-column gap-3">
+    <app-header [isVisible]="false"/>
+    <div class="auditReportURL mt-5">
+        <p class="fw-semibold">Audit results for https://polussolutions.com</p>
+    </div>
+    <div class="scanFullDomain p-2">
+        <span class="me-2"><i class="fa-regular fa-bell"></i></span>
+        <span>You've scanned 1 page so far. Scan your entire domain to uncover all critical accessibility issues.
+            <a href="">Scan full domain</a>
+        </span>
+    </div>
     <app-compliant-check-card />
     <div class="sp-website-URL-content">
 
@@ -24,5 +34,5 @@
             </div>
         </div>
     </div>
-    <app-compliant-tab/>
+    <app-compliant-tab />
 </div>
