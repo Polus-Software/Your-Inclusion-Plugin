@@ -1,0 +1,35 @@
+.sp-compliant-check-parent {
+    background: linear-gradient(to right, #FFB8B8, #FFEFEE);
+    border-radius: 10px;
+    padding-bottom: 20px;
+    position: relative;
+
+    img {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 150px;
+        height: auto;
+    }
+}
+
+.sp-compliant-check-content {
+    .sp-compliant-check-heading {
+        font-size: 26px;
+    }
+
+    .sp-compliant-check-description {
+        font-size: 16px;
+
+    }
+    button {
+        font-size: 16px;
+        background-color: var(--primary-color);
+        color: white;
+
+        &:hover {
+            background-color: var(--hover-color);
+        }
+
+    }
+}
