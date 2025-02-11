@@ -3801,7 +3801,7 @@ YourInclusion.prototype.initKeyboardNavigation = function () {
 
     // Listen for Alt to toggle keyboard navigation
     document.addEventListener('keydown', (event) => {
-        if (event.altKey) {
+        if (event.altKey && event.key === "7") {
             event.preventDefault();
             this.keyboardNavigationActive = !this.keyboardNavigationActive;
             this.setActiveButton('keyboard-navigation-btn', this.keyboardNavigationActive);
