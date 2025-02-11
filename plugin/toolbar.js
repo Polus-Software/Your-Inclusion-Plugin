@@ -550,8 +550,9 @@ YourInclusion.prototype.createToolboxBody = function (selectedLanguage = CONFIG.
         { id: 'cursor-size-btn', textKey: 'CURSOR_SIZE', iconClass: `${CONFIG.URLS.BASE_URL}/assets/cursor-1.svg` },
         { id: 'read-aloud-btn', textKey: 'READ_ALOUD', iconClass: `${CONFIG.URLS.BASE_URL}/assets/read-aloud.svg` },
         { id: 'keyboard-navigation-btn', textKey: 'KEYBOARD-NAVIGATION', iconClass: `${CONFIG.URLS.BASE_URL}/assets/keyboard.svg` },
-        { id: 'reset-btn1', textKey: 'RESET', iconClass: `${CONFIG.URLS.BASE_URL}/assets/reset-1.svg` },
         { id: 'save-settings-btn', textKey: 'SAVE_SETTINGS', iconClass: `${CONFIG.URLS.BASE_URL}/assets/save-1.svg` },
+        { id: 'reset-btn1', textKey: 'RESET', iconClass: `${CONFIG.URLS.BASE_URL}/assets/reset-1.svg` },
+        
         
     ];
 
@@ -1106,7 +1107,7 @@ YourInclusion.prototype.initTextSpacingFeature = function () {
 };
 
 YourInclusion.prototype.toggleTextSpacing = function (buttonId) {
-    const elementsToAdjust = document.querySelectorAll('body *:not(.syi-toolbox):not(.syi-toolbox *):not(.syi-checkmark-wrapper):not(.syi-checkmark-wrapper *):not(#keyboard-navigation-popup)');
+    const elementsToAdjust = document.querySelectorAll('body *:not(.syi-toolbox):not(.syi-toolbox *):not(.syi-checkmark-wrapper):not(.syi-checkmark-wrapper *):not(#keyboard-navigation-popup):not(.syi-extralargebutton *)');
     const spacingStates = ['normal', '0.1em', '0.2em', '0.3em'];
 
     if (this.currentTextSpacingIndex === undefined) {
@@ -3798,7 +3799,7 @@ YourInclusion.prototype.initKeyboardNavigation = function () {
 
     // Listen for Alt to toggle keyboard navigation
     document.addEventListener('keydown', (event) => {
-        if (event.altKey) {
+        if (event.altKey && event.key === "7") {
             event.preventDefault();
             this.keyboardNavigationActive = !this.keyboardNavigationActive;
             this.setActiveButton('keyboard-navigation-btn', this.keyboardNavigationActive);
@@ -4380,42 +4381,39 @@ YourInclusion.prototype.decreaseFontSize = function () {
     }
 };
 
-YourInclusion.prototype.checkToolbarState = function () {
-    const toolbarState = JSON.parse(localStorage.getItem('toolbarState'));
-    
-    if (!toolbarState) {
-      localStorage.removeItem('syi-nightMode');
-      localStorage.removeItem('readAloudActive');
-      const appState = JSON.parse(localStorage.getItem('appState')) || {}; 
-      appState.zoomIncrement = 0;
-      appState.lineHeightIncrement = 0;
-      appState.cursorSizeIncrement = 0;
+YourInclusion.prototype.checkToolbarState = function () { 
+    const storedState = localStorage.getItem('toolbarState');
 
-      const stateManager = this.createStateManager('AppState');
-      const currentState = stateManager.getState() || {};
-      currentState.isExtraLargeToolboxActive = "False";
-      delete currentState.isExtraLargeToolboxActive; 
-      
-      localStorage.setItem('Appstate', JSON.stringify(currentState));
-      
-      
+    if (!storedState) {
+        localStorage.removeItem('syi-nightMode');
+        localStorage.removeItem('readAloudActive');
+        localStorage.removeItem('AppState')
+        const appState = JSON.parse(localStorage.getItem('AppState')) || {};
+        const stateManager = this.createStateManager('AppState');
+        const currentState = stateManager.getState() || {};
+        delete currentState.isExtraLargeToolboxActive; 
 
-      localStorage.setItem('appState', JSON.stringify(appState));
-      return;
-    }
+        localStorage.setItem('AppState', JSON.stringify(currentState)); 
+        localStorage.setItem('appState', JSON.stringify(appState));
 
-    const { activeButtons } = toolbarState;
-  
-    const isNightModeActive = activeButtons.includes("night-mode-btn");
-    const isReadAloudActive = activeButtons.includes('read-aloud-btn');
-    if (!isNightModeActive) {
-      localStorage.removeItem('syi-nightMode');
+        return;
     }
-    if (!isReadAloudActive) {
-      localStorage.removeItem('readAloudActive');
+    let toolbarState;
+    try {
+        toolbarState = JSON.parse(storedState);
+    } catch (error) {
+        console.error("Error parsing toolbarState:", error);
+        return;
     }
-    
+    const activeButtons = Array.isArray(toolbarState.activeButtons) ? toolbarState.activeButtons : [];
+    if (!activeButtons.includes("night-mode-btn")) {
+        localStorage.removeItem('syi-nightMode');
+    }
+    if (!activeButtons.includes("read-aloud-btn")) {
+        localStorage.removeItem('readAloudActive');
+    }
 };
+
 
   
   
@@ -4423,12 +4421,12 @@ YourInclusion.prototype.checkToolbarState = function () {
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
-    // const payload = {
-    //     websiteUrl: "http://google.com",
-    // };
     const payload = {
-        websiteUrl: window.location.origin, 
+        websiteUrl: "http://google.com",
     };
+    // const payload = {
+    //     websiteUrl: window.location.origin, 
+    // };
     try {
         const response = await fetch(url, {
             method: 'POST',
@@ -4454,14 +4452,15 @@ YourInclusion.prototype.fetchAndValidateLicense = async function () {
 };
 
 YourInclusion.prototype.startPlugin = async function () {
+    this.checkToolbarState();
     this.initializeAccessibilityToolbox();
     loadScript();
-    this.checkToolbarState();
+
     const readAloudToolbar = document.getElementById('read-aloud-toolbar');
     const instance = new YourInclusion();
 };
 
-YourInclusion.prototype.validateAndStartPlugin = async function () {   
+YourInclusion.prototype.validateAndStartPlugin = async function () {     
   
     let isLicenseValid = false;
 
