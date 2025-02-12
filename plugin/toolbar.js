@@ -857,7 +857,7 @@ YourInclusion.prototype.updateToolboxPosition = function (x, y, sideButton) {
  */
 
 YourInclusion.prototype.updatePopupPositions = function (isToolboxOnLeft) {
-
+    if (window.innerWidth <= 768) return;
     const popupConfigs = [
         { selector: '.syi-font-size-popup', left: isToolboxOnLeft ? '28%' : '72%' },
         { selector: '.syi-settings-popup', left: isToolboxOnLeft ? '32%' : '72%' },
