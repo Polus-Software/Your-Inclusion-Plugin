@@ -485,6 +485,15 @@ YourInclusion.prototype.toggleExtralargeToolbox = function () {
     toggleClassForElements('.keyboard-popup-header h3', 'Large-mode');
 
     const isLargeMode = toolboxBody.classList.contains('Large-mode');
+
+    const buttonIcon = document.querySelector('.syi-extralargebutton i');
+    if (buttonIcon) {
+        if (isLargeMode) {
+            buttonIcon.classList.replace('fa-magnifying-glass-plus', 'fa-magnifying-glass-minus');
+        } else {
+            buttonIcon.classList.replace('fa-magnifying-glass-minus', 'fa-magnifying-glass-plus');
+        }
+    }
     
     // Store the state in AppState
     const stateManager = this.createStateManager('AppState');
@@ -794,6 +803,7 @@ YourInclusion.prototype.dragSideButton = function (event, sideButton) {
 
    
     this.updateToolboxPosition(x, y, sideButton);
+    this.closeAllPopups();
 };
 
 YourInclusion.prototype.stopDragging = function () {
@@ -849,8 +859,8 @@ YourInclusion.prototype.updateToolboxPosition = function (x, y, sideButton) {
 YourInclusion.prototype.updatePopupPositions = function (isToolboxOnLeft) {
 
     const popupConfigs = [
-        { selector: '.syi-font-size-popup', left: isToolboxOnLeft ? '25%' : '72%' },
-        { selector: '.syi-settings-popup', left: isToolboxOnLeft ? '42%' : '72%' },
+        { selector: '.syi-font-size-popup', left: isToolboxOnLeft ? '28%' : '72%' },
+        { selector: '.syi-settings-popup', left: isToolboxOnLeft ? '32%' : '72%' },
         { selector: '.syi-contrast-popup', left: isToolboxOnLeft ? '30%' : '69%' },
     ];
 
@@ -882,8 +892,6 @@ YourInclusion.prototype.initBlueFilter = function () {
                 this.setActiveButton('blue-filter-btn', true);
             }
         });
-    } else {
-       
     }
 };
 
@@ -965,6 +973,8 @@ YourInclusion.prototype.addFontSizePopup = function () {
             `;
 
             document.body.appendChild(fontSizePopup);
+            const isToolboxOnLeft = this.determineToolboxPosition(fontSizePopup);
+            this.updatePopupPositions(isToolboxOnLeft);
 
             const toolboxRect = toolbox.getBoundingClientRect();
             fontSizePopup.style.top = `${toolboxRect.top + 20}px`;
@@ -979,6 +989,7 @@ YourInclusion.prototype.addFontSizePopup = function () {
             const allElements = document.body.querySelectorAll(
                 '*:not(.syi-toolbox):not(.syi-toolbox *):not(.font-size-popup):not(.syi-font-size-popup *)'
             );
+            
 
             if (!this.originalFontSizes) {
                 this.originalFontSizes = new Map();
@@ -1039,6 +1050,8 @@ if (fontSizePopup.style.display === 'block') {
     this.closeAllPopups(); 
     fontSizePopup.style.display = 'block';
     stateManager.updateState({ isFontSizePopupActive: true }); 
+    const isToolboxOnLeft = this.determineToolboxPosition(fontSizePopup);
+    this.updatePopupPositions(isToolboxOnLeft)
 }
 const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive;
 
@@ -1613,6 +1626,9 @@ YourInclusion.prototype.createContrastPopup = function () {
 
     document.body.appendChild(popup);
 
+    const isToolboxOnLeft = this.determineToolboxPosition(popup);
+    this.updatePopupPositions(isToolboxOnLeft);
+
     stateManager.updateState({ isContrastPopupActive: true });
     const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive;
 
@@ -1877,8 +1893,6 @@ YourInclusion.prototype.initSaveFeature = function () {
         saveButton.addEventListener('click', () => {
             this.saveToolbarState();
         });
-    } else {
-       
     }
 };
 YourInclusion.prototype.saveToolbarState = function () { 
@@ -1988,8 +2002,6 @@ if (audioButton) {
             if (nightModeButton) {
                
                 nightModeButton.click();
-            } else {
-                
             }
         }, 2000); 
     }
@@ -2298,9 +2310,7 @@ YourInclusion.prototype.addSettingsButtonListener = function () {
         settingsButton.addEventListener('click', () => {
             this.createSettingsPopup();
         });
-    } else {
-        
-    }
+    } 
 };
 
 YourInclusion.prototype.createSettingsPopup = function () {
@@ -4394,7 +4404,7 @@ YourInclusion.prototype.checkToolbarState = function () {
         delete currentState.isExtraLargeToolboxActive; 
 
         localStorage.setItem('AppState', JSON.stringify(currentState)); 
-        localStorage.setItem('appState', JSON.stringify(appState));
+        // localStorage.setItem('appState', JSON.stringify(appState));
 
         return;
     }
