@@ -9,7 +9,8 @@ function YourInclusion(init) {
     this.removedImages = [];
     this.imagesHidden = false;
     this.isMuted = false;
-    
+    this.easyLangButtonEnabled = false;
+    this.elements = document.querySelectorAll('p');
     
     this.initRemoveImages();
     this.initNightModeFeature();
@@ -30,9 +31,68 @@ function YourInclusion(init) {
     this.initSaveFeature(); 
     this.addSettingsButtonListener(); 
     this.addFontSizePopup();
-   
+   this.initEasyLanguage();
 
 }
+YourInclusion.prototype.initEasyLanguage = function(){
+
+    const easyLangButton = document.querySelector('#easy-language-btn');    
+    if(easyLangButton) {
+        easyLangButton.addEventListener('click',  () => {console.log('btn clicked');
+            // alert('anish');
+            this.easyLangButtonEnabled = !this.easyLangButtonEnabled;
+            if(this.easyLangButtonEnabled) {
+                this.setActiveButton('easy-language-btn', true);
+            } else {
+                this.setActiveButton('easy-language-btn', false);
+            }
+
+        })
+    }
+
+    this.elements.forEach(function(element) {
+    //     element.addEventListener('mouseover', this.changeBackgroundColor.bind(this, element, true));
+    //   element.addEventListener('mouseout', this.changeBackgroundColor.bind(this, element, false));
+        element.addEventListener('click', this.fetchEasyLanguage.bind(this));
+      }, this);
+}
+
+YourInclusion.prototype.changeBackgroundColor = function(element, isHovering) {
+    if (isHovering) {
+      element.style.backgroundColor = "#fe0";// Set background color when hovered
+    }
+  };
+
+YourInclusion.prototype.fetchEasyLanguage = async function (event) {
+    if(!this.easyLangButtonEnabled) return;
+    event.target.style.background = "#ac0";
+    event.target.style.cursor = 'progress';
+    const apiUrl = "http://127.0.0.1:5000/api/data";
+    const text = event.target.textContent;
+    try {
+        const response = await fetch(apiUrl, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(text)
+        });
+
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+
+        const data = await response.json();
+        if (data.simplified_text) {
+            event.target.innerText = data.simplified_text;
+            event.target.style.cursor = 'auto';
+            event.target.style.background = "#fc0";
+        }
+    } catch (error) {
+        console.log(error);
+    }
+}
+
 
 /*** Load Script */
 function loadScript() {
