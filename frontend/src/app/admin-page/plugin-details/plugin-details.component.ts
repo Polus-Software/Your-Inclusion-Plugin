@@ -6,11 +6,11 @@ import { CommonModule } from '@angular/common';
 
 
 interface pluginDetails {
-  id: any;
-  userId: any;
-  websiteUrl: any;
-  createdOn: any;
-  endDate: any;
+  id: number;
+  userId: number;
+  websiteUrl: string;
+  createdOn: string;
+  endDate: string;
 }
 interface Pagination {
   pageNumber: number;
@@ -48,7 +48,7 @@ export class PluginDetailsComponent implements OnInit {
   getpluginDetails(pageNumber: number = 1, pageSize: number = 10) {
 
     this.authServices.getAdminPluginDetails(pageNumber, pageSize).subscribe({
-      next: (response) => {
+      next: (response) => {        
         if (response?.success && Array.isArray(response.data.items)) {
           
           this.pluginDetails = response.data.items.map((plugin: any) => ({
