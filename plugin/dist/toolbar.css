@@ -327,7 +327,7 @@ button:hover {
     padding: 16px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 12px;
 }
 
 .syi-contrast-mode-button {
@@ -377,7 +377,7 @@ button:hover {
     background: var(--bg-color); 
     color: white; 
     border: 2px solid rgba(255, 255, 255, 0.5);
-    padding: 10px 12px;
+    padding: 4px 15px; 
     font-size: 14px;
     cursor: pointer;
     border-radius: 8px;
@@ -393,6 +393,9 @@ button:hover {
 
 .grayscale {
     filter: grayscale(1);
+}
+.switch-container p{
+    margin-bottom: 0px;
 }
 
 
@@ -587,7 +590,7 @@ button:hover {
     color: white; 
     border: none; 
     border-radius: 5px;
-    padding: 4px 8px; 
+    padding: 4px 15px; 
     font-size: 14px; 
     cursor: pointer; 
     margin: 0 auto; 
@@ -774,7 +777,7 @@ label {
     color: white;
     border: none;
     border-radius: 8px;
-    padding: 10px 20px;
+    padding: 4px 15px;
     font-size: 16px;
     font-weight: bold; 
     cursor: pointer;
@@ -1357,7 +1360,7 @@ input:checked + .switch::after {
 .syi-info-popup-header .close-popup-btn {
     background: none;
     border: none;
-    font-size: 12px;
+    font-size: 18px;
     cursor: pointer;
     color: #fff;
     padding: 2px;
