@@ -1309,8 +1309,6 @@ YourInclusion.prototype.restoreDefaultFontStyles = function () {
             fontPopup.classList.remove('visible');
         }, 10); 
         this.addFontSizePopup();
-    } else {
-        console.error('Font popup or reset button not found.');
     }
 };
 
