@@ -4425,9 +4425,9 @@ YourInclusion.prototype.checkToolbarState = function () {
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
     const payload = {
-        websiteUrl: "http://google.com",
+        websiteUrl: window.location.origin, 
     };
-   
+
     try {
         const response = await fetch(url, {
             method: 'POST',
