@@ -1,5 +1,3 @@
-// 'use strict';
-
 import CONFIG from "./config";
 import language  from './languages.json';
 
@@ -334,15 +332,9 @@ YourInclusion.prototype.createButtonWithIcon = function (id, iconClass) {
 /***  Create Toolbox */
 YourInclusion.prototype.createToolbox = function () {
     const toolbox = this.createDiv('syi-toolbox hidden', 'syi-toolbox');
-
-    
     const header = this.createToolboxHeader(); 
     const body = this.createToolboxBody();   
-    // const extra = this.createExtralargeButton();  
-
-   
     toolbox.appendChild(header);
-    // toolbox.appendChild(extra);
     toolbox.appendChild(body);
     document.body.appendChild(toolbox);
     this.resetButtonStates();
@@ -881,11 +873,9 @@ YourInclusion.prototype.initBlueFilter = function () {
             const blueOverlay = document.querySelector('.syi-blue-overlay');
 
             if (blueOverlay) {
-                // Remove existing overlay
                 blueOverlay.remove();
                 this.setActiveButton('blue-filter-btn', false);
             } else {
-                // Create a new overlay and append it to the <html> tag
                 const newBlueOverlay = this.createDiv('syi-blue-overlay');
                 document.documentElement.appendChild(newBlueOverlay);
                 newBlueOverlay.classList.add('active');
@@ -953,6 +943,7 @@ YourInclusion.prototype.addFontSizePopup = function () {
 
     fontSizeDiv.addEventListener('click', () => {
         let fontSizePopup = document.querySelector('.syi-font-size-popup');
+        
         if (!fontSizePopup) {
             fontSizePopup = document.createElement('div');
             fontSizePopup.className = 'syi-font-size-popup';
@@ -1054,8 +1045,6 @@ if (fontSizePopup.style.display === 'block') {
     this.updatePopupPositions(isToolboxOnLeft)
 }
 const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive;
-
-// If active, apply the Large-mode class to elements
 if (isExtraLargeToolboxActive) {
     const toggleClassForElements = (selector, className) => {
         document.querySelectorAll(selector).forEach(element => {
@@ -1316,7 +1305,6 @@ YourInclusion.prototype.restoreDefaultFontStyles = function () {
             fontPopup.style.display = 'none';
             fontPopup.classList.remove('visible');
         }, 10); 
-        this.addFontSizePopup();
     }
 };
 
@@ -3548,7 +3536,7 @@ YourInclusion.prototype.playReadAloud = function () {
     this.readCurrentContent();
 };
 YourInclusion.prototype.pauseReadAloud = function () {
-    speechSynthesis.pause();  // Pause the speech
+    speechSynthesis.pause();  
     this.isReadAloudActive = false;
 };
 
@@ -4410,9 +4398,7 @@ YourInclusion.prototype.checkToolbarState = function () {
         const currentState = stateManager.getState() || {};
         delete currentState.isExtraLargeToolboxActive; 
 
-        localStorage.setItem('AppState', JSON.stringify(currentState)); 
-        // localStorage.setItem('appState', JSON.stringify(appState));
-
+        localStorage.setItem('AppState', JSON.stringify(currentState));
         return;
     }
     let toolbarState;
@@ -4441,9 +4427,7 @@ YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const payload = {
         websiteUrl: "http://google.com",
     };
-    // const payload = {
-    //     websiteUrl: window.location.origin, 
-    // };
+   
     try {
         const response = await fetch(url, {
             method: 'POST',
