@@ -39,7 +39,6 @@ YourInclusion.prototype.initEasyLanguage = function(){
     const easyLangButton = document.querySelector('#easy-language-btn');    
     if(easyLangButton) {
         easyLangButton.addEventListener('click',  () => {console.log('btn clicked');
-            // alert('anish');
             this.easyLangButtonEnabled = !this.easyLangButtonEnabled;
             if(this.easyLangButtonEnabled) {
                 this.setActiveButton('easy-language-btn', true);
@@ -51,23 +50,15 @@ YourInclusion.prototype.initEasyLanguage = function(){
     }
 
     this.elements.forEach(function(element) {
-    //     element.addEventListener('mouseover', this.changeBackgroundColor.bind(this, element, true));
-    //   element.addEventListener('mouseout', this.changeBackgroundColor.bind(this, element, false));
         element.addEventListener('click', this.fetchEasyLanguage.bind(this));
       }, this);
 }
 
-YourInclusion.prototype.changeBackgroundColor = function(element, isHovering) {
-    if (isHovering) {
-      element.style.backgroundColor = "#fe0";// Set background color when hovered
-    }
-  };
-
 YourInclusion.prototype.fetchEasyLanguage = async function (event) {
-    if(!this.easyLangButtonEnabled) return;
-    event.target.style.background = "#ac0";
+    if(!this.easyLangButtonEnabled || event.target.classList.contains('syi-easy-lang')) return;
+    event.target.style.background = "#FFE082";    
     event.target.style.cursor = 'progress';
-    const apiUrl = "http://127.0.0.1:5000/api/data";
+    const apiUrl = CONFIG.URLS.BACKEND_AI;
     const text = event.target.textContent;
     try {
         const response = await fetch(apiUrl, {
@@ -86,7 +77,8 @@ YourInclusion.prototype.fetchEasyLanguage = async function (event) {
         if (data.simplified_text) {
             event.target.innerText = data.simplified_text;
             event.target.style.cursor = 'auto';
-            event.target.style.background = "#fc0";
+            event.target.style.background = "#E0F7FA";
+            event.target.classList.add('syi-easy-lang');
         }
     } catch (error) {
         console.log(error);
@@ -4484,12 +4476,12 @@ YourInclusion.prototype.checkToolbarState = function () {
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
-    // const payload = {
-    //     websiteUrl: "http://google.com",
-    // };
     const payload = {
-        websiteUrl: window.location.origin, 
+        websiteUrl: "http://google.com",
     };
+    // const payload = {
+    //     websiteUrl: window.location.origin, 
+    // };
     try {
         const response = await fetch(url, {
             method: 'POST',
