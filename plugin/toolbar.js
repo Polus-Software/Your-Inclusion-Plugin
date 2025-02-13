@@ -1348,6 +1348,10 @@ YourInclusion.prototype.resetNightMode = function () {
 
 YourInclusion.prototype.resetCursorSize = function () {
     document.documentElement.style.cursor = 'auto';
+    const button = document.getElementById("cursor-size-btn");
+    if (button) {
+        button.innerHTML = '<i class="fas fa-mouse-pointer"></i> Normal';
+    }
 };
 
 YourInclusion.prototype.resetAccessibleFont = function () {
@@ -4424,8 +4428,11 @@ YourInclusion.prototype.checkToolbarState = function () {
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
+    // const payload = {
+    //     websiteUrl: window.location.origin, 
+    // };
     const payload = {
-        websiteUrl: window.location.origin, 
+        websiteUrl: "https://www.test.instagram.com/", 
     };
 
     try {
@@ -4461,7 +4468,7 @@ YourInclusion.prototype.startPlugin = async function () {
     const instance = new YourInclusion();
 };
 
-YourInclusion.prototype.validateAndStartPlugin = async function () {     
+YourInclusion.prototype.validateAndStartPlugin = async function () {    
   
     let isLicenseValid = false;
 
