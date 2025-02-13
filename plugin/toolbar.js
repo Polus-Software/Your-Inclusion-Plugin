@@ -1,5 +1,3 @@
-// 'use strict';
-
 import CONFIG from "./config";
 import language  from './languages.json';
 
@@ -334,15 +332,9 @@ YourInclusion.prototype.createButtonWithIcon = function (id, iconClass) {
 /***  Create Toolbox */
 YourInclusion.prototype.createToolbox = function () {
     const toolbox = this.createDiv('syi-toolbox hidden', 'syi-toolbox');
-
-    
     const header = this.createToolboxHeader(); 
     const body = this.createToolboxBody();   
-    // const extra = this.createExtralargeButton();  
-
-   
     toolbox.appendChild(header);
-    // toolbox.appendChild(extra);
     toolbox.appendChild(body);
     document.body.appendChild(toolbox);
     this.resetButtonStates();
@@ -381,7 +373,7 @@ YourInclusion.prototype.createHeaderLeftSection = function () {
     
     const resetButton = this.createButtonWithIcon('reset-btn', 'fas fa-undo');
     resetButton.style.fontSize = '14px';
-    resetButton.addEventListener('click', () => initResetFeature());
+    resetButton.addEventListener('click', () => this.initResetFeature());
     headerLeft.appendChild(resetButton);
 
     return headerLeft;
@@ -485,6 +477,15 @@ YourInclusion.prototype.toggleExtralargeToolbox = function () {
     toggleClassForElements('.keyboard-popup-header h3', 'Large-mode');
 
     const isLargeMode = toolboxBody.classList.contains('Large-mode');
+
+    const buttonIcon = document.querySelector('.syi-extralargebutton i');
+    if (buttonIcon) {
+        if (isLargeMode) {
+            buttonIcon.classList.replace('fa-magnifying-glass-plus', 'fa-magnifying-glass-minus');
+        } else {
+            buttonIcon.classList.replace('fa-magnifying-glass-minus', 'fa-magnifying-glass-plus');
+        }
+    }
     
     // Store the state in AppState
     const stateManager = this.createStateManager('AppState');
@@ -550,8 +551,9 @@ YourInclusion.prototype.createToolboxBody = function (selectedLanguage = CONFIG.
         { id: 'cursor-size-btn', textKey: 'CURSOR_SIZE', iconClass: `${CONFIG.URLS.BASE_URL}/assets/cursor-1.svg` },
         { id: 'read-aloud-btn', textKey: 'READ_ALOUD', iconClass: `${CONFIG.URLS.BASE_URL}/assets/read-aloud.svg` },
         { id: 'keyboard-navigation-btn', textKey: 'KEYBOARD-NAVIGATION', iconClass: `${CONFIG.URLS.BASE_URL}/assets/keyboard.svg` },
-        { id: 'reset-btn1', textKey: 'RESET', iconClass: `${CONFIG.URLS.BASE_URL}/assets/reset-1.svg` },
         { id: 'save-settings-btn', textKey: 'SAVE_SETTINGS', iconClass: `${CONFIG.URLS.BASE_URL}/assets/save-1.svg` },
+        { id: 'reset-btn1', textKey: 'RESET', iconClass: `${CONFIG.URLS.BASE_URL}/assets/reset-1.svg` },
+        
         
     ];
 
@@ -793,6 +795,7 @@ YourInclusion.prototype.dragSideButton = function (event, sideButton) {
 
    
     this.updateToolboxPosition(x, y, sideButton);
+    this.closeAllPopups();
 };
 
 YourInclusion.prototype.stopDragging = function () {
@@ -846,10 +849,10 @@ YourInclusion.prototype.updateToolboxPosition = function (x, y, sideButton) {
  */
 
 YourInclusion.prototype.updatePopupPositions = function (isToolboxOnLeft) {
-
+    if (window.innerWidth <= 768) return;
     const popupConfigs = [
-        { selector: '.syi-font-size-popup', left: isToolboxOnLeft ? '25%' : '72%' },
-        { selector: '.syi-settings-popup', left: isToolboxOnLeft ? '42%' : '72%' },
+        { selector: '.syi-font-size-popup', left: isToolboxOnLeft ? '28%' : '72%' },
+        { selector: '.syi-settings-popup', left: isToolboxOnLeft ? '32%' : '72%' },
         { selector: '.syi-contrast-popup', left: isToolboxOnLeft ? '30%' : '69%' },
     ];
 
@@ -870,19 +873,15 @@ YourInclusion.prototype.initBlueFilter = function () {
             const blueOverlay = document.querySelector('.syi-blue-overlay');
 
             if (blueOverlay) {
-                // Remove existing overlay
                 blueOverlay.remove();
                 this.setActiveButton('blue-filter-btn', false);
             } else {
-                // Create a new overlay and append it to the <html> tag
                 const newBlueOverlay = this.createDiv('syi-blue-overlay');
                 document.documentElement.appendChild(newBlueOverlay);
                 newBlueOverlay.classList.add('active');
                 this.setActiveButton('blue-filter-btn', true);
             }
         });
-    } else {
-       
     }
 };
 
@@ -944,6 +943,7 @@ YourInclusion.prototype.addFontSizePopup = function () {
 
     fontSizeDiv.addEventListener('click', () => {
         let fontSizePopup = document.querySelector('.syi-font-size-popup');
+        
         if (!fontSizePopup) {
             fontSizePopup = document.createElement('div');
             fontSizePopup.className = 'syi-font-size-popup';
@@ -964,6 +964,8 @@ YourInclusion.prototype.addFontSizePopup = function () {
             `;
 
             document.body.appendChild(fontSizePopup);
+            const isToolboxOnLeft = this.determineToolboxPosition(fontSizePopup);
+            this.updatePopupPositions(isToolboxOnLeft);
 
             const toolboxRect = toolbox.getBoundingClientRect();
             fontSizePopup.style.top = `${toolboxRect.top + 20}px`;
@@ -978,6 +980,7 @@ YourInclusion.prototype.addFontSizePopup = function () {
             const allElements = document.body.querySelectorAll(
                 '*:not(.syi-toolbox):not(.syi-toolbox *):not(.font-size-popup):not(.syi-font-size-popup *)'
             );
+            
 
             if (!this.originalFontSizes) {
                 this.originalFontSizes = new Map();
@@ -1038,10 +1041,10 @@ if (fontSizePopup.style.display === 'block') {
     this.closeAllPopups(); 
     fontSizePopup.style.display = 'block';
     stateManager.updateState({ isFontSizePopupActive: true }); 
+    const isToolboxOnLeft = this.determineToolboxPosition(fontSizePopup);
+    this.updatePopupPositions(isToolboxOnLeft)
 }
 const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive;
-
-// If active, apply the Large-mode class to elements
 if (isExtraLargeToolboxActive) {
     const toggleClassForElements = (selector, className) => {
         document.querySelectorAll(selector).forEach(element => {
@@ -1106,7 +1109,7 @@ YourInclusion.prototype.initTextSpacingFeature = function () {
 };
 
 YourInclusion.prototype.toggleTextSpacing = function (buttonId) {
-    const elementsToAdjust = document.querySelectorAll('body *:not(.syi-toolbox):not(.syi-toolbox *):not(.syi-checkmark-wrapper):not(.syi-checkmark-wrapper *):not(#keyboard-navigation-popup)');
+    const elementsToAdjust = document.querySelectorAll('body *:not(.syi-toolbox):not(.syi-toolbox *):not(.syi-checkmark-wrapper):not(.syi-checkmark-wrapper *):not(#keyboard-navigation-popup):not(.syi-extralargebutton *)');
     const spacingStates = ['normal', '0.1em', '0.2em', '0.3em'];
 
     if (this.currentTextSpacingIndex === undefined) {
@@ -1272,8 +1275,16 @@ YourInclusion.prototype.resetToolbox = function () {
     this.validateAndStartPluginReset();
     this.progressBarReset();
     this.clearAllSelectionHighlight();
+    this.resetExtralargeToolbox();
+    
 };
 
+YourInclusion.prototype.resetExtralargeToolbox = function () {
+    const toolboxBody = document.querySelector('.syi-toolbox-body');
+    if (toolboxBody && toolboxBody.classList.contains('Large-mode')) {
+        this.toggleExtralargeToolbox();
+    }
+};
 
 
 YourInclusion.prototype.removeAllHighlights = function () {
@@ -1294,9 +1305,6 @@ YourInclusion.prototype.restoreDefaultFontStyles = function () {
             fontPopup.style.display = 'none';
             fontPopup.classList.remove('visible');
         }, 10); 
-        this.addFontSizePopup();
-    } else {
-        console.error('Font popup or reset button not found.');
     }
 };
 
@@ -1340,6 +1348,10 @@ YourInclusion.prototype.resetNightMode = function () {
 
 YourInclusion.prototype.resetCursorSize = function () {
     document.documentElement.style.cursor = 'auto';
+    const button = document.getElementById("cursor-size-btn");
+    if (button) {
+        button.innerHTML = '<i class="fas fa-mouse-pointer"></i> Normal';
+    }
 };
 
 YourInclusion.prototype.resetAccessibleFont = function () {
@@ -1612,6 +1624,9 @@ YourInclusion.prototype.createContrastPopup = function () {
 
     document.body.appendChild(popup);
 
+    const isToolboxOnLeft = this.determineToolboxPosition(popup);
+    this.updatePopupPositions(isToolboxOnLeft);
+
     stateManager.updateState({ isContrastPopupActive: true });
     const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive;
 
@@ -1876,8 +1891,6 @@ YourInclusion.prototype.initSaveFeature = function () {
         saveButton.addEventListener('click', () => {
             this.saveToolbarState();
         });
-    } else {
-       
     }
 };
 YourInclusion.prototype.saveToolbarState = function () { 
@@ -1987,8 +2000,6 @@ if (audioButton) {
             if (nightModeButton) {
                
                 nightModeButton.click();
-            } else {
-                
             }
         }, 2000); 
     }
@@ -2297,9 +2308,7 @@ YourInclusion.prototype.addSettingsButtonListener = function () {
         settingsButton.addEventListener('click', () => {
             this.createSettingsPopup();
         });
-    } else {
-        
-    }
+    } 
 };
 
 YourInclusion.prototype.createSettingsPopup = function () {
@@ -3173,6 +3182,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
     closeButton.id = 'close-toolbar';
     closeButton.textContent = '✖';
     closeButton.addEventListener('click', () => {
+        event.stopPropagation();
         this.closeReadAloud();
         this.setActiveButton('read-aloud-btn', false);
     });
@@ -3530,7 +3540,7 @@ YourInclusion.prototype.playReadAloud = function () {
     this.readCurrentContent();
 };
 YourInclusion.prototype.pauseReadAloud = function () {
-    speechSynthesis.pause();  // Pause the speech
+    speechSynthesis.pause();  
     this.isReadAloudActive = false;
 };
 
@@ -3798,7 +3808,7 @@ YourInclusion.prototype.initKeyboardNavigation = function () {
 
     // Listen for Alt to toggle keyboard navigation
     document.addEventListener('keydown', (event) => {
-        if (event.altKey) {
+        if (event.altKey && event.key === "7") {
             event.preventDefault();
             this.keyboardNavigationActive = !this.keyboardNavigationActive;
             this.setActiveButton('keyboard-navigation-btn', this.keyboardNavigationActive);
@@ -4380,42 +4390,37 @@ YourInclusion.prototype.decreaseFontSize = function () {
     }
 };
 
-YourInclusion.prototype.checkToolbarState = function () {
-    const toolbarState = JSON.parse(localStorage.getItem('toolbarState'));
-    
-    if (!toolbarState) {
-      localStorage.removeItem('syi-nightMode');
-      localStorage.removeItem('readAloudActive');
-      const appState = JSON.parse(localStorage.getItem('appState')) || {}; 
-      appState.zoomIncrement = 0;
-      appState.lineHeightIncrement = 0;
-      appState.cursorSizeIncrement = 0;
+YourInclusion.prototype.checkToolbarState = function () { 
+    const storedState = localStorage.getItem('toolbarState');
 
-      const stateManager = this.createStateManager('AppState');
-      const currentState = stateManager.getState() || {};
-      currentState.isExtraLargeToolboxActive = "False";
-      delete currentState.isExtraLargeToolboxActive; 
-      
-      localStorage.setItem('Appstate', JSON.stringify(currentState));
-      
-      
+    if (!storedState) {
+        localStorage.removeItem('syi-nightMode');
+        localStorage.removeItem('readAloudActive');
+        localStorage.removeItem('AppState')
+        const appState = JSON.parse(localStorage.getItem('AppState')) || {};
+        const stateManager = this.createStateManager('AppState');
+        const currentState = stateManager.getState() || {};
+        delete currentState.isExtraLargeToolboxActive; 
 
-      localStorage.setItem('appState', JSON.stringify(appState));
-      return;
+        localStorage.setItem('AppState', JSON.stringify(currentState));
+        return;
     }
-
-    const { activeButtons } = toolbarState;
-  
-    const isNightModeActive = activeButtons.includes("night-mode-btn");
-    const isReadAloudActive = activeButtons.includes('read-aloud-btn');
-    if (!isNightModeActive) {
-      localStorage.removeItem('syi-nightMode');
+    let toolbarState;
+    try {
+        toolbarState = JSON.parse(storedState);
+    } catch (error) {
+        console.error("Error parsing toolbarState:", error);
+        return;
     }
-    if (!isReadAloudActive) {
-      localStorage.removeItem('readAloudActive');
+    const activeButtons = Array.isArray(toolbarState.activeButtons) ? toolbarState.activeButtons : [];
+    if (!activeButtons.includes("night-mode-btn")) {
+        localStorage.removeItem('syi-nightMode');
     }
-    
+    if (!activeButtons.includes("read-aloud-btn")) {
+        localStorage.removeItem('readAloudActive');
+    }
 };
+
 
   
   
@@ -4423,9 +4428,6 @@ YourInclusion.prototype.checkToolbarState = function () {
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
-    // const payload = {
-    //     websiteUrl: "http://google.com",
-    // };
     const payload = {
         websiteUrl: window.location.origin, 
     };
@@ -4454,14 +4456,15 @@ YourInclusion.prototype.fetchAndValidateLicense = async function () {
 };
 
 YourInclusion.prototype.startPlugin = async function () {
+    this.checkToolbarState();
     this.initializeAccessibilityToolbox();
     loadScript();
-    this.checkToolbarState();
+
     const readAloudToolbar = document.getElementById('read-aloud-toolbar');
     const instance = new YourInclusion();
 };
 
-YourInclusion.prototype.validateAndStartPlugin = async function () {   
+YourInclusion.prototype.validateAndStartPlugin = async function () {    
   
     let isLicenseValid = false;
 
