@@ -377,7 +377,7 @@ button:hover {
     background: var(--bg-color); 
     color: white; 
     border: 2px solid rgba(255, 255, 255, 0.5);
-    padding: 10px 12px;
+    padding: 4px 15px; 
     font-size: 14px;
     cursor: pointer;
     border-radius: 8px;
@@ -587,7 +587,7 @@ button:hover {
     color: white; 
     border: none; 
     border-radius: 5px;
-    padding: 4px 8px; 
+    padding: 4px 15px; 
     font-size: 14px; 
     cursor: pointer; 
     margin: 0 auto; 
@@ -774,7 +774,7 @@ label {
     color: white;
     border: none;
     border-radius: 8px;
-    padding: 10px 20px;
+    padding: 4px 15px;
     font-size: 16px;
     font-weight: bold; 
     cursor: pointer;
