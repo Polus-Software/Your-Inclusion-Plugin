@@ -40,11 +40,11 @@ export const routes: Routes = [
     { path: 'admin/login', component: AdminLoginComponent },
     { path: 'admin/dashboard', component: AdminDashboardComponent, canActivate: [AuthGuardService], data: { role: 'admin' } },
     {
-        path: 'compatabilitytest/websiteURLcompatible',
+        path: ':lang/compatabilitytest/websiteURLcompatible',
         loadComponent: () => import('./compatability-test/website-url-compatible/website-url-compatible.component').then(m => m.WebsiteURLCompatibleComponent)
     },
     {
-        path: 'compatabilitytest/websiteURLreport',
+        path: ':lang/compatabilitytest/websiteURLreport',
         loadComponent: () => import('./compatability-test/website-url-report/website-url-report.component').then(m => m.WebsiteURLReportComponent)
     },
 ];

@@ -1,6 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { HeaderComponent } from "../../shared/header/header.component";
+import { Router } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { LanguageService } from '../../services/language-service.service';
 
 // Interface for the country
 interface Country {
@@ -10,14 +13,20 @@ interface Country {
 
 @Component({
   selector: 'app-website-url-compatible',
-  imports: [CommonModule, HeaderComponent],
+  imports: [CommonModule, HeaderComponent, TranslateModule],
   standalone: true,
   templateUrl: './website-url-compatible.component.html',
   styleUrls: ['./website-url-compatible.component.scss']
 })
-export class WebsiteURLCompatibleComponent {
-  selectedCountry: Country = { code: 'de', name: 'Germany' }; // Default country
-  dropdownOpen: boolean = false; // To control dropdown visibility
+export class WebsiteURLCompatibleComponent implements OnInit {
+
+  private router = inject(Router);
+  private translate = inject(TranslateService);
+  private languageService = inject(LanguageService);
+
+  currentLanguage = localStorage.getItem('language') || 'en-US';
+  selectedCountry: Country = { code: 'de', name: 'Germany' };
+  dropdownOpen: boolean = false;
 
   // List of countries
   countries: Country[] = [
@@ -25,6 +34,16 @@ export class WebsiteURLCompatibleComponent {
     { code: 'de', name: 'Germany' },
     { code: 'ge', name: 'United Kingdom' },
   ];
+
+  ngOnInit(): void {
+    const savedLang = localStorage.getItem('language') || 'en-US';
+    this.translate.setDefaultLang(savedLang);
+    this.translate.use(savedLang);
+
+    this.languageService.currentLanguage$.subscribe((lang) => {
+      this.currentLanguage = lang;
+    });
+  }
 
   // Toggle dropdown visibility on click
   toggleDropdown(): void {
@@ -35,5 +54,10 @@ export class WebsiteURLCompatibleComponent {
   selectCountry(country: Country): void {
     this.selectedCountry = country;
     this.dropdownOpen = false; // Close dropdown after selection
+  }
+
+  navigateToGenerateReport() {
+    this.router.navigate([`/${this.currentLanguage}/compatabilitytest/websiteURLreport`])
+
   }
 }

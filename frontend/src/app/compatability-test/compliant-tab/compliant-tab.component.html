@@ -3,25 +3,26 @@
         <li class="nav-item">
             <a class="nav-link" [class.active]="selectedTab === 1" (click)="selectTab(1)">
                 <span><i class="fa-solid fa-circle-info"></i></span>
-                <span> Critical Issues ({{ criticalIssues.length }})</span>
+                <span>{{'compatibility_test.complaint_tab.issues_tab'|translate}} ({{ criticalIssues.length }})</span>
             </a>
         </li>
         <li class="nav-item">
             <a class="nav-link" [class.active]="selectedTab === 2" (click)="selectTab(2)">
                 <span><i class="fa-solid fa-check"></i></span>
-                <span> Passed Audits ({{ passedAudits.length }}) </span>
+                <span>{{'compatibility_test.complaint_tab.audits_tab'|translate}} ({{ passedAudits.length }})</span>
             </a>
         </li>
         <li class="nav-item">
             <a class="nav-link" [class.active]="selectedTab === 3" (click)="selectTab(3)">
                 <span><i class="fa-solid fa-file-circle-exclamation"></i></span>
-                <span> Required Manual Audits ({{ manualAudits.length }})</span>
+                <span>{{'compatibility_test.complaint_tab.manual_audits_tab'|translate}} ({{
+                    manualAudits.length}})</span>
             </a>
         </li>
         <li class="nav-item">
             <a class="nav-link" [class.active]="selectedTab === 4" (click)="selectTab(4)">
                 <span><i class="fa-regular fa-flag"></i></span>
-                <span> Not Applicable </span>
+                <span>{{'compatibility_test.complaint_tab.not_applicable'|translate}}</span>
             </a>
         </li>
     </ul>
@@ -32,14 +33,14 @@
             <table class="mt-3">
                 <thead>
                     <tr class="fw-semibold" style="font-size: 18px !important; border-bottom: none">
-                        <th colspan="5" class="text-start">Interaction and Navigation Tests</th>
+                        <th colspan="5" class="text-start">{{'compatibility_test.complaint_tab.table_main_header'|translate}}</th>
                     </tr>
                     <tr>
                         <th>#</th>
-                        <th>Issue</th>
-                        <th>Total Failing Elements</th>
-                        <th>Disabilities Affected</th>
-                        <th>WCAG Success Criteria</th>
+                        <th>{{'compatibility_test.complaint_tab.table_header_issues'|translate}}</th>
+                        <th>{{'compatibility_test.complaint_tab.table_header_failing_elements'|translate}}</th>
+                        <th>{{'compatibility_test.complaint_tab.table_header_disabilities'|translate}}</th>
+                        <th>{{'compatibility_test.complaint_tab.table_header_criteria'|translate}}</th>
                     </tr>
                 </thead>
                 <tbody>

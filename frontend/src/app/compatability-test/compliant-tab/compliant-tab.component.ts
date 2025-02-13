@@ -1,5 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { LanguageService } from '../../services/language-service.service';
 
 interface CriticalIssue {
   id: number;
@@ -34,13 +36,27 @@ interface NotApplicable {
 }
 @Component({
   selector: 'app-compliant-tab',
-  imports: [CommonModule],
+  imports: [CommonModule, TranslateModule],
   templateUrl: './compliant-tab.component.html',
   styleUrl: './compliant-tab.component.scss'
 })
-export class CompliantTabComponent {
+export class CompliantTabComponent implements OnInit {
   selectedTab = 1;
+  currentLanguage = localStorage.getItem('language') || 'en-US';
 
+  private translate = inject(TranslateService);
+  private languageService = inject(LanguageService);
+
+  ngOnInit(): void {
+    const savedLang = localStorage.getItem('language') || 'en-US';
+    this.translate.setDefaultLang(savedLang);
+    this.translate.use(savedLang);
+
+    this.languageService.currentLanguage$.subscribe((lang) => {
+      this.currentLanguage = lang;
+    });
+
+  }
   criticalIssues: CriticalIssue[] = [
     {
       id: 1,

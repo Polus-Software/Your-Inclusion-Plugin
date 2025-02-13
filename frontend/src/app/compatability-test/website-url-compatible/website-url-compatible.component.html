@@ -3,17 +3,15 @@
   class="sp-website-compatible-parent d-flex flex-column justify-content-center align-items-center w-100 vh-100 gap-3">
   <div>
     <h2 class="fw-semibold">
-      Find out if your website is Accessible and Compliant
-    </h2>
+      {{'compatibility_test.website_url_compatible.header'|translate}}</h2>
   </div>
   <div>
     <p class="fw-semibold">
-      Our free ADA and WCAG compliance checker identifies web accessibility issues and gives exact instructions
-      for fixing them. Type your URL to start now!
+      {{'compatibility_test.website_url_compatible.sub_heading'|translate}}
     </p>
   </div>
   <div class="sp-website-URL">
-    <label for="">Website URL</label>
+    <label for="">{{'compatibility_test.website_url_compatible.label'|translate}}</label>
     <div class="sp-input-wrapper position-relative">
       <i class="fa-solid fa-globe"></i>
       <div class="d-flex align-items-center justify-content-center">
@@ -41,6 +39,6 @@
     </div>
   </div>
   <div class="sp-check-website-button">
-    <button class="p-3">Check Website</button>
+    <button class="p-3" (click)="navigateToGenerateReport()">{{'compatibility_test.website_url_compatible.button_text'|translate}}</button>
   </div>
 </div>

@@ -1,12 +1,13 @@
 <div class="sp-website-URL-Parent w-100 p-5 d-flex flex-column gap-3">
-    <app-header [isVisible]="false"/>
+    <app-header [isVisible]="false" />
     <div class="auditReportURL mt-5">
-        <p class="fw-semibold">Audit results for https://polussolutions.com</p>
+        <p class="fw-semibold">{{'compatibility_test.website_url_report.website_URL'|translate}}
+            https://polussolutions.com</p>
     </div>
     <div class="scanFullDomain p-2">
         <span class="me-2"><i class="fa-regular fa-bell"></i></span>
-        <span>You've scanned 1 page so far. Scan your entire domain to uncover all critical accessibility issues.
-            <a href="">Scan full domain</a>
+        <span>{{'compatibility_test.website_url_report.notification'|translate}}
+            <a href="">{{'compatibility_test.website_url_report.notification_Link'|translate}}</a>
         </span>
     </div>
     <app-compliant-check-card />
@@ -17,7 +18,7 @@
             <div class="col-12 col-md-6 mb-3 mb-md-0">
                 <div class="sp-website-URL-pie-chart h-100">
                     <div class="fw-bold">
-                        Audit Score
+                        {{'compatibility_test.website_url_report.pie_chart_header'|translate}}
                     </div>
                     <app-pie-chart />
                 </div>
@@ -25,8 +26,8 @@
             <!-- Second Card -->
             <div class="col-12 col-md-6">
                 <div class="sp-website-URL-progress-bar h-100">
-                    <div class="d-flex justify-content-start align-items-center gap-2 fw-bold"><span>WCAG 2.2
-                            Criteria</span>
+                    <div class="d-flex justify-content-start align-items-center gap-2 fw-bold">
+                        <span>{{'compatibility_test.website_url_report.progress_bar_header'|translate}}</span>
                         <span><i class="fa-regular fa-circle-question"></i></span>
                     </div>
                     <app-progress-bar [progressBarData]="issueList" />

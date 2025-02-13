@@ -1,18 +1,11 @@
 <div class="d-flex flex-lg-row flex-column justify-content-start align-items-center gap-5">
     <div class="sp-chart-container">
-        <apx-chart
-        [series]="chartOptions.series" 
-        [chart]="chartOptions.chart"
-        [labels]="chartOptions.labels" 
-        [colors]="chartOptions.colors" 
-        [legend]="chartOptions.legend"
-        [dataLabels]="chartOptions.dataLabels" 
-        [responsive]="chartOptions.responsive">
+        <apx-chart [series]="chartOptions.series" [chart]="chartOptions.chart" [labels]="chartOptions.labels"
+            [colors]="chartOptions.colors" [legend]="chartOptions.legend" [dataLabels]="chartOptions.dataLabels"
+            [responsive]="chartOptions.responsive">
         </apx-chart>
 
         <div class="sp-percentage">{{percentage}}</div>
     </div>
-    <div class="fw-semibold">
-        Websites with a score lower than 95 are at risk of accessibility lawsuits
-    </div>
+    <div class="fw-semibold">{{'compatibility_test.charts.pie_chart.header'|translate}}</div>
 </div>
