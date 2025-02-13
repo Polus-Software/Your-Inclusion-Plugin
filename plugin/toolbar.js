@@ -381,7 +381,7 @@ YourInclusion.prototype.createHeaderLeftSection = function () {
     
     const resetButton = this.createButtonWithIcon('reset-btn', 'fas fa-undo');
     resetButton.style.fontSize = '14px';
-    resetButton.addEventListener('click', () => initResetFeature());
+    resetButton.addEventListener('click', () => this.initResetFeature());
     headerLeft.appendChild(resetButton);
 
     return headerLeft;
