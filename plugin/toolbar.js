@@ -3182,6 +3182,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
     closeButton.id = 'close-toolbar';
     closeButton.textContent = '✖';
     closeButton.addEventListener('click', () => {
+        event.stopPropagation();
         this.closeReadAloud();
         this.setActiveButton('read-aloud-btn', false);
     });
