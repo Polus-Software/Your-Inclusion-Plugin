@@ -1286,8 +1286,16 @@ YourInclusion.prototype.resetToolbox = function () {
     this.validateAndStartPluginReset();
     this.progressBarReset();
     this.clearAllSelectionHighlight();
+    this.resetExtralargeToolbox();
+    
 };
 
+YourInclusion.prototype.resetExtralargeToolbox = function () {
+    const toolboxBody = document.querySelector('.syi-toolbox-body');
+    if (toolboxBody && toolboxBody.classList.contains('Large-mode')) {
+        this.toggleExtralargeToolbox();
+    }
+};
 
 
 YourInclusion.prototype.removeAllHighlights = function () {
