@@ -20,7 +20,6 @@ export class AdminLoginComponent {
 
   private authService = inject(AuthService);
   private router = inject(Router);
-  private spinnerServices = inject(SpinnerServicesService);
   private toast = inject(ToastServiceService);
   private sharedServices = inject(SharedServicesService);
 
@@ -33,7 +32,6 @@ export class AdminLoginComponent {
     }
 
     const credentials = { email: this.email, password: this.password, isAdmin: true };
-    this.spinnerServices.showLoading();
 
     this.authService.signIn(credentials).subscribe({
       next: (response) => {        
@@ -44,16 +42,13 @@ export class AdminLoginComponent {
           this.authService.saveRefreshToken(refreshToken);
           this.getUserProfile();
           setTimeout(() => {
-            this.spinnerServices.hideLoading();
             this.router.navigate(["/admin/dashboard"]);
           }, 500);
         } else {
-          this.spinnerServices.hideLoading();
           this.errorMessage = response?.message || "Signin Failed! Incorrect username or password.";
         }
       },
       error: (error) => {
-        this.spinnerServices.hideLoading();
         this.toast.showToast("Something went wrong, Please try again", "error");
       },
     });

@@ -68,6 +68,33 @@
 
 .pricing-options {
     max-width: 50%;
+
+    .sp-discount-coupon {
+        input {
+            border: 1px #929292 solid;
+            border-right: none;
+            border-radius: 10px 0px 0px 10px;
+
+        }
+
+        input:focus {
+            outline: none;
+            box-shadow: none;
+            border: 2px #5a5959 solid;
+            border-right: none;
+            transition: border-color 1s ease-in-out;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 0px 10px 10px 0px;
+
+            &:hover {
+                background-color: var(--hover-color);
+            }
+        }
+    }
 }
 
 @media (max-width: 767px) {

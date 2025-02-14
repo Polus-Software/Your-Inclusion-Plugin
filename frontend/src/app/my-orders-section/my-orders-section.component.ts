@@ -60,7 +60,6 @@ export class MyOrdersSectionComponent implements OnInit {
   private authService = inject(AuthService);
   private datePipe = inject(DatePipe);
   private router = inject(Router);
-  private spinnerServices = inject(SpinnerServicesService);
   private languageService = inject(LanguageService);
   private translate = inject(TranslateService);
   private toast = inject(ToastServiceService);
@@ -85,11 +84,9 @@ export class MyOrdersSectionComponent implements OnInit {
   }
 
   fetchOrders() {
-    this.spinnerServices.showLoading();
     this.authService.getPluginDetails().subscribe({
       next: (response: any) => {
         if (response?.success && Array.isArray(response?.data)) {
-          this.spinnerServices.hideLoading();
           const paymentStatusMap: { [key: number]: string } = {
             0: "Pending",
             1: "Failed",
@@ -104,12 +101,10 @@ export class MyOrdersSectionComponent implements OnInit {
             .filter((order: Order) => order.paymentStatus === "Success");
           this.totalPages = Math.ceil(this.orders.length / this.itemsPerPage);
         } else {
-          this.spinnerServices.hideLoading();
           this.toast.showToast(response?.message || "authorizationError.error", "error");
         }
       },
       error: (error) => {
-        this.spinnerServices.hideLoading();
         this.authService.logout();
         this.toast.showToast("authorizationError.error", "error");
       },
@@ -151,11 +146,9 @@ export class MyOrdersSectionComponent implements OnInit {
   }
 
   async generateInvoice(purchaseID: number) {
-    this.spinnerServices.showLoading();
     await this.getInvoiceDetails(purchaseID);
     setTimeout(() => {
       this.downloadInvoice();
-      this.spinnerServices.hideLoading();
     }, 3000);
   }
 
@@ -187,12 +180,10 @@ export class MyOrdersSectionComponent implements OnInit {
             };
             resolve();
           } else {
-            this.spinnerServices.hideLoading();
             this.toast.showToast(response?.message, "error")
           }
         },
         (error) => {
-          this.spinnerServices.hideLoading();
           reject(error);
         }
       );

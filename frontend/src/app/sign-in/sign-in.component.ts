@@ -29,7 +29,6 @@ export class SignINComponent implements AfterViewInit, OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
   private sharedServices = inject(SharedServicesService);
-  private spinnerServices = inject(SpinnerServicesService);
   private languageService = inject(LanguageService);
   private translate = inject(TranslateService);
   private toast = inject(ToastServiceService);
@@ -58,7 +57,6 @@ export class SignINComponent implements AfterViewInit, OnInit {
     }
 
     const credentials = { email: this.email, password: this.password, isAdmin: false };
-    this.spinnerServices.showLoading();
 
     this.authService.signIn(credentials).subscribe({
       next: (response) => {
@@ -68,15 +66,12 @@ export class SignINComponent implements AfterViewInit, OnInit {
           this.authService.saveToken(token);
           this.authService.saveRefreshToken(refreshToken);
           this.getUserProfile();
-          this.spinnerServices.hideLoading();
           this.router.navigate([`/${this.currentLanguage}/home`]);
         } else {
-          this.spinnerServices.hideLoading();
           this.errorMessage = response?.message || "sigin_in.Error_message_failed";
         }
       },
       error: (error) => {
-        this.spinnerServices.hideLoading();
         this.toast.showToast("authorizationError.error", "error");
         this.router.navigate([`/${this.currentLanguage}/sign-IN`]);
       },

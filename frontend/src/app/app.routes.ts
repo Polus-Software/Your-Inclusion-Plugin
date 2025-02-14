@@ -10,14 +10,8 @@ import { MyOrdersSectionComponent } from './my-orders-section/my-orders-section.
 import { AuthGuardService } from './services/auth-guard.service';
 import { MyProfileComponent } from './my-profile/my-profile.component';
 import { PaymentConfirmationPageComponent } from './payment-confirmation-page/payment-confirmation-page.component';
-import { InvoiceGeneratorComponent } from './invoice-generator/invoice-generator.component';
+// import { InvoiceGeneratorComponent } from './invoice-generator/invoice-generator.component';
 import { ToastComponentComponent } from './shared/toast-component/toast-component.component';
-import { ForgetPasswordComponent } from './forget-password/forget-password.component';
-import { CreateNewPasswordComponent } from './create-new-password/create-new-password.component';
-import { PaymentInitializedComponent } from './payment-initialized/payment-initialized.component';
-import { PaymentCancelledComponent } from './payment-cancelled/payment-cancelled.component';
-import { AdminDashboardComponent } from './admin-page/admin-dashboard/admin-dashboard.component';
-import { AdminLoginComponent } from './admin-page/admin-login/admin-login.component';
 
 export const routes: Routes = [
     { path: '', redirectTo: "en-US/home", pathMatch: 'full' },
@@ -32,19 +26,40 @@ export const routes: Routes = [
     { path: ':lang/user-profile', component: MyProfileComponent, canActivate: [AuthGuardService], data: { role: 'endUser' } },
     { path: ':lang/payment-status', component: PaymentConfirmationPageComponent, canActivate: [AuthGuardService], data: { role: 'endUser' } },
     { path: 'toast', component: ToastComponentComponent },
-    { path: 'generated-invoice', component: InvoiceGeneratorComponent },
-    { path: ':lang/forgotpassword-email', component: ForgetPasswordComponent },
-    { path: ':lang/forgotpassword', component: CreateNewPasswordComponent },
-    { path: 'paymentinitialized', component: PaymentInitializedComponent },
-    { path: 'paymentcancelled', component: PaymentCancelledComponent },
-    { path: 'admin/login', component: AdminLoginComponent },
-    { path: 'admin/dashboard', component: AdminDashboardComponent, canActivate: [AuthGuardService], data: { role: 'admin' } },
+    // {
+    //     path: 'generated-invoice',
+    //     loadComponent: () => import('./invoice-generator/invoice-generator.component').then(module => module.InvoiceGeneratorComponent)
+    // },
+    {
+        path: ':lang/forgotpassword-email',
+        loadComponent: () => import('./forget-password/forget-password.component').then(module => module.ForgetPasswordComponent)
+    },
+    {
+        path: 'forgotpassword',
+        loadComponent: () => import('./create-new-password/create-new-password.component').then(module => module.CreateNewPasswordComponent)
+    },
+    {
+        path: 'paymentinitialized',
+        loadComponent: () => import('./payment-initialized/payment-initialized.component').then(module => module.PaymentInitializedComponent)
+    },
+    {
+        path: 'paymentcancelled',
+        loadComponent: () => import('./payment-cancelled/payment-cancelled.component').then(module => module.PaymentCancelledComponent)
+    },
+    {
+        path: 'admin/dashboard',
+        loadComponent: () => import('./admin-page/admin-dashboard/admin-dashboard.component').then(module => module.AdminDashboardComponent), canActivate: [AuthGuardService], data: { role: 'admin' }
+    },
+    {
+        path: 'admin/login',
+        loadComponent: () => import('./admin-page/admin-login/admin-login.component').then(module => module.AdminLoginComponent)
+    },
     {
         path: ':lang/compatabilitytest/websiteURLcompatible',
-        loadComponent: () => import('./compatability-test/website-url-compatible/website-url-compatible.component').then(m => m.WebsiteURLCompatibleComponent)
+        loadComponent: () => import('./compatability-test/website-url-compatible/website-url-compatible.component').then(module => module.WebsiteURLCompatibleComponent)
     },
     {
         path: ':lang/compatabilitytest/websiteURLreport',
-        loadComponent: () => import('./compatability-test/website-url-report/website-url-report.component').then(m => m.WebsiteURLReportComponent)
+        loadComponent: () => import('./compatability-test/website-url-report/website-url-report.component').then(module => module.WebsiteURLReportComponent)
     },
 ];
