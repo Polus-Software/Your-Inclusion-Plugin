@@ -8,7 +8,8 @@ import { Observable, of, tap, timer } from 'rxjs';
 })
 export class AuthService {
   // API Endpoints
-  private BASE_URL = 'https://jukebox.runasp.net'
+  // private BASE_URL = 'https://jukebox.runasp.net'
+  private BASE_URL = 'http://10.199.100.60:1212'
   private apiUrl = this.BASE_URL + '/api/user/login';
   private registerUrl = this.BASE_URL + '/api/user';
   private getLanguage = this.BASE_URL + '/api/Language/';
@@ -28,6 +29,7 @@ export class AuthService {
   private paymentsPerMonth = this.BASE_URL + '/api/admin/paymentspermonth';
   private adminPluginDetails = this.BASE_URL + '/api/admin/plugindetails';
   private adminCounts = this.BASE_URL + '/api/admin/counts';
+  private adminPayments = this.BASE_URL + '/api/admin/payments';
 
   // Token Key
   private tokenKey = 'authToken';
@@ -257,8 +259,8 @@ export class AuthService {
       pageNumber: pageNumber.toString(),
       pageSize: pageSize.toString(),
     };
-
-    return this.http.get('api/admin/payments', { params });
+    
+    return this.http.get(this.adminPayments, { params });
   }
 
   /**

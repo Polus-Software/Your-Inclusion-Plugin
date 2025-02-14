@@ -17,13 +17,31 @@
                     </app-purchase-plan-card>
                 </div>
                 <div class="sp-discount-coupon d-flex">
-                    <input type="text" class="w-100 p-1 ps-2" placeholder="Discount Coupon">
-                    <button>Apply Coupon</button>
+                    <input type="text" class="w-100 p-3" placeholder="Promo or Discount Code">
+                    <button class="p-3">Apply</button>
+                </div>
+                <div class="sp-show-discount-price w-100 h-auto p-3 mt-3 d-flex flex-column gap-2">
+                    <div class="d-flex justify-content-between">
+                        <p>Subtotal</p>
+                        <p>1000</p>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <p>Tax (19%)</p>
+                        <p>90</p>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <p>Discount(qwerty)</p>
+                        <p>90</p>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <p>Total</p>
+                        <p>1000</p>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-    <div class="sp-purchase-configuration-buttons d-flex gap-2">
+    <div class="sp-purchase-configuration-buttons d-flex gap-2 mb-5">
         <button class="mt-5 p-1 sp-back-button" (click)="gobackButton()">{{'purchase_plan.backButton' |
             translate}}</button>
         <button [disabled]="!isPlanSelected" class="mt-5 p-1 sp-next-button"
