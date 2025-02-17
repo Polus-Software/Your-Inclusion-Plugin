@@ -1977,12 +1977,7 @@ YourInclusion.prototype.loadToolbarState = function () {
     if (savedState.easyLangButtonEnabled) {
         this.easyLangButtonEnabled = true;
         this.setActiveButton('easy-language-btn', true);
-        this.initEasyLanguage();  
-    } else {
-        this.easyLangButtonEnabled = false;
-        this.setActiveButton('easy-language-btn', false);
-    }
-
+    } 
     // Restore Blue Filter
     const blueFilterButton = document.getElementById('blue-filter-btn');
 
@@ -4484,7 +4479,7 @@ YourInclusion.prototype.checkToolbarState = function () {
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
     const payload = {
-        websiteUrl: "http://google.com",
+        websiteUrl: "https://www.test.instagram.com/",
     };
     // const payload = {
     //     websiteUrl: window.location.origin, 
