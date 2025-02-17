@@ -31,7 +31,7 @@ function YourInclusion(init) {
     this.initSaveFeature(); 
     this.addSettingsButtonListener(); 
     this.addFontSizePopup();
-   this.initEasyLanguage();
+    this.initEasyLanguage();
 
 }
 YourInclusion.prototype.initEasyLanguage = function(){
@@ -1935,7 +1935,8 @@ YourInclusion.prototype.initSaveFeature = function () {
 YourInclusion.prototype.saveToolbarState = function () { 
     const stateManager = this.createStateManager('AppState');
     const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive || false;
-    const state = {
+    const state = { 
+        easyLangButtonEnabled: this.easyLangButtonEnabled,
         blueFilterActive: document.querySelector('.syi-blue-overlay')?.classList.contains('active') || false,
         imagesHidden: this.imagesHidden || false,
         isMuted: this.isMuted || false,
@@ -1968,13 +1969,19 @@ YourInclusion.prototype.saveToolbarState = function () {
 YourInclusion.prototype.loadToolbarState = function () {
     const savedState = JSON.parse(localStorage.getItem('toolbarState')) || null;
 
-    if (!savedState) {
-        
+    if (!savedState) {  
         return;
-    }
+    }  
 
- 
-    
+    // Easy Language
+    if (savedState.easyLangButtonEnabled) {
+        this.easyLangButtonEnabled = true;
+        this.setActiveButton('easy-language-btn', true);
+        this.initEasyLanguage();  
+    } else {
+        this.easyLangButtonEnabled = false;
+        this.setActiveButton('easy-language-btn', false);
+    }
 
     // Restore Blue Filter
     const blueFilterButton = document.getElementById('blue-filter-btn');
