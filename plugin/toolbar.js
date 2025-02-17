@@ -1893,8 +1893,9 @@ YourInclusion.prototype.initSaveFeature = function () {
         });
     }
 };
-YourInclusion.prototype.saveToolbarState = function () { 
+YourInclusion.prototype.saveToolbarState = function () {
     const stateManager = this.createStateManager('AppState');
+    const currentState = stateManager.getState(); 
     const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive || false;
     const state = {
         blueFilterActive: document.querySelector('.syi-blue-overlay')?.classList.contains('active') || false,
@@ -1904,7 +1905,7 @@ YourInclusion.prototype.saveToolbarState = function () {
         originalFontSize: this.originalFontSize || this.getCurrentFontSize(),
         fontSizeChange: this.fontSizeChange || 0,
         nightModeActive: document.body.classList.contains('syi-night-mode') || false,
-        zoomLevel: parseFloat(localStorage.getItem('zoomLevel')) || 1,
+        zoomLevel: currentState.zoomLevel || 1,
         textSpacingIndex: this.currentTextSpacingIndex || 0,
         lineHeightIndex: this.currentLineHeightIndex || 0,
         cursorSizeIndex: this.currentCursorSizeIndex || 0,
@@ -2879,8 +2880,6 @@ YourInclusion.prototype.initZoomToggleFeature = function () {
     if (zoomToggleButton) {
         zoomToggleButton.addEventListener('click', this.toggleZoom.bind(this));
     }
-
-    this.restoreZoomState();
 };
 
 // Toggle Zoom Function
@@ -2888,6 +2887,7 @@ YourInclusion.prototype.toggleZoom = function () {
     this.zoomIndex = (this.zoomIndex + 1) % this.zoomStates.length; 
     const zoomLevel = this.zoomStates[this.zoomIndex];
     this.applyZoom(zoomLevel);
+    localStorage.setItem('zoomLevel', zoomLevel);
     const stateManager = this.createStateManager('AppState');
     const currentState = stateManager.getState();
     let newZoomIncrement = currentState.zoomIncrement;
@@ -2919,22 +2919,10 @@ YourInclusion.prototype.applyZoom = function (zoomLevel) {
 
 };
 
-// Restore Zoom State
-YourInclusion.prototype.restoreZoomState = function () {
-    const savedZoomLevel = parseFloat(localStorage.getItem('zoomLevel')) || 1; 
-    this.applyZoom(savedZoomLevel);
-    this.zoomIndex = this.zoomStates.indexOf(savedZoomLevel);
-    if (this.zoomIndex === -1) this.zoomIndex = 0; 
-    const isActive = savedZoomLevel !== 1; 
-    this.setActiveButton('zoom-toggle-btn', isActive);
-};
-
 // Save Zoom State
 YourInclusion.prototype.saveZoomState = function (zoomLevel) {
     localStorage.setItem('zoomLevel', zoomLevel);
 };
-
-
 
 
 /***
@@ -4428,8 +4416,12 @@ YourInclusion.prototype.checkToolbarState = function () {
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
+    // const payload = {
+    //     websiteUrl: window.location.origin, 
+    // };
+
     const payload = {
-        websiteUrl: window.location.origin, 
+        websiteUrl: "https://www.test.instagram.com/", 
     };
     try {
         const response = await fetch(url, {
