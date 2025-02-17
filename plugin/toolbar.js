@@ -4431,9 +4431,6 @@ YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const payload = {
         websiteUrl: window.location.origin, 
     };
-    // const payload = {
-    //     websiteUrl: "https://www.test.instagram.com/", 
-    // };
     try {
         const response = await fetch(url, {
             method: 'POST',
