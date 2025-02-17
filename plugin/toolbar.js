@@ -2444,7 +2444,7 @@ YourInclusion.prototype.createLanguageSelector = function () {
     const languageSelector = this.createDiv('popup-section');
 
     const languageLabel = this.createEle('label', { for: 'language-select' }, language[CONFIG.LANGUAGE]['SELECT_LANGUAGES']);
-    const languageDropdown = this.createEle('select', { id: 'language-select' });
+    const languageDropdown = this.createEle('select', { id: 'language-select',class: 'your-plugin' });
 
     languageDropdown.innerHTML = `
         <option value="en-US" ${CONFIG.LANGUAGE === 'en-US' ? 'selected' : ''}>English</option>
@@ -4431,6 +4431,9 @@ YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const payload = {
         websiteUrl: window.location.origin, 
     };
+    // const payload = {
+    //     websiteUrl: "https://www.test.instagram.com/", 
+    // };
     try {
         const response = await fetch(url, {
             method: 'POST',
@@ -4464,69 +4467,70 @@ YourInclusion.prototype.startPlugin = async function () {
     const instance = new YourInclusion();
 };
 
-YourInclusion.prototype.validateAndStartPlugin = async function () {    
-  
-    let isLicenseValid = false;
-
+YourInclusion.prototype.validateAndStartPlugin = async function () {
     try {
+        let isLicenseValid = false;
         let apiJson;
+        
         const storedLicense = sessionStorage.getItem('pluginLicense');
         if (storedLicense) {
             apiJson = JSON.parse(storedLicense);
             if (new Date(apiJson.expireDate) <= new Date()) {
                 sessionStorage.removeItem('pluginLicense');
-                apiJson = await this.fetchAndValidateLicense(); 
+                apiJson = await this.fetchAndValidateLicense();
             }
         } else {
             apiJson = await this.fetchAndValidateLicense();
         }
-        if (apiJson.isValid && new Date(apiJson.expireDate) > new Date()) {
+
+        if (apiJson?.isValid && new Date(apiJson.expireDate) > new Date()) {
             sessionStorage.setItem('pluginLicense', JSON.stringify(apiJson));
+            isLicenseValid = true;
         }
+
+        if (!isLicenseValid) {
+            console.log("License is invalid. Plugin will not start.");
+            return false; 
+        }
+
         const storedConfig = localStorage.getItem('config');
-        if (!storedConfig) {
+        if (!storedConfig && apiJson.pluginDetails) {
             const config = {
                 languageIsoCode: apiJson.pluginDetails.languageIsoCode,
                 colorCode: apiJson.pluginDetails.colorCode,
             };
             localStorage.setItem('config', JSON.stringify(config));
-        } 
-        if (apiJson.isValid && new Date(apiJson.expireDate) > new Date()) {
-            isLicenseValid = true;
-        } 
-if (isLicenseValid) {
-    this.startPlugin();
-    const savedState = JSON.parse(localStorage.getItem('toolbarState')) || {};
-    this.selectedHeaderColor = savedState.popupColor || localStorage.getItem('popupHeaderColor') || apiJson.pluginDetails.colorCode || '#393636';
-    this.resetSelectedColor = this.selectedHeaderColor;
-    this.defaultLanguage = savedState.popupLanguage || localStorage.getItem('popupLanguage') || apiJson.pluginDetails.languageIsoCode || 'en-US';
-    document.documentElement.style.setProperty('--bg-color', this.selectedHeaderColor);
+        }
 
-    let config = localStorage.getItem('config');
-    if (config) {
-        config = JSON.parse(config);
-    } else {
-        config = {
-            BACKGROUND_COLOR: this.selectedHeaderColor,
-            LANGUAGE: this.defaultLanguage
-        };
-    }
-    CONFIG.LANGUAGE = this.defaultLanguage;
-    config.BACKGROUND_COLOR = this.selectedHeaderColor;
-    config.LANGUAGE = this.defaultLanguage;
-    this.updateToolbarLanguage();
-    localStorage.setItem('config', JSON.stringify(config));
+        this.startPlugin(); 
 
+        const savedState = JSON.parse(localStorage.getItem('toolbarState')) || {};
+        this.selectedHeaderColor = savedState.popupColor || 
+                                   localStorage.getItem('popupHeaderColor') || 
+                                   apiJson.pluginDetails.colorCode || 
+                                   '#393636';
+        this.resetSelectedColor = this.selectedHeaderColor;
+        this.defaultLanguage = savedState.popupLanguage || 
+                               localStorage.getItem('popupLanguage') || 
+                               apiJson.pluginDetails.languageIsoCode || 
+                               'en-US';
+        document.documentElement.style.setProperty('--bg-color', this.selectedHeaderColor);
 
-}
-        
-        
+        let config = localStorage.getItem('config');
+        config = config ? JSON.parse(config) : { BACKGROUND_COLOR: this.selectedHeaderColor, LANGUAGE: this.defaultLanguage };
+        config.BACKGROUND_COLOR = this.selectedHeaderColor;
+        config.LANGUAGE = this.defaultLanguage;
+
+        this.updateToolbarLanguage();
+        localStorage.setItem('config', JSON.stringify(config));
+
+        return true; 
     } catch (error) {
-        console.error("Error during license validation:", error);
+        console.log("Error during license validation:", error);
+        return false; 
     }
-
-    return isLicenseValid;
 };
+
 YourInclusion.prototype.validateAndStartPluginReset = async function () {
     try {
         const apiJson = await this.fetchAndValidateLicense();
@@ -4568,7 +4572,7 @@ YourInclusion.prototype.updateLanguageInConfig = function (apiLanguage) {
     }
 };
 
-document.addEventListener('DOMContentLoaded', async () => {
+document.addEventListener('DOMContentLoaded', async () => { 
     const plugin = new YourInclusion();
     const isLicenseValid = await plugin.validateAndStartPlugin();
     

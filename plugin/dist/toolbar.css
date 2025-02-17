@@ -221,20 +221,6 @@
 	opacity: 1;
   }
 
-  button {
-    background: var(--bg-color);
-    color: #393636;
-    border: none;
-    padding: 5px 10px;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 14px;
-}
-
-button:hover {
-    background: #555;
-}
-
 
 /* Styles for Night Mode */
 .syi-night-mode {
