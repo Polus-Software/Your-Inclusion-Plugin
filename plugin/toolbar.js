@@ -1277,6 +1277,7 @@ YourInclusion.prototype.resetToolbox = function () {
     this.progressBarReset();
     this.clearAllSelectionHighlight();
     this.resetExtralargeToolbox();
+    this.showToast('Settings have been reset to default.');
     
 };
 
@@ -1925,6 +1926,20 @@ YourInclusion.prototype.saveToolbarState = function () {
     };
 
     localStorage.setItem('toolbarState', JSON.stringify(state));
+    this.showToast('Settings have been saved!');
+};
+
+YourInclusion.prototype.showToast = function (message) {
+    let toast = document.createElement('div');
+    toast.classList.add('syi-toast-message');
+    toast.innerText = message;
+    
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+        toast.classList.add('hide');
+        setTimeout(() => toast.remove(), 500);
+    }, 2000);
 };
 
 // Load Toolbar State
@@ -4418,8 +4433,12 @@ YourInclusion.prototype.checkToolbarState = function () {
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
+    // const payload = {
+    //     websiteUrl: window.location.origin, 
+    // };
+
     const payload = {
-        websiteUrl: window.location.origin, 
+        websiteUrl: "https://www.test.instagram.com/", 
     };
     try {
         const response = await fetch(url, {

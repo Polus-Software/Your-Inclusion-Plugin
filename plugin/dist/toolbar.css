@@ -1386,3 +1386,23 @@ input:checked + .switch::after {
   }
 }
 
+/* Toast */
+.syi-toast-message {
+    position: fixed;
+    top: 20px;
+    right: 50%;
+    background-color: var(--bg-color);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    font-size: 14px;
+    z-index: 1000;
+    opacity: 1;
+    transition: opacity 0.5s ease-in-out;
+}
+
+.syi-toast-message.hide {
+    opacity: 0;
+}
+

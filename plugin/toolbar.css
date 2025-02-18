@@ -38,7 +38,7 @@
     border-radius: 15px; 
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
     position: fixed;
-    right: 1%;
+    right: 10px;
     bottom: 80px;
     width: 350px;
     height: 80vh; 
@@ -46,7 +46,8 @@
     opacity: 0;
     transition: opacity 0.3s ease, visibility 0.3s ease;
     z-index: 1000;
-    overflow: hidden; 
+    overflow-y: hidden; 
+    overflow-x: auto;
    
 }
 
@@ -98,7 +99,7 @@
     padding: 10px;
     text-align: center;
     overflow-y: auto;
-    max-height: calc(86vh - 213px);
+    max-height: calc(86vh - 140px);
     overflow-x: hidden;
 }
 
@@ -172,7 +173,7 @@
     background-color: transparent;
     border: none;
     position: fixed;
-    right: 20px; /* Initial position */
+    right: 20px; 
     bottom: 0%; 
     transform: translateY(-50%);
     cursor: pointer;
@@ -185,7 +186,7 @@
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
     border-radius: 50%;
     transition: all 0.3s ease;
-    z-index: 1000; /* Ensure it appears above other elements */
+    z-index: 1000;
 }
 
 .syi-side-button img {
@@ -219,20 +220,6 @@
 	display: block;
 	opacity: 1;
   }
-
-  button {
-    background: var(--bg-color);
-    color: #393636;
-    border: none;
-    padding: 5px 10px;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 14px;
-}
-
-button:hover {
-    background: #555;
-}
 
 
 /* Styles for Night Mode */
@@ -278,7 +265,7 @@ button:hover {
 .syi-contrast-popup {
     position: fixed !important;
     top: 20% !important;
-    left: 69% !important;
+    left: 63% !important;
     transform: translate(-50%, -20%);
     width: 400px;
     background: #EFF1F5;
@@ -297,7 +284,8 @@ button:hover {
     align-items: center;
     padding: 16px;
     border-bottom: 1px solid #ddd;
-    border-radius: 8px;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
     background-color: var(--bg-color);
 }
 
@@ -325,7 +313,7 @@ button:hover {
     padding: 16px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 12px;
 }
 
 .syi-contrast-mode-button {
@@ -375,7 +363,7 @@ button:hover {
     background: var(--bg-color); 
     color: white; 
     border: 2px solid rgba(255, 255, 255, 0.5);
-    padding: 10px 12px;
+    padding: 4px 15px; 
     font-size: 14px;
     cursor: pointer;
     border-radius: 8px;
@@ -391,6 +379,9 @@ button:hover {
 
 .grayscale {
     filter: grayscale(1);
+}
+.switch-container p{
+    margin-bottom: 0px;
 }
 
 
@@ -585,7 +576,7 @@ button:hover {
     color: white; 
     border: none; 
     border-radius: 5px;
-    padding: 4px 8px; 
+    padding: 4px 15px; 
     font-size: 14px; 
     cursor: pointer; 
     margin: 0 auto; 
@@ -772,7 +763,7 @@ label {
     color: white;
     border: none;
     border-radius: 8px;
-    padding: 10px 20px;
+    padding: 4px 15px;
     font-size: 16px;
     font-weight: bold; 
     cursor: pointer;
@@ -1283,64 +1274,37 @@ input:checked + .switch::after {
 }
 
 /* Extralarge Button */
-.syi-Extralarge {
-    border-bottom: 1px solid #ccc;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 0;
-    width: 100%;
-    padding: 10px !important;
-}
-
-.syi-extralarge-title {
-    font-size: 16px;
-    font-weight: bold;
-    color:var(--bg-color);
-}
-.syi-extraLargeLabel{
-    margin: 0 !important;
-}
-
-.syi-switch-container {
-    display: flex;
-    align-items: center;
-}
-
-.mz-switch-rounded {
-    display: none;
-}
-
-.mz-switch-rounded + label {
-    position: relative;
-    display: inline-block;
-    width: 40px;
-    height: 20px;
-    background: #ccc;
-    border-radius: 10px;
-    cursor: pointer;
-    transition: background 0.3s;
-}
-
-.mz-switch-rounded + label:after {
-    content: "";
-    position: absolute;
-    width: 16px;
-    height: 16px;
-    background: white;
-    border-radius: 50%;
-    top: 2px;
-    left: 2px;
-    transition: transform 0.3s;
-}
-
-.mz-switch-rounded:checked + label {
+.syi-extralargebutton {
+    position: fixed;
+    visibility: hidden; 
+    top: 50%;
+    right: 360px;
+    height: 64px;
+    width: 64px;
     background: var(--bg-color);
+    font-size: 1.5rem;
+    border-top-left-radius: 15px;
+    border-bottom-left-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
 }
 
-.mz-switch-rounded:checked + label:after {
-    transform: translateX(20px);
+
+.syi-extralargebutton i {
+    color: #ffffff;
+    padding: 7px;
 }
+.syi-extralargebutton.toolbar-left {
+    right: auto; 
+    left: 360px;
+    border-top-left-radius: 0px !important;
+    border-bottom-left-radius: 0px !important;
+    border-top-right-radius: 15px;
+    border-bottom-right-radius: 15px;
+}
+
 
 /* Info Popup */
 .syi-info-popup {
@@ -1382,7 +1346,7 @@ input:checked + .switch::after {
 .syi-info-popup-header .close-popup-btn {
     background: none;
     border: none;
-    font-size: 12px;
+    font-size: 18px;
     cursor: pointer;
     color: #fff;
     padding: 2px;
@@ -1402,3 +1366,43 @@ input:checked + .switch::after {
     flex-grow: 1;
     border-radius: 10px;
 }
+
+/* Mobile */
+@media (max-width: 768px) {
+ 
+    .syi-font-size-popup, .syi-contrast-popup, .syi-settings-popup, .keyboard-popup{
+        top: 50% !important;
+        left: 50% !important;
+        transform: translateX(-50%) translateY(-50%);
+      }
+  
+ 
+  .syi-extralargebutton{
+    right: 325px;
+  }
+ 
+  .syi-extralargebutton.toolbar-left {
+    left: 325px;
+  }
+}
+
+/* Toast */
+.syi-toast-message {
+    position: fixed;
+    top: 20px;
+    right: 50%;
+    background-color: var(--bg-color);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    font-size: 14px;
+    z-index: 1000;
+    opacity: 1;
+    transition: opacity 0.5s ease-in-out;
+}
+
+.syi-toast-message.hide {
+    opacity: 0;
+}
+
