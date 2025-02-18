@@ -34,7 +34,6 @@ export class RegistrationPageComponent implements OnInit {
   private router = inject(Router);
   private toastService = inject(ToastServiceService);
   private googleAuthService = inject(GoogleAuthService);
-  private spinnerServices = inject(SpinnerServicesService);
   private languageService = inject(LanguageService);
   private translate = inject(TranslateService);
 
@@ -67,22 +66,18 @@ export class RegistrationPageComponent implements OnInit {
       return;
     }
 
-    this.spinnerServices.showLoading();
 
     this.authService.registerNewUser(this.user).subscribe({
       next: (response) => {
         if (response?.success) {
-          this.spinnerServices.hideLoading();
           this.toastService.showToast('toastMessages.registration.success', 'success');
           this.router.navigate([`/${this.currentLanguage}/home`]);
         } else {
-          this.spinnerServices.hideLoading();
           const errorMessage = response?.message || 'toastMessages.configurationUI.error';
           this.toastService.showToast(errorMessage, 'error');
         }
       },
       error: () => {
-        this.spinnerServices.hideLoading();
         this.toastService.showToast('toastMessages.registration.error', 'error');
       },
     });

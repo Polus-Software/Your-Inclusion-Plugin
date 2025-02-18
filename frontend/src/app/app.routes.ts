@@ -10,6 +10,7 @@ import { MyOrdersSectionComponent } from './my-orders-section/my-orders-section.
 import { AuthGuardService } from './services/auth-guard.service';
 import { MyProfileComponent } from './my-profile/my-profile.component';
 import { PaymentConfirmationPageComponent } from './payment-confirmation-page/payment-confirmation-page.component';
+// import { InvoiceGeneratorComponent } from './invoice-generator/invoice-generator.component';
 import { ToastComponentComponent } from './shared/toast-component/toast-component.component';
 
 export const routes: Routes = [
@@ -25,6 +26,10 @@ export const routes: Routes = [
     { path: ':lang/user-profile', component: MyProfileComponent, canActivate: [AuthGuardService], data: { role: 'endUser' } },
     { path: ':lang/payment-status', component: PaymentConfirmationPageComponent, canActivate: [AuthGuardService], data: { role: 'endUser' } },
     { path: 'toast', component: ToastComponentComponent },
+    // {
+    //     path: 'generated-invoice',
+    //     loadComponent: () => import('./invoice-generator/invoice-generator.component').then(module => module.InvoiceGeneratorComponent)
+    // },
     {
         path: ':lang/forgotpassword-email',
         loadComponent: () => import('./forget-password/forget-password.component').then(module => module.ForgetPasswordComponent)
@@ -48,5 +53,13 @@ export const routes: Routes = [
     {
         path: 'admin/login',
         loadComponent: () => import('./admin-page/admin-login/admin-login.component').then(module => module.AdminLoginComponent)
-    }
+    },
+    {
+        path: ':lang/compatabilitytest/websiteURLcompatible',
+        loadComponent: () => import('./compatability-test/website-url-compatible/website-url-compatible.component').then(module => module.WebsiteURLCompatibleComponent)
+    },
+    {
+        path: ':lang/compatabilitytest/websiteURLreport',
+        loadComponent: () => import('./compatability-test/website-url-report/website-url-report.component').then(module => module.WebsiteURLReportComponent)
+    },
 ];

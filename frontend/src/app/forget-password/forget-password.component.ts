@@ -19,7 +19,6 @@ export class ForgetPasswordComponent implements OnInit {
   private authservice = inject(AuthService);
   private toastService = inject(ToastServiceService);
   private router = inject(Router);
-  private spinnerServices = inject(SpinnerServicesService);
   private translate = inject(TranslateService);
   private languageService = inject(LanguageService);
 
@@ -43,7 +42,6 @@ export class ForgetPasswordComponent implements OnInit {
 
   onSubmit(): void {
     if (this.email && this.validateEmail(this.email)) {
-      this.spinnerServices.showLoading();
 
       this.userEmail.Email = this.email;
 
@@ -56,11 +54,9 @@ export class ForgetPasswordComponent implements OnInit {
             const errorMessage = response?.message || "toastMessages.forgetPassword.error";
             this.toastService.showToast(errorMessage, "error");
           }
-          this.spinnerServices.hideLoading();
         },
         error: () => {
           this.toastService.showToast("toastMessages.forgetPassword.error", "error");
-          this.spinnerServices.hideLoading();
         },
       });
     } else {

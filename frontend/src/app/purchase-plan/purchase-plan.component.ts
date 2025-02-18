@@ -37,7 +37,6 @@ export class PurchasePlanComponent implements OnInit {
   private languageService = inject(LanguageService);
   private translate = inject(TranslateService);
   private toast = inject(ToastServiceService);
-  private spinnerService = inject(SpinnerServicesService)
 
 
   paymentPeriod: { id: number; name: string, validityInDays: number, amount: number }[] = [];
@@ -89,25 +88,21 @@ export class PurchasePlanComponent implements OnInit {
   }
 
   submitPluginDetails() {
-    this.spinnerService.showLoading();
     const pluginDetails = this.sharedServicesService.getAllData();
     this.authService.savePluginDetails(pluginDetails).subscribe({
       next: (response) => {
         if (response?.success) {
           const redirectUrl = response?.data.approvalUrl;
-          this.spinnerService.hideLoading();
           if (redirectUrl) {
             window.location.href = redirectUrl;
             return;
           }
         } else {
-          this.spinnerService.hideLoading();
           const errorMessage = response?.message || "authorizationError.error";
           this.toast.showToast(errorMessage, "error");
         }
       },
       error: (error) => {
-        this.spinnerService.hideLoading();
         this.router.navigate([`/${this.currentLanguage}/payment-status`], {
           queryParams: { success: 'false' },
         });

@@ -30,7 +30,6 @@ export class AuthService {
   private adminCounts = this.BASE_URL + '/api/admin/counts';
   private adminPayments = this.BASE_URL + '/api/admin/payments';
 
-
   // Token Key
   private tokenKey = 'authToken';
   private refreshTokenKey = 'refreshToken';
@@ -259,7 +258,6 @@ export class AuthService {
       pageNumber: pageNumber.toString(),
       pageSize: pageSize.toString(),
     };
-
     return this.http.get(this.adminPayments, { params });
   }
 

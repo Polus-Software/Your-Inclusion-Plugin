@@ -29,7 +29,6 @@ interface Pagination {
 })
 export class TransactionListComponent implements OnInit {
   private authServices = inject(AuthService);
-  private spinnerService = inject(SpinnerServicesService);
   private toastService = inject(ToastServiceService);
   private datePipe = inject(DatePipe);
 
@@ -58,12 +57,10 @@ export class TransactionListComponent implements OnInit {
   }
 
   getPayments(pageNumber: number = 1, pageSize: number = 10) {
-    this.spinnerService.showLoading();
 
     this.authServices.getAdminPayment(pageNumber, pageSize).subscribe({
-      next: (response) => {        
+      next: (response) => {
         if (response?.data?.items && Array.isArray(response.data.items)) {
-          this.spinnerService.hideLoading();
 
           const paymentStatusMap: { [key: number]: string } = {
             0: 'Pending',
@@ -76,7 +73,7 @@ export class TransactionListComponent implements OnInit {
             pluginDetailId: order.pluginDetailId,
             totalAmount: order.totalAmount,
             paymentStatus: paymentStatusMap[order.paymentStatus] || 'Unknown',
-            createdOn: new Date(order.createdOn), 
+            createdOn: new Date(order.createdOn),
           }));
 
           this.filteredPayments = [...this.payments];
@@ -91,13 +88,13 @@ export class TransactionListComponent implements OnInit {
             (_, i) => i + 1
           );
         } else {
-          this.spinnerService.hideLoading();
           this.toastService.showToast(response?.message || "Something went wrong, Please try again", "error");
         }
       },
-      error: () => {
-        this.spinnerService.hideLoading();
+      error: (e) => {
         this.toastService.showToast("Something went wrong, Please try again", "error");
+        console.log("Error: " + e);
+
       },
     });
   }
