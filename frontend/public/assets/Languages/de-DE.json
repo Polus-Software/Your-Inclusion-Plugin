@@ -196,6 +196,7 @@
       "expireDate": "Ablaufdatum",
       "paymentStatus": "Zahlungsstatus",
       "actions": "Aktion"
+
     },
     "actionList": {
       "download": "Herunterladen",
@@ -204,7 +205,9 @@
     },
     "emptyOrder": "Keine Bestellungen verfügbar.",
     "nextButton": "Nächste",
-    "previousButton": "Vorherige"
+    "previousButton": "Vorherige",
+    "renew":"Erneuern"
+
   },
   "UserProfile": {
     "my_profile": "Mein Profil",

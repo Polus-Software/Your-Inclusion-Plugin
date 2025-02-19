@@ -19,7 +19,12 @@
                     <td>{{ order.id }}</td>
                     <td>{{ order.websiteUrl }}</td>
                     <td>{{ order.createdOn }}</td>
-                    <td>{{ order.endDate }}</td>
+                    <td class="sp-end-date d-flex gap-3">
+                        {{ order.endDate }}
+                        <div class="sp-renew-button d-flex gap-1 justify-content-center align-items-center" (click)="onRenew()">
+                            <i class="fa-solid fa-repeat"></i> <span><u>{{'my_orders.renew' | translate}}</u></span>
+                        </div>
+                    </td>
                     <td>{{ order.paymentStatus }}</td>
                     <td>
                         <i class="fa-solid fa-download me-3" role="button" title="{{'my_orders.actionList.download' | translate}}" (click)="generateInvoice(order.id)"></i>

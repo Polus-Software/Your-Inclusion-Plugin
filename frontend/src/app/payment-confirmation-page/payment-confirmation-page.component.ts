@@ -21,7 +21,7 @@ export class PaymentConfirmationPageComponent implements OnInit {
   countdown: number = 3;
   timer: any;
   isSuccess: boolean = true;
-  currentLanguage: string = 'en-US';
+  currentLanguage: string = localStorage.getItem('language') || 'en-US';
 
   ngOnInit(): void {
 

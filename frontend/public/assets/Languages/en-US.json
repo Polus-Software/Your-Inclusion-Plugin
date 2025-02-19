@@ -204,7 +204,8 @@
     },
     "emptyOrder": "No orders available.",
     "nextButton": "Next",
-    "previousButton": "Previous"
+    "previousButton": "Previous",
+    "renew":"Renew"
   },
   "UserProfile": {
     "my_profile": "My Profile",

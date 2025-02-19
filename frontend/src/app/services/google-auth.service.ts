@@ -16,7 +16,9 @@ declare global {
   providedIn: 'root'
 })
 export class GoogleAuthService {
-  private BASE_URL = 'https://jukebox.runasp.net'
+  // private BASE_URL = 'https://jukebox.runasp.net';
+  private BASE_URL = 'http://10.199.100.60:1212'
+
   googleLoginAPI = this.BASE_URL + '/api/user/googleLogin';
 
   private http = inject(HttpClient);

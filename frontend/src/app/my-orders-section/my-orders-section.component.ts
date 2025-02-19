@@ -189,4 +189,8 @@ export class MyOrdersSectionComponent implements OnInit {
       );
     });
   }
+
+  onRenew(){
+    alert("Renew Clicked")
+  }
 }

@@ -33,6 +33,13 @@ table {
     }
 }
 
+.sp-end-date {
+    .sp-renew-button {
+        cursor: pointer;
+        color: #0000FF;
+    }
+}
+
 .sp-my-orders-table tbody tr:nth-child(odd) {
     background-color: #f2ebeb;
 }
@@ -75,31 +82,6 @@ table {
     }
 }
 
-// .modal-dialog {
-//     max-width: 100%;
-//     width: 50%;
-// }
-
-// .modal-content {
-//     height: 90vh;
-// }
-
-// .modal-body {
-//     height: calc(90vh - 120px);
-//     overflow-y: auto;
-// }
-
-// .modal-header,
-// .modal-footer {
-//     padding: 10px 15px;
-// }
-// @media (max-width: 1200px){
-//     .modal-dialog {
-//         max-width: 100%;
-//         width: 100%;
-//     }
-    
-// }
 @media (max-width: 768px) {
     .sp-my-orders-parent {
         h4 {

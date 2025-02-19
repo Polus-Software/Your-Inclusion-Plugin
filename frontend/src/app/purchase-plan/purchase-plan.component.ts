@@ -20,6 +20,7 @@ import { SpinnerServicesService } from '../services/spinner-services.service';
 export class PurchasePlanComponent implements OnInit {
 
   isSectionVisible = false;
+  promoCodeVisible = false;
 
   webSiteURL = '<img src="assets/Images/icon-check.svg" alt="icon-check">';
   configuration = '<img src="assets/Images/icon-check.svg" alt="icon-check">';
@@ -110,5 +111,7 @@ export class PurchasePlanComponent implements OnInit {
     });
   }
 
-  
+  promoCodeApply(){
+    this.promoCodeVisible = true;
+  }
 }
