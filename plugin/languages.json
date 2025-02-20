@@ -63,7 +63,12 @@
     "INSTRUCTIONS FOR THE USE OF KEYBOARD SHORTCUTS": "Instructions For The Use Of Keyboard Shortcuts",
     "INFO_TEXT" : "This PlugIn was created by Site Point in 2025",
     "SUPER_SIZED_WIDGET" : "Super Sized Widget",
-    "INFO" : "Information"
+    "INFO" : "Information",
+    "NORMAL" : "Normal",
+    "MEDIUM" : "Medium",
+    "LARGE" : "Large",
+    "MEDIUM_BLACK" : "Medium Black",
+    "LARGE_BLACK" : "Large Black"
   },
 
   "de-DE": {
@@ -129,6 +134,11 @@
     "INSTRUCTIONS FOR THE USE OF KEYBOARD SHORTCUTS" : "Anleitung zur Verwendung von Tastenkürzeln",
     "INFO_TEXT" : "Dieses Plugin wurde 2025 von Site Point erstellt",
     "SUPER_SIZED_WIDGET" : "Super großes Widget",
-    "INFO" : "Informationen"
+    "INFO" : "Informationen",
+    "NORMAL": "Normal",
+    "MEDIUM": "Mittel",
+    "LARGE": "Groß",
+    "MEDIUM_BLACK": "Mittel Schwarz",
+    "LARGE_BLACK": "Groß Schwarz"
   }
 }
