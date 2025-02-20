@@ -1,5 +1,4 @@
 .sp-compliant-check-parent {
-    background: linear-gradient(to right, #FFB8B8, #FFEFEE);
     border-radius: 10px;
     padding-bottom: 20px;
     position: relative;
@@ -14,6 +13,8 @@
 }
 
 .sp-compliant-check-content {
+    height: auto;
+    min-height: 100px;
     .sp-compliant-check-heading {
         font-size: 26px;
     }
@@ -22,7 +23,9 @@
         font-size: 16px;
 
     }
+
     button {
+        border: none;
         font-size: 16px;
         background-color: var(--primary-color);
         color: white;
@@ -32,4 +35,12 @@
         }
 
     }
+}
+
+.isComplaint {
+    background: linear-gradient(92.47deg, #d1ede1 .42%, #ccf8e5 103.82%);
+}
+
+.notComplaint {
+    background: linear-gradient(to right, #FFB8B8, #FFEFEE);
 }

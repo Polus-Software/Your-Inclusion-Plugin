@@ -2,7 +2,7 @@
     <app-header [isVisible]="false" />
     <div class="auditReportURL mt-5">
         <p class="fw-semibold">{{'compatibility_test.website_url_report.website_URL'|translate}}
-            https://polussolutions.com</p>
+            <a href={{websiteURL}} target="_blank">{{websiteURL}}</a></p>
     </div>
     <div class="scanFullDomain p-2">
         <span class="me-2"><i class="fa-regular fa-bell"></i></span>
@@ -10,7 +10,7 @@
             <a href="">{{'compatibility_test.website_url_report.notification_Link'|translate}}</a>
         </span>
     </div>
-    <app-compliant-check-card />
+    <app-compliant-check-card [compliantChecker]="complaintChecker" />
     <div class="sp-website-URL-content">
 
         <div class="row">

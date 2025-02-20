@@ -3,169 +3,50 @@
         <li class="nav-item">
             <a class="nav-link" [class.active]="selectedTab === 1" (click)="selectTab(1)">
                 <span><i class="fa-solid fa-circle-info"></i></span>
-                <span>{{'compatibility_test.complaint_tab.issues_tab'|translate}} ({{ criticalIssues.length }})</span>
+                <span>{{'compatibility_test.complaint_tab.critical_issues'|translate}} ({{ data?.Issues?.['Critical Issues']?.length || 0 }})</span>
             </a>
         </li>
         <li class="nav-item">
             <a class="nav-link" [class.active]="selectedTab === 2" (click)="selectTab(2)">
                 <span><i class="fa-solid fa-check"></i></span>
-                <span>{{'compatibility_test.complaint_tab.audits_tab'|translate}} ({{ passedAudits.length }})</span>
+                <span>{{'compatibility_test.complaint_tab.serious_issues'|translate}} ({{ data?.Issues?.['Serious Issues']?.length || 0 }})</span>
             </a>
         </li>
         <li class="nav-item">
             <a class="nav-link" [class.active]="selectedTab === 3" (click)="selectTab(3)">
                 <span><i class="fa-solid fa-file-circle-exclamation"></i></span>
-                <span>{{'compatibility_test.complaint_tab.manual_audits_tab'|translate}} ({{
-                    manualAudits.length}})</span>
+                <span>{{'compatibility_test.complaint_tab.moderate_issues'|translate}} ({{ data?.Issues?.['Moderate Issues']?.length || 0 }})</span>
             </a>
         </li>
         <li class="nav-item">
             <a class="nav-link" [class.active]="selectedTab === 4" (click)="selectTab(4)">
                 <span><i class="fa-regular fa-flag"></i></span>
-                <span>{{'compatibility_test.complaint_tab.not_applicable'|translate}}</span>
+                <span>{{'compatibility_test.complaint_tab.minor_issues'|translate}} ({{ data?.Issues?.['Minor Issues']?.length || 0 }})</span>
             </a>
         </li>
     </ul>
-
-    <!-- Table 1: Critical Issues -->
+    
+    <!-- Table 1 -->
     <div *ngIf="selectedTab === 1">
-        <div class="table-responsive">
-            <table class="mt-3">
-                <thead>
-                    <tr class="fw-semibold" style="font-size: 18px !important; border-bottom: none">
-                        <th colspan="5" class="text-start">{{'compatibility_test.complaint_tab.table_main_header'|translate}}</th>
-                    </tr>
-                    <tr>
-                        <th>#</th>
-                        <th>{{'compatibility_test.complaint_tab.table_header_issues'|translate}}</th>
-                        <th>{{'compatibility_test.complaint_tab.table_header_failing_elements'|translate}}</th>
-                        <th>{{'compatibility_test.complaint_tab.table_header_disabilities'|translate}}</th>
-                        <th>{{'compatibility_test.complaint_tab.table_header_criteria'|translate}}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr *ngFor="let issue of criticalIssues; let i = index">
-                        <td>{{ i + 1 }}</td>
-                        <td>{{ issue.issue }}</td>
-                        <td>
-                            <div class="failingElements">{{ issue.totalFailingElements }}</div>
-                        </td>
-                        <td class="disabilitiesAffectedParent">
-                            <!-- Show first two disabilities -->
-                            <div class="disabilitiesRow">
-                                <div *ngFor="let disability of (issue.disabilitiesAffected.disablityExpanded ? issue.disabilitiesAffected.disabilitiesList : issue.disabilitiesAffected.disabilitiesList.slice(0, 2)); let j = index"
-                                    [ngClass]="{'expanded': issue.disabilitiesAffected.disablityExpanded}">
-                                    <!-- Only show the first two disabilities or show all if expanded -->
-                                    <div *ngIf="issue.disabilitiesAffected.disablityExpanded || j < 2"
-                                        class="disabilitiesAffected">
-                                        {{ disability }}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Show the "3+ More" button if there are more than 2 disabilities and it's not expanded -->
-                            <div class="disabilitiesRow">
-                                <div *ngIf="issue.disabilitiesAffected.disabilitiesList.length > 2 && !issue.disabilitiesAffected.disablityExpanded"
-                                    class="mt-1" (click)="toggleExpand(issue,'disabilitiesAffected')">
-                                    <span class="clickable">{{issue.disabilitiesAffected.disabilitiesList.length -
-                                        2}}+</span>
-                                </div>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="wcagCriteriaRow">
-                                <div *ngFor="let criteria of (issue.wcagCriteria.wcagCriteriaExpanded? issue.wcagCriteria.wcagCriteriaList:issue.wcagCriteria.wcagCriteriaList.slice(0,2)); let k = index"
-                                    [ngClass]="{'expanded': issue.wcagCriteria.wcagCriteriaExpanded}">
-                                    <div *ngIf="issue.wcagCriteria.wcagCriteriaExpanded || k < 2" class="wcagCriteria">
-                                        {{ criteria }}
-                                    </div>
-                                </div>
-
-                            </div>
-
-                            <div class="wcagCriteriaRow">
-                                <div *ngIf="issue.wcagCriteria.wcagCriteriaList.length > 2 && !issue.wcagCriteria.wcagCriteriaExpanded"
-                                    class="mt-1" (click)="toggleExpand(issue, 'wcagCriteria')">
-                                    <span class="clickable">{{issue.wcagCriteria.wcagCriteriaList.length -
-                                        2}}+</span>
-                                </div>
-                            </div>
-
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+        <app-compliant-tab-table [issues]="data?.Issues?.['Critical Issues'] || []"
+            [mainHeaderTranslationKey]="'compatibility_test.complaint_tab.table_main_header'"
+            [columnHeaders]="tableHeaders" />
     </div>
-
-    <!-- Table 2: Passed Audits -->
+    <!-- Table 2 -->
     <div *ngIf="selectedTab === 2">
-        <div class="table-responsive">
-            <table class="mt-3">
-                <thead>
-                    <tr class="fw-semibold" style="font-size: 18px !important; border-bottom: none;">
-                        <th colspan="3" class="text-start">Interaction and Navigation Tests</th>
-                    </tr>
-                    <tr>
-                        <th>#</th>
-                        <th>Issue</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr *ngFor="let audit of passedAudits">
-                        <td>{{ audit.id }}</td>
-                        <td>{{ audit.issue }}</td>
-                        <td>
-                            <div class="passedAudit">{{ audit.status }}</div>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+        <app-compliant-tab-table [issues]="data?.Issues?.['Serious Issues'] || []"
+            [mainHeaderTranslationKey]="'compatibility_test.complaint_tab.table_main_header'"
+            [columnHeaders]="tableHeaders" />
     </div>
-
-    <!-- Table 3: Manual Audits -->
+    <!-- Table 2 -->
     <div *ngIf="selectedTab === 3">
-        <div class="table-responsive">
-            <table class="mt-3">
-                <thead>
-                    <tr>
-                        <th>Course</th>
-                        <th>Instructor</th>
-                        <th>Duration</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr *ngFor="let audit of manualAudits">
-                        <td>{{ audit.course }}</td>
-                        <td>{{ audit.instructor }}</td>
-                        <td>{{ audit.duration }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+        <app-compliant-tab-table [issues]="data?.Issues?.['Moderate Issues'] || []"
+            [mainHeaderTranslationKey]="'compatibility_test.complaint_tab.table_main_header'"
+            [columnHeaders]="tableHeaders" />
     </div>
-
-    <!-- Table 4: Not Applicable -->
+    <!-- Table 2 -->
     <div *ngIf="selectedTab === 4">
-        <div class="table-responsive">
-            <table class="mt-3">
-                <thead>
-                    <tr>
-                        <th>Course</th>
-                        <th>Instructor</th>
-                        <th>Duration</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr *ngFor="let audit of notApplicable">
-                        <td>{{ audit.course }}</td>
-                        <td>{{ audit.instructor }}</td>
-                        <td>{{ audit.duration }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+        <app-compliant-tab-table [issues]="data?.Issues?.['Minor Issues'] || []"
+            [mainHeaderTranslationKey]="'compatibility_test.complaint_tab.table_main_header'"
+            [columnHeaders]="tableHeaders" />
     </div>
-</div>

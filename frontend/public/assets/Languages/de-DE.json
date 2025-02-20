@@ -196,7 +196,6 @@
       "expireDate": "Ablaufdatum",
       "paymentStatus": "Zahlungsstatus",
       "actions": "Aktion"
-
     },
     "actionList": {
       "download": "Herunterladen",
@@ -206,8 +205,7 @@
     "emptyOrder": "Keine Bestellungen verfügbar.",
     "nextButton": "Nächste",
     "previousButton": "Vorherige",
-    "renew":"Erneuern"
-
+    "renew": "Erneuern"
   },
   "UserProfile": {
     "my_profile": "Mein Profil",
@@ -318,10 +316,10 @@
       "pie_chart_header": "Prüfungsergebnis",
       "progress_bar_header": "WCAG 2.2 Kriterien",
       "issueList": {
-        "issues_tab": "Kritische Probleme",
-        "audits_tab": "Bestandene Prüfungen",
-        "manual_audits_tab": "Erforderliche manuelle Prüfungen",
-        "not_applicable": "Nicht zutreffend"
+        "critical_issues": "Kritische Probleme",
+        "serious_issues": "Erhebliche Probleme",
+        "moderate_issues": "Moderate Probleme",
+        "minor_issues": "Geringfügige Probleme"
       }
     },
     "website_url_compatible": {
@@ -338,15 +336,16 @@
       }
     },
     "complaint_tab": {
-      "issues_tab": "Kritische Probleme",
-      "audits_tab": "Bestandene Prüfungen",
-      "manual_audits_tab": "Erforderliche manuelle Prüfungen",
-      "not_applicable": "Nicht zutreffend",
+      "critical_issues": "Kritische Probleme",
+      "serious_issues": "Erhebliche Probleme",
+      "moderate_issues": "Moderate Probleme",
+      "minor_issues": "Geringfügige Probleme",
       "table_main_header": "Interaktions- und Navigationstests",
       "table_header_issues": "Problem",
       "table_header_failing_elements": "Fehlgeschlagene Elemente insgesamt",
       "table_header_disabilities": "Betroffene Behinderungen",
-      "table_header_criteria": "WCAG-Erfolgskriterien"
+      "table_header_criteria": "WCAG-Erfolgskriterien",
+      "table_header_level": "WCAG-Level"
     },
     "complaint_check_card": {
       "header": "NICHT KONFORM",

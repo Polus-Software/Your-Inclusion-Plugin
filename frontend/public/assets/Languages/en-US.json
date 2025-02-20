@@ -205,7 +205,7 @@
     "emptyOrder": "No orders available.",
     "nextButton": "Next",
     "previousButton": "Previous",
-    "renew":"Renew"
+    "renew": "Renew"
   },
   "UserProfile": {
     "my_profile": "My Profile",
@@ -316,10 +316,10 @@
       "pie_chart_header": "Audit Score",
       "progress_bar_header": "WCAG 2.2 Criteria",
       "issueList": {
-        "issues_tab": "Critical Issues",
-        "audits_tab": "Passed Audits",
-        "manual_audits_tab": "Required Manual Audits",
-        "not_applicable": "Not Applicable"
+        "critical_issues": "Critical Issues",
+        "serious_issues": "Serious Issues",
+        "moderate_issues": "Moderate Issues",
+        "minor_issues": "Minor Issues"
       }
     },
     "website_url_compatible": {
@@ -336,15 +336,16 @@
       }
     },
     "complaint_tab": {
-      "issues_tab": "Critical Issues",
-      "audits_tab": "Passed Audits",
-      "manual_audits_tab": "Required Manual Audits",
-      "not_applicable": "Not Applicable",
+      "critical_issues": "Critical Issues",
+      "serious_issues": "Serious Issues",
+      "moderate_issues": "Moderate Issues",
+      "minor_issues": "Minor Issues",
       "table_main_header": "Interaction and Navigation Tests",
       "table_header_issues": "Issue",
       "table_header_failing_elements": "Total Failing Elements",
       "table_header_disabilities": "Disabilities Affected",
-      "table_header_criteria": "WCAG Success Criteria"
+      "table_header_criteria": "WCAG Success Criteria",
+      "table_header_level": "WCAG Level"
     },
     "complaint_check_card": {
       "header": "NOT COMPLIANT",

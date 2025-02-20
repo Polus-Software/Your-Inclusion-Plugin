@@ -10,5 +10,5 @@ import { TranslateModule } from '@ngx-translate/core';
   styleUrl: './progress-bar.component.scss'
 })
 export class ProgressBarComponent {
-  @Input() progressBarData: { label: string, value: number, iconClass: string }[] = [];
+  @Input() progressBarData: { label: string, value: number, iconClass: string, totalFailedElement: number }[] = [];
 }

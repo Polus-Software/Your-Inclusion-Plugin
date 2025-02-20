@@ -1,12 +1,19 @@
-<div class="sp-compliant-check-parent d-flex flex-column justify-content-center align-items-center gap-5">
+<div class="sp-compliant-check-parent d-flex flex-column justify-content-center align-items-center gap-5" [ngClass]="compliantChecker.isCompliant?'isComplaint':'notComplaint'">
     <div>
         <img src="assets/Images/ellipse-compatability-test.svg" alt="ellipse-compatability-test">
     </div>
     <div class="sp-compliant-check-content d-flex flex-column justify-content-center align-items-center gap-2">
-        <div class="sp-compliant-check-heading fw-semibold">{{'compatibility_test.complaint_check_card.header'|translate}}</div>
-        <div class="sp-compliant-check-description fw-semibold">{{'compatibility_test.complaint_check_card.description'|translate}}</div>
-        <div>
-            <button class="fw-semibold p-3 d-flex justify-content-start align-items-center gap-3"><i class="fa-regular fa-hand-pointer"></i> {{'compatibility_test.complaint_check_card.button_label.label_part_one'|translate}} 10 {{'compatibility_test.complaint_check_card.button_label.label_part_two'|translate}}</button>
+        <div class="sp-compliant-check-heading fw-semibold">
+            <!-- {{'compatibility_test.complaint_check_card.header'|translate}} -->
+            {{compliantChecker.header}}
+        </div>
+        <div class="sp-compliant-check-description fw-semibold" *ngIf="!compliantChecker.isCompliant">
+            {{'compatibility_test.complaint_check_card.description'|translate}}</div>
+        <div *ngIf="!compliantChecker.isCompliant">
+            <button class="fw-semibold p-3 d-flex justify-content-start align-items-center gap-3"><i
+                    class="fa-regular fa-hand-pointer"></i>
+                {{'compatibility_test.complaint_check_card.button_label.label_part_one'|translate}} 10
+                {{'compatibility_test.complaint_check_card.button_label.label_part_two'|translate}}</button>
         </div>
     </div>
 </div>
