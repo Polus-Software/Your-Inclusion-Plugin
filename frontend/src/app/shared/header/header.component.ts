@@ -81,6 +81,8 @@ export class HeaderComponent implements OnInit {
       urlSegments.splice(1, 0, this.currentLanguage);
     }
 
+    document.documentElement.lang = this.currentLanguage;
+
     const newUrl = urlSegments.join('/');
     this.router.navigateByUrl(newUrl);
   }

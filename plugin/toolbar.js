@@ -4,14 +4,14 @@ import CONFIG from "./config";
 import language  from './languages.json';
 
 
-function YourInclusion(init) {
+function YourInclusion(init) {console.log('YourInclusion init---');
     this.init = init || {};
     this.removedImages = [];
     this.imagesHidden = false;
     this.isMuted = false;
     this.easyLangButtonEnabled = false;
     this.elements = document.querySelectorAll('p');
-    
+    this.loadToolbarState();
     this.initRemoveImages();
     this.initNightModeFeature();
     this.initTextSpacingFeature();
@@ -31,42 +31,120 @@ function YourInclusion(init) {
     this.initSaveFeature(); 
     this.addSettingsButtonListener(); 
     this.addFontSizePopup();
+    this.isFetchingEasyLanguage = false;
+    this.currentLang = document.documentElement.lang;
     this.initEasyLanguage();
 
 }
-YourInclusion.prototype.initEasyLanguage = function(){
+YourInclusion.prototype.initEasyLanguage = function () {
 
-    const easyLangButton = document.querySelector('#easy-language-btn');    
-    if(easyLangButton) {
-        easyLangButton.addEventListener('click',  () => {console.log('btn clicked');
+    const easyLangButton = document.querySelector('#easy-language-btn');
+    if (easyLangButton) {
+        easyLangButton.addEventListener('click', () => {
             this.easyLangButtonEnabled = !this.easyLangButtonEnabled;
-            if(this.easyLangButtonEnabled) {
+            console.log('initEasyLanguage click---', this.easyLangButtonEnabled);
+            if (this.easyLangButtonEnabled) {
                 this.setActiveButton('easy-language-btn', true);
             } else {
                 this.setActiveButton('easy-language-btn', false);
             }
-
+            this.toggleEasyLanguage();
         })
     }
 
-    this.elements.forEach(function(element) {
-        element.addEventListener('click', this.fetchEasyLanguage.bind(this));
-      }, this);
+    this.elements.forEach((element) => {
+        element.addEventListener('click', (event) => this.changeToEasyLang(event));
+    })
 }
 
-YourInclusion.prototype.fetchEasyLanguage = async function (event) {
-    if(!this.easyLangButtonEnabled || event.target.classList.contains('syi-easy-lang')) return;
-    event.target.style.background = "#FFE082";    
-    event.target.style.cursor = 'progress';
-    const apiUrl = CONFIG.URLS.BACKEND_AI;
-    const text = event.target.textContent;
+YourInclusion.prototype.toggleEasyLanguage = function () {
+    const simplifiedEls = document.querySelectorAll('.syi-easy-lang-duplicate-element');
+    simplifiedEls.forEach(el => {
+        if (this.easyLangButtonEnabled && el.innerHTML === el.dataset.originalText) {
+            el.innerHTML = el.dataset.simplifiedText;
+            el.style.background = "#CCFFCC";
+        }
+        if (!this.easyLangButtonEnabled && el.innerHTML === el.dataset.simplifiedText) {
+            el.innerHTML = el.dataset.originalText;
+            el.style.background = "transparent";
+        }
+    });
+}
+
+YourInclusion.prototype.resetEasyLanguage = function () {
+    const simplifiedEls = document.querySelectorAll('.syi-easy-lang-duplicate-element');
+    simplifiedEls.forEach(el => {
+        el.remove();
+    });
+
+    const originalEls = document.querySelectorAll('.syi-easy-lang-original');
+    originalEls.forEach(el => {
+        el.style.display = "block";
+        el.style.background = "transparent";
+        el.classList.remove('syi-easy-lang-original');
+    });
+}
+
+YourInclusion.prototype.changeToEasyLang = async function (event) {
+    const originalEl = event.target;
+    if (originalEl.classList.contains('syi-easy-lang-original')) return;
+    if (this.easyLangButtonEnabled) {
+        originalEl.style.background = "#FFE082";
+        const text = originalEl.textContent;
+        let duplicateElement = this.duplicateEasyLangEl(originalEl);
+        this.attachEasyLangEl(originalEl, duplicateElement);
+        originalEl.classList.add('syi-easy-lang-original');
+        originalEl.style.display = 'none';
+        const simplifiedText = await this.fetchEasyLanguage(text);
+        if (simplifiedText && simplifiedText !== text) {
+            if (duplicateElement) {
+                this.insertSimplifiedText(duplicateElement, simplifiedText);
+            }
+        }
+    }
+
+}
+
+YourInclusion.prototype.duplicateEasyLangEl = function (element) {
+    if (!element) return;
+    const duplicateElement = element.cloneNode(true);
+    duplicateElement.classList.add('syi-easy-lang-duplicate-element');
+    return duplicateElement;
+}
+
+YourInclusion.prototype.attachEasyLangEl = function (element, duplicateElement) {
+    if (!element || !duplicateElement) return
+    element.insertAdjacentElement('afterend', duplicateElement);
+}
+
+YourInclusion.prototype.insertSimplifiedText = function (element, simplifiedText) {
+    if (!element) return;
+    element.dataset.originalText = element.innerText;
+    element.dataset.simplifiedText = simplifiedText;
+    element.innerText = simplifiedText;
+    element.style.background = "#CCFFCC";
+    element.classList.add('syi-easy-lang');
+}
+
+
+YourInclusion.prototype.fetchEasyLanguage = async function (originalText) {
+    console.log(originalText);
+    if (this.isFetchingEasyLanguage) return;
+    this.isFetchingEasyLanguage = true;
+
+    this.createSpinner();
+    const spinnerContainer = document.querySelector('.spinner-container');
+    spinnerContainer.style.display = 'flex';
+
     try {
+        const apiUrl = CONFIG.URLS.BACKEND_AI;
+
         const response = await fetch(apiUrl, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify(text)
+            body: JSON.stringify(originalText)
         });
 
         if (!response.ok) {
@@ -74,16 +152,60 @@ YourInclusion.prototype.fetchEasyLanguage = async function (event) {
         }
 
         const data = await response.json();
-        if (data.simplified_text) {
-            event.target.innerText = data.simplified_text;
-            event.target.style.cursor = 'auto';
-            event.target.style.background = "#E0F7FA";
-            event.target.classList.add('syi-easy-lang');
-        }
+        spinnerContainer.style.display = 'none';
+        return data.simplified_text;
     } catch (error) {
         console.log(error);
+        spinnerContainer.style.display = 'none';
+    } finally {
+        this.isFetchingEasyLanguage = false;
     }
 }
+
+YourInclusion.prototype.createSpinner = function () {
+    const spinnerContainer = document.createElement('div');
+    spinnerContainer.classList.add('spinner-container');
+
+    const spinner = document.createElement('div');
+    spinner.classList.add('spinner');
+
+    spinnerContainer.appendChild(spinner);
+    document.body.appendChild(spinnerContainer);
+    document.addEventListener('mousemove', (event) => {
+        spinnerContainer.style.left = `${event.pageX + 10}px`; // Adjust the position near the cursor
+        spinnerContainer.style.top = `${event.pageY + 10}px`; // Adjust the position near the cursor
+    });
+}
+
+// Method to start observing the lang attribute
+YourInclusion.prototype.startObserving = function () {
+    const observer = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+            // Check if lang attribute changed
+            if (mutation.type === 'attributes' && mutation.attributeName === 'lang') {
+                this.onLangChange();
+            }
+        });
+    });
+
+    // Observe the <html> element for attribute changes
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+};
+
+// Method to handle the change when lang attribute changes
+YourInclusion.prototype.onLangChange = function () {
+    const newLang = document.documentElement.lang;
+    if (this.currentLang !== newLang) {
+        console.log(`The lang attribute has changed from ${this.currentLang} to ${newLang}`);
+        this.currentLang = newLang; // Update currentLang to the new value
+        this.resetEasyLanguage(); // Reset the easy language feature
+    }
+};
+
+// Method to stop observing
+YourInclusion.prototype.stopObserving = function () {
+    observer.disconnect();
+};
 
 
 /*** Load Script */
@@ -638,7 +760,7 @@ YourInclusion.prototype.initializeProperties = function () {
 
 
 /***  Initialize Toolbox */
-YourInclusion.prototype.initializeAccessibilityToolbox = function () {
+YourInclusion.prototype.initializeAccessibilityToolbox = function () {console.log('initializeAccessibilityToolbox init---');
     this.createToolbox();
     this.createSideButton();
     const toolboxdiv = this.createDiv('syi-toolboxdiv');
@@ -684,7 +806,7 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
     toolboxdiv2.appendChild(toolboxdiv1);
     toolboxdiv.appendChild(extra);
     document.body.appendChild(toolboxdiv2);
-    this.loadToolbarState();
+    // this.loadToolbarState();
     this.initializeProperties();
     this.createStateManager();
     this.listenForControlOne(sideButton);
@@ -1966,18 +2088,19 @@ YourInclusion.prototype.saveToolbarState = function () {
 };
 
 // Load Toolbar State
-YourInclusion.prototype.loadToolbarState = function () {
+YourInclusion.prototype.loadToolbarState = function () {console.log('loadToolbarState---');    
     const savedState = JSON.parse(localStorage.getItem('toolbarState')) || null;
 
     if (!savedState) {  
         return;
     }  
-
     // Easy Language
     if (savedState.easyLangButtonEnabled) {
         this.easyLangButtonEnabled = true;
         this.setActiveButton('easy-language-btn', true);
-    } 
+    }
+console.log('loadToolbarState---', this.easyLangButtonEnabled);
+
     // Restore Blue Filter
     const blueFilterButton = document.getElementById('blue-filter-btn');
 
@@ -4629,7 +4752,21 @@ document.addEventListener('DOMContentLoaded', async () => {
         console.log("Plugin will not function due to invalid license.");
         
     }
-    
+    plugin.startObserving();
 });
 
 export default YourInclusion;
+
+// const observer = new MutationObserver((mutations) => {
+//     mutations.forEach((mutation) => {
+//         // Check if the mutation is related to the 'lang' attribute
+//         if (mutation.type === 'attributes' && mutation.attributeName === 'lang') {
+//             console.log('The lang attribute has been changed.');
+//             console.log('New lang attribute:', document.documentElement.lang);
+//         }
+//     });
+// });
+
+// const config = { attributes: true, childList: false, subtree: false };
+
+// observer.observe(document.documentElement, config);
