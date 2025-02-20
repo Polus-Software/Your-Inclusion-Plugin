@@ -2,13 +2,19 @@ import CONFIG from "./config";
 import language  from './languages.json';
 
 
-function YourInclusion(init) {
+function YourInclusion(init) { 
+
     this.init = init || {};
     this.removedImages = [];
     this.imagesHidden = false;
-    this.isMuted = false;
-    
-    
+    this.isMuted = false;  
+
+}
+let isFirstInitRun = false;
+function InitializePlugIn() {
+    if (isFirstInitRun) return; 
+    isFirstInitRun = true; 
+
     this.initRemoveImages();
     this.initNightModeFeature();
     this.initTextSpacingFeature();
@@ -28,8 +34,6 @@ function YourInclusion(init) {
     this.initSaveFeature(); 
     this.addSettingsButtonListener(); 
     this.addFontSizePopup();
-   
-
 }
 
 /*** Load Script */
@@ -254,7 +258,6 @@ YourInclusion.prototype.fetchAndAppendSVG = function (icon, wrapper) {
                 wrapper.appendChild(svgElement); 
             }
         })
-        .catch(error => console.error('Error fetching SVG:', error));
 };
 
 
@@ -634,11 +637,9 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
     toolboxdiv2.appendChild(toolboxdiv1);
     toolboxdiv.appendChild(extra);
     document.body.appendChild(toolboxdiv2);
-    this.loadToolbarState();
     this.initializeProperties();
     this.createStateManager();
     this.listenForControlOne(sideButton);
-
 };
 YourInclusion.prototype.listenForControlOne = function (sideButton) {
     document.addEventListener('keydown', (event) => {
@@ -1276,6 +1277,7 @@ YourInclusion.prototype.resetToolbox = function () {
     this.progressBarReset();
     this.clearAllSelectionHighlight();
     this.resetExtralargeToolbox();
+    this.showToast('Settings have been reset to default.');
     
 };
 
@@ -1608,7 +1610,6 @@ YourInclusion.prototype.createContrastPopup = function () {
 
     const toolbox = document.querySelector('.syi-toolbox');
     if (!toolbox) {
-        console.error('Toolbox element not found!');
         return;
     }
 
@@ -1924,33 +1925,37 @@ YourInclusion.prototype.saveToolbarState = function () {
     };
 
     localStorage.setItem('toolbarState', JSON.stringify(state));
+    this.showToast('Settings have been saved!');
+};
+
+YourInclusion.prototype.showToast = function (message) {
+    let toast = document.createElement('div');
+    toast.classList.add('syi-toast-message');
+    toast.innerText = message;
+    
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+        toast.classList.add('hide');
+        setTimeout(() => toast.remove(), 500);
+    }, 2000);
 };
 
 // Load Toolbar State
 YourInclusion.prototype.loadToolbarState = function () {
     const savedState = JSON.parse(localStorage.getItem('toolbarState')) || null;
 
-    if (!savedState) {
-        
+    if (!savedState) { 
         return;
     }
-
- 
-    
-
     // Restore Blue Filter
     const blueFilterButton = document.getElementById('blue-filter-btn');
 
     if (blueFilterButton) {
-        // Initialize Blue Filter
-        this.initBlueFilter();
-    
         // Check saved state and toggle accordingly
         if (savedState.blueFilterActive) {
             blueFilterButton.click(); 
         }
-    } else {
-        console.error('Blue Filter button is missing.');
     }
 
      // Restore Extra Large Toolbox Mode
@@ -1994,16 +1999,17 @@ if (audioButton) {
         this.setActiveButton('highlight-headers-btn', true);
     }
 
-    // Restore Night Mode
     if (savedState.nightModeActive) {
         setTimeout(() => {
             const nightModeButton = document.getElementById('night-mode-btn');
+    
             if (nightModeButton) {
-               
-                nightModeButton.click();
+                nightModeButton.click(); // Enable night mode directly
             }
-        }, 2000); 
+        }, 2000);
     }
+    
+    
 
     // Restore Zoom Level
     if (savedState.zoomLevel) {
@@ -2030,28 +2036,6 @@ if (audioButton) {
     }
     
 
-
-    // Blue Filter Logic
-   
-    if (blueFilterButton) {
-       
-        this.initBlueFilter();
-
-        // Apply saved state
-        if (savedState.blueFilterActive) {
-           
-            let blueOverlay = document.querySelector('.blue-overlay');
-            if (!blueOverlay) {
-                blueOverlay = this.createDiv('blue-overlay');
-                document.body.appendChild(blueOverlay);
-                blueOverlay.classList.add('active');
-            }
-            this.setActiveButton('blue-filter-btn', true);
-        }
-    } else {
-        console.error('Blue Filter button is missing.');
-    }
-    
 
     // Restore Font Size Logic
 
@@ -2220,7 +2204,7 @@ YourInclusion.prototype.simulateFontSizeAdjustment = function (change) {
             this.isFontSizePopupActive = false;
             
         } catch (error) {
-            console.error('Error in simulateFontSizeAdjustment:', error);
+            console.log('Error in simulateFontSizeAdjustment:');
         }
     };
 
@@ -2235,7 +2219,6 @@ YourInclusion.prototype.applyFontSizeChange = function (change) {
     );
 
     if (!this.originalFontSizes) {
-        console.error('Original font sizes not initialized.');
         return;
     }
 
@@ -2544,7 +2527,6 @@ YourInclusion.prototype.resetPopupSettings = function (header, colorPicker) {
                 language: config.languageIsoCode || CONFIG.LANGUAGE 
             };
         } else {
-            console.warn("No config found in local storage. Using default settings.");
             return { 
                 color: this.selectedHeaderColor, 
                 language: CONFIG.LANGUAGE 
@@ -2714,7 +2696,6 @@ YourInclusion.prototype.initAudioRemoval = function () {
         audioRemovalButton.addEventListener('click', () => {
             this.audioRemoval(); 
             this.setActiveButton('remove-audio-btn', this.isMuted); 
-            this.saveToolbarState();
         });
 
         // Restore state on initialization
@@ -2780,14 +2761,12 @@ YourInclusion.prototype.highlightContent = function (type) {
     } else if (type === 'images') {
         selector = 'img';
     } else {
-        console.warn('Invalid type for highlightContent');
         return;
     }
 
     // Select all elements of the given type
     const elements = document.querySelectorAll(selector);
     if (elements.length === 0) {
-        console.warn(`No ${type} found to highlight.`);
         return;
     }
 
@@ -2964,31 +2943,31 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
         {
             size: 'normal',
             cursor: 'auto', 
-            label: 'Normal',
+            label: language[CONFIG.LANGUAGE]['NORMAL'],
             icon: '<i class="fas fa-mouse-pointer"></i>',
         },
         {
             size: 'medium',
             cursor: `url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" height="40" width="27.5" viewBox="0 0 320 512"><path fill="%23e0e0e0" d="M0 55.2L0 426c0 12.2 9.9 22 22 22c6.3 0 12.4-2.7 16.6-7.5L121.2 346l58.1 116.3c7.9 15.8 27.1 22.2 42.9 14.3s22.2-27.1 14.3-42.9L179.8 320l118.1 0c12.2 0 22.1-9.9 22.1-22.1c0-6.3-2.7-12.3-7.4-16.5L38.6 37.9C34.3 34.1 28.9 32 23.2 32C10.4 32 0 42.4 0 55.2z"/></svg>') 40 40, auto`,
-            label: 'Medium',
+            label: language[CONFIG.LANGUAGE]['MEDIUM'],
             icon: '<i class="fas fa-expand-alt"></i>',
         },
         {
             size: 'large',
             cursor: `url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" height="60" width="37.5" viewBox="0 0 320 512"><path fill="%23e0e0e0" d="M0 55.2L0 426c0 12.2 9.9 22 22 22c6.3 0 12.4-2.7 16.6-7.5L121.2 346l58.1 116.3c7.9 15.8 27.1 22.2 42.9 14.3s22.2-27.1 14.3-42.9L179.8 320l118.1 0c12.2 0 22.1-9.9 22.1-22.1c0-6.3-2.7-12.3-7.4-16.5L38.6 37.9C34.3 34.1 28.9 32 23.2 32C10.4 32 0 42.4 0 55.2z"/></svg>') 70 70, auto`,
-            label: 'Large',
+            label: language[CONFIG.LANGUAGE]['LARGE'],
             icon: '<i class="fas fa-expand"></i>',
         },
         {
             size: 'medium',
             cursor: `url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" height="40" width="27.5" viewBox="0 0 320 512"><path fill="%23000000" d="M0 55.2L0 426c0 12.2 9.9 22 22 22c6.3 0 12.4-2.7 16.6-7.5L121.2 346l58.1 116.3c7.9 15.8 27.1 22.2 42.9 14.3s22.2-27.1 14.3-42.9L179.8 320l118.1 0c12.2 0 22.1-9.9 22.1-22.1c0-6.3-2.7-12.3-7.4-16.5L38.6 37.9C34.3 34.1 28.9 32 23.2 32C10.4 32 0 42.4 0 55.2z"/></svg>') 20 20, auto`,
-            label: 'Medium Black',
+            label: language[CONFIG.LANGUAGE]['MEDIUM_BLACK'],
             icon: '<i class="fas fa-circle"></i>',
         },
         {
             size: 'large',
             cursor: `url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" height="60" width="37.5" viewBox="0 0 320 512"><path fill="%23000000" d="M0 55.2L0 426c0 12.2 9.9 22 22 22c6.3 0 12.4-2.7 16.6-7.5L121.2 346l58.1 116.3c7.9 15.8 27.1 22.2 42.9 14.3s22.2-27.1 14.3-42.9L179.8 320l118.1 0c12.2 0 22.1-9.9 22.1-22.1c0-6.3-2.7-12.3-7.4-16.5L38.6 37.9C34.3 34.1 28.9 32 23.2 32C10.4 32 0 42.4 0 55.2z"/></svg>') 30 30, auto`,
-            label: 'Large Black',
+            label: language[CONFIG.LANGUAGE]['LARGE_BLACK'],
             icon: '<i class="fas fa-circle-notch"></i>',
         },
         
@@ -3168,7 +3147,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
 
     const closeButton = document.createElement('button');
     closeButton.id = 'close-toolbar';
-    closeButton.textContent = '✖';
+    closeButton.innerHTML = '<i class="fas fa-times"></i>';
     closeButton.addEventListener('click', () => {
         event.stopPropagation();
         this.closeReadAloud();
@@ -4084,13 +4063,11 @@ YourInclusion.prototype.scrollPage = function (direction) {
             scrollOptions.left = scrollAmount;
             break;
         default:
-            console.error('Invalid scroll direction:', direction);
             return;
     }
     try {
         scrollContainer.scrollBy(scrollOptions);
     } catch (error) {
-        console.warn('scrollBy not supported on the detected container. Falling back to window scrolling.');
         window.scrollBy(scrollOptions);
     }
 };
@@ -4397,7 +4374,6 @@ YourInclusion.prototype.checkToolbarState = function () {
     try {
         toolbarState = JSON.parse(storedState);
     } catch (error) {
-        console.error("Error parsing toolbarState:", error);
         return;
     }
     const activeButtons = Array.isArray(toolbarState.activeButtons) ? toolbarState.activeButtons : [];
@@ -4416,8 +4392,12 @@ YourInclusion.prototype.checkToolbarState = function () {
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
+    // const payload = {
+    //     websiteUrl: window.location.origin, 
+    // };
+
     const payload = {
-        websiteUrl: window.location.origin, 
+        websiteUrl: "https://www.test.instagram.com/", 
     };
     try {
         const response = await fetch(url, {
@@ -4438,7 +4418,6 @@ YourInclusion.prototype.fetchAndValidateLicense = async function () {
         this.apiJson = data;
         return this.apiJson;
     } catch (error) {
-        console.error("Error fetching license:", error);
         throw error;
     }
 };
@@ -4447,12 +4426,22 @@ YourInclusion.prototype.startPlugin = async function () {
     this.checkToolbarState();
     this.initializeAccessibilityToolbox();
     loadScript();
+    setTimeout(() => {
+        if (!this.isFirstInitRun) {
+            this.isFirstInitRun = true; 
+            InitializePlugIn.call(this); 
+            this.loadToolbarState(); 
+        }
+    }, 500); 
+      
 
     const readAloudToolbar = document.getElementById('read-aloud-toolbar');
     const instance = new YourInclusion();
 };
 
+
 YourInclusion.prototype.validateAndStartPlugin = async function () {
+
     try {
         let isLicenseValid = false;
         let apiJson;
@@ -4539,7 +4528,7 @@ YourInclusion.prototype.validateAndStartPluginReset = async function () {
     
         this.updateToolbarLanguage();
     } catch (error) {
-        console.error("Error during license validation and configuration:", error);
+        console.log("Error during license validation and configuration:");
     }
 };
 
@@ -4552,8 +4541,6 @@ YourInclusion.prototype.updateLanguageInConfig = function (apiLanguage) {
         config = JSON.parse(config);
         config.LANGUAGE = apiLanguage;
         localStorage.setItem('config', JSON.stringify(config));
-    } else {
-        console.warn("Config file not found in local storage.");
     }
 };
 
@@ -4569,4 +4556,3 @@ document.addEventListener('DOMContentLoaded', async () => {
     
 });
 
-export default YourInclusion;
