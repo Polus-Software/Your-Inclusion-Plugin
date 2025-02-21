@@ -96,8 +96,7 @@ YourInclusion.prototype.removeDuplicateEasyLangEl = function (element) {
 YourInclusion.prototype.changeToEasyLang = async function (event) {
     const originalEl = event.target;
     if (originalEl.classList.contains('syi-easy-lang-original')) return;
-    if (this.easyLangButtonEnabled) {
-        this.createSpinner(originalEl);
+    if (this.easyLangButtonEnabled) {        
         originalEl.classList.add('syi-easy-lang-original');
         originalEl.style.background = "#FFE082";
         const text = originalEl.textContent;
@@ -107,8 +106,7 @@ YourInclusion.prototype.changeToEasyLang = async function (event) {
             this.attachEasyLangEl(originalEl, duplicateElement);
             this.hideOriginalElement(originalEl);
             if (duplicateElement) {
-                this.insertSimplifiedText(duplicateElement, simplifiedText);
-                this.removeSpinner();
+                this.insertSimplifiedText(duplicateElement, simplifiedText);                
             }
         }
     }
@@ -145,8 +143,8 @@ YourInclusion.prototype.fetchEasyLanguage = async function (originalText, origin
     this.isFetchingEasyLanguage = true;
 
     try {
+        this.createSpinner(originalEl);
         const apiUrl = CONFIG.URLS.BACKEND_AI;
-
         const response = await fetch(apiUrl, {
             method: "POST",
             headers: {
@@ -166,6 +164,7 @@ YourInclusion.prototype.fetchEasyLanguage = async function (originalText, origin
         console.log(error);
     } finally {
         this.isFetchingEasyLanguage = false;
+        this.removeSpinner();
     }
 }
 
