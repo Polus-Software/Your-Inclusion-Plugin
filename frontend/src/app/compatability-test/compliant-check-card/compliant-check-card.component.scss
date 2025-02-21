@@ -44,3 +44,14 @@
 .notComplaint {
     background: linear-gradient(to right, #FFB8B8, #FFEFEE);
 }
+
+.sp-custom-modal-width {
+    max-width: 80%;
+  }
+  
+  @media (max-width: 576px) {
+    .sp-custom-modal-width {
+      max-width: 100%;
+      margin: 0 auto; /* Adjust margin if needed */
+    }
+  }

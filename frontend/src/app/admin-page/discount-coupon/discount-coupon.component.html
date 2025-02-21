@@ -1,0 +1,98 @@
+<div class="p-5 pt-2 sp-discount-parent h-auto min-vh-100 w-100">
+    <app-admin-header></app-admin-header>
+    <div class="container sp-container">
+        <!-- Add Coupon Card -->
+        <div class="card sp-custom-card">
+            <div class="card-header sp-card-header">
+                <h4 class="m-0">Add Coupon</h4>
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label for="couponCode">Coupon Code</label>
+                    <input id="couponCode" type="text" class="form-control sp-input" [(ngModel)]="couponCode"
+                        name="couponCode" placeholder="Enter coupon code" />
+                </div>
+                <div class="form-group">
+                    <label for="couponAmount">Amount</label>
+                    <input id="couponAmount" type="number" class="form-control sp-input" [(ngModel)]="couponAmount"
+                        name="couponAmount" placeholder="Enter coupon amount" />
+                </div>
+                <div class="form-group form-check mt-3">
+                    <input type="checkbox" class="form-check-input sp-checkbox" id="oneTimeCheckbox"
+                        [(ngModel)]="oneTime" name="oneTime" />
+                    <label class="form-check-label" for="oneTimeCheckbox">
+                        One Time Usable
+                    </label>
+                </div>
+                <button class="btn sp-btn mt-3" (click)="addCoupon()">Add Coupon</button>
+            </div>
+        </div>
+
+        <!-- Coupon List Card -->
+        <div class="card sp-custom-card">
+            <div class="card-header sp-card-header">
+                <h4 class="m-0">Coupon List</h4>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive sp-table-responsive">
+                    <table class="table sp-table">
+                        <thead>
+                            <tr>
+                                <th>Coupon Code</th>
+                                <th>Amount</th>
+                                <th>Usage Type</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let coupon of paginatedCoupons">
+                                <td>{{ coupon.code }}</td>
+                                <td>{{ coupon.amount | currency:'EUR':'symbol':'1.2-2':'de-DE' }}</td>
+                                <td>{{ coupon.oneTime ? 'One Time Usable' : 'Multi Time Usable' }}</td>
+                                <td>{{ coupon.active ? 'Active' : 'Inactive' }}</td>
+                                <td>
+                                    <button class="btn sp-btn"
+                                        [ngClass]="coupon.active ? 'sp-btn-deactivate' : 'sp-btn-activate'"
+                                        (click)="toggleCouponStatus(coupon)">
+                                        {{ coupon.active ? 'Deactivate' : 'Activate' }}
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+
+                <!-- Pagination Controls: Only display if there's more than one page -->
+                <div *ngIf="totalPages > 1" class="pagination-controls mt-3 d-flex flex-column align-items-center">
+                    <div class="pagination-scroll">
+                        <div class="d-flex justify-content-center align-items-center">
+                            <!-- Prev Button -->
+                            <button class="btn sp-btn me-2" (click)="prevPage()" [disabled]="currentPage === 1">
+                                Prev
+                            </button>
+                            <!-- Page Number Buttons -->
+                            <ng-container *ngFor="let btn of paginationButtons">
+                                <button *ngIf="btn !== '...'" class="btn sp-btn me-2"
+                                    [ngClass]="{'active': btn === currentPage}" (click)="setPage(btn)">
+                                    {{ btn }}
+                                </button>
+                                <span *ngIf="btn === '...'" class="me-2">...</span>
+                            </ng-container>
+                            <!-- Next Button -->
+                            <button class="btn sp-btn ms-2" (click)="nextPage()"
+                                [disabled]="currentPage === totalPages">
+                                Next
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Current Page Info -->
+                    <div class="mt-2">
+                        Page {{ currentPage }} of {{ totalPages }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

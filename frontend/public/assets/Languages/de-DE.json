@@ -350,10 +350,7 @@
     "complaint_check_card": {
       "header": "NICHT KONFORM",
       "description": "Ihre Website könnte von Barrierefreiheitsklagen betroffen sein.",
-      "button_label": {
-        "label_part_one": "Beheben",
-        "label_part_two": "Probleme"
-      }
+      "button_label": "KI-Vorschläge anzeigen"
     }
   }
 }

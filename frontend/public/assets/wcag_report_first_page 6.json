@@ -1,30 +1,61 @@
 {
     "url": "https://polussolutions.com/",
-    "WCAG Score": 51,
+    "WCAG Score": 50,
     "Compliance Status": "Not Compliant",
-    "AI Suggestions": "Okay, here's a breakdown of the provided accessibility issues, their impact, and practical fixes:\n\n- **Issue:** Ensures attributes that begin with aria- are valid ARIA attributes\n- **Impact:** Assistive technologies may misinterpret or ignore invalid ARIA attributes, preventing users from understanding the element's purpose or state (Cognitive, Visual, Motor Impairments).\n- **Fix:** Correct the ARIA attribute to a valid ARIA attribute (e.g., change `aria-lable` to `aria-label`).\n\n- **Issue:** Ensures the contrast between foreground and background colors meets WCAG 2 AA contrast ratio thresholds\n- **Impact:** Low contrast makes text difficult or impossible to read for users with low vision or color deficiencies (Visual Impairments).\n- **Fix:** Adjust the foreground and/or background colors to achieve a contrast ratio of at least 4.5:1 for normal text and 3:1 for large text (e.g., using a color contrast checker and updating CSS).\n\n- **Issue:** Ensures the order of headings is semantically correct\n- **Impact:** Screen reader users rely on heading structure to navigate and understand the content hierarchy; incorrect heading order disrupts this navigation (Visual, Cognitive Impairments).\n- **Fix:** Use headings in a logical order (h1-h6) without skipping levels (e.g., don't jump from `<h1>` to `<h3>` without an `<h2>` in between).\n\n- **Issue:** Ensures <img> elements have alternate text or a role of none or presentation\n- **Impact:** Screen reader users cannot understand the image's content or purpose if it lacks alternative text; decorative images should be ignored by screen readers (Visual Impairments).\n- **Fix:** Add meaningful `alt` text describing the image's content and function, or use `alt=\"\"` and `role=\"presentation\"` or `role=\"none\"` for decorative images.\n\n- **Issue:** Ensures every form element has a label\n- **Impact:** Users may not understand the purpose of a form field without a properly associated label, making it difficult to fill out the form (Cognitive, Visual, Motor Impairments).\n- **Fix:** Use the `<label>` element and associate it with the form element using the `for` attribute (matching the form element's `id` attribute), or use `aria-label` or `aria-labelledby` for more complex scenarios.\n",
+    "AI Suggestions": [
+        {
+            "issue": "Ensures attributes that begin with aria- are valid ARIA attributes",
+            "impact": "Invalid ARIA attributes are ignored by assistive technologies, hindering accessibility.",
+            "fix": "Correct the ARIA attribute to a valid one (e.g., `aria-label` instead of `aria-lbel`).",
+            "affected": "Visual, Cognitive"
+        },
+        {
+            "issue": "Ensures the contrast between foreground and background colors meets WCAG 2 AA contrast ratio thresholds",
+            "impact": "Low contrast makes text difficult or impossible to read for users with low vision.",
+            "fix": "Adjust foreground and/or background colors to achieve a contrast ratio of at least 4.5:1 for normal text and 3:1 for large text. (e.g., using a color contrast checker and adjusting the CSS).",
+            "affected": "Visual"
+        },
+        {
+            "issue": "Ensures every id attribute value is unique",
+            "impact": "Duplicate IDs cause unpredictable behavior for assistive technologies and JavaScript interactions.",
+            "fix": "Ensure each `id` attribute on the page has a unique value. If it's being used for styling, consider using a class instead.",
+            "affected": "Visual, Cognitive, Motor Impairments"
+        },
+        {
+            "issue": "Ensures the order of headings is semantically correct",
+            "impact": "Incorrect heading order disrupts the document outline, making it difficult for screen reader users to navigate.",
+            "fix": "Use heading levels (h1-h6) in a logical order, without skipping levels (e.g., don't jump from h1 to h3).",
+            "affected": "Visual, Cognitive"
+        },
+        {
+            "issue": "Ensures <img> elements have alternate text or a role of none or presentation",
+            "impact": "Missing or inadequate alt text prevents screen reader users from understanding the image's content.",
+            "fix": "Add meaningful `alt` text to `<img>` elements describing the image's content. If the image is purely decorative, use `alt=\"\"` or `role=\"presentation\"`.",
+            "affected": "Visual, Cognitive"
+        }
+    ],
     "Issues": {
         "Critical Issues": [
             {
                 "Description": "Ensures attributes that begin with aria- are valid ARIA attributes",
-                "Total Failing Elements": 22,
+                "Total Failing Elements": 15,
                 "Disability Affected": "Screen Reader Users",
-                "WCAG Success Criteria": "wcag2a, wcag412, wcag2a, wcag412,wcag2a, wcag412",
-                "WCAG Level": "Level A, Unknown Level"
+                "WCAG Success Criteria": "wcag2a, wcag412",
+                "WCAG Level": "Unknown Level"
             },
             {
                 "Description": "Ensures <img> elements have alternate text or a role of none or presentation",
-                "Total Failing Elements": 3,
+                "Total Failing Elements": 9,
                 "Disability Affected": "Cognitive Disabilities",
                 "WCAG Success Criteria": "wcag2a, wcag111",
-                "WCAG Level": "Level A"
+                "WCAG Level": "Level A, Unknown Level"
             },
             {
                 "Description": "Ensures every form element has a label",
                 "Total Failing Elements": 1,
-                "Disability Affected": "Screen Reader Users, Level A, Unknown Level, Level A, Unknown Level, Level A, Unknown Level",
+                "Disability Affected": "Screen Reader Users",
                 "WCAG Success Criteria": "wcag2a, wcag332, wcag131",
-                "WCAG Level": "Level A, Unknown Level, Level A, Unknown Level, Level A, Unknown Level, Level A, Unknown Level"
+                "WCAG Level": "Level AAA, Unknown Level, Level A"
             }
         ],
         "Serious Issues": [
@@ -33,20 +64,20 @@
                 "Total Failing Elements": 3,
                 "Disability Affected": "Color Blindness",
                 "WCAG Success Criteria": "wcag2aa, wcag143",
-                "WCAG Level": "Unknown Level, Level AA"
+                "WCAG Level": "Unknown Level"
             },
             {
                 "Description": "Ensures links have discernible text",
                 "Total Failing Elements": 2,
                 "Disability Affected": "Screen Reader Users",
                 "WCAG Success Criteria": "wcag2a, wcag412, wcag244",
-                "WCAG Level": "Level A, Unknown Level"
+                "WCAG Level": "Unknown Level, Level AA"
             }
         ],
         "Moderate Issues": [
             {
                 "Description": "Ensures the order of headings is semantically correct",
-                "Total Failing Elements": 2,
+                "Total Failing Elements": 3,
                 "Disability Affected": "N/A",
                 "WCAG Success Criteria": "N/A",
                 "WCAG Level": "Unknown Level"
@@ -66,6 +97,14 @@
                 "WCAG Level": "Unknown Level"
             }
         ],
-        "Minor Issues": []
+        "Minor Issues": [
+            {
+                "Description": "Ensures every id attribute value is unique",
+                "Total Failing Elements": 1,
+                "Disability Affected": "N/A",
+                "WCAG Success Criteria": "wcag2a, wcag411",
+                "WCAG Level": "Unknown Level"
+            }
+        ]
     }
 }

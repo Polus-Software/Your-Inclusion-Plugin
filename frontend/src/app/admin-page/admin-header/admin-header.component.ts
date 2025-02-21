@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { AuthService } from '../../services/auth.service';
 import { FormsModule } from '@angular/forms';
-import * as bootstrap from 'bootstrap';
 import { ToastServiceService } from '../../services/toast-service.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-admin-header',
@@ -11,7 +11,12 @@ import { ToastServiceService } from '../../services/toast-service.service';
   styleUrls: ['./admin-header.component.scss']
 })
 export class AdminHeaderComponent {
-
+ 
+  constructor(){
+    const currentUrl = this.router.url;
+    console.log(currentUrl);
+    
+  }
   newPassword: any = {
     email: "",
     oldPassword: "",
@@ -20,6 +25,7 @@ export class AdminHeaderComponent {
 
   private authServices = inject(AuthService);
   private toastService = inject(ToastServiceService);
+  private router = inject(Router);
 
   onLogout() {
     this.authServices.logout();
@@ -48,5 +54,9 @@ export class AdminHeaderComponent {
     if (closeButton) {
       closeButton.click();
     }
+  }
+
+  navigateToCoupon(){
+    this.router.navigateByUrl("admin/dashboard/discount-coupon");
   }
 }

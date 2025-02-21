@@ -6,11 +6,18 @@ export interface Issue {
     "WCAG Level": string;
 }
 
+export interface Suggestion {
+    issue: string
+    impact: string
+    fix: string
+    affected: string
+}
+
 export interface CompatabilityReport {
     url: string;
     "WCAG Score": number;
     "Compliance Status": string;
-    "AI Suggestions": string;
+    "AI Suggestions": Suggestion[]
     Issues: {
         "Critical Issues": Issue[];
         "Serious Issues": Issue[];

@@ -15,7 +15,7 @@
     <div class="sp-input-wrapper position-relative">
       <i class="fa-solid fa-globe"></i>
       <div class="d-flex align-items-center justify-content-center">
-        <input class="form-control" type="text" placeholder="www.google.com">
+        <input class="form-control" type="text" placeholder="www.google.com" [(ngModel)]="inputUrl">
 
         <!-- Custom Flag Dropdown -->
         <div class="custom-dropdown">
@@ -39,6 +39,7 @@
     </div>
   </div>
   <div class="sp-check-website-button">
-    <button class="p-3" (click)="navigateToGenerateReport()">{{'compatibility_test.website_url_compatible.button_text'|translate}}</button>
+    <button class="p-3"
+      (click)="navigateToGenerateReport()">{{'compatibility_test.website_url_compatible.button_text'|translate}}</button>
   </div>
 </div>

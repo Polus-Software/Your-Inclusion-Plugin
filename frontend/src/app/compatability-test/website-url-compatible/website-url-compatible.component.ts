@@ -4,6 +4,7 @@ import { HeaderComponent } from "../../shared/header/header.component";
 import { Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../services/language-service.service';
+import { FormsModule } from '@angular/forms';
 
 // Interface for the country
 interface Country {
@@ -13,7 +14,7 @@ interface Country {
 
 @Component({
   selector: 'app-website-url-compatible',
-  imports: [CommonModule, HeaderComponent, TranslateModule],
+  imports: [CommonModule, HeaderComponent, TranslateModule, FormsModule],
   standalone: true,
   templateUrl: './website-url-compatible.component.html',
   styleUrls: ['./website-url-compatible.component.scss']
@@ -27,6 +28,7 @@ export class WebsiteURLCompatibleComponent implements OnInit {
   currentLanguage = localStorage.getItem('language') || 'en-US';
   selectedCountry: Country = { code: 'de', name: 'Germany' };
   dropdownOpen: boolean = false;
+  inputUrl: string = "";
 
   // List of countries
   countries: Country[] = [
@@ -57,7 +59,7 @@ export class WebsiteURLCompatibleComponent implements OnInit {
   }
 
   navigateToGenerateReport() {
-    this.router.navigate([`/${this.currentLanguage}/compatabilitytest/websiteURLreport`])
+    this.router.navigate([`/${this.currentLanguage}/compatabilitytest/websiteURLreport`], { queryParams: { url: this.inputUrl } })
 
   }
 }

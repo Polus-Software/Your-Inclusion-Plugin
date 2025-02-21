@@ -51,6 +51,10 @@ export const routes: Routes = [
         loadComponent: () => import('./admin-page/admin-dashboard/admin-dashboard.component').then(module => module.AdminDashboardComponent), canActivate: [AuthGuardService], data: { role: 'admin' }
     },
     {
+        path: 'admin/dashboard/discount-coupon',
+        loadComponent: () => import('./admin-page/discount-coupon/discount-coupon.component').then(module => module.DiscountCouponComponent), canActivate: [AuthGuardService], data: { role: 'admin' }
+    },
+    {
         path: 'admin/login',
         loadComponent: () => import('./admin-page/admin-login/admin-login.component').then(module => module.AdminLoginComponent)
     },

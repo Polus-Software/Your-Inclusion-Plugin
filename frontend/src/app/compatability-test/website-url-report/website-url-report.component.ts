@@ -7,6 +7,7 @@ import { HeaderComponent } from "../../shared/header/header.component";
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../services/language-service.service';
 import { CompatabilityService } from '../compatability.service';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-website-url-report',
@@ -23,7 +24,7 @@ export class WebsiteURLReportComponent implements OnInit {
     { label: 'compatibility_test.website_url_report.issueList.minor_issues', value: 0, totalFailedElement: 0, iconClass: 'fa-regular fa-flag', usedFor: "Minor Issues" }
   ];
   websiteURL = "";
-
+  queryUrl: string = '';
   complaintChecker: { header: string, isCompliant: boolean } = {
     header: "",
     isCompliant: false
@@ -34,6 +35,8 @@ export class WebsiteURLReportComponent implements OnInit {
   private translate = inject(TranslateService);
   private languageService = inject(LanguageService);
   private compatabilityService = inject(CompatabilityService);
+  private activatedRoute = inject(ActivatedRoute);
+
 
 
   ngOnInit(): void {
@@ -45,26 +48,29 @@ export class WebsiteURLReportComponent implements OnInit {
       this.currentLanguage = lang;
     });
     // Get data from shared API
-    this.compatabilityService.fetchData();
+    this.activatedRoute.queryParams.subscribe(params => {
+      this.queryUrl = params['url'] || ''
+      this.compatabilityService.fetchData(this.queryUrl);
+    })
 
     // Get data on Parent
     this.compatabilityService.data$.subscribe(data => {
       if (data) {
         this.websiteURL = data.url;
         const complianceStatus = data['Compliance Status'];
-    
+
         this.complaintChecker.header = complianceStatus;
         this.complaintChecker.isCompliant = complianceStatus !== "Not Compliant";
-    
+
         const issueCounts: Record<string, number> = {
           "Critical Issues": data.Issues['Critical Issues'].length,
           "Serious Issues": data.Issues['Serious Issues'].length,
           "Moderate Issues": data.Issues['Moderate Issues'].length,
           "Minor Issues": data.Issues['Minor Issues'].length
         };
-    
+
         const totalIssues = Object.values(issueCounts).reduce((sum, count) => sum + count, 0);
-    
+
         this.issueList.forEach(issue => {
           const count = issueCounts[issue.usedFor] ?? 0;
           issue.value = this.calculatePercentage(count, totalIssues);
@@ -72,7 +78,7 @@ export class WebsiteURLReportComponent implements OnInit {
         });
       }
     });
-  }    
+  }
   calculatePercentage(partialValue: number, totalValue: number): number {
     if (totalValue === 0) {
       return 0;

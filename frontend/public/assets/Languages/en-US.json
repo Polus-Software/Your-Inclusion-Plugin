@@ -350,10 +350,7 @@
     "complaint_check_card": {
       "header": "NOT COMPLIANT",
       "description": "Your site may be at risk of accessibility lawsuits.",
-      "button_label": {
-        "label_part_one": "Fix",
-        "label_part_two": "Issues"
-      }
+      "button_label": "Show AI Suggestions"
     }
   }
 }
