@@ -34,6 +34,11 @@ function InitializePlugIn() {
     this.initSaveFeature(); 
     this.addSettingsButtonListener(); 
     this.addFontSizePopup();
+    this.easyLangButtonEnabled = false;
+    this.elements = document.querySelectorAll('p');
+    this.isFetchingEasyLanguage = false;
+    this.currentLang = document.documentElement.lang;
+    this.initEasyLanguage();
 }
 
 YourInclusion.prototype.initEasyLanguage = function () {
