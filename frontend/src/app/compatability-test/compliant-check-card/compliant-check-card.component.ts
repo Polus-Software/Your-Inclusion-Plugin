@@ -2,8 +2,8 @@ import { Component, inject, Input } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../services/language-service.service';
 import { CommonModule } from '@angular/common';
-import { CompatabilityService } from '../compatability.service';
-import { CompatabilityReport } from '../Compatability.model';
+import { CompatibilityService } from '../compatibility.service';
+import { AISuggestions } from '../Compatibility.model';
 
 @Component({
   selector: 'app-compliant-check-card',
@@ -12,12 +12,13 @@ import { CompatabilityReport } from '../Compatability.model';
   styleUrl: './compliant-check-card.component.scss'
 })
 export class CompliantCheckCardComponent {
+  loading = true;
   currentLanguage = localStorage.getItem('language') || 'en-US';
-  data: CompatabilityReport | null = null;
+  data: AISuggestions | null = null;
 
   private translate = inject(TranslateService);
   private languageService = inject(LanguageService);
-  private compatabilityService = inject(CompatabilityService);
+  private CompatibilityService = inject(CompatibilityService);
 
 
   @Input() compliantChecker!: { header: string; isCompliant: boolean; };
@@ -31,10 +32,12 @@ export class CompliantCheckCardComponent {
       this.currentLanguage = lang;
     });
 
-    this.compatabilityService.data$.subscribe(Response => {
-      this.data = Response;
-      console.log(this.data);
-      
+    this.CompatibilityService.aiData$.subscribe(Response => {
+      if (Response !== null) {
+        this.data = Response;
+        console.log(this.data);
+        this.loading = false;
+      }
     })
 
   }

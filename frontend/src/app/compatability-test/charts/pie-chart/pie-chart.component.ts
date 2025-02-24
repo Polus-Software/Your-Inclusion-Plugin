@@ -2,8 +2,8 @@ import { Component, inject, OnInit } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { NgApexchartsModule } from 'ng-apexcharts';
 import { LanguageService } from '../../../services/language-service.service';
-import { CompatabilityService } from '../../compatability.service';
-import { CompatabilityReport } from '../../Compatability.model';
+import { CompatibilityService } from '../../compatibility.service';
+import { CompatabilityReport } from '../../Compatibility.model';
 
 @Component({
   selector: 'app-pie-chart',
@@ -23,13 +23,13 @@ export class PieChartComponent implements OnInit {
 
   private translate = inject(TranslateService);
   private languageService = inject(LanguageService);
-  private compatabilityService = inject(CompatabilityService);
+  private CompatibilityService = inject(CompatibilityService);
 
 
 
   ngOnInit() {
     // Subscribe to compatibility service to get the WCAG Score
-    this.compatabilityService.data$.subscribe((Response) => {
+    this.CompatibilityService.data$.subscribe((Response) => {
       this.getPercentage = Response?.['WCAG Score'] || 0;
       this.updateChart(); // Update the chart after getting data
     });

@@ -11,9 +11,17 @@
         <div class="sp-compliant-check-description fw-semibold" *ngIf="!compliantChecker.isCompliant">
             {{'compatibility_test.complaint_check_card.description'|translate}}</div>
         <div *ngIf="!compliantChecker.isCompliant">
-            <button class="fw-semibold p-3 d-flex justify-content-start align-items-center gap-3"
-                data-bs-target="#myModal" data-bs-toggle="modal"><i class="fa-regular fa-hand-pointer"></i>
-                {{'compatibility_test.complaint_check_card.button_label'|translate}}</button>
+            <button class="fw-semibold p-3 d-flex justify-content-start align-items-center gap-3" [disabled]="loading"
+                data-bs-target="#myModal" data-bs-toggle="modal">
+                <ng-container *ngIf="loading; else loadedContent">
+                    <span class="spinner-grow spinner-grow-sm" role="status" aria-hidden="true"></span>
+                    Loading AI Suggestions...
+                </ng-container>
+                <ng-template #loadedContent>
+                    <i class="fa-regular fa-hand-pointer"></i>
+                    {{ 'compatibility_test.complaint_check_card.button_label' | translate }}
+                </ng-template>
+            </button>
         </div>
     </div>
 </div>

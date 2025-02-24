@@ -2,8 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, Input, OnInit } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../services/language-service.service';
-import { CompatabilityService } from '../compatability.service';
-import { CompatabilityReport } from '../Compatability.model';
+import { CompatibilityService } from '../compatibility.service';
+import { CompatabilityReport } from '../Compatibility.model';
 import { CompliantTabTableComponent } from "../compliant-tab-table/compliant-tab-table.component";
 
 @Component({
@@ -28,7 +28,7 @@ export class CompliantTabComponent implements OnInit {
 
   private translate = inject(TranslateService);
   private languageService = inject(LanguageService);
-  private compatabilityService = inject(CompatabilityService);
+  private CompatibilityService = inject(CompatibilityService);
 
   ngOnInit(): void {
     const savedLang = localStorage.getItem('language') || 'en-US';
@@ -39,7 +39,7 @@ export class CompliantTabComponent implements OnInit {
       this.currentLanguage = lang;
     });
 
-    this.compatabilityService.data$.subscribe(Response => {
+    this.CompatibilityService.data$.subscribe(Response => {
       this.data = Response;
     })
 

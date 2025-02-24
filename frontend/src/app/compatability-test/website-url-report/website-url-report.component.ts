@@ -6,7 +6,7 @@ import { CompliantTabComponent } from "../compliant-tab/compliant-tab.component"
 import { HeaderComponent } from "../../shared/header/header.component";
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../services/language-service.service';
-import { CompatabilityService } from '../compatability.service';
+import { CompatibilityService } from '../compatibility.service';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
@@ -34,7 +34,7 @@ export class WebsiteURLReportComponent implements OnInit {
 
   private translate = inject(TranslateService);
   private languageService = inject(LanguageService);
-  private compatabilityService = inject(CompatabilityService);
+  private CompatibilityService = inject(CompatibilityService);
   private activatedRoute = inject(ActivatedRoute);
 
 
@@ -50,11 +50,12 @@ export class WebsiteURLReportComponent implements OnInit {
     // Get data from shared API
     this.activatedRoute.queryParams.subscribe(params => {
       this.queryUrl = params['url'] || ''
-      this.compatabilityService.fetchData(this.queryUrl);
+      this.CompatibilityService.fetchData(this.queryUrl);
+      this.CompatibilityService.fetchAISuggestions(this.queryUrl);
     })
 
     // Get data on Parent
-    this.compatabilityService.data$.subscribe(data => {
+    this.CompatibilityService.data$.subscribe(data => {
       if (data) {
         this.websiteURL = data.url;
         const complianceStatus = data['Compliance Status'];

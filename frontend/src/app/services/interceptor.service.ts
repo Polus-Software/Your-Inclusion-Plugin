@@ -9,6 +9,7 @@ import { AuthService } from './auth.service';
 import { finalize, Observable } from 'rxjs';
 import { catchError, switchMap, throwError } from 'rxjs';
 import { SpinnerServicesService } from './spinner-services.service';
+import { SHOW_SPINNER } from '../shared/spinner/spinner.component';
 
 
 export const interceptorFn: HttpInterceptorFn = (
@@ -29,7 +30,10 @@ export const interceptorFn: HttpInterceptorFn = (
     },
   });
 
-  spinnerService.showLoading();
+  const showSpinner = req.context.get(SHOW_SPINNER);
+  if (showSpinner) {
+    spinnerService.showLoading();
+  }
 
   // Handle request and check for token validity
   return next(modifiedRequest).pipe(
@@ -67,8 +71,10 @@ export const interceptorFn: HttpInterceptorFn = (
       return throwError(() => error);
     }),
     finalize(() => {
-      // Hide loader when request completes (success or error)
-      spinnerService.hideLoading();
+      if (showSpinner) {
+        // Hide loader when request completes (success or error)
+        spinnerService.hideLoading();
+      }
     })
   );
 };

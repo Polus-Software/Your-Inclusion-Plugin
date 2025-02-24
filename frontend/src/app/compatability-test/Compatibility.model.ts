@@ -25,3 +25,7 @@ export interface CompatabilityReport {
         "Minor Issues": Issue[];
     };
 }
+
+export interface AISuggestions {
+    "AI Suggestions": Suggestion[]
+}
