@@ -153,6 +153,9 @@ export class MonthlyBarChartComponent implements OnInit {
       const xaxis = { ...this.chartOptions.xaxis, categories: this.months, tickAmount: 11 };
       this.chartOptions = { ...this.chartOptions, xaxis };
 
+      // Call updateSeries on the chart component to force a redraw
+      this.chart.updateSeries(this.chartOptions.series!);
+
       // Handle active tab state
       document.querySelector('.chart-income.month')?.classList.add('active');
       document.querySelector('.chart-income.week')?.classList.remove('active');

@@ -1,37 +1,37 @@
-<div class="sp-admin-dashboard-parent p-5">
-  <div class="mb-3">
-    <app-admin-header/>
-  </div>
-  <h1>Admin Dashboard</h1>
-  <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-0 mt-3">
-    @for (analytic of AnalyticEcommerce; track analytic) {
-    <div class="col p-2">
-      <app-card [showHeader]="false" blockClass="dashboard-card">
-        <h6 class="mb-2 f-w-400 text-muted">{{ analytic.title }}</h6>
-        <h4 class="mb-3">
-          {{ analytic.amount }}
-        </h4>
-        <p class="mb-0 text-muted text-sm" *ngIf="analytic.number">
-          You made an extra
-          <span class="{{ analytic.color }}">{{ analytic.number }}</span>
-          this year
-        </p>
-        <p class="mb-0 text-muted text-sm" *ngIf="!analytic.number">
-          The total number of users
-        </p>
-      </app-card>
+<div class="sp-admin-dashboard-parent d-flex flex-column gap-5">
+  <app-admin-header />
+  <div class="p-5">
+    <h1>Admin Dashboard</h1>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-0 mt-3">
+      @for (analytic of AnalyticEcommerce; track analytic) {
+      <div class="col p-2">
+        <app-card [showHeader]="false" blockClass="dashboard-card">
+          <h6 class="mb-2 f-w-400 text-muted">{{ analytic.title }}</h6>
+          <h4 class="mb-3">
+            {{ analytic.amount }}
+          </h4>
+          <p class="mb-0 text-muted text-sm" *ngIf="analytic.number">
+            You made an extra
+            <span class="{{ analytic.color }}">{{ analytic.number }}</span>
+            this year
+          </p>
+          <p class="mb-0 text-muted text-sm" *ngIf="!analytic.number">
+            The total number of users
+          </p>
+        </app-card>
+      </div>
+      }
     </div>
-    }
-  </div>
-  <div class="d-flex gap-3 mt-3">
-    <div class="w-100">
-      <app-monthly-bar-chart />
+    <div class="d-flex gap-3 mt-3">
+      <div class="w-100">
+        <app-monthly-bar-chart />
+      </div>
     </div>
-  </div>
-  <div class="mt-5">
-    <app-transaction-list />
-  </div>
-  <div class="mt-5">
-    <app-plugin-details />
+    <div class="mt-5">
+      <app-transaction-list />
+    </div>
+    <div class="mt-5">
+      <app-plugin-details />
+    </div>
   </div>
 </div>

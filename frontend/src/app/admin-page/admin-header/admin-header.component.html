@@ -1,16 +1,18 @@
-<div class="sp-admin-header-parent d-flex justify-content-between align-items-center">
-    <div class="d-flex align-items-center">
-        <img class="w-10" src="assets/Images/logo.png" alt="Logo">
+<div class="sp-admin-header-parent d-flex justify-content-between align-items-center"
+    [ngClass]="{'header-transparent': !isScrolled, 'header-scrolled': isScrolled}">
+    <div class="sp-header-logo d-flex gap-3 align-items-center">
+        <i class="fa-solid fa-bars fa-2xl" (click)="toggleSideMenu()"></i>
+        <img src="assets/Images/logo.png" alt="Logo">
     </div>
     <div class="sp-admin-header-list d-flex align-items-center">
-        <ul class="d-flex gap-3">
+        <!-- <ul class="d-flex gap-3">
             <li (click)="navigateToCoupon()">Discount Coupon</li>
             <li class="btn" data-bs-toggle="modal" data-bs-target="#exampleModal">Change Password</li>
-            <li (click)="onLogout()">LogOut</li>
-        </ul>
+             <li (click)="onLogout()">LogOut</li>
+        </ul> -->
     </div>
-
 </div>
+<!-- Change Password Modal -->
 <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -26,9 +28,19 @@
                     [(ngModel)]="newPassword.newPassword" />
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-success"  (click)="resetPassword()">Change
+                <button type="button" class="btn btn-success" (click)="resetPassword()">Change
                     Password</button>
             </div>
         </div>
     </div>
+</div>
+<!-- Hamburger -->
+<div #sideMenu class="side-menu" [ngClass]="{'open': isSideMenuOpen}" style="transform: translateX(-100%)">
+    <button class="close-btn" (click)="toggleSideMenu()"><i class="fa-solid fa-square-xmark fa-2xl"></i></button>
+    <ul class="side-menu-list mt-5">
+        <li (click)="navigateToDashboard()">Admin Dashboard</li>
+        <li (click)="navigateToCoupon()">Discount Coupon</li>
+        <li data-bs-toggle="modal" data-bs-target="#exampleModal">Change Password</li>
+        <li (click)="onLogout()">LogOut</li>
+    </ul>
 </div>

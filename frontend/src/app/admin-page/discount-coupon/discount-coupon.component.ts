@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { AdminHeaderComponent } from "../admin-header/admin-header.component";
 import localeDe from '@angular/common/locales/de';
 
+
 interface Coupon {
   code: string;
   oneTime: boolean;
