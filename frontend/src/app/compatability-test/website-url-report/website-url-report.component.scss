@@ -9,6 +9,7 @@
             a{
                 color: #000000;
                 font-weight: bold;
+                cursor: pointer;
             }
         }
     }
@@ -20,7 +21,8 @@
         font-size: 14px;
 
         i,a {
-            color: var(--primary-color)
+            color: var(--primary-color);
+            cursor: pointer;
         }
     }
 }

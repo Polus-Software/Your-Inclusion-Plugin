@@ -66,7 +66,12 @@ export class SignINComponent implements AfterViewInit, OnInit {
           this.authService.saveToken(token);
           this.authService.saveRefreshToken(refreshToken);
           this.getUserProfile();
-          this.router.navigate([`/${this.currentLanguage}/home`]);
+          //Used For compatibility test
+          if (this.sharedServices.redirectFlag) {
+            this.router.navigateByUrl(this.sharedServices.previousUrl);
+          } else {
+            this.router.navigate([`/${this.currentLanguage}/home`]);
+          }
         } else {
           this.errorMessage = response?.message || "sigin_in.Error_message_failed";
         }

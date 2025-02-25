@@ -7,7 +7,16 @@ import { HeaderComponent } from "../../shared/header/header.component";
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../services/language-service.service';
 import { CompatibilityService } from '../compatibility.service';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
+import { SharedServicesService } from '../../services/shared-services.service';
+import { ToastServiceService } from '../../services/toast-service.service';
+
+interface FullDomainScanResponse {
+  success: boolean;
+  message: string;
+  url: string;
+}
 
 @Component({
   selector: 'app-website-url-report',
@@ -34,10 +43,12 @@ export class WebsiteURLReportComponent implements OnInit {
 
   private translate = inject(TranslateService);
   private languageService = inject(LanguageService);
-  private CompatibilityService = inject(CompatibilityService);
+  private compatibilityService = inject(CompatibilityService);
   private activatedRoute = inject(ActivatedRoute);
-
-
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private sharedService = inject(SharedServicesService);
+  private toastService = inject(ToastServiceService);
 
   ngOnInit(): void {
     const savedLang = localStorage.getItem('language') || 'en-US';
@@ -50,33 +61,38 @@ export class WebsiteURLReportComponent implements OnInit {
     // Get data from shared API
     this.activatedRoute.queryParams.subscribe(params => {
       this.queryUrl = params['url'] || ''
-      this.CompatibilityService.fetchData(this.queryUrl);
-      this.CompatibilityService.fetchAISuggestions(this.queryUrl);
+      this.compatibilityService.fetchData(this.queryUrl);
+      this.compatibilityService.fetchAISuggestions(this.queryUrl);
     })
 
     // Get data on Parent
-    this.CompatibilityService.data$.subscribe(data => {
+    this.compatibilityService.data$.subscribe(data => {
       if (data) {
-        this.websiteURL = data.url;
-        const complianceStatus = data['Compliance Status'];
+        if (data.success) {
+          this.websiteURL = data.url;
+          const complianceStatus = data['Compliance Status'];
 
-        this.complaintChecker.header = complianceStatus;
-        this.complaintChecker.isCompliant = complianceStatus !== "Not Compliant";
+          this.complaintChecker.header = complianceStatus;
+          this.complaintChecker.isCompliant = complianceStatus !== "Not Compliant";
 
-        const issueCounts: Record<string, number> = {
-          "Critical Issues": data.Issues['Critical Issues'].length,
-          "Serious Issues": data.Issues['Serious Issues'].length,
-          "Moderate Issues": data.Issues['Moderate Issues'].length,
-          "Minor Issues": data.Issues['Minor Issues'].length
-        };
+          const issueCounts: Record<string, number> = {
+            "Critical Issues": data.Issues['Critical Issues'].length,
+            "Serious Issues": data.Issues['Serious Issues'].length,
+            "Moderate Issues": data.Issues['Moderate Issues'].length,
+            "Minor Issues": data.Issues['Minor Issues'].length
+          };
 
-        const totalIssues = Object.values(issueCounts).reduce((sum, count) => sum + count, 0);
+          const totalIssues = Object.values(issueCounts).reduce((sum, count) => sum + count, 0);
 
-        this.issueList.forEach(issue => {
-          const count = issueCounts[issue.usedFor] ?? 0;
-          issue.value = this.calculatePercentage(count, totalIssues);
-          issue.totalFailedElement = count;
-        });
+          this.issueList.forEach(issue => {
+            const count = issueCounts[issue.usedFor] ?? 0;
+            issue.value = this.calculatePercentage(count, totalIssues);
+            issue.totalFailedElement = count;
+          });
+        }
+        // else{
+        //   this.toastService.showToast("")
+        // }
       }
     });
   }
@@ -85,5 +101,50 @@ export class WebsiteURLReportComponent implements OnInit {
       return 0;
     }
     return (partialValue / totalValue) * 100;
+  }
+
+  checkUserLogin() {
+    if (this.authService.isLoggedIn() && this.getUserRole() === 'endUser') {
+      this.scanFullDomain();
+
+    } else {
+      this.sharedService.redirectFlag = true;
+      this.sharedService.previousUrl = this.router.url;
+      this.router.navigate([`/${this.currentLanguage}/sign-IN`]);
+
+    }
+  }
+
+  getUserRole() {
+    const userProfile = localStorage.getItem('userProfile');
+    if (userProfile) {
+      return JSON.parse(userProfile).contentTypeAlias;
+    }
+  }
+
+  getUserProfile() {
+    const userProfile = localStorage.getItem('userProfile');
+    if (userProfile) {
+      return JSON.parse(userProfile);
+    }
+  }
+
+  getSearchPath(): string {
+    return this.activatedRoute.snapshot.queryParams['url'] || '';
+  }
+
+  scanFullDomain() {
+    this.compatibilityService.fullDomainScan(this.getSearchPath(), this.getUserProfile()).subscribe({
+      next: (response: FullDomainScanResponse) => {
+        if (response.success) {
+          this.toastService.showToast(response.message, "success");
+        } else {
+          this.toastService.showToast(response.message, "error");
+        }
+      },
+      error: (err) => {
+        this.toastService.showToast("Something went wrong, please try again", "error");
+      }
+    });
   }
 }

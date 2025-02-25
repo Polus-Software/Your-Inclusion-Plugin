@@ -12,6 +12,10 @@ interface FormData {
   providedIn: 'root'
 })
 export class SharedServicesService {
+  // For redirecting to previous page from login, only for compatibility Test
+  public redirectFlag = false;
+  public previousUrl: string = '';
+
 
   private userProfile = new BehaviorSubject<any>(this.getProfileFromLocalStorage());
   userProfile$ = this.userProfile.asObservable();

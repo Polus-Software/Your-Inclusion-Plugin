@@ -8,7 +8,7 @@
     <div class="scanFullDomain p-2">
         <span class="me-2"><i class="fa-regular fa-bell"></i></span>
         <span>{{'compatibility_test.website_url_report.notification'|translate}}
-            <a href="">{{'compatibility_test.website_url_report.notification_Link'|translate}}</a>
+            <a (click)="checkUserLogin()">{{'compatibility_test.website_url_report.notification_Link'|translate}}</a>
         </span>
     </div>
     <app-compliant-check-card [compliantChecker]="complaintChecker" />

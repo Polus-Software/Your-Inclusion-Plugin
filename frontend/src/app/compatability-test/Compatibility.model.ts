@@ -14,6 +14,7 @@ export interface Suggestion {
 }
 
 export interface CompatabilityReport {
+    success: boolean;
     url: string;
     "WCAG Score": number;
     "Compliance Status": string;

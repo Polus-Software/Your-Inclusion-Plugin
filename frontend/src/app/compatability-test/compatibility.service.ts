@@ -4,6 +4,14 @@ import { BehaviorSubject, Observable } from 'rxjs';
 import { AISuggestions, CompatabilityReport } from './Compatibility.model';
 import { SHOW_SPINNER } from '../shared/spinner/spinner.component';
 
+interface UserProfile {
+    id: number;
+    username: string;
+    email: string;
+    name: string;
+    contentTypeAlias: string;
+}
+
 @Injectable({
     providedIn: 'root',
 })
@@ -12,6 +20,7 @@ export class CompatibilityService {
 
     private apiUrl = 'http://10.199.100.54:8000/scan';
     private AISuggestions = 'http://10.199.100.54:8000/scanwithai';
+    private fullDomain = 'http://10.199.100.54:8000/scanfullpage';
 
     private dataSubject = new BehaviorSubject<CompatabilityReport | null>(null);
     private AIData = new BehaviorSubject<AISuggestions | null>(null);
@@ -50,5 +59,13 @@ export class CompatibilityService {
                 this.AIData.next(null);
             }
         });
+    }
+
+    fullDomainScan(url: string, userProfile: UserProfile): Observable<any> {
+        const payload = {
+            url,
+            userProfile
+        };
+        return this.http.post(this.fullDomain, payload);
     }
 }

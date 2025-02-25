@@ -59,7 +59,7 @@ export class WebsiteURLCompatibleComponent implements OnInit {
   }
 
   navigateToGenerateReport() {
-    this.router.navigate([`/${this.currentLanguage}/compatabilitytest/websiteURLreport`], { queryParams: { url: this.inputUrl } })
+    this.router.navigate([`/${this.currentLanguage}/compatibilitytest/websiteURLreport`], { queryParams: { url: this.inputUrl } })
 
   }
 }
