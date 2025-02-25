@@ -16,7 +16,7 @@ const CONFIG = {
         BASE_URL: "https://yourinclusionweb.polussolutions.com/plugin"   /***"https://your-inclusion.com", */,
         ICONS: "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css",
         SIDE_BUTTON: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmaznO2w-h9n4bz-pEGtsiqy0J1JGh-wlMCw&s",
-        BACKEND_AI: "http://127.0.0.1:5000/api/data"
+        BACKEND_AI: "http://127.0.0.1:5000"
     },
 };
 

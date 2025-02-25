@@ -78,12 +78,22 @@ YourInclusion.prototype.toggleEasyLanguage = function () {
 YourInclusion.prototype.resetEasyLanguage = function () {
     const originalEls = document.querySelectorAll('.syi-easy-lang-original');
     originalEls.forEach(el => {
-        el.style.display = "block";
-        el.style.background = "transparent";
-        el.classList.remove('syi-easy-lang-original');
-        this.removeDuplicateEasyLangEl(el);
+        // el.style.display = "block";
+        // el.style.background = "transparent";
+        // el.classList.remove('syi-easy-lang-original');
+        // this.removeDuplicateEasyLangEl(el);
+        this.resetEasyLangSingleEl(el);
     });
 }
+
+YourInclusion.prototype.resetEasyLangSingleEl = function (element) {
+    if (!element) return;
+    element.style.display = "block";
+    element.style.background = "transparent";
+    element.classList.remove('syi-easy-lang-original');
+    this.removeDuplicateEasyLangEl(element);
+}
+
 
 YourInclusion.prototype.removeDuplicateEasyLangEl = function (element) {
     if (!element) return;
@@ -134,7 +144,6 @@ YourInclusion.prototype.insertSimplifiedText = function (element, simplifiedText
     element.dataset.simplifiedText = simplifiedText;
     element.innerText = simplifiedText;
     element.style.background = "#CCFFCC";
-    element.classList.add('syi-easy-lang');
 }
 
 
@@ -144,7 +153,7 @@ YourInclusion.prototype.fetchEasyLanguage = async function (originalText, origin
 
     try {
         this.createSpinner(originalEl);
-        const apiUrl = CONFIG.URLS.BACKEND_AI;
+        const apiUrl = `${CONFIG.URLS.BACKEND_AI}/api/simplify`;
         const response = await fetch(apiUrl, {
             method: "POST",
             headers: {
@@ -162,6 +171,7 @@ YourInclusion.prototype.fetchEasyLanguage = async function (originalText, origin
         return data.simplified_text;
     } catch (error) {
         console.log(error);
+        this.resetEasyLangSingleEl(originalEl);
     } finally {
         this.isFetchingEasyLanguage = false;
         this.removeSpinner();
@@ -730,9 +740,9 @@ YourInclusion.prototype.createToolboxBody = function (selectedLanguage = CONFIG.
         { id: 'cursor-size-btn', textKey: 'CURSOR_SIZE', iconClass: `${CONFIG.URLS.BASE_URL}/assets/cursor-1.svg` },
         { id: 'read-aloud-btn', textKey: 'READ_ALOUD', iconClass: `${CONFIG.URLS.BASE_URL}/assets/read-aloud.svg` },
         { id: 'keyboard-navigation-btn', textKey: 'KEYBOARD-NAVIGATION', iconClass: `${CONFIG.URLS.BASE_URL}/assets/keyboard.svg` },
+        { id: 'easy-language-btn', textKey: 'EASY-LANGUAGE', iconClass: `${CONFIG.URLS.BASE_URL}/assets/simplify-new.svg` },
         { id: 'save-settings-btn', textKey: 'SAVE_SETTINGS', iconClass: `${CONFIG.URLS.BASE_URL}/assets/save-1.svg` },
         { id: 'reset-btn1', textKey: 'RESET', iconClass: `${CONFIG.URLS.BASE_URL}/assets/reset-1.svg` },
-        { id: 'easy-language-btn', textKey: 'EASY-LANGUAGE', iconClass: `${CONFIG.URLS.BASE_URL}/assets/simplify-new.svg` },
         
     ];
 
@@ -767,7 +777,7 @@ YourInclusion.prototype.initializeProperties = function () {
 
 
 /***  Initialize Toolbox */
-YourInclusion.prototype.initializeAccessibilityToolbox = function () {console.log('initializeAccessibilityToolbox init---');
+YourInclusion.prototype.initializeAccessibilityToolbox = function () {
     this.createToolbox();
     this.createSideButton();
     const toolboxdiv = this.createDiv('syi-toolboxdiv');
