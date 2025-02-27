@@ -129,6 +129,23 @@
     }
 }
 
+.sp-website-URL {
+    width: 80%;
+    max-width: 600px;
+
+    .sp-input-wrapper {
+        width: 100%;
+    }
+
+    .form-control {
+        width: 80%;
+        max-width: 600px;
+    }
+
+}
+
+
+
 /* Responsive Styling */
 @media(max-width: 1024px) {
     .sp-website-compatible-parent {
@@ -178,6 +195,10 @@
 
     /* Dropdown button should be full width */
     .dropdown-button {
+        width: 100%;
+    }
+
+    .sp-website-URL .form-control {
         width: 100%;
     }
 }

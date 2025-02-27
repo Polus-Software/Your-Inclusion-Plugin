@@ -15,6 +15,7 @@
 .sp-compliant-check-content {
     height: auto;
     min-height: 100px;
+
     .sp-compliant-check-heading {
         font-size: 26px;
     }
@@ -37,6 +38,14 @@
     }
 }
 
+.isComplaintCheck {
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    align-items: center;
+    gap: 1rem;
+}
+
 .isComplaint {
     background: linear-gradient(92.47deg, #d1ede1 .42%, #ccf8e5 103.82%);
 }
@@ -47,11 +56,12 @@
 
 .sp-custom-modal-width {
     max-width: 80%;
-  }
-  
-  @media (max-width: 576px) {
+}
+
+@media (max-width: 576px) {
     .sp-custom-modal-width {
-      max-width: 100%;
-      margin: 0 auto; /* Adjust margin if needed */
+        max-width: 100%;
+        margin: 0 auto;
+        /* Adjust margin if needed */
     }
-  }
+}

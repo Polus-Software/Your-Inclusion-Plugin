@@ -41,12 +41,9 @@ export class CompatibilityService {
         });
     }
 
-    clearData(): void {
-        this.dataSubject.next(null);
-    }
 
     fetchAISuggestions(queryUrl: string) {
-        this.clearData();
+        this.clearAISuggestions();
         const payload = { url: queryUrl };
         this.http.post<AISuggestions>(this.AISuggestions, payload, {
             context: new HttpContext().set(SHOW_SPINNER, false)
@@ -68,4 +65,12 @@ export class CompatibilityService {
         };
         return this.http.post(this.fullDomain, payload);
     }
+    clearData(): void {
+        this.dataSubject.next(null);
+    }
+
+    clearAISuggestions(): void {
+        this.AIData.next(null);
+    }
+
 }

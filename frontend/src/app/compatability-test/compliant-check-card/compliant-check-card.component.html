@@ -4,13 +4,15 @@
         <img src="assets/Images/ellipse-compatability-test.svg" alt="ellipse-compatability-test">
     </div>
     <div class="sp-compliant-check-content d-flex flex-column justify-content-center align-items-center gap-2">
-        <div class="sp-compliant-check-heading fw-semibold">
+        <div class="sp-compliant-check-heading fw-semibold"
+            [ngClass]="compliantChecker.isCompliant?'isComplaintCheck':''">
+            <i class="fa-solid fa-circle-check" *ngIf="compliantChecker.isCompliant"></i>
             <!-- {{'compatibility_test.complaint_check_card.header'|translate}} -->
             {{compliantChecker.header}}
         </div>
         <div class="sp-compliant-check-description fw-semibold" *ngIf="!compliantChecker.isCompliant">
             {{'compatibility_test.complaint_check_card.description'|translate}}</div>
-        <div *ngIf="data?.['AI Suggestions']?.length != 0">
+        <div *ngIf="data?.['AI Suggestions']?.length !== 0; else noSuggestions">
             <button class="fw-semibold p-3 d-flex justify-content-start align-items-center gap-3" [disabled]="loading"
                 data-bs-target="#myModal" data-bs-toggle="modal">
                 <ng-container *ngIf="loading; else loadedContent">
@@ -23,6 +25,14 @@
                 </ng-template>
             </button>
         </div>
+
+        <ng-template #noSuggestions>
+            <button class="fw-semibold p-3 d-flex justify-content-start align-items-center gap-3" [disabled]="true"
+                data-bs-target="#myModal" data-bs-toggle="modal">
+                <i class="fa-solid fa-circle-xmark"></i>
+                {{ 'No AI Suggestions Available' }}
+            </button>
+        </ng-template>
     </div>
 </div>
 
