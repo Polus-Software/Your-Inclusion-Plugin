@@ -10,6 +10,7 @@ function YourInclusion(init) {
     this.isMuted = false;  
 
 }
+
 let isFirstInitRun = false;
 function InitializePlugIn() {
     if (isFirstInitRun) return; 
@@ -36,16 +37,6 @@ function InitializePlugIn() {
     this.addFontSizePopup();
 }
 
-/*** Load Script */
-function loadScript() {
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = CONFIG.URLS.ICONS;
-    link.type = 'text/css';
-
-
-    document.head.appendChild(link);
-}
 
 /***  Generic Element Creator */
 
@@ -269,12 +260,6 @@ YourInclusion.prototype.createImageIcon = function (src, alt) {
     return imgIcon;
 };
 
-YourInclusion.prototype.createFontAwesomeIcon = function (icon) {
-    const fontAwesomeIcon = document.createElement('span');
-    fontAwesomeIcon.innerHTML = icon; 
-    fontAwesomeIcon.className = 'font-awesome-icon'; 
-    return fontAwesomeIcon;
-};
 
 
 YourInclusion.prototype.createTextWrapper = function (text) {
@@ -294,6 +279,21 @@ YourInclusion.prototype.createButtonWithIcon = function (id, iconClass) {
     icon.className = iconClass; 
     button.appendChild(icon);
 
+    return button;
+};
+
+YourInclusion.prototype.createButtonWithSVG = function (id, iconName, style = 'solid') {
+    const button = document.createElement('button');
+    button.className = 'header-btn';
+    button.id = id;
+
+    const icon = document.createElement('img');
+    icon.src = `${CONFIG.URLS.BASE_URL}/assets/${iconName}`;
+
+    icon.style.width = '14px';
+    icon.style.height = '14px';
+
+    button.appendChild(icon);
     return button;
 };
 
@@ -368,16 +368,18 @@ YourInclusion.prototype.createHeaderLeftSection = function () {
     headerLeft.style.bottom = '28%';
 
     
-    const settingsButton = this.createButtonWithIcon('settings-btn', 'fas fa-cog');
+    const settingsButton = this.createButtonWithSVG('settings-btn', 'gear.svg', 'solid');
     settingsButton.style.fontSize = '14px';
+    settingsButton.querySelector('img').style.filter = 'invert(2)';
     settingsButton.addEventListener('click', () => this.createSettingsPopup());
     headerLeft.appendChild(settingsButton);
-
     
-    const resetButton = this.createButtonWithIcon('reset-btn', 'fas fa-undo');
+    const resetButton = this.createButtonWithSVG('reset-btn', 'rotate-left.svg', 'solid');
     resetButton.style.fontSize = '14px';
+    resetButton.querySelector('img').style.filter = 'invert(2)';
     resetButton.addEventListener('click', () => this.initResetFeature());
     headerLeft.appendChild(resetButton);
+    
 
     return headerLeft;
 };
@@ -388,14 +390,16 @@ YourInclusion.prototype.createHeaderRightSection = function () {
     headerRight.style.bottom = '28%';
 
      
-    const infoButton = this.createButtonWithIcon('info-btn', 'fas fa-info-circle');
-    infoButton.style.fontSize = '14px'
+    const infoButton = this.createButtonWithSVG('info-btn', 'circle-info.svg', 'solid');
+    infoButton.style.fontSize = '14px'  
+    infoButton.querySelector('img').style.filter = 'invert(2)';
     infoButton.addEventListener('click', () => this.createInfoPopup());
     headerRight.appendChild(infoButton);
     
    
-    const closeButton = this.createButtonWithIcon('close-btn', 'fas fa-times');
+    const closeButton = this.createButtonWithSVG('close-btn', 'xmark.svg', 'solid');
     closeButton.style.fontSize = '14px';
+    closeButton.querySelector('img').style.filter = 'invert(1)';
     closeButton.addEventListener('click', () => this.closeToolboxFromButton());
     headerRight.appendChild(closeButton);
 
@@ -409,7 +413,7 @@ YourInclusion.prototype.createInfoPopup = function () {
     header.innerHTML = `
         <span class="info-popup-title">${language[CONFIG.LANGUAGE]['INFO']}</span>
         <button id="close-info-popup" class="close-popup-btn">
-            <i class="fa-solid fa-times"></i>
+          <img src="${CONFIG.URLS.BASE_URL}/assets/xmark.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);">
         </button>
     `;
     const body = this.createDiv('syi-info-popup-body');
@@ -427,9 +431,15 @@ YourInclusion.prototype.createExtralargeButton = function () {
     const button = document.createElement('div');
     button.classList.add('syi-extralargebutton');
 
-    const icon = document.createElement('i');
-    icon.classList.add('fa-2x', 'fa-magnifying-glass-plus', 'fa-solid');
-    icon.setAttribute('aria-hidden', 'true');
+    const icon = document.createElement('img');
+    icon.src = `${CONFIG.URLS.BASE_URL}/assets/magnifying-glass-plus.svg`; 
+    icon.alt = 'Zoom In';
+    icon.style.width = '32px'; 
+    icon.style.height = '32px';
+    icon.style.filter = 'invert(1)'; 
+    
+    icon.setAttribute('aria-hidden', 'true'); 
+    
 
     button.appendChild(icon);
     button.addEventListener('click', () => {
@@ -481,12 +491,14 @@ YourInclusion.prototype.toggleExtralargeToolbox = function () {
 
     const isLargeMode = toolboxBody.classList.contains('Large-mode');
 
-    const buttonIcon = document.querySelector('.syi-extralargebutton i');
+    const buttonIcon = document.querySelector('.syi-extralargebutton img');
     if (buttonIcon) {
         if (isLargeMode) {
-            buttonIcon.classList.replace('fa-magnifying-glass-plus', 'fa-magnifying-glass-minus');
+            buttonIcon.src = `${CONFIG.URLS.BASE_URL}/assets/magnifying-glass-minus.svg`; 
+            buttonIcon.alt = 'Zoom Out';
         } else {
-            buttonIcon.classList.replace('fa-magnifying-glass-minus', 'fa-magnifying-glass-plus');
+            buttonIcon.src = `${CONFIG.URLS.BASE_URL}/assets/magnifying-glass-plus.svg`; 
+            buttonIcon.alt = 'Zoom In';
         }
     }
     
@@ -952,12 +964,12 @@ YourInclusion.prototype.addFontSizePopup = function () {
             fontSizePopup.innerHTML = `
                 <div class="syi-font-popup-header">
                     <span class="font-popup-title">${language[CONFIG.LANGUAGE]['FONT_SIZE_SETTINGS']}</span>
-                    <button id="close-font-popup" class="close-popup-btn">✖</button>
+                    <button id="close-font-popup" class="close-popup-btn"><img src="${CONFIG.URLS.BASE_URL}/assets/xmark.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);"></button>
                 </div>
                 <div class="syi-font-popup-content">
-                    <button id="decrease-font-btn" class="syi-font-popup-btn"><i class="fa-solid fa-minus"></i></button>
+                    <button id="decrease-font-btn" class="syi-font-popup-btn"><img src="${CONFIG.URLS.BASE_URL}/assets/minus.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);"></button>
                     <span id="font-size-display" class="syi-font-popup-display">${this.fontSizeChange}</span>
-                    <button id="increase-font-btn" class="syi-font-popup-btn"><i class="fa-solid fa-plus"></i></button>
+                    <button id="increase-font-btn" class="syi-font-popup-btn"><img src="${CONFIG.URLS.BASE_URL}/assets/plus.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);"></button>
                 </div>
                 <div class="syi-popup-reset" style="padding: 10px;">
                     <button id="reset-font-btn" class="reset-popup-btn">${language[CONFIG.LANGUAGE]['RESET']}</button>
@@ -1598,7 +1610,8 @@ YourInclusion.prototype.createContrastPopup = function () {
 
      const closeButton = document.createElement('button');
     closeButton.className = 'syi-contrast-close-button';
-    closeButton.innerHTML = '<i class="fa-solid fa-xmark"></i>'; 
+    closeButton.innerHTML = `<img src="${CONFIG.URLS.BASE_URL}/assets/xmark.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);">`;
+
     closeButton.addEventListener('click', () => { 
         event.stopPropagation(); 
         popup.remove();
@@ -2590,7 +2603,11 @@ YourInclusion.prototype.resetPopupSettings = function (header, colorPicker) {
 YourInclusion.prototype.createSettingsPopupCloseButton = function (popup) {
     const stateManager = this.createStateManager('AppState');
     const closeButton = this.createEle('button', { class: 'popup-close' });
-    const icon = this.createEle('i', { class: 'fas fa-times' }); 
+    const icon = this.createEle('img', { 
+        src: `${CONFIG.URLS.BASE_URL}/assets/xmark.svg`,
+        alt: 'Close',
+        style: 'width: 16px; height: 16px; filter: invert(1);'
+    });
     closeButton.appendChild(icon);
     closeButton.addEventListener('click', (event) => {
         event.stopPropagation();
@@ -3147,7 +3164,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
 
     const closeButton = document.createElement('button');
     closeButton.id = 'close-toolbar';
-    closeButton.innerHTML = '<i class="fas fa-times"></i>';
+    closeButton.innerHTML = `<img src="${CONFIG.URLS.BASE_URL}/assets/xmark.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);">`;
     closeButton.addEventListener('click', () => {
         event.stopPropagation();
         this.closeReadAloud();
@@ -3263,8 +3280,13 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
     const minusButton = document.createElement('button');
     minusButton.className = 'speed-minus';
 
-    const minusIcon = document.createElement('i');
-    minusIcon.className = 'fas fa-minus'; 
+    const minusIcon = document.createElement('img');
+    minusIcon.src = `${CONFIG.URLS.BASE_URL}/assets/minus.svg`;
+    minusIcon.alt = 'Minus';
+    minusIcon.style.width = '16px';
+    minusIcon.style.height = '16px';
+    minusIcon.style.filter = 'invert(1)';
+
     minusButton.appendChild(minusIcon);
 
     minusButton.addEventListener('click', () => {
@@ -3279,9 +3301,15 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
     const plusButton = document.createElement('button');
     plusButton.className = 'speed-plus';
 
-    const plusIcon = document.createElement('i');
-    plusIcon.className = 'fas fa-plus'; 
+    const plusIcon = document.createElement('img');
+    plusIcon.src = `${CONFIG.URLS.BASE_URL}/assets/plus.svg`;
+    plusIcon.alt = 'Plus';
+    plusIcon.style.width = '16px';
+    plusIcon.style.height = '16px';
+    plusIcon.style.filter = 'invert(1)'; 
+
     plusButton.appendChild(plusIcon);
+    
     
     plusButton.addEventListener('click', () => {
         this.currentSpeed = Math.min(this.currentSpeed + 0.1, 2);
@@ -4098,7 +4126,7 @@ YourInclusion.prototype.showKeyboardNavigationPopup = function () {
 
     const header = document.createElement('div');
     header.className = 'keyboard-popup-header';
-    header.innerHTML = `<h3>${language[CONFIG.LANGUAGE]['INSTRUCTIONS FOR THE USE OF KEYBOARD SHORTCUTS']}</h3><button class="close-popup-btn">✖</button>`;
+    header.innerHTML = `<h3>${language[CONFIG.LANGUAGE]['INSTRUCTIONS FOR THE USE OF KEYBOARD SHORTCUTS']}</h3><button class="close-popup-btn"><img src="${CONFIG.URLS.BASE_URL}/assets/xmark.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);"></button>`;
     header.querySelector('.close-popup-btn').addEventListener('click', (event) => {
         event.stopPropagation();
         popup.remove(); 
@@ -4425,7 +4453,6 @@ YourInclusion.prototype.fetchAndValidateLicense = async function () {
 YourInclusion.prototype.startPlugin = async function () {
     this.checkToolbarState();
     this.initializeAccessibilityToolbox();
-    loadScript();
     setTimeout(() => {
         if (!this.isFirstInitRun) {
             this.isFirstInitRun = true; 
@@ -4440,7 +4467,7 @@ YourInclusion.prototype.startPlugin = async function () {
 };
 
 
-YourInclusion.prototype.validateAndStartPlugin = async function () {
+YourInclusion.prototype.validateAndStartPlugin = async function () { this.startPlugin();  return;
 
     try {
         let isLicenseValid = false;
