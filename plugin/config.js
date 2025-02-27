@@ -14,7 +14,7 @@ const CONFIG = {
         S3_BUCKET: "https://your-inclusion.s3.ap-south-1.amazonaws.com/Your_Inclusion",
         API_Endpoint: "https://jukebox.runasp.net/api/PluginDetail/license",
         BASE_URL: "https://yourinclusionweb.polussolutions.com/plugin/"   /***"https://your-inclusion.com", */,
-        ICONS: "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css",
+        ICONS: "fontawesome/fontawesome/svgs/solid/",
         SIDE_BUTTON: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmaznO2w-h9n4bz-pEGtsiqy0J1JGh-wlMCw&s",
     },
 };
