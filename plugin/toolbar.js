@@ -78,10 +78,6 @@ YourInclusion.prototype.toggleEasyLanguage = function () {
 YourInclusion.prototype.resetEasyLanguage = function () {
     const originalEls = document.querySelectorAll('.syi-easy-lang-original');
     originalEls.forEach(el => {
-        // el.style.display = "block";
-        // el.style.background = "transparent";
-        // el.classList.remove('syi-easy-lang-original');
-        // this.removeDuplicateEasyLangEl(el);
         this.resetEasyLangSingleEl(el);
     });
 }
@@ -148,7 +144,11 @@ YourInclusion.prototype.insertSimplifiedText = function (element, simplifiedText
 
 
 YourInclusion.prototype.fetchEasyLanguage = async function (originalText, originalEl) {
-    if (this.isFetchingEasyLanguage) return;
+    if (this.isFetchingEasyLanguage){
+        this.showToast('Server busy. Try again later.');
+        this.resetEasyLangSingleEl(originalEl);
+        return;
+    }
     this.isFetchingEasyLanguage = true;
 
     try {
@@ -171,6 +171,7 @@ YourInclusion.prototype.fetchEasyLanguage = async function (originalText, origin
         return data.simplified_text;
     } catch (error) {
         console.log(error);
+        this.showToast('Server busy. Try again later.');
         this.resetEasyLangSingleEl(originalEl);
     } finally {
         this.isFetchingEasyLanguage = false;
