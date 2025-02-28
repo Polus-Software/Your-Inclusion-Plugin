@@ -797,19 +797,31 @@ YourInclusion.prototype.startDragging = function (event, sideButton) {
 
 YourInclusion.prototype.dragSideButton = function (event, sideButton) {
     if (!this.isDragging) return;
+
+    const windowWidth = window.innerWidth;
+    const windowHeight = window.innerHeight;
+    const scrollY = window.scrollY;
+
     let x = event.clientX - this.offsetX;
     let y = event.clientY - this.offsetY;
-    const windowWidth = window.innerWidth;
-    x = x + sideButton.offsetWidth / 2 < windowWidth / 2
+
+    x = Math.max(10, Math.min(x, windowWidth - sideButton.offsetWidth - 10));
+
+
+    y = Math.max(scrollY + 10, Math.min(y, scrollY + windowHeight - sideButton.offsetHeight - 10));
+
+    // Stick to left or right based on position
+    x = x + sideButton.offsetWidth / 2 < windowWidth / 2 
         ? 10 
         : windowWidth - sideButton.offsetWidth - 20; 
+
     sideButton.style.left = `${x}px`;
     sideButton.style.top = `${y}px`;
 
-   
     this.updateToolboxPosition(x, y, sideButton);
     this.closeAllPopups();
 };
+
 
 YourInclusion.prototype.stopDragging = function () {
     this.isDragging = false;
@@ -1289,7 +1301,7 @@ YourInclusion.prototype.resetToolbox = function () {
     this.progressBarReset();
     this.clearAllSelectionHighlight();
     this.resetExtralargeToolbox();
-    this.showToast('Settings have been reset to default.');
+    this.showToast(language[CONFIG.LANGUAGE]['RESET_SETTINGS']);
     
 };
 
@@ -1938,7 +1950,7 @@ YourInclusion.prototype.saveToolbarState = function () {
     };
 
     localStorage.setItem('toolbarState', JSON.stringify(state));
-    this.showToast('Settings have been saved!');
+    this.showToast(language[CONFIG.LANGUAGE]['SAVED_SETTINGS']);''
 };
 
 YourInclusion.prototype.showToast = function (message) {
@@ -2654,9 +2666,11 @@ YourInclusion.prototype.updateToolboxColor = function (header, color) {
     });
 
     const root = document.documentElement; 
-    root.style.setProperty('--bg-color', selectedColor, 'important');
+    root.style.setProperty('--bg-color', selectedColor, 'important')
+    ;
 
     this.selectedHeaderColor = selectedColor; 
+
 };
 
 // Function to determine toolbox position
@@ -2956,36 +2970,39 @@ YourInclusion.prototype.initCursorSizeAdjustment = function () {
 };
 
 YourInclusion.prototype.toggleCursorSize = function (buttonId) {
+    const selectedColor = this.selectedHeaderColor || '#393636';
     const cursorSizes = [
         {
             size: 'normal',
             cursor: 'auto', 
             label: language[CONFIG.LANGUAGE]['NORMAL'],
-            icon: '<i class="fas fa-mouse-pointer"></i>',
+            icon: `${CONFIG.URLS.BASE_URL}/assets/normalicon.svg`,
+        
         },
         {
             size: 'medium',
-            cursor: `url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" height="40" width="27.5" viewBox="0 0 320 512"><path fill="%23e0e0e0" d="M0 55.2L0 426c0 12.2 9.9 22 22 22c6.3 0 12.4-2.7 16.6-7.5L121.2 346l58.1 116.3c7.9 15.8 27.1 22.2 42.9 14.3s22.2-27.1 14.3-42.9L179.8 320l118.1 0c12.2 0 22.1-9.9 22.1-22.1c0-6.3-2.7-12.3-7.4-16.5L38.6 37.9C34.3 34.1 28.9 32 23.2 32C10.4 32 0 42.4 0 55.2z"/></svg>') 40 40, auto`,
+            cursor: `url('${CONFIG.URLS.BASE_URL}/assets/medium.svg') 40 40, auto`,
             label: language[CONFIG.LANGUAGE]['MEDIUM'],
-            icon: '<i class="fas fa-expand-alt"></i>',
+            icon: `${CONFIG.URLS.BASE_URL}/assets/mediumicon.svg`,
+
         },
         {
             size: 'large',
-            cursor: `url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" height="60" width="37.5" viewBox="0 0 320 512"><path fill="%23e0e0e0" d="M0 55.2L0 426c0 12.2 9.9 22 22 22c6.3 0 12.4-2.7 16.6-7.5L121.2 346l58.1 116.3c7.9 15.8 27.1 22.2 42.9 14.3s22.2-27.1 14.3-42.9L179.8 320l118.1 0c12.2 0 22.1-9.9 22.1-22.1c0-6.3-2.7-12.3-7.4-16.5L38.6 37.9C34.3 34.1 28.9 32 23.2 32C10.4 32 0 42.4 0 55.2z"/></svg>') 70 70, auto`,
+            cursor: `url('${CONFIG.URLS.BASE_URL}/assets/large.svg') 70 70, auto`,
             label: language[CONFIG.LANGUAGE]['LARGE'],
-            icon: '<i class="fas fa-expand"></i>',
+            icon: `${CONFIG.URLS.BASE_URL}/assets/largeicon.svg`,
         },
         {
-            size: 'medium',
-            cursor: `url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" height="40" width="27.5" viewBox="0 0 320 512"><path fill="%23000000" d="M0 55.2L0 426c0 12.2 9.9 22 22 22c6.3 0 12.4-2.7 16.6-7.5L121.2 346l58.1 116.3c7.9 15.8 27.1 22.2 42.9 14.3s22.2-27.1 14.3-42.9L179.8 320l118.1 0c12.2 0 22.1-9.9 22.1-22.1c0-6.3-2.7-12.3-7.4-16.5L38.6 37.9C34.3 34.1 28.9 32 23.2 32C10.4 32 0 42.4 0 55.2z"/></svg>') 20 20, auto`,
+            size: 'medium_black',
+            cursor: `url('${CONFIG.URLS.BASE_URL}/assets/black.svg') 20 20, auto`,
             label: language[CONFIG.LANGUAGE]['MEDIUM_BLACK'],
-            icon: '<i class="fas fa-circle"></i>',
+            icon: `${CONFIG.URLS.BASE_URL}/assets/mediumblackicon.svg`,
         },
         {
-            size: 'large',
-            cursor: `url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" height="60" width="37.5" viewBox="0 0 320 512"><path fill="%23000000" d="M0 55.2L0 426c0 12.2 9.9 22 22 22c6.3 0 12.4-2.7 16.6-7.5L121.2 346l58.1 116.3c7.9 15.8 27.1 22.2 42.9 14.3s22.2-27.1 14.3-42.9L179.8 320l118.1 0c12.2 0 22.1-9.9 22.1-22.1c0-6.3-2.7-12.3-7.4-16.5L38.6 37.9C34.3 34.1 28.9 32 23.2 32C10.4 32 0 42.4 0 55.2z"/></svg>') 30 30, auto`,
+            size: 'large_black',
+            cursor: `url('${CONFIG.URLS.BASE_URL}/assets/black_large.svg') 40 40, auto`,
             label: language[CONFIG.LANGUAGE]['LARGE_BLACK'],
-            icon: '<i class="fas fa-circle-notch"></i>',
+            icon: `${CONFIG.URLS.BASE_URL}/assets/largeblackicon.svg`,
         },
         
     ];
@@ -2997,6 +3014,7 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
     // Retrieve color from config stored in local storage
     const storedConfig = JSON.parse(localStorage.getItem('config'));
     const cursorColor = storedConfig?.BACKGROUND_COLOR || '#393636'; 
+
 
     // Apply the custom cursor globally
     document.documentElement.style.cursor = selectedCursor.cursor;
@@ -3027,7 +3045,6 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
             }
         `;
         document.head.appendChild(style);
-        
     }
 
     const stateManager = this.createStateManager('AppState');
@@ -3046,30 +3063,12 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
     stateManager.updateState({
         cursorSizeIncrement: newCursorSizeIncrement
     });
-    
-
 
     const button = document.getElementById(buttonId);
     if (button) {
-        const parser = new DOMParser();
-        const iconElement = parser.parseFromString(selectedCursor.icon, 'image/svg+xml').documentElement;
-
-        // Apply color to the SVG
-        if (iconElement) {
-            iconElement.setAttribute('fill', cursorColor);
-            iconElement.setAttribute('stroke', cursorColor);
-
-            const innerElements = iconElement.querySelectorAll('*');
-            innerElements.forEach(inner => {
-                inner.setAttribute('fill', cursorColor);
-                inner.setAttribute('stroke', cursorColor);
-            });
-
-            const svgHTML = new XMLSerializer().serializeToString(iconElement);
-
-            button.innerHTML = `${svgHTML} ${selectedCursor.label}`;
-        }
+        button.innerHTML = `<img src="${selectedCursor.icon}" alt="cursor icon" style="width: 20px; height: 20px; vertical-align: middle;"> ${selectedCursor.label}`;
     }
+
     this.updateCursorSizeProgressBar(buttonId, newCursorSizeIncrement);
 };
 // Read Aloud
