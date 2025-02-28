@@ -802,18 +802,33 @@ YourInclusion.prototype.dragSideButton = function (event, sideButton) {
     const windowHeight = window.innerHeight;
     const scrollY = window.scrollY;
 
+    // Padding values to keep the button away from the edges
+    const padding = 20;
+
     let x = event.clientX - this.offsetX;
     let y = event.clientY - this.offsetY;
 
-    x = Math.max(10, Math.min(x, windowWidth - sideButton.offsetWidth - 10));
+    // Limit x-coordinate with padding to ensure it stays within the horizontal bounds of the window
+    x = Math.max(padding, Math.min(x, windowWidth - sideButton.offsetWidth - padding));
 
+    // Limit y-coordinate with padding to ensure it stays within the vertical bounds of the window
+    y = Math.max(scrollY + padding, Math.min(y, scrollY + windowHeight - sideButton.offsetHeight - padding));
 
-    y = Math.max(scrollY + 10, Math.min(y, scrollY + windowHeight - sideButton.offsetHeight - 10));
+    // Stick to left or right side of the screen based on its position relative to the center
+    if (x + sideButton.offsetWidth / 2 < windowWidth / 2) {
+        x = padding; // Stick to the left with padding
+    } else {
+        x = windowWidth - sideButton.offsetWidth - padding; // Stick to the right with padding
+    }
 
-    // Stick to left or right based on position
-    x = x + sideButton.offsetWidth / 2 < windowWidth / 2 
-        ? 10 
-        : windowWidth - sideButton.offsetWidth - 20; 
+    // Ensure button stays within the visible area even when scrolled
+    if (y + sideButton.offsetHeight > scrollY + windowHeight) {
+        y = scrollY + windowHeight - sideButton.offsetHeight - padding; // Keep it inside the bottom boundary
+    }
+
+    if (y < scrollY + padding) {
+        y = scrollY + padding; // Ensure it stays above the bottom boundary
+    }
 
     sideButton.style.left = `${x}px`;
     sideButton.style.top = `${y}px`;
@@ -821,6 +836,7 @@ YourInclusion.prototype.dragSideButton = function (event, sideButton) {
     this.updateToolboxPosition(x, y, sideButton);
     this.closeAllPopups();
 };
+
 
 
 YourInclusion.prototype.stopDragging = function () {
@@ -1374,11 +1390,34 @@ YourInclusion.prototype.resetNightMode = function () {
 
 YourInclusion.prototype.resetCursorSize = function () {
     document.documentElement.style.cursor = 'auto';
+    
     const button = document.getElementById("cursor-size-btn");
     if (button) {
-        button.innerHTML = '<i class="fas fa-mouse-pointer"></i> Normal';
+        const iconWrapper = document.createElement("div");
+        iconWrapper.classList.add("icon-wrapper");
+
+        fetch(`${CONFIG.URLS.BASE_URL}/assets/cursor-1.svg`)
+            .then(response => response.text())
+            .then(svgContent => {
+                const parser = new DOMParser();
+                const svgDoc = parser.parseFromString(svgContent, "image/svg+xml");
+                const svgContentElement = svgDoc.querySelector("svg");
+                svgContentElement.setAttribute("width", "27px");
+                svgContentElement.setAttribute("height", "27px");
+                iconWrapper.appendChild(svgContentElement);
+                button.innerHTML = '';
+                button.appendChild(iconWrapper);
+                const label = document.createElement("span");
+                label.classList.add("button-label");
+                label.textContent = ` ${language[CONFIG.LANGUAGE]['CURSOR_SIZE']}`;
+                button.appendChild(label);
+                this.updateSvgColor(svgContentElement, this.selectedHeaderColor); 
+            })
+            .catch(error => console.error("Error fetching SVG:", error));
     }
 };
+
+
 
 YourInclusion.prototype.resetAccessibleFont = function () {
     document.body.classList.remove('syi-accessible-font');
@@ -2968,23 +3007,20 @@ YourInclusion.prototype.initCursorSizeAdjustment = function () {
         });
     }
 };
-
 YourInclusion.prototype.toggleCursorSize = function (buttonId) {
     const selectedColor = this.selectedHeaderColor || '#393636';
     const cursorSizes = [
         {
             size: 'normal',
-            cursor: 'auto', 
+            cursor: 'auto',
             label: language[CONFIG.LANGUAGE]['NORMAL'],
             icon: `${CONFIG.URLS.BASE_URL}/assets/normalicon.svg`,
-        
         },
         {
             size: 'medium',
             cursor: `url('${CONFIG.URLS.BASE_URL}/assets/medium.svg') 40 40, auto`,
             label: language[CONFIG.LANGUAGE]['MEDIUM'],
             icon: `${CONFIG.URLS.BASE_URL}/assets/mediumicon.svg`,
-
         },
         {
             size: 'large',
@@ -3004,26 +3040,24 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
             label: language[CONFIG.LANGUAGE]['LARGE_BLACK'],
             icon: `${CONFIG.URLS.BASE_URL}/assets/largeblackicon.svg`,
         },
-        
     ];
-    
+
+    // Keep track of the current cursor size
     if (this.currentCursorSizeIndex === undefined) this.currentCursorSizeIndex = 0;
     this.currentCursorSizeIndex = (this.currentCursorSizeIndex + 1) % cursorSizes.length;
     const selectedCursor = cursorSizes[this.currentCursorSizeIndex];
 
-    // Retrieve color from config stored in local storage
+    // Retrieve stored background color from local storage and set cursor color
     const storedConfig = JSON.parse(localStorage.getItem('config'));
-    const cursorColor = storedConfig?.BACKGROUND_COLOR || '#393636'; 
-
+    const cursorColor = storedConfig?.BACKGROUND_COLOR || selectedColor;
 
     // Apply the custom cursor globally
     document.documentElement.style.cursor = selectedCursor.cursor;
 
-    // Dynamically exclude the toolbox
+    // Exclude toolbox from cursor changes
     const toolbox = document.querySelector('.syi-toolbox');
     if (toolbox) {
         toolbox.style.cursor = 'auto';
-
         const rect = toolbox.getBoundingClientRect();
         const style = document.documentElement.style;
 
@@ -3031,6 +3065,7 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
         style.setProperty('--toolbox-left', `${rect.left}px`);
         style.setProperty('--toolbox-width', `${rect.width}px`);
         style.setProperty('--toolbox-height', `${rect.height}px`);
+
     }
     const cursorExcludeStyle = document.getElementById('cursor-exclude-style');
     if (!cursorExcludeStyle) {
@@ -3046,10 +3081,8 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
         `;
         document.head.appendChild(style);
     }
-
     const stateManager = this.createStateManager('AppState');
     const currentState = stateManager.getState();
-
     let newCursorSizeIncrement = currentState.cursorSizeIncrement || 0;
 
     // Reset the counter when 'normal' cursor size is selected
@@ -3060,17 +3093,69 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
     }
 
     // Update the state with the new increment
-    stateManager.updateState({
-        cursorSizeIncrement: newCursorSizeIncrement
-    });
+    stateManager.updateState({ cursorSizeIncrement: newCursorSizeIncrement });
 
+    // Handle the button update with the selected cursor and color
     const button = document.getElementById(buttonId);
     if (button) {
-        button.innerHTML = `<img src="${selectedCursor.icon}" alt="cursor icon" style="width: 20px; height: 20px; vertical-align: middle;"> ${selectedCursor.label}`;
+        fetch(selectedCursor.icon)
+            .then(response => {
+                if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+                return response.text();
+            })
+            .then(svgContent => {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(svgContent, "image/svg+xml");
+                const svgElement = doc.querySelector("svg");
+
+                if (!svgElement) throw new Error("Invalid SVG content");
+
+                svgElement.setAttribute("width", "27px");
+                svgElement.setAttribute("height", "27px");
+                svgElement.classList.add("button-icon");
+
+                // ✅ Fix: Directly apply the stored color to the icon
+                this.updateSvgColor(svgElement, cursorColor);
+
+                const iconWrapper = document.createElement("div");
+                iconWrapper.classList.add("icon-wrapper");
+                iconWrapper.appendChild(svgElement);
+
+                // Keep the progress bar if present
+                const progressBar = button.querySelector('.syi-progress-bar-container');
+
+                button.innerHTML = ''; // Clear old content
+                button.appendChild(iconWrapper);
+                button.appendChild(document.createTextNode(` ${selectedCursor.label}`));
+                if (progressBar) button.appendChild(progressBar);
+
+                // Ensure button text color updates
+                button.style.color = selectedColor; 
+            })
+            .catch(error => console.error("Error fetching SVG:", error));
     }
 
-    this.updateCursorSizeProgressBar(buttonId, newCursorSizeIncrement);
+    this.updateCursorSizeProgressBar(buttonId, this.currentCursorSizeIndex);
 };
+
+// ✅ Ensure updateSvgColor applies the color correctly
+YourInclusion.prototype.updateSvgColor = function (svgElement, color) {
+    if (!svgElement) return;
+    svgElement.style.fill = color;
+    svgElement.style.stroke = color;
+
+    svgElement.querySelectorAll("path, rect, circle, polygon").forEach(path => {
+        path.setAttribute("fill", color);
+        path.setAttribute("stroke", color);
+    });
+    svgElement.querySelectorAll("*").forEach(element => {
+        if (element.hasAttribute('fill')) element.setAttribute('fill', color);
+        if (element.hasAttribute('stroke')) element.setAttribute('stroke', color);
+    });
+};
+
+
+
 // Read Aloud
 // Initialize Read Aloud Feature
 YourInclusion.prototype.initReadAloud = function () {
@@ -4466,7 +4551,7 @@ YourInclusion.prototype.startPlugin = async function () {
 };
 
 
-YourInclusion.prototype.validateAndStartPlugin = async function () { this.startPlugin();  return;
+YourInclusion.prototype.validateAndStartPlugin = async function () {
 
     try {
         let isLicenseValid = false;
