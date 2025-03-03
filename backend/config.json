@@ -1,14 +1,14 @@
 {
     "redis": {
         "use_redis": true,
-        "host": "10.199.100.100",
+        "host": "3.128.232.229",
         "port": 6375,
         "password": "",
         "db": 0
     },
     "ollama": {
         "api_key": "",
-        "base_url": "http://10.199.100.80:11434/api/generate",
+        "base_url": "http://103.121.26.82:3040/api/generate",
         "timeout": 30,
         "model": "llama3.1"
     }
