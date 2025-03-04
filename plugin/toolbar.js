@@ -529,7 +529,7 @@ YourInclusion.prototype.closeToolboxFromButton = function () {
 // Function to create the toolbox logo
 YourInclusion.prototype.createLogo = function () {
     const logo = document.createElement('img');
-    logo.src = `${CONFIG.URLS.S3_BUCKET}/icons/image.png`;
+    logo.src = `${CONFIG.URLS.BASE_URL}/assets/image.png`;
     logo.alt = 'Logo';
     logo.className = 'syi-toolbox-logo';
     return logo;
@@ -771,7 +771,7 @@ YourInclusion.prototype.updateSideButtonState = function () {
 YourInclusion.prototype.createSideButtonElement = function () {
     const sideButton = this.createDiv('syi-side-button', 'openToolboxButton');
     const buttonImage = this.createImage(
-        CONFIG.URLS.SIDE_BUTTON,
+        `${CONFIG.URLS.BASE_URL}assets/logoacc.png`,
         'Open Toolbox',
         'syi-side-button-image'
     );
@@ -801,33 +801,24 @@ YourInclusion.prototype.dragSideButton = function (event, sideButton) {
     const windowWidth = window.innerWidth;
     const windowHeight = window.innerHeight;
     const scrollY = window.scrollY;
-
-    // Padding values to keep the button away from the edges
     const padding = 20;
 
     let x = event.clientX - this.offsetX;
     let y = event.clientY - this.offsetY;
-
-    // Limit x-coordinate with padding to ensure it stays within the horizontal bounds of the window
     x = Math.max(padding, Math.min(x, windowWidth - sideButton.offsetWidth - padding));
-
-    // Limit y-coordinate with padding to ensure it stays within the vertical bounds of the window
     y = Math.max(scrollY + padding, Math.min(y, scrollY + windowHeight - sideButton.offsetHeight - padding));
-
-    // Stick to left or right side of the screen based on its position relative to the center
     if (x + sideButton.offsetWidth / 2 < windowWidth / 2) {
-        x = padding; // Stick to the left with padding
+        x = padding; 
     } else {
-        x = windowWidth - sideButton.offsetWidth - padding; // Stick to the right with padding
+        x = windowWidth - sideButton.offsetWidth - padding; 
     }
 
-    // Ensure button stays within the visible area even when scrolled
     if (y + sideButton.offsetHeight > scrollY + windowHeight) {
-        y = scrollY + windowHeight - sideButton.offsetHeight - padding; // Keep it inside the bottom boundary
+        y = scrollY + windowHeight - sideButton.offsetHeight - padding; 
     }
 
     if (y < scrollY + padding) {
-        y = scrollY + padding; // Ensure it stays above the bottom boundary
+        y = scrollY + padding; 
     }
 
     sideButton.style.left = `${x}px`;
@@ -4504,14 +4495,9 @@ YourInclusion.prototype.checkToolbarState = function () {
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
-    // const payload = {
-    //     websiteUrl: window.location.origin, 
-    // };
-
     const payload = {
-        websiteUrl: "https://www.test.instagram.com/", 
+        websiteUrl: window.location.origin, 
     };
-
     try {
         const response = await fetch(url, {
             method: 'POST',
