@@ -15,7 +15,6 @@ export class ContactPageComponent {
 
   private translate = inject(TranslateService);
   private authService = inject(AuthService);
-  private spinner = inject(SpinnerServicesService);
   private toastService = inject(ToastServiceService);
 
   email: string = "";
@@ -28,7 +27,6 @@ export class ContactPageComponent {
   }
 
   onSubmit() {
-    this.spinner.showLoading();
     const contactDetails: any = {
       email: this.email,
       message: this.message
@@ -36,17 +34,14 @@ export class ContactPageComponent {
     this.authService.needAssistance(contactDetails).subscribe({
       next: (response: any) => {
         if (response?.success) {
-          this.spinner.hideLoading();
           this.toastService.showToast("contact_page.needAssistance_Success", 'success');
           this.message = "";
           this.email = "";
         } else {
-          this.spinner.hideLoading();
           this.toastService.showToast(response?.message || "contact_page.needAssistance_Error", 'error')
         }
       },
       error: (error: any) => {
-        this.spinner.hideLoading();
         this.toastService.showToast("contact_page.needAssistance_Error", 'error');
       }
     });

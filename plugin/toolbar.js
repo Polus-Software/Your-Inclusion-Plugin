@@ -10,6 +10,7 @@ function YourInclusion(init) {
     this.isMuted = false;  
 
 }
+
 let isFirstInitRun = false;
 function InitializePlugIn() {
     if (isFirstInitRun) return; 
@@ -36,16 +37,6 @@ function InitializePlugIn() {
     this.addFontSizePopup();
 }
 
-/*** Load Script */
-function loadScript() {
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = CONFIG.URLS.ICONS;
-    link.type = 'text/css';
-
-
-    document.head.appendChild(link);
-}
 
 /***  Generic Element Creator */
 
@@ -269,12 +260,6 @@ YourInclusion.prototype.createImageIcon = function (src, alt) {
     return imgIcon;
 };
 
-YourInclusion.prototype.createFontAwesomeIcon = function (icon) {
-    const fontAwesomeIcon = document.createElement('span');
-    fontAwesomeIcon.innerHTML = icon; 
-    fontAwesomeIcon.className = 'font-awesome-icon'; 
-    return fontAwesomeIcon;
-};
 
 
 YourInclusion.prototype.createTextWrapper = function (text) {
@@ -294,6 +279,21 @@ YourInclusion.prototype.createButtonWithIcon = function (id, iconClass) {
     icon.className = iconClass; 
     button.appendChild(icon);
 
+    return button;
+};
+
+YourInclusion.prototype.createButtonWithSVG = function (id, iconName, style = 'solid') {
+    const button = document.createElement('button');
+    button.className = 'header-btn';
+    button.id = id;
+
+    const icon = document.createElement('img');
+    icon.src = `${CONFIG.URLS.BASE_URL}/assets/${iconName}`;
+
+    icon.style.width = '14px';
+    icon.style.height = '14px';
+
+    button.appendChild(icon);
     return button;
 };
 
@@ -368,16 +368,18 @@ YourInclusion.prototype.createHeaderLeftSection = function () {
     headerLeft.style.bottom = '28%';
 
     
-    const settingsButton = this.createButtonWithIcon('settings-btn', 'fas fa-cog');
+    const settingsButton = this.createButtonWithSVG('settings-btn', 'gear.svg', 'solid');
     settingsButton.style.fontSize = '14px';
+    settingsButton.querySelector('img').style.filter = 'invert(2)';
     settingsButton.addEventListener('click', () => this.createSettingsPopup());
     headerLeft.appendChild(settingsButton);
-
     
-    const resetButton = this.createButtonWithIcon('reset-btn', 'fas fa-undo');
+    const resetButton = this.createButtonWithSVG('reset-btn', 'rotate-left.svg', 'solid');
     resetButton.style.fontSize = '14px';
+    resetButton.querySelector('img').style.filter = 'invert(2)';
     resetButton.addEventListener('click', () => this.initResetFeature());
     headerLeft.appendChild(resetButton);
+    
 
     return headerLeft;
 };
@@ -388,14 +390,16 @@ YourInclusion.prototype.createHeaderRightSection = function () {
     headerRight.style.bottom = '28%';
 
      
-    const infoButton = this.createButtonWithIcon('info-btn', 'fas fa-info-circle');
-    infoButton.style.fontSize = '14px'
+    const infoButton = this.createButtonWithSVG('info-btn', 'circle-info.svg', 'solid');
+    infoButton.style.fontSize = '14px'  
+    infoButton.querySelector('img').style.filter = 'invert(2)';
     infoButton.addEventListener('click', () => this.createInfoPopup());
     headerRight.appendChild(infoButton);
     
    
-    const closeButton = this.createButtonWithIcon('close-btn', 'fas fa-times');
+    const closeButton = this.createButtonWithSVG('close-btn', 'xmark.svg', 'solid');
     closeButton.style.fontSize = '14px';
+    closeButton.querySelector('img').style.filter = 'invert(1)';
     closeButton.addEventListener('click', () => this.closeToolboxFromButton());
     headerRight.appendChild(closeButton);
 
@@ -409,7 +413,7 @@ YourInclusion.prototype.createInfoPopup = function () {
     header.innerHTML = `
         <span class="info-popup-title">${language[CONFIG.LANGUAGE]['INFO']}</span>
         <button id="close-info-popup" class="close-popup-btn">
-            <i class="fa-solid fa-times"></i>
+          <img src="${CONFIG.URLS.BASE_URL}/assets/xmark.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);">
         </button>
     `;
     const body = this.createDiv('syi-info-popup-body');
@@ -427,9 +431,15 @@ YourInclusion.prototype.createExtralargeButton = function () {
     const button = document.createElement('div');
     button.classList.add('syi-extralargebutton');
 
-    const icon = document.createElement('i');
-    icon.classList.add('fa-2x', 'fa-magnifying-glass-plus', 'fa-solid');
-    icon.setAttribute('aria-hidden', 'true');
+    const icon = document.createElement('img');
+    icon.src = `${CONFIG.URLS.BASE_URL}/assets/magnifying-glass-plus.svg`; 
+    icon.alt = 'Zoom In';
+    icon.style.width = '32px'; 
+    icon.style.height = '32px';
+    icon.style.filter = 'invert(1)'; 
+    
+    icon.setAttribute('aria-hidden', 'true'); 
+    
 
     button.appendChild(icon);
     button.addEventListener('click', () => {
@@ -481,12 +491,14 @@ YourInclusion.prototype.toggleExtralargeToolbox = function () {
 
     const isLargeMode = toolboxBody.classList.contains('Large-mode');
 
-    const buttonIcon = document.querySelector('.syi-extralargebutton i');
+    const buttonIcon = document.querySelector('.syi-extralargebutton img');
     if (buttonIcon) {
         if (isLargeMode) {
-            buttonIcon.classList.replace('fa-magnifying-glass-plus', 'fa-magnifying-glass-minus');
+            buttonIcon.src = `${CONFIG.URLS.BASE_URL}/assets/magnifying-glass-minus.svg`; 
+            buttonIcon.alt = 'Zoom Out';
         } else {
-            buttonIcon.classList.replace('fa-magnifying-glass-minus', 'fa-magnifying-glass-plus');
+            buttonIcon.src = `${CONFIG.URLS.BASE_URL}/assets/magnifying-glass-plus.svg`; 
+            buttonIcon.alt = 'Zoom In';
         }
     }
     
@@ -785,19 +797,47 @@ YourInclusion.prototype.startDragging = function (event, sideButton) {
 
 YourInclusion.prototype.dragSideButton = function (event, sideButton) {
     if (!this.isDragging) return;
+
+    const windowWidth = window.innerWidth;
+    const windowHeight = window.innerHeight;
+    const scrollY = window.scrollY;
+
+    // Padding values to keep the button away from the edges
+    const padding = 20;
+
     let x = event.clientX - this.offsetX;
     let y = event.clientY - this.offsetY;
-    const windowWidth = window.innerWidth;
-    x = x + sideButton.offsetWidth / 2 < windowWidth / 2
-        ? 10 
-        : windowWidth - sideButton.offsetWidth - 20; 
+
+    // Limit x-coordinate with padding to ensure it stays within the horizontal bounds of the window
+    x = Math.max(padding, Math.min(x, windowWidth - sideButton.offsetWidth - padding));
+
+    // Limit y-coordinate with padding to ensure it stays within the vertical bounds of the window
+    y = Math.max(scrollY + padding, Math.min(y, scrollY + windowHeight - sideButton.offsetHeight - padding));
+
+    // Stick to left or right side of the screen based on its position relative to the center
+    if (x + sideButton.offsetWidth / 2 < windowWidth / 2) {
+        x = padding; // Stick to the left with padding
+    } else {
+        x = windowWidth - sideButton.offsetWidth - padding; // Stick to the right with padding
+    }
+
+    // Ensure button stays within the visible area even when scrolled
+    if (y + sideButton.offsetHeight > scrollY + windowHeight) {
+        y = scrollY + windowHeight - sideButton.offsetHeight - padding; // Keep it inside the bottom boundary
+    }
+
+    if (y < scrollY + padding) {
+        y = scrollY + padding; // Ensure it stays above the bottom boundary
+    }
+
     sideButton.style.left = `${x}px`;
     sideButton.style.top = `${y}px`;
 
-   
     this.updateToolboxPosition(x, y, sideButton);
     this.closeAllPopups();
 };
+
+
 
 YourInclusion.prototype.stopDragging = function () {
     this.isDragging = false;
@@ -952,12 +992,12 @@ YourInclusion.prototype.addFontSizePopup = function () {
             fontSizePopup.innerHTML = `
                 <div class="syi-font-popup-header">
                     <span class="font-popup-title">${language[CONFIG.LANGUAGE]['FONT_SIZE_SETTINGS']}</span>
-                    <button id="close-font-popup" class="close-popup-btn">✖</button>
+                    <button id="close-font-popup" class="close-popup-btn"><img src="${CONFIG.URLS.BASE_URL}/assets/xmark.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);"></button>
                 </div>
                 <div class="syi-font-popup-content">
-                    <button id="decrease-font-btn" class="syi-font-popup-btn"><i class="fa-solid fa-minus"></i></button>
+                    <button id="decrease-font-btn" class="syi-font-popup-btn"><img src="${CONFIG.URLS.BASE_URL}/assets/minus.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);"></button>
                     <span id="font-size-display" class="syi-font-popup-display">${this.fontSizeChange}</span>
-                    <button id="increase-font-btn" class="syi-font-popup-btn"><i class="fa-solid fa-plus"></i></button>
+                    <button id="increase-font-btn" class="syi-font-popup-btn"><img src="${CONFIG.URLS.BASE_URL}/assets/plus.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);"></button>
                 </div>
                 <div class="syi-popup-reset" style="padding: 10px;">
                     <button id="reset-font-btn" class="reset-popup-btn">${language[CONFIG.LANGUAGE]['RESET']}</button>
@@ -1277,7 +1317,7 @@ YourInclusion.prototype.resetToolbox = function () {
     this.progressBarReset();
     this.clearAllSelectionHighlight();
     this.resetExtralargeToolbox();
-    this.showToast('Settings have been reset to default.');
+    this.showToast(language[CONFIG.LANGUAGE]['RESET_SETTINGS']);
     
 };
 
@@ -1350,11 +1390,34 @@ YourInclusion.prototype.resetNightMode = function () {
 
 YourInclusion.prototype.resetCursorSize = function () {
     document.documentElement.style.cursor = 'auto';
+    
     const button = document.getElementById("cursor-size-btn");
     if (button) {
-        button.innerHTML = '<i class="fas fa-mouse-pointer"></i> Normal';
+        const iconWrapper = document.createElement("div");
+        iconWrapper.classList.add("icon-wrapper");
+
+        fetch(`${CONFIG.URLS.BASE_URL}/assets/cursor-1.svg`)
+            .then(response => response.text())
+            .then(svgContent => {
+                const parser = new DOMParser();
+                const svgDoc = parser.parseFromString(svgContent, "image/svg+xml");
+                const svgContentElement = svgDoc.querySelector("svg");
+                svgContentElement.setAttribute("width", "27px");
+                svgContentElement.setAttribute("height", "27px");
+                iconWrapper.appendChild(svgContentElement);
+                button.innerHTML = '';
+                button.appendChild(iconWrapper);
+                const label = document.createElement("span");
+                label.classList.add("button-label");
+                label.textContent = ` ${language[CONFIG.LANGUAGE]['CURSOR_SIZE']}`;
+                button.appendChild(label);
+                this.updateSvgColor(svgContentElement, this.selectedHeaderColor); 
+            })
+            .catch(error => console.error("Error fetching SVG:", error));
     }
 };
+
+
 
 YourInclusion.prototype.resetAccessibleFont = function () {
     document.body.classList.remove('syi-accessible-font');
@@ -1598,7 +1661,8 @@ YourInclusion.prototype.createContrastPopup = function () {
 
      const closeButton = document.createElement('button');
     closeButton.className = 'syi-contrast-close-button';
-    closeButton.innerHTML = '<i class="fa-solid fa-xmark"></i>'; 
+    closeButton.innerHTML = `<img src="${CONFIG.URLS.BASE_URL}/assets/xmark.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);">`;
+
     closeButton.addEventListener('click', () => { 
         event.stopPropagation(); 
         popup.remove();
@@ -1925,7 +1989,7 @@ YourInclusion.prototype.saveToolbarState = function () {
     };
 
     localStorage.setItem('toolbarState', JSON.stringify(state));
-    this.showToast('Settings have been saved!');
+    this.showToast(language[CONFIG.LANGUAGE]['SAVED_SETTINGS']);''
 };
 
 YourInclusion.prototype.showToast = function (message) {
@@ -2590,7 +2654,11 @@ YourInclusion.prototype.resetPopupSettings = function (header, colorPicker) {
 YourInclusion.prototype.createSettingsPopupCloseButton = function (popup) {
     const stateManager = this.createStateManager('AppState');
     const closeButton = this.createEle('button', { class: 'popup-close' });
-    const icon = this.createEle('i', { class: 'fas fa-times' }); 
+    const icon = this.createEle('img', { 
+        src: `${CONFIG.URLS.BASE_URL}/assets/xmark.svg`,
+        alt: 'Close',
+        style: 'width: 16px; height: 16px; filter: invert(1);'
+    });
     closeButton.appendChild(icon);
     closeButton.addEventListener('click', (event) => {
         event.stopPropagation();
@@ -2637,9 +2705,11 @@ YourInclusion.prototype.updateToolboxColor = function (header, color) {
     });
 
     const root = document.documentElement; 
-    root.style.setProperty('--bg-color', selectedColor, 'important');
+    root.style.setProperty('--bg-color', selectedColor, 'important')
+    ;
 
     this.selectedHeaderColor = selectedColor; 
+
 };
 
 // Function to determine toolbox position
@@ -2937,58 +3007,57 @@ YourInclusion.prototype.initCursorSizeAdjustment = function () {
         });
     }
 };
-
 YourInclusion.prototype.toggleCursorSize = function (buttonId) {
+    const selectedColor = this.selectedHeaderColor || '#393636';
     const cursorSizes = [
         {
             size: 'normal',
-            cursor: 'auto', 
+            cursor: 'auto',
             label: language[CONFIG.LANGUAGE]['NORMAL'],
-            icon: '<i class="fas fa-mouse-pointer"></i>',
+            icon: `${CONFIG.URLS.BASE_URL}/assets/normalicon.svg`,
         },
         {
             size: 'medium',
-            cursor: `url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" height="40" width="27.5" viewBox="0 0 320 512"><path fill="%23e0e0e0" d="M0 55.2L0 426c0 12.2 9.9 22 22 22c6.3 0 12.4-2.7 16.6-7.5L121.2 346l58.1 116.3c7.9 15.8 27.1 22.2 42.9 14.3s22.2-27.1 14.3-42.9L179.8 320l118.1 0c12.2 0 22.1-9.9 22.1-22.1c0-6.3-2.7-12.3-7.4-16.5L38.6 37.9C34.3 34.1 28.9 32 23.2 32C10.4 32 0 42.4 0 55.2z"/></svg>') 40 40, auto`,
+            cursor: `url('${CONFIG.URLS.BASE_URL}/assets/medium.svg') 40 40, auto`,
             label: language[CONFIG.LANGUAGE]['MEDIUM'],
-            icon: '<i class="fas fa-expand-alt"></i>',
+            icon: `${CONFIG.URLS.BASE_URL}/assets/mediumicon.svg`,
         },
         {
             size: 'large',
-            cursor: `url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" height="60" width="37.5" viewBox="0 0 320 512"><path fill="%23e0e0e0" d="M0 55.2L0 426c0 12.2 9.9 22 22 22c6.3 0 12.4-2.7 16.6-7.5L121.2 346l58.1 116.3c7.9 15.8 27.1 22.2 42.9 14.3s22.2-27.1 14.3-42.9L179.8 320l118.1 0c12.2 0 22.1-9.9 22.1-22.1c0-6.3-2.7-12.3-7.4-16.5L38.6 37.9C34.3 34.1 28.9 32 23.2 32C10.4 32 0 42.4 0 55.2z"/></svg>') 70 70, auto`,
+            cursor: `url('${CONFIG.URLS.BASE_URL}/assets/large.svg') 70 70, auto`,
             label: language[CONFIG.LANGUAGE]['LARGE'],
-            icon: '<i class="fas fa-expand"></i>',
+            icon: `${CONFIG.URLS.BASE_URL}/assets/largeicon.svg`,
         },
         {
-            size: 'medium',
-            cursor: `url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" height="40" width="27.5" viewBox="0 0 320 512"><path fill="%23000000" d="M0 55.2L0 426c0 12.2 9.9 22 22 22c6.3 0 12.4-2.7 16.6-7.5L121.2 346l58.1 116.3c7.9 15.8 27.1 22.2 42.9 14.3s22.2-27.1 14.3-42.9L179.8 320l118.1 0c12.2 0 22.1-9.9 22.1-22.1c0-6.3-2.7-12.3-7.4-16.5L38.6 37.9C34.3 34.1 28.9 32 23.2 32C10.4 32 0 42.4 0 55.2z"/></svg>') 20 20, auto`,
+            size: 'medium_black',
+            cursor: `url('${CONFIG.URLS.BASE_URL}/assets/black.svg') 20 20, auto`,
             label: language[CONFIG.LANGUAGE]['MEDIUM_BLACK'],
-            icon: '<i class="fas fa-circle"></i>',
+            icon: `${CONFIG.URLS.BASE_URL}/assets/mediumblackicon.svg`,
         },
         {
-            size: 'large',
-            cursor: `url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" height="60" width="37.5" viewBox="0 0 320 512"><path fill="%23000000" d="M0 55.2L0 426c0 12.2 9.9 22 22 22c6.3 0 12.4-2.7 16.6-7.5L121.2 346l58.1 116.3c7.9 15.8 27.1 22.2 42.9 14.3s22.2-27.1 14.3-42.9L179.8 320l118.1 0c12.2 0 22.1-9.9 22.1-22.1c0-6.3-2.7-12.3-7.4-16.5L38.6 37.9C34.3 34.1 28.9 32 23.2 32C10.4 32 0 42.4 0 55.2z"/></svg>') 30 30, auto`,
+            size: 'large_black',
+            cursor: `url('${CONFIG.URLS.BASE_URL}/assets/black_large.svg') 40 40, auto`,
             label: language[CONFIG.LANGUAGE]['LARGE_BLACK'],
-            icon: '<i class="fas fa-circle-notch"></i>',
+            icon: `${CONFIG.URLS.BASE_URL}/assets/largeblackicon.svg`,
         },
-        
     ];
-    
+
+    // Keep track of the current cursor size
     if (this.currentCursorSizeIndex === undefined) this.currentCursorSizeIndex = 0;
     this.currentCursorSizeIndex = (this.currentCursorSizeIndex + 1) % cursorSizes.length;
     const selectedCursor = cursorSizes[this.currentCursorSizeIndex];
 
-    // Retrieve color from config stored in local storage
+    // Retrieve stored background color from local storage and set cursor color
     const storedConfig = JSON.parse(localStorage.getItem('config'));
-    const cursorColor = storedConfig?.BACKGROUND_COLOR || '#393636'; 
+    const cursorColor = storedConfig?.BACKGROUND_COLOR || selectedColor;
 
     // Apply the custom cursor globally
     document.documentElement.style.cursor = selectedCursor.cursor;
 
-    // Dynamically exclude the toolbox
+    // Exclude toolbox from cursor changes
     const toolbox = document.querySelector('.syi-toolbox');
     if (toolbox) {
         toolbox.style.cursor = 'auto';
-
         const rect = toolbox.getBoundingClientRect();
         const style = document.documentElement.style;
 
@@ -2996,6 +3065,7 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
         style.setProperty('--toolbox-left', `${rect.left}px`);
         style.setProperty('--toolbox-width', `${rect.width}px`);
         style.setProperty('--toolbox-height', `${rect.height}px`);
+
     }
     const cursorExcludeStyle = document.getElementById('cursor-exclude-style');
     if (!cursorExcludeStyle) {
@@ -3010,12 +3080,9 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
             }
         `;
         document.head.appendChild(style);
-        
     }
-
     const stateManager = this.createStateManager('AppState');
     const currentState = stateManager.getState();
-
     let newCursorSizeIncrement = currentState.cursorSizeIncrement || 0;
 
     // Reset the counter when 'normal' cursor size is selected
@@ -3026,35 +3093,69 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
     }
 
     // Update the state with the new increment
-    stateManager.updateState({
-        cursorSizeIncrement: newCursorSizeIncrement
-    });
-    
+    stateManager.updateState({ cursorSizeIncrement: newCursorSizeIncrement });
 
-
+    // Handle the button update with the selected cursor and color
     const button = document.getElementById(buttonId);
     if (button) {
-        const parser = new DOMParser();
-        const iconElement = parser.parseFromString(selectedCursor.icon, 'image/svg+xml').documentElement;
+        fetch(selectedCursor.icon)
+            .then(response => {
+                if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+                return response.text();
+            })
+            .then(svgContent => {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(svgContent, "image/svg+xml");
+                const svgElement = doc.querySelector("svg");
 
-        // Apply color to the SVG
-        if (iconElement) {
-            iconElement.setAttribute('fill', cursorColor);
-            iconElement.setAttribute('stroke', cursorColor);
+                if (!svgElement) throw new Error("Invalid SVG content");
 
-            const innerElements = iconElement.querySelectorAll('*');
-            innerElements.forEach(inner => {
-                inner.setAttribute('fill', cursorColor);
-                inner.setAttribute('stroke', cursorColor);
-            });
+                svgElement.setAttribute("width", "27px");
+                svgElement.setAttribute("height", "27px");
+                svgElement.classList.add("button-icon");
 
-            const svgHTML = new XMLSerializer().serializeToString(iconElement);
+                // ✅ Fix: Directly apply the stored color to the icon
+                this.updateSvgColor(svgElement, cursorColor);
 
-            button.innerHTML = `${svgHTML} ${selectedCursor.label}`;
-        }
+                const iconWrapper = document.createElement("div");
+                iconWrapper.classList.add("icon-wrapper");
+                iconWrapper.appendChild(svgElement);
+
+                // Keep the progress bar if present
+                const progressBar = button.querySelector('.syi-progress-bar-container');
+
+                button.innerHTML = ''; // Clear old content
+                button.appendChild(iconWrapper);
+                button.appendChild(document.createTextNode(` ${selectedCursor.label}`));
+                if (progressBar) button.appendChild(progressBar);
+
+                // Ensure button text color updates
+                button.style.color = selectedColor; 
+            })
+            .catch(error => console.error("Error fetching SVG:", error));
     }
-    this.updateCursorSizeProgressBar(buttonId, newCursorSizeIncrement);
+
+    this.updateCursorSizeProgressBar(buttonId, this.currentCursorSizeIndex);
 };
+
+// ✅ Ensure updateSvgColor applies the color correctly
+YourInclusion.prototype.updateSvgColor = function (svgElement, color) {
+    if (!svgElement) return;
+    svgElement.style.fill = color;
+    svgElement.style.stroke = color;
+
+    svgElement.querySelectorAll("path, rect, circle, polygon").forEach(path => {
+        path.setAttribute("fill", color);
+        path.setAttribute("stroke", color);
+    });
+    svgElement.querySelectorAll("*").forEach(element => {
+        if (element.hasAttribute('fill')) element.setAttribute('fill', color);
+        if (element.hasAttribute('stroke')) element.setAttribute('stroke', color);
+    });
+};
+
+
+
 // Read Aloud
 // Initialize Read Aloud Feature
 YourInclusion.prototype.initReadAloud = function () {
@@ -3147,7 +3248,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
 
     const closeButton = document.createElement('button');
     closeButton.id = 'close-toolbar';
-    closeButton.innerHTML = '<i class="fas fa-times"></i>';
+    closeButton.innerHTML = `<img src="${CONFIG.URLS.BASE_URL}/assets/xmark.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);">`;
     closeButton.addEventListener('click', () => {
         event.stopPropagation();
         this.closeReadAloud();
@@ -3263,8 +3364,13 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
     const minusButton = document.createElement('button');
     minusButton.className = 'speed-minus';
 
-    const minusIcon = document.createElement('i');
-    minusIcon.className = 'fas fa-minus'; 
+    const minusIcon = document.createElement('img');
+    minusIcon.src = `${CONFIG.URLS.BASE_URL}/assets/minus.svg`;
+    minusIcon.alt = 'Minus';
+    minusIcon.style.width = '16px';
+    minusIcon.style.height = '16px';
+    minusIcon.style.filter = 'invert(1)';
+
     minusButton.appendChild(minusIcon);
 
     minusButton.addEventListener('click', () => {
@@ -3279,9 +3385,15 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
     const plusButton = document.createElement('button');
     plusButton.className = 'speed-plus';
 
-    const plusIcon = document.createElement('i');
-    plusIcon.className = 'fas fa-plus'; 
+    const plusIcon = document.createElement('img');
+    plusIcon.src = `${CONFIG.URLS.BASE_URL}/assets/plus.svg`;
+    plusIcon.alt = 'Plus';
+    plusIcon.style.width = '16px';
+    plusIcon.style.height = '16px';
+    plusIcon.style.filter = 'invert(1)'; 
+
     plusButton.appendChild(plusIcon);
+    
     
     plusButton.addEventListener('click', () => {
         this.currentSpeed = Math.min(this.currentSpeed + 0.1, 2);
@@ -4098,7 +4210,7 @@ YourInclusion.prototype.showKeyboardNavigationPopup = function () {
 
     const header = document.createElement('div');
     header.className = 'keyboard-popup-header';
-    header.innerHTML = `<h3>${language[CONFIG.LANGUAGE]['INSTRUCTIONS FOR THE USE OF KEYBOARD SHORTCUTS']}</h3><button class="close-popup-btn">✖</button>`;
+    header.innerHTML = `<h3>${language[CONFIG.LANGUAGE]['INSTRUCTIONS FOR THE USE OF KEYBOARD SHORTCUTS']}</h3><button class="close-popup-btn"><img src="${CONFIG.URLS.BASE_URL}/assets/xmark.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);"></button>`;
     header.querySelector('.close-popup-btn').addEventListener('click', (event) => {
         event.stopPropagation();
         popup.remove(); 
@@ -4392,8 +4504,12 @@ YourInclusion.prototype.checkToolbarState = function () {
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
+    // const payload = {
+    //     websiteUrl: window.location.origin, 
+    // };
+
     const payload = {
-        websiteUrl: window.location.origin, 
+        websiteUrl: "https://www.test.instagram.com/", 
     };
 
     try {
@@ -4422,7 +4538,7 @@ YourInclusion.prototype.fetchAndValidateLicense = async function () {
 YourInclusion.prototype.startPlugin = async function () {
     this.checkToolbarState();
     this.initializeAccessibilityToolbox();
-    loadScript();
+
     setTimeout(() => {
         if (!this.isFirstInitRun) {
             this.isFirstInitRun = true; 

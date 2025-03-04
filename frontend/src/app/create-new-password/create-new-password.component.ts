@@ -18,7 +18,6 @@ import { LanguageService } from '../services/language-service.service';
 export class CreateNewPasswordComponent implements OnInit {
 
   private toastService = inject(ToastServiceService);
-  private spinnerService = inject(SpinnerServicesService);
 
   passwordForm!: FormGroup;
   showPassword: boolean = false;
@@ -81,7 +80,6 @@ export class CreateNewPasswordComponent implements OnInit {
 
   onSubmit(): void {
     if (this.passwordForm.valid) {
-      this.spinnerService.showLoading();
 
       const { password } = this.passwordForm.value;
 
@@ -99,11 +97,9 @@ export class CreateNewPasswordComponent implements OnInit {
             const errorMessage = response?.message || "toastMessages.createNewPassword.error";
             this.toastService.showToast(errorMessage, "error");
           }
-          this.spinnerService.hideLoading();
         },
         error: () => {
           this.toastService.showToast("toastMessages.createNewPassword.error", "error");
-          this.spinnerService.hideLoading();
         },
       });
     } else {

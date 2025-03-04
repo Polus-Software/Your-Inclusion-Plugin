@@ -68,7 +68,9 @@
     "MEDIUM" : "Medium",
     "LARGE" : "Large",
     "MEDIUM_BLACK" : "Medium Black",
-    "LARGE_BLACK" : "Large Black"
+    "LARGE_BLACK" : "Large Black",
+    "RESET_SETTINGS" : "Settings have been reset to default.",
+    "SAVED_SETTINGS" : "Settings have been saved!"
   },
 
   "de-DE": {
@@ -139,6 +141,8 @@
     "MEDIUM": "Mittel",
     "LARGE": "Groß",
     "MEDIUM_BLACK": "Mittel Schwarz",
-    "LARGE_BLACK": "Groß Schwarz"
+    "LARGE_BLACK": "Groß Schwarz",
+    "RESET_SETTINGS" : "Die Einstellungen wurden auf die Standardwerte zurückgesetzt.",
+    "SAVED_SETTINGS" : "Einstellungen wurden gespeichert!"
   }
 }

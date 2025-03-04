@@ -3,7 +3,7 @@
     "Header": "No barriers, no limits",
     "Subheader": "Digital accessibility: Crucial for many, useful for all!",
     "Button": "Purchase",
-    "Link": "ARRANGE APPOINTMENT"
+    "Link": "Check Website Compatability"
   },
   "Services Header": "Our services",
   "Services SubHeader": "Digital accessibility made easy",
@@ -102,8 +102,8 @@
     "button_text": "Send",
     "phone_text": "Dare to make the hero call",
     "email_text_sitepoint": "Send us an email",
-    "needAssistance_Success":"Message send successfully",
-    "needAssistance_Error":"Something went wrong, please try again"
+    "needAssistance_Success": "Message send successfully",
+    "needAssistance_Error": "Something went wrong, please try again"
   },
   "footer": {
     "partner": "Site Point GmbH - Umbraco Silver Partner",
@@ -259,12 +259,12 @@
     "validationLength": "Password must be at least 10 characters long.",
     "validationMatch": "Passwords must match."
   },
-  "authorizationError":{
+  "authorizationError": {
     "error": "Something went wrong, Please try again",
-    "languageError":"Error fetching languages",
-    "userNotFound":"User not found, Please Login again"
+    "languageError": "Error fetching languages",
+    "userNotFound": "User not found, Please Login again"
   },
-  "admin_signup":{
+  "admin_signup": {
     "header": "Admin Sign Up",
     "description": "Sign up with email",
     "name": "Full Name",
@@ -274,11 +274,11 @@
     "error_completeAll": "Registration failed! Please complete all the required fields.",
     "error_password_length": "Registration failed! Password must be at least 10 characters long."
   },
-  "forget_password_page":{
-    "header":"Forgot Password ?",
-    "description":"Please enter your email address to reset your password.",
-    "enterEmail":"Enter your email",
-    "buttonText":"Submit"
+  "forget_password_page": {
+    "header": "Forgot Password ?",
+    "description": "Please enter your email address to reset your password.",
+    "enterEmail": "Enter your email",
+    "buttonText": "Submit"
   },
   "BLUE_FILTER": "Blue Filter",
   "CONTRAST_MODES": "Contrast Modes",
@@ -299,12 +299,59 @@
   "SAVE_SETTINGS": "Save",
   "SITE_TITLE": "Site Point Eye Assistant",
   "SETTINGS": "Settings",
-  "SELECT_LANGUAGES" : "Select Languages: ",
-  "PICK_COLOR" : "Pick a Color",
-  "CONTRAST" : "Contrast Settings",
-  "UNCOLORED_DISPLAY" : "Uncolored Display",
-  "BACKGROUND" : "Background: ",
-  "TEXT_COLOR" : "Text Color: ",
-  "RESET_CONTRAST" : "Reset Contrast: ",
-  "FONT_SIZE_SETTINGS" : "Font Size Settings"
+  "SELECT_LANGUAGES": "Select Languages: ",
+  "PICK_COLOR": "Pick a Color",
+  "CONTRAST": "Contrast Settings",
+  "UNCOLORED_DISPLAY": "Uncolored Display",
+  "BACKGROUND": "Background: ",
+  "TEXT_COLOR": "Text Color: ",
+  "RESET_CONTRAST": "Reset Contrast: ",
+  "FONT_SIZE_SETTINGS": "Font Size Settings",
+  "compatibility_test": {
+    "website_url_report": {
+      "website_URL": "Audit results for",
+      "notification": "You've scanned 1 page so far. Scan your entire domain to uncover all critical accessibility issues.",
+      "notification_Link": "Scan full domain",
+      "pie_chart_header": "Audit Score",
+      "progress_bar_header": "WCAG 2.2 Criteria",
+      "issueList": {
+        "issues_tab": "Critical Issues",
+        "audits_tab": "Passed Audits",
+        "manual_audits_tab": "Required Manual Audits",
+        "not_applicable": "Not Applicable"
+      }
+    },
+    "website_url_compatible": {
+      "header": "Find out if your website is Accessible and Compliant",
+      "sub_heading": "Our free ADA and WCAG compliance checker identifies web accessibility issues and gives exact instructions for fixing them. Type your URL to start now!",
+      "label": "Website URL",
+      "button_text": "Check Website"
+    },
+    "charts": {
+      "pie_chart": {
+        "header": "Websites with a score lower than 95 are at risk of accessibility lawsuits",
+        "passedLabel": "Audit Score Passed",
+        "remaininglabel": "Audit Score Remaining"
+      }
+    },
+    "complaint_tab": {
+      "issues_tab": "Critical Issues",
+      "audits_tab": "Passed Audits",
+      "manual_audits_tab": "Required Manual Audits",
+      "not_applicable": "Not Applicable",
+      "table_main_header": "Interaction and Navigation Tests",
+      "table_header_issues": "Issue",
+      "table_header_failing_elements": "Total Failing Elements",
+      "table_header_disabilities": "Disabilities Affected",
+      "table_header_criteria": "WCAG Success Criteria"
+    },
+    "complaint_check_card": {
+      "header": "NOT COMPLIANT",
+      "description": "Your site may be at risk of accessibility lawsuits.",
+      "button_label": {
+        "label_part_one": "Fix",
+        "label_part_two": "Issues"
+      }
+    }
+  }
 }
