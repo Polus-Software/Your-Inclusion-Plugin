@@ -4511,6 +4511,7 @@ YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const payload = {
         websiteUrl: "https://www.test.instagram.com/", 
     };
+
     try {
         const response = await fetch(url, {
             method: 'POST',
@@ -4537,6 +4538,7 @@ YourInclusion.prototype.fetchAndValidateLicense = async function () {
 YourInclusion.prototype.startPlugin = async function () {
     this.checkToolbarState();
     this.initializeAccessibilityToolbox();
+
     setTimeout(() => {
         if (!this.isFirstInitRun) {
             this.isFirstInitRun = true; 
