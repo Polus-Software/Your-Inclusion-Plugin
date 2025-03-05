@@ -7,28 +7,27 @@ import { Observable, of, tap, timer } from 'rxjs';
   providedIn: 'root',
 })
 export class AuthService {
-  // API Endpoints
-  private BASE_URL = 'https://jukebox.runasp.net';
-  private apiUrl = this.BASE_URL + '/api/user/login';
-  private registerUrl = this.BASE_URL + '/api/user';
-  private getLanguage = this.BASE_URL + '/api/Language/';
-  private getPayment = this.BASE_URL + '/api/paymentPeriod';
-  private pluginDetails = this.BASE_URL + '/api/PluginDetail';
-  private pluginDetailsGet = this.BASE_URL + '/api/PluginDetail/user';
-  private userProfile = this.BASE_URL + '/api/user';
-  private resetPasswordUrl = this.BASE_URL + '/api/user/resetpassword';
-  private configurationDetails = this.BASE_URL + '/api/plugindetail/';
-  private forgetPasswordApi = this.BASE_URL + '/api/user/forgotpassword/';
-  private changePasswordApi = this.BASE_URL + '/api/user/resetforgotpassword/';
-  private paymentPost = this.BASE_URL + '/api/payment/execute';
-  private assistance = this.BASE_URL + '/api/contact';
-  private refreshTokenAPI = this.BASE_URL + '/api/user/refresh';
-  private invoiceBaseURL = this.BASE_URL + '/api/PluginDetail/invoice';
-  private pluginsPerMonth = this.BASE_URL + '/api/admin/pluginspermonth';
-  private paymentsPerMonth = this.BASE_URL + '/api/admin/paymentspermonth';
-  private adminPluginDetails = this.BASE_URL + '/api/admin/plugindetails';
-  private adminCounts = this.BASE_URL + '/api/admin/counts';
-  private adminPayments = this.BASE_URL + '/api/admin/payments';
+  BASE_URL =  '';
+  apiUrl = '';
+  registerUrl ='';
+  getLanguage = '';
+  getPayment = '';
+  pluginDetails = '';
+  pluginDetailsGet = '';
+  userProfile = '';
+  resetPasswordUrl = '';
+  configurationDetails = '';
+  forgetPasswordApi = '';
+  changePasswordApi = '';
+  paymentPost = '';
+  assistance = '';
+  refreshTokenAPI = '';
+  invoiceBaseURL = '';
+  pluginsPerMonth = '';
+  paymentsPerMonth = '';
+  adminPluginDetails = '';
+  adminCounts = '';
+  adminPayments = '';
 
   // Token Key
   private tokenKey = 'authToken';
@@ -296,7 +295,6 @@ export class AuthService {
       pageNumber: pageNumber.toString(),
       pageSize: pageSize.toString(),
     };
-
     return this.http.get(this.adminPluginDetails, { params });
   }
 
