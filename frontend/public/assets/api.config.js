@@ -1,0 +1,30 @@
+const apis = {
+    "BASE_URL": "https://jukebox.runasp.net",
+    "apiUrl": "/api/user/login",
+    "registerUrl": "/api/user",
+    "getLanguage": "/api/Language/",
+    "getPayment": "/api/paymentPeriod",
+    "pluginDetails": "/api/PluginDetail",
+    "pluginDetailsGet": "/api/PluginDetail/user",
+    "userProfile": "/api/user",
+    "resetPasswordUrl": "/api/user/resetpassword",
+    "configurationDetails": "/api/plugindetail/",
+    "forgetPasswordApi": "/api/user/forgotpassword/",
+    "changePasswordApi": "/api/user/resetforgotpassword/",
+    "paymentPost": "/api/payment/execute",
+    "assistance": "/api/contact",
+    "refreshTokenAPI": "/api/user/refresh",
+    "invoiceBaseURL": "/api/PluginDetail/invoice",
+    "pluginsPerMonth": "/api/admin/pluginspermonth",
+    "paymentsPerMonth": "/api/admin/paymentspermonth",
+    "adminPluginDetails": "/api/admin/plugindetails",
+    "adminCounts": "/api/admin/counts",
+    "adminPayments": "/api/admin/payments",
+    "googleLoginAPI": "/api/user/googleLogin",
+    "getAllPaymentPeriods": "/api/PaymentPeriod/getpaymentperioddetails",
+    "addpaymentperiod": "/api/PaymentPeriod/addpaymentperiod",
+    "updatepaymentperiod": "/api/PaymentPeriod/updatepaymentperiod",
+    "deletepaymentperiod": "/api/PaymentPeriod/deletepaymentperiod"
+}
+
+export default apis;
