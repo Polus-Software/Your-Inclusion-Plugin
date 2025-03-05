@@ -1,5 +1,5 @@
 .sp-card-parent {
-    padding: 1rem;
+    padding: 3rem;
     margin-top: 3rem;
 
     @media (max-width: 764px) {
@@ -64,5 +64,11 @@
                 }
             }
         }
+    }
+}
+
+@media (max-width: 1024px) {
+    .sp-card-parent {
+        padding: 0rem !important;
     }
 }

@@ -1,31 +1,29 @@
-import { AfterViewInit, Component, inject, OnInit, ViewChild } from '@angular/core';
+import { Component, inject, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HeaderComponent } from "../shared/header/header.component";
 import { AuthService } from '../services/auth.service';
 import { DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { InvoiceGeneratorComponent } from '../invoice-generator/invoice-generator.component';
-import * as bootstrap from 'bootstrap';
-import { map } from 'rxjs';
 import { SpinnerServicesService } from '../services/spinner-services.service';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../services/language-service.service';
 import { ToastServiceService } from '../services/toast-service.service';
 
 interface Order {
-  id: any;
-  websiteUrl: any;
-  createdOn: any;
+  id: number;
+  websiteUrl: string;
+  createdOn: string;
   paymentStatus: any;
-  endDate: any;
+  endDate: string;
 }
 
 export interface Invoice {
   transationId: number;
   invoiceNumber: string;
   websiteURL: string;
-  createdOn: any;
-  endDate: any;
+  createdOn: string;
+  endDate: string;
   amount: number;
   tax: number;
   totalAmount: number;
@@ -46,8 +44,8 @@ export class MyOrdersSectionComponent implements OnInit {
     transationId: 0,
     invoiceNumber: '',
     websiteURL: '',
-    createdOn: new Date(),
-    endDate: new Date(),
+    createdOn: "",
+    endDate: "",
     amount: 0,
     tax: 0,
     totalAmount: 0,
@@ -85,7 +83,7 @@ export class MyOrdersSectionComponent implements OnInit {
 
   fetchOrders() {
     this.authService.getPluginDetails().subscribe({
-      next: (response: any) => {
+      next: (response: any) => {        
         if (response?.success && Array.isArray(response?.data)) {
           const paymentStatusMap: { [key: number]: string } = {
             0: "Pending",
@@ -165,13 +163,15 @@ export class MyOrdersSectionComponent implements OnInit {
       const userProfile = localStorage.getItem("userProfile");
       this.authService.generateInvoice(purchaseID).subscribe(
         (response) => {
+          console.log(response);
+
           if (response?.success) {
             this.currentInvoice = {
               transationId: response ? response.data.successfullPayment.transationId : '',
               invoiceNumber: response ? response.data.successfullPayment.invoiceNumber : '',
               websiteURL: response ? response.data.pluginDetail.data.websiteUrl : '',
-              createdOn: this.datePipe.transform(response ? response.data.pluginDetail.data.createdOn : '', 'dd.MM.yy'),
-              endDate: this.datePipe.transform(response ? response.data.pluginDetail.data.endDate : '', 'dd.MM.yy'),
+              createdOn: this.datePipe.transform(response ? response.data.pluginDetail.data.createdOn : '', 'dd.MM.yy') || "",
+              endDate: this.datePipe.transform(response ? response.data.pluginDetail.data.endDate : '', 'dd.MM.yy') || "",
               amount: response ? response.data.successfullPayment.amount : '',
               tax: response ? response.data.successfullPayment.tax : '',
               totalAmount: response ? response.data.successfullPayment.totalAmount : '',
