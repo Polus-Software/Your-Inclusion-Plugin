@@ -1,10 +1,8 @@
 import requests
 from flask import Flask, jsonify, request
-from bs4 import BeautifulSoup
 from flask_cors import CORS
 import redis
 import hashlib
-import uuid
 import json
 
 app = Flask(__name__)
@@ -22,7 +20,7 @@ ollama_config = config["ollama"]
 
 if(redis_config["use_redis"]):
     try:
-        r = redis.StrictRedis(host= redis_config['host'], port=redis_config['port'], db=redis_config['db'], decode_responses=True)
+        r = redis.StrictRedis(host= redis_config['host'], port=redis_config['port'], password=redis_config['password'], db=redis_config['db'], decode_responses=True)
     except redis.ConnectionError:
         print("Error: Redis Connection Error")
 else:
