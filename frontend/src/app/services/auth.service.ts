@@ -2,39 +2,46 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, of, tap, timer } from 'rxjs';
+import apis from '../../../public/assets/api.config';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
-  BASE_URL =  '';
-  apiUrl = '';
-  registerUrl ='';
-  getLanguage = '';
-  getPayment = '';
-  pluginDetails = '';
-  pluginDetailsGet = '';
-  userProfile = '';
-  resetPasswordUrl = '';
-  configurationDetails = '';
-  forgetPasswordApi = '';
-  changePasswordApi = '';
-  paymentPost = '';
-  assistance = '';
-  refreshTokenAPI = '';
-  invoiceBaseURL = '';
-  pluginsPerMonth = '';
-  paymentsPerMonth = '';
-  adminPluginDetails = '';
-  adminCounts = '';
-  adminPayments = '';
 
-  // Token Key
-  private tokenKey = 'authToken';
-  private refreshTokenKey = 'refreshToken';
+    // Token Key
+    private tokenKey = 'authToken';
+    private refreshTokenKey = 'refreshToken';
+  
+    private http = inject(HttpClient);
+    private router = inject(Router);    
 
-  private http = inject(HttpClient);
-  private router = inject(Router);
+  BASE_URL =  apis.BASE_URL;
+  apiUrl = this.BASE_URL + apis.apiUrl;
+  registerUrl = this.BASE_URL + apis.registerUrl;
+  getLanguage = this.BASE_URL + apis.getLanguage;
+  getPayment = this.BASE_URL + apis.getPayment;
+  pluginDetails = this.BASE_URL + apis.pluginDetails;
+  pluginDetailsGet = this.BASE_URL + apis.pluginDetailsGet;
+  userProfile = this.BASE_URL + apis.userProfile;
+  resetPasswordUrl = this.BASE_URL + apis.resetPasswordUrl;
+  configurationDetails = this.BASE_URL + apis.configurationDetails;
+  forgetPasswordApi = this.BASE_URL + apis.forgetPasswordApi;
+  changePasswordApi = this.BASE_URL + apis.changePasswordApi;
+  paymentPost = this.BASE_URL + apis.paymentPost;
+  assistance = this.BASE_URL + apis.assistance;
+  refreshTokenAPI = this.BASE_URL + apis.refreshTokenAPI;
+  invoiceBaseURL = this.BASE_URL + apis.invoiceBaseURL;
+  pluginsPerMonth = this.BASE_URL + apis.pluginsPerMonth;
+  paymentsPerMonth = this.BASE_URL + apis.paymentsPerMonth;
+  adminPluginDetails = this.BASE_URL + apis.adminPluginDetails;
+  adminCounts = this.BASE_URL + apis.adminCounts;
+  adminPayments = this.BASE_URL + apis.adminPayments;
+  getAllPaymentPeriods = this.BASE_URL + apis.getAllPaymentPeriods;
+  addpaymentperiod = this.BASE_URL + apis.addpaymentperiod;
+  updatepaymentperiod = this.BASE_URL + apis.updatepaymentperiod;
+  deletepaymentperiod = this.BASE_URL + apis.deletepaymentperiod;
+
 
   refreshAccessToken(): Observable<any> {
     const refreshToken = this.getRefreshToken();
