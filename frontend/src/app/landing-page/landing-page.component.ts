@@ -47,4 +47,8 @@ export class LandingPageComponent implements OnInit {
 
     }
   }
+
+  navigateToCompatabilityTest(){
+    this.router.navigate([`/${this.currentLanguage}/compatabilitytest/websiteURLcompatible`])
+  }
 }

@@ -1,6 +1,8 @@
 .sp-purchase-web-site-url-parent {
     background: linear-gradient(to bottom left, #F9F9F9 50%, #d49f9c5f 100%);
-    height: 100vh;
+    height: auto;
+    min-height: 100vh;
+    margin-top: 100px;
 
     .sp-purchase-content {
         p {
@@ -68,11 +70,44 @@
 
 .pricing-options {
     max-width: 50%;
+
+    .sp-discount-coupon {
+        input {
+            border: 1px #929292 solid;
+            border-right: none;
+            border-radius: 10px 0px 0px 10px;
+
+        }
+
+        input:focus {
+            outline: none;
+            box-shadow: none;
+            border: 2px #5a5959 solid;
+            border-right: none;
+            transition: border-color 1s ease-in-out;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 0px 10px 10px 0px;
+
+            &:hover {
+                background-color: var(--hover-color);
+            }
+        }
+    }
+
+    .sp-show-discount-price {
+        border: 1px solid #aaaaaa;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
 }
 
 @media (max-width: 767px) {
     .sp-purchase-web-site-url-parent {
-        // height: auto;
+        margin-top: 20px;
 
         .sp-purchase-content {
             padding-top: 100px;
@@ -85,5 +120,11 @@
 
     .pricing-options {
         max-width: 100%;
+    }
+}
+
+@media (max-width: 1300px) {
+    .sp-purchase-web-site-url-parent {
+        margin-top: 50px;
     }
 }

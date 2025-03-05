@@ -16,14 +16,12 @@ declare global {
   providedIn: 'root'
 })
 export class GoogleAuthService {
-  private BASE_URL = 'https://jukebox.runasp.net'
-  googleLoginAPI = this.BASE_URL + '/api/user/googleLogin';
+  googleLoginAPI = '';
 
   private http = inject(HttpClient);
   private authService = inject(AuthService);
   private router = inject(Router);
   private sharedServices = inject(SharedServicesService);
-  private spinnerServices = inject(SpinnerServicesService);
   private toastService = inject(ToastServiceService)
 
 
@@ -76,15 +74,12 @@ export class GoogleAuthService {
 
     this.http.post<GoogleLoginResponse>(this.googleLoginAPI, credential).subscribe({
       next: (res: GoogleLoginResponse) => {
-        this.spinnerServices.showLoading();
         const token = res.token;
         this.authService.saveToken(token);
-        this.spinnerServices.hideLoading();
         this.router.navigate(['/my-orders']);
         this.getUserProfile();
       },
       error: (err) => {
-        this.spinnerServices.hideLoading();
         this.toastService.showToast('toastMessages.googleLogin.error', 'error')
         console.error('Login failed:', err);
       }
