@@ -28,7 +28,6 @@ export class AdminHeaderComponent {
   private readonly scrollThreshold = 50;
 
   constructor() {
-    console.log(this.router.url);
   }
 
   @HostListener('window:scroll', [])
@@ -70,7 +69,7 @@ export class AdminHeaderComponent {
       },
       error: () => {
         this.toastService.showToast('Something went wrong, Please try again', 'error');
-        this.closeModal();
+        this.closeModal();  
       }
     });
   }
@@ -87,6 +86,10 @@ export class AdminHeaderComponent {
   }
   navigateToDashboard(): void {
     this.router.navigateByUrl("admin/dashboard");
+  }
+
+  navigateToPaymentPeriod(): void {
+    this.router.navigateByUrl("admin/dashboard/payment-period");
   }
 }
 

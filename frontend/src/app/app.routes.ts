@@ -66,4 +66,8 @@ export const routes: Routes = [
         path: ':lang/compatibilitytest/websiteURLreport',
         loadComponent: () => import('./compatability-test/website-url-report/website-url-report.component').then(module => module.WebsiteURLReportComponent)
     },
+    {
+        path: 'admin/dashboard/payment-period',
+        loadComponent: () => import('./admin-page/payment-period/payment-period.component').then(module => module.PaymentPeriodComponent), canActivate: [AuthGuardService], data: { role: 'admin' }
+    }
 ];

@@ -1,0 +1,127 @@
+// Container uses the provided linear gradient background.
+.sp-discount-parent {
+  background: linear-gradient(to left, #F9F9F9 20%, #d49f9c5f 90%);
+
+}
+
+// Container uses the provided linear gradient background.
+.sp-container {
+  margin-top: 2rem;
+  max-width: 800px;
+  padding: 2rem;
+  border-radius: 8px;
+}
+
+// Card styling with subtle shadow and rounded corners.
+.sp-custom-card {
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+  background-color: #fff;
+}
+
+// Card header styling using the deep red theme.
+.sp-card-header {
+  background-color: #991109;
+  color: #fff;
+  padding: 1rem 1rem;
+}
+
+// Input styling with focus effect.
+.sp-input {
+  border-radius: 4px;
+  border: 1px solid #ced4da;
+
+  &:focus {
+    border-color: #991109;
+    box-shadow: 0 0 4px rgba(153, 17, 9, 0.5);
+  }
+
+  // Remove spinner for Chrome, Safari, Edge, Opera.
+  &[type="number"]::-webkit-inner-spin-button,
+  &[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  // Remove spinner for Firefox.
+  &[type="number"] {
+    -moz-appearance: textfield;
+  }
+}
+
+// Checkbox styling.
+.sp-checkbox {
+  margin-right: 0.5rem;
+}
+
+// Base button styling.
+.sp-btn {
+  border-radius: 4px;
+  border: none;
+  padding: 0.5rem 1rem;
+  transition: transform 0.2s ease;
+  background-color: #991109;
+  color: #fff;
+  float: right;
+
+  &:hover {
+    transform: scale(1.03);
+    background-color: #b9130a;
+  }
+}
+
+// Button style for Activate action: a lighter version of the deep red.
+.sp-btn-activate {
+  background-color: lighten(#991109, 20%);
+
+  &:hover {
+    background-color: lighten(#991109, 15%);
+  }
+}
+
+// Button style for Deactivate action: the primary deep red.
+.sp-btn-deactivate {
+  background-color: #991109;
+
+  &:hover {
+    background-color: darken(#991109, 10%);
+  }
+}
+
+// Table styling.
+.sp-table {
+  margin-bottom: 0;
+
+  th,
+  td {
+    vertical-align: middle;
+    padding: 0.75rem;
+  }
+
+  tr:hover {
+    background-color: rgba(153, 17, 9, 0.1);
+  }
+}
+
+// Responsive table wrapper.
+.sp-table-responsive {
+  overflow-x: auto;
+}
+
+// Base button styling.
+.action-btn {
+  border-radius: 4px;
+  border: none;
+  padding: 0.5rem 1rem;
+  transition: transform 0.2s ease;
+  background-color: #991109;
+  color: #fff;
+
+  &:hover {
+    transform: scale(1.03);
+    background-color: #b9130a;
+  }
+}

@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { SharedServicesService } from './shared-services.service';
 import { SpinnerServicesService } from './spinner-services.service';
 import { ToastServiceService } from './toast-service.service';
+import apis from '../../../public/assets/api.config';
 
 declare global {
   interface Window {
@@ -16,7 +17,7 @@ declare global {
   providedIn: 'root'
 })
 export class GoogleAuthService {
-  googleLoginAPI = '';
+  googleLoginAPI = apis.googleLoginAPI;
 
   private http = inject(HttpClient);
   private authService = inject(AuthService);

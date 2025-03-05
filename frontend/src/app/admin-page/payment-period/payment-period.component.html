@@ -1,0 +1,100 @@
+<div class="sp-discount-parent d-flex flex-column gap-5 h-auto min-vh-100 w-100">
+    <app-admin-header />
+    <div class="p-5 pt-2">
+        <div class="container sp-container">
+            <div class="card sp-custom-card">
+                <div class="card-header sp-card-header">
+                    <h4 class="m-0">Add Payment Period</h4>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="period-name">Name</label>
+                        <input id="period-name" [(ngModel)]="newPaymentPeriod.name" type="text"
+                            class="form-control sp-input" name="period-name" placeholder="Enter Name" />
+                        <p class="mt-2 text-danger fw-semibold" *ngIf="mandatoryList?.has('periodName')">
+                            {{mandatoryList?.get('periodName')}}</p>
+                    </div>
+                    <div class="form-group">
+                        <label for="period-validity">Validity</label>
+                        <input id="period-validity" [(ngModel)]="newPaymentPeriod.validityInDays" type="number"
+                            class="form-control sp-input" name="period-validity" placeholder="Enter Validity" />
+                        <p class="mt-2 text-danger fw-semibold" *ngIf="mandatoryList?.has('periodValidity')">
+                            {{mandatoryList?.get('periodValidity')}}</p>
+                    </div>
+                    <div class="form-group">
+                        <label for="period-amount">Amount</label>
+                        <input id="period-amount" [(ngModel)]="newPaymentPeriod.amount" type="number"
+                            class="form-control sp-input" name="period-amount" placeholder="Enter Amount" />
+                        <p class="mt-2 text-danger fw-semibold" *ngIf="mandatoryList?.has('periodAmount')">
+                            {{mandatoryList?.get('periodAmount')}}</p>
+                    </div>
+                    <button class="btn sp-btn mt-3" *ngIf="!isEdit" (click)="addPaymentPeriod()">Add Payment Period</button>
+                    <button class="btn sp-btn mt-3" *ngIf="isEdit" (click)="editPaymentPeriod()">Update Payment Period</button>
+                    <button class="btn sp-btn mt-3 me-2" *ngIf="isEdit" (click)="editCancel()">Cancel</button>
+                </div>
+            </div>
+
+            <div class="card sp-custom-card">
+                <div class="card-header sp-card-header">
+                    <h4 class="m-0">Payment Period Details</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive sp-table-responsive">
+                        <table class="table sp-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Validity in Days</th>
+                                    <th>Amount</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let paymentPeriod of paginatedPaymentPeriods">
+                                    <td>{{ paymentPeriod.name }}</td>
+                                    <td>{{ paymentPeriod.validityInDays }}</td>
+                                    <td>{{ paymentPeriod.amount | currency:'EUR':'symbol':'1.2-2':'de-DE' }}</td>
+                                    <td class="text-start">
+                                      
+                                        <button class="btn action-btn me-2" (click)="editPeriod(paymentPeriod)">Edit</button>
+                                        <button class="btn action-btn" (click)="deletePaymentPeriod(paymentPeriod.id)">Delete</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                    </div>
+
+                    <!-- Pagination Controls: Only display if there's more than one page -->
+                    <div *ngIf="totalPages > 1" class="pagination-controls mt-3 d-flex flex-column align-items-center">
+                        <div class="pagination-scroll">
+                            <div class="d-flex justify-content-center align-items-center">
+                                <!-- Prev Button -->
+                                <button class="btn sp-btn me-2" (click)="prevPage()" [disabled]="currentPage === 1">
+                                    Prev
+                                </button>
+                                <!-- Page Number Buttons -->
+                                <ng-container *ngFor="let btn of paginationButtons">
+                                    <button *ngIf="btn !== '...'" class="btn sp-btn me-2"
+                                        [ngClass]="{'active': btn === currentPage}" (click)="setPage(btn)">
+                                        {{ btn }}
+                                    </button>
+                                    <span *ngIf="btn === '...'" class="me-2">...</span>
+                                </ng-container>
+                                <!-- Next Button -->
+                                <button class="btn sp-btn ms-2" (click)="nextPage()"
+                                    [disabled]="currentPage === totalPages">
+                                    Next
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Current Page Info -->
+                        <div class="mt-2">
+                            Page {{ currentPage }} of {{ totalPages }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
