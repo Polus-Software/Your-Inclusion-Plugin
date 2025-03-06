@@ -11,7 +11,7 @@ const CONFIG = {
 
     // URLs and Endpoints
     URLS: {
-        API_Endpoint: "https://jukebox.runasp.net/api/PluginDetail/license",
+        API_Endpoint: "http://10.199.100.56:63530/api/PluginDetail/license",
         BASE_URL: "https://yourinclusionweb.polussolutions.com/plugin/",
     },
 };

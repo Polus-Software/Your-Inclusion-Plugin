@@ -4542,7 +4542,7 @@ YourInclusion.prototype.startPlugin = async function () {
 };
 
 
-YourInclusion.prototype.validateAndStartPlugin = async function () { 
+YourInclusion.prototype.validateAndStartPlugin = async function () {     
 
     try {
         let isLicenseValid = false;
@@ -4562,6 +4562,7 @@ YourInclusion.prototype.validateAndStartPlugin = async function () {
         if (apiJson?.isValid && new Date(apiJson.expireDate) > new Date()) {
             sessionStorage.setItem('pluginLicense', JSON.stringify(apiJson));
             isLicenseValid = true;
+            
         }
 
         if (!isLicenseValid) {
@@ -4583,12 +4584,10 @@ YourInclusion.prototype.validateAndStartPlugin = async function () {
         const savedState = JSON.parse(localStorage.getItem('toolbarState')) || {};
         this.selectedHeaderColor = savedState.popupColor || 
                                    localStorage.getItem('popupHeaderColor') || 
+                                   apiJson.colorCode || 
                                    '#393636';
         this.resetSelectedColor = this.selectedHeaderColor;
-        this.defaultLanguage = savedState.popupLanguage || 
-                               localStorage.getItem('popupLanguage') || 
-                               apiJson.languageIsoCode || 
-                               'en-US';
+        this.defaultLanguage = savedState.popupLanguage || localStorage.getItem('popupLanguage') || apiJson.languageIsoCode || 'en-US';
         document.documentElement.style.setProperty('--bg-color', this.selectedHeaderColor);
 
         let config = localStorage.getItem('config');
@@ -4609,11 +4608,12 @@ YourInclusion.prototype.validateAndStartPlugin = async function () {
 YourInclusion.prototype.validateAndStartPluginReset = async function () {
     try {
         const apiJson = await this.fetchAndValidateLicense();
-        if (!apiJson || !pluginDetails || pluginDetails.invalidLicense) {
+        if (!apiJson || !apiJson.isValid) {
             const toolbox = document.querySelector('.syi-toolbox');
             if (toolbox) {
                 toolbox.remove();
             }
+        
             const sideButtons = document.querySelectorAll('.syi-side-button'); 
             sideButtons.forEach(button => button.remove());
         }
@@ -4622,6 +4622,7 @@ YourInclusion.prototype.validateAndStartPluginReset = async function () {
             languageIsoCode: apiJson.languageIsoCode || 'en-US',
             colorCode: apiJson.colorCode || '#393636',
         };
+        
         localStorage.setItem('config', JSON.stringify(config));
         this.selectedHeaderColor = config.colorCode;
         this.defaultLanguage = config.languageIsoCode;
