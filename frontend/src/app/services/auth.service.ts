@@ -31,7 +31,7 @@ export class AuthService {
   private adminPluginDetails = this.BASE_URL + '/api/admin/plugindetails';
   private adminCounts = this.BASE_URL + '/api/admin/counts';
   private adminPayments = this.BASE_URL + '/api/admin/payments';
-  private getAllPaymentPeriods =   this.BASE_URL +'/api/PaymentPeriod/getAllPaymentPeriods';
+  private getpaymentperioddetails =   this.BASE_URL +'/api/PaymentPeriod/getpaymentperioddetails';
   private addpaymentperiod =   this.BASE_URL +'/api/PaymentPeriod/addpaymentperiod';
   private updatepaymentperiod =  this.BASE_URL +'/api/PaymentPeriod/updatepaymentperiod';
   private deletepaymentperiod = this.BASE_URL + '/api/PaymentPeriod/deletepaymentperiod';
@@ -322,7 +322,7 @@ export class AuthService {
   }
 
   getAllPaymentPeriodDetails(): Observable<PaymentPeriodDetails[]> {
-    return this.http.get<PaymentPeriodDetails[]>(this.getAllPaymentPeriods);
+    return this.http.get<PaymentPeriodDetails[]>(this.getpaymentperioddetails);
   }
 
   addPaymentPeriod(paymentPeriod: any): Observable<PaymentPeriodDetails> {
