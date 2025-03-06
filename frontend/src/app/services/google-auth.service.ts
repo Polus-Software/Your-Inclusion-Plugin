@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { SharedServicesService } from './shared-services.service';
 import { SpinnerServicesService } from './spinner-services.service';
 import { ToastServiceService } from './toast-service.service';
+import apis from '../../../public/assets/api.config';
 
 declare global {
   interface Window {
@@ -16,7 +17,7 @@ declare global {
   providedIn: 'root'
 })
 export class GoogleAuthService {
-  private BASE_URL = 'https://jukebox.runasp.net'
+  private BASE_URL =   apis.BASE_URL;
   googleLoginAPI = this.BASE_URL + '/api/user/googleLogin';
 
   private http = inject(HttpClient);

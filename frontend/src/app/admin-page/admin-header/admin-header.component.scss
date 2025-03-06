@@ -1,17 +1,111 @@
-.sp-admin-header-parent{
-    .sp-admin-header-list{
-        ul{
+.sp-admin-header-parent {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 100;
+    transition: background-color 0.3s ease;
+    padding: 1rem 1.5rem 1rem 1.5rem;
+
+    .sp-admin-header-list {
+        ul {
             list-style-type: none;
-            li{
+
+            li {
                 cursor: pointer;
                 background-color: var(--primary-color);
                 color: white;
                 padding: 10px;
                 border-radius: 5px;
-                &:hover{
+
+                &:hover {
                     background-color: var(--hover-color);
                 }
             }
         }
     }
+
+    .sp-header-logo {
+        i{
+            &:hover {
+                color: rgb(124, 123, 123);
+            }
+        }
+        img {
+            width: 75%;
+        }
+
+        i {
+            cursor: pointer;
+        }
+    }
+}
+
+.header-transparent {
+    background: transparent;
+}
+
+.header-scrolled {
+    background: rgba(221, 221, 221, 0.836);
+}
+
+.side-menu {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: auto;
+    min-width: 20%;
+    background-color: #fff;
+    transition: transform 0.3s ease-in-out;
+    z-index: 105;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+    overflow-y: auto;
+
+    @media (max-width: 768px) {
+        width: 70%;
+    }
+
+    .close-btn {
+        background-color: none;
+        border: none;
+        float: right;
+        margin: 10px;
+
+        i {
+            color: rgb(59, 57, 57);
+
+            &:hover {
+                color: black;
+            }
+        }
+    }
+}
+
+.side-menu.open {
+    transform: translateX(0) !important;
+}
+
+.side-menu-list {
+    list-style: none;
+    padding: 2rem 1rem;
+    margin: 0;
+
+    li {
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #e0e0e0;
+        cursor: pointer;
+
+        &:hover {
+            background-color: #f8f9fa;
+        }
+    }
+}
+
+@media(max-width:500px) {
+    .sp-header-logo {
+        img {
+            width: 100%;
+        }
+    }
+
 }

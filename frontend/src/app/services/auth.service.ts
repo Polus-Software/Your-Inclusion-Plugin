@@ -2,13 +2,15 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, of, tap, timer } from 'rxjs';
+import { PaymentPeriodDetails } from '../admin-page/payment-period/payment-period.interface';
+import apis from '../../../public/assets/api.config';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
   // API Endpoints
-  private BASE_URL = 'https://jukebox.runasp.net';
+  BASE_URL =  apis.BASE_URL;
   private apiUrl = this.BASE_URL + '/api/user/login';
   private registerUrl = this.BASE_URL + '/api/user';
   private getLanguage = this.BASE_URL + '/api/Language/';
@@ -29,6 +31,10 @@ export class AuthService {
   private adminPluginDetails = this.BASE_URL + '/api/admin/plugindetails';
   private adminCounts = this.BASE_URL + '/api/admin/counts';
   private adminPayments = this.BASE_URL + '/api/admin/payments';
+  private getAllPaymentPeriods =   this.BASE_URL +'/api/PaymentPeriod/getAllPaymentPeriods';
+  private addpaymentperiod =   this.BASE_URL +'/api/PaymentPeriod/addpaymentperiod';
+  private updatepaymentperiod =  this.BASE_URL +'/api/PaymentPeriod/updatepaymentperiod';
+  private deletepaymentperiod = this.BASE_URL + '/api/PaymentPeriod/deletepaymentperiod';
 
 
   // Token Key
@@ -313,6 +319,22 @@ export class AuthService {
     }
 
     return this.http.get(this.adminCounts, { params });
+  }
+
+  getAllPaymentPeriodDetails(): Observable<PaymentPeriodDetails[]> {
+    return this.http.get<PaymentPeriodDetails[]>(this.getAllPaymentPeriods);
+  }
+
+  addPaymentPeriod(paymentPeriod: any): Observable<PaymentPeriodDetails> {
+    return this.http.post<PaymentPeriodDetails>(this.addpaymentperiod, paymentPeriod);
+  }
+
+  editPaymentPeriod(paymentPeriod: any): Observable<PaymentPeriodDetails> {
+    return this.http.put<PaymentPeriodDetails>(this.updatepaymentperiod, paymentPeriod);
+  }
+
+  deletePaymentPeriod(id: number): Observable<boolean> {
+    return this.http.delete<boolean>(`${this.deletepaymentperiod}/${id}`);
   }
 
 }
