@@ -13,6 +13,7 @@ const CONFIG = {
     URLS: {
         API_Endpoint: "http://10.199.100.56:63530/api/PluginDetail/license",
         BASE_URL: "https://yourinclusionweb.polussolutions.com/plugin/",
+        BACKEND_AI: "https://your-inclusion-python.polussolutions.com"
     },
 };
 

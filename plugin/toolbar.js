@@ -35,7 +35,194 @@ function InitializePlugIn() {
     this.initSaveFeature(); 
     this.addSettingsButtonListener(); 
     this.addFontSizePopup();
+    this.easyLangButtonEnabled = false;
+    this.elements = document.querySelectorAll('p');
+    this.isFetchingEasyLanguage = false;
+    this.currentLang = document.documentElement.lang;
+    this.initEasyLanguage();
 }
+/***Easy Language */
+YourInclusion.prototype.initEasyLanguage = function () {
+
+    const easyLangButton = document.querySelector('#easy-language-btn');
+    if (easyLangButton) {
+        easyLangButton.addEventListener('click', () => {
+            this.easyLangButtonEnabled = !this.easyLangButtonEnabled;
+            if (this.easyLangButtonEnabled) {
+                this.setActiveButton('easy-language-btn', true);
+            } else {
+                this.setActiveButton('easy-language-btn', false);
+            }
+            this.toggleEasyLanguage();
+        })
+    }
+
+    this.elements.forEach((element) => {
+        element.addEventListener('click', (event) => this.changeToEasyLang(event));
+    })
+}
+
+YourInclusion.prototype.toggleEasyLanguage = function () {
+    const simplifiedEls = document.querySelectorAll('.syi-easy-lang-duplicate-element');
+    simplifiedEls.forEach(el => {
+        if (this.easyLangButtonEnabled && el.innerHTML === el.dataset.originalText) {
+            el.innerHTML = el.dataset.simplifiedText;
+            el.style.background = "#CCFFCC";
+        }
+        if (!this.easyLangButtonEnabled && el.innerHTML === el.dataset.simplifiedText) {
+            el.innerHTML = el.dataset.originalText;
+            el.style.background = "transparent";
+        }
+    });
+}
+
+YourInclusion.prototype.resetEasyLanguage = function () {
+    const originalEls = document.querySelectorAll('.syi-easy-lang-original');
+    originalEls.forEach(el => {
+        this.resetEasyLangSingleEl(el);
+    });
+}
+
+YourInclusion.prototype.resetEasyLangSingleEl = function (element) {
+    if (!element) return;
+    element.style.display = "block";
+    element.style.background = "transparent";
+    element.classList.remove('syi-easy-lang-original');
+    this.removeDuplicateEasyLangEl(element);
+}
+
+
+YourInclusion.prototype.removeDuplicateEasyLangEl = function (element) {
+    if (!element) return;
+    const duplicateElement = element.nextElementSibling;
+    if (duplicateElement && duplicateElement.classList.contains('syi-easy-lang-duplicate-element')) {
+        duplicateElement.remove();
+    }
+}
+
+YourInclusion.prototype.changeToEasyLang = async function (event) {
+    const originalEl = event.target;
+    if (originalEl.classList.contains('syi-easy-lang-original')) return;
+    if (this.easyLangButtonEnabled) {        
+        originalEl.classList.add('syi-easy-lang-original');
+        originalEl.style.background = "#FFE082";
+        const text = originalEl.textContent;
+        const simplifiedText = await this.fetchEasyLanguage(text, originalEl);
+        if (simplifiedText && simplifiedText !== text) {
+            let duplicateElement = this.duplicateEasyLangEl(originalEl);
+            this.attachEasyLangEl(originalEl, duplicateElement);
+            this.hideOriginalElement(originalEl);
+            if (duplicateElement) {
+                this.insertSimplifiedText(duplicateElement, simplifiedText);                
+            }
+        }
+    }
+}
+
+YourInclusion.prototype.hideOriginalElement = function (element) {    
+    element.style.display = 'none';
+}
+
+YourInclusion.prototype.duplicateEasyLangEl = function (element) {
+    if (!element) return;
+    const duplicateElement = element.cloneNode(true);
+    duplicateElement.classList.add('syi-easy-lang-duplicate-element');
+    return duplicateElement;
+}
+
+YourInclusion.prototype.attachEasyLangEl = function (element, duplicateElement) {
+    if (!element || !duplicateElement) return
+    element.insertAdjacentElement('afterend', duplicateElement);
+}
+
+YourInclusion.prototype.insertSimplifiedText = function (element, simplifiedText) {
+    if (!element) return;
+    element.dataset.originalText = element.innerText;
+    element.dataset.simplifiedText = simplifiedText;
+    element.innerText = simplifiedText;
+    element.style.background = "#CCFFCC";
+}
+
+
+YourInclusion.prototype.fetchEasyLanguage = async function (originalText, originalEl) {
+    if (this.isFetchingEasyLanguage){
+        this.showToast('Server busy. Try again later.');
+        this.resetEasyLangSingleEl(originalEl);
+        return;
+    }
+    this.isFetchingEasyLanguage = true;
+
+    try {
+        this.createSpinner(originalEl);
+        const apiUrl = `${CONFIG.URLS.BACKEND_AI}/api/simplify`;
+        const response = await fetch(apiUrl, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(originalText)
+        });
+
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+
+        const data = await response.json();
+        this.isFetchingEasyLanguage = false;
+        return data.simplified_text;
+    } catch (error) {
+        console.log(error);
+        this.showToast('Server busy. Try again later.');
+        this.resetEasyLangSingleEl(originalEl);
+    } finally {
+        this.isFetchingEasyLanguage = false;
+        this.removeSpinner();
+    }
+}
+
+YourInclusion.prototype.createSpinner = function (originalEl) {
+    const circle = document.createElement('div');
+    circle.classList.add('circle');
+    originalEl.appendChild(circle);
+}
+
+YourInclusion.prototype.removeSpinner = function () {
+    const circle = document.querySelector('.circle');
+    if (circle) {
+        circle.remove();
+    }
+}
+
+// Method to start observing the lang attribute
+YourInclusion.prototype.startObserving = function () {
+    const observer = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+            // Check if lang attribute changed
+            if (mutation.type === 'attributes' && mutation.attributeName === 'lang') {
+                this.onLangChange();
+            }
+        });
+    });
+
+    // Observe the <html> element for attribute changes
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+};
+
+// Method to handle the change when lang attribute changes
+YourInclusion.prototype.onLangChange = function () {
+    const newLang = document.documentElement.lang;
+    if (this.currentLang !== newLang) {
+        console.log(`The lang attribute has changed from ${this.currentLang} to ${newLang}`);
+        this.currentLang = newLang;
+        this.resetEasyLanguage();
+    }
+};
+
+// Method to stop observing
+YourInclusion.prototype.stopObserving = function () {
+    observer.disconnect();
+};
+
 
 
 /***  Generic Element Creator */
@@ -566,6 +753,7 @@ YourInclusion.prototype.createToolboxBody = function (selectedLanguage = CONFIG.
         { id: 'cursor-size-btn', textKey: 'CURSOR_SIZE', iconClass: `${CONFIG.URLS.BASE_URL}/assets/cursor-1.svg` },
         { id: 'read-aloud-btn', textKey: 'READ_ALOUD', iconClass: `${CONFIG.URLS.BASE_URL}/assets/read-aloud.svg` },
         { id: 'keyboard-navigation-btn', textKey: 'KEYBOARD-NAVIGATION', iconClass: `${CONFIG.URLS.BASE_URL}/assets/keyboard.svg` },
+        { id: 'easy-language-btn', textKey: 'EASY-LANGUAGE', iconClass: `${CONFIG.URLS.BASE_URL}/assets/simplify-new.svg` },
         { id: 'save-settings-btn', textKey: 'SAVE_SETTINGS', iconClass: `${CONFIG.URLS.BASE_URL}/assets/save-1.svg` },
         { id: 'reset-btn1', textKey: 'RESET', iconClass: `${CONFIG.URLS.BASE_URL}/assets/reset-1.svg` },
         
@@ -1956,6 +2144,7 @@ YourInclusion.prototype.saveToolbarState = function () {
     const currentState = stateManager.getState(); 
     const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive || false;
     const state = {
+        easyLangButtonEnabled: this.easyLangButtonEnabled,
         blueFilterActive: document.querySelector('.syi-blue-overlay')?.classList.contains('active') || false,
         imagesHidden: this.imagesHidden || false,
         isMuted: this.isMuted || false,
@@ -2004,6 +2193,12 @@ YourInclusion.prototype.loadToolbarState = function () {
 
     if (!savedState) { 
         return;
+    }
+
+       // Easy Language
+       if (savedState.easyLangButtonEnabled) {
+        this.easyLangButtonEnabled = true;
+        this.setActiveButton('easy-language-btn', true);
     }
     // Restore Blue Filter
     const blueFilterButton = document.getElementById('blue-filter-btn');
@@ -2424,6 +2619,7 @@ YourInclusion.prototype.updateToolbarLanguage = function () {
         { id: 'accessible-font-btn', textKey: 'ACCESSIBLE_FONT' },
         { id: 'read-aloud-btn', textKey: 'READ_ALOUD' },
         { id: 'keyboard-navigation-btn', textKey: 'KEYBOARD-NAVIGATION'},
+        { id: 'easy-language-btn', textKey: 'EASY-LANGUAGE'},
         { id: 'reset-btn1', textKey: 'RESET' },
         { id: 'save-settings-btn', textKey: 'SAVE_SETTINGS' },
     ];
@@ -4497,8 +4693,12 @@ YourInclusion.prototype.checkToolbarState = function () {
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
+    // const payload = {
+    //     websiteUrl: window.location.origin, 
+    // };
+
     const payload = {
-        websiteUrl: window.location.origin, 
+        websiteUrl: "https://www.elementor.cloud", 
     };
   
     try {
