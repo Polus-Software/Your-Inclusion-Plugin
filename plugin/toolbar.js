@@ -146,7 +146,7 @@ YourInclusion.prototype.insertSimplifiedText = function (element, simplifiedText
 
 YourInclusion.prototype.fetchEasyLanguage = async function (originalText, originalEl) {
     if (this.isFetchingEasyLanguage){
-        this.showToast('Server busy. Try again later.');
+        this.showToast(language[CONFIG.LANGUAGE]['SERVER_BUSY']);
         this.resetEasyLangSingleEl(originalEl);
         return;
     }
@@ -2171,7 +2171,7 @@ YourInclusion.prototype.saveToolbarState = function () {
     };
 
     localStorage.setItem('toolbarState', JSON.stringify(state));
-    this.showToast(language[CONFIG.LANGUAGE]['SAVED_SETTINGS']);''
+    this.showToast(language[CONFIG.LANGUAGE]['SAVED_SETTINGS']);
 };
 
 YourInclusion.prototype.showToast = function (message) {
