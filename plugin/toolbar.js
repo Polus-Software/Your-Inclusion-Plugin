@@ -4693,13 +4693,10 @@ YourInclusion.prototype.checkToolbarState = function () {
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
-    // const payload = {
-    //     websiteUrl: window.location.origin, 
-    // };
-
     const payload = {
-        websiteUrl: "https://www.elementor.cloud", 
+        websiteUrl: window.location.origin, 
     };
+
   
     try {
         const response = await fetch(url, {
@@ -4855,6 +4852,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         console.log("Plugin will not function due to invalid license.");
         
     }
-    
+    plugin.startObserving();
 });
 
