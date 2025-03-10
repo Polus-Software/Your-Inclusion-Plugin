@@ -1,21 +1,26 @@
 const path = require('path');
+const Dotenv = require('dotenv-webpack');
 
 module.exports = {
-    entry: './toolbar.js', // Entry point for your JS
+    entry: './toolbar.js',
     output: {
-        filename: 'YourInclusion.js', // Output JS file
-        path: path.resolve(__dirname, 'dist'), // Output directory
-        library: 'YourInclusion', // Export as a global variable
-        libraryTarget: 'umd', // Universal Module Definition
+        filename: 'YourInclusion.js',
+        path: path.resolve(__dirname, 'dist'),
+        library: 'YourInclusion',
+        libraryTarget: 'umd',
     },
     module: {
         rules: [
             {
-                test: /\.css$/, // Match CSS files
-                use: ['style-loader', 'css-loader'], // Use style-loader and css-loader
+                test: /\.css$/,
+                use: ['style-loader', 'css-loader'],
             },
         ],
     },
-    mode: 'production',
+    plugins: [
+        new Dotenv({
+            path: `./.env.${process.env.NODE_ENV}`, // Load different .env files based on NODE_ENV
+        }),
+    ],
+    mode: process.env.NODE_ENV || 'development',
 };
-

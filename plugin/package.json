@@ -1,6 +1,8 @@
 {
   "devDependencies": {
+    "cross-env": "^7.0.3",
     "css-loader": "^7.1.2",
+    "dotenv-webpack": "^8.1.0",
     "style-loader": "^4.0.0",
     "webpack": "^5.96.1",
     "webpack-cli": "^5.1.4"
@@ -94,7 +96,9 @@
     "wildcard": "^2.0.1"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build:dev": "cross-env NODE_ENV=development webpack --mode development",
+    "build:prod": "cross-env NODE_ENV=production webpack --mode production"
   },
   "keywords": [],
   "author": "",

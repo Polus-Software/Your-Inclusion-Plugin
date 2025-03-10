@@ -4649,7 +4649,13 @@ YourInclusion.prototype.updateLanguageInConfig = function (apiLanguage) {
 document.addEventListener('DOMContentLoaded', async () => { 
     const plugin = new YourInclusion();
     const isLicenseValid = await plugin.validateAndStartPlugin();
-    
+    console.log("API URL:", process.env.API_URL);
+
+    fetch(process.env.API_URL + "/api-endpoint")
+        .then(response => response.json())
+        .then(data => console.log(data))
+        .catch(error => console.error("Error fetching data:", error));
+
 
     if (!isLicenseValid) {
         console.log("Plugin will not function due to invalid license.");
