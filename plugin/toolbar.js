@@ -648,8 +648,13 @@ YourInclusion.prototype.listenForControlOne = function (sideButton) {   // To ac
             localStorage.setItem(this.storageKey, JSON.stringify(state));
         },
         getState() {
-            const state = JSON.parse(localStorage.getItem(this.storageKey)) || {};
-            return state;
+            try {
+                const state = JSON.parse(localStorage.getItem(this.storageKey));
+                return state || defaultState;
+            } catch (e) {
+                console.log('Error parsing state from localStorage:', e);
+                return defaultState;
+            }
         },
         updateState(updates) {
             const currentState = this.getState();
@@ -4428,7 +4433,7 @@ YourInclusion.prototype.startPlugin = async function () {
 };
 
 
-YourInclusion.prototype.validateAndStartPlugin = async function () { this.startPlugin();  return;
+YourInclusion.prototype.validateAndStartPlugin = async function () { 
 
     try {
         let isLicenseValid = false;
