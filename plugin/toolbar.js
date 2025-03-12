@@ -653,7 +653,6 @@ YourInclusion.prototype.listenForControlOne = function (sideButton) {   // To ac
                 return state || defaultState;
             } catch (e) {
                 console.log('Error parsing state from localStorage:', e);
-                return defaultState;
             }
         },
         updateState(updates) {
