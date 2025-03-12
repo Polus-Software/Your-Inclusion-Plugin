@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400&display=swap');
+
 
 /* General Reset */
 * {
@@ -821,11 +821,26 @@ label {
 }
 
 /* Accessible Font Class */
+@font-face {
+    font-family: 'Open Sans Accessible';
+    src: url('fonts/OpenSans-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Open Sans Accessible';
+    src: url('fonts/OpenSans-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+}
+
+/* Apply the accessible font */
 .syi-accessible-font {
-    font-family: 'Open Sans', Arial, sans-serif !important;
-    line-height: 1.6 !important; 
-    letter-spacing: 0.05em !important; 
+    font-family: 'Open Sans Accessible', Arial, sans-serif !important;
     font-size: 18px !important;
+    line-height: 1.6 !important;
+    letter-spacing: 0.05em !important;
 }
 
 /* Check mark */

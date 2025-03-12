@@ -270,18 +270,6 @@ YourInclusion.prototype.createTextWrapper = function (text) {
 };
 
 
-YourInclusion.prototype.createButtonWithIcon = function (id, iconClass) {
-    const button = document.createElement('button');
-    button.className = 'header-btn';
-    button.id = id;
-
-    const icon = document.createElement('span');
-    icon.className = iconClass; 
-    button.appendChild(icon);
-
-    return button;
-};
-
 YourInclusion.prototype.createButtonWithSVG = function (id, iconName, style = 'solid') {
     const button = document.createElement('button');
     button.className = 'header-btn';
@@ -296,23 +284,6 @@ YourInclusion.prototype.createButtonWithSVG = function (id, iconName, style = 's
     button.appendChild(icon);
     return button;
 };
-
-
-    YourInclusion.prototype.createDiv = function(className, id = ''){
-    const attributes = { class: className };
-    if (id) attributes.id = id;
-    return this.createEle('div', attributes);
-}
-
-
-    YourInclusion.prototype.createImage = function (src, alt, className) {
-    return this.createEle('img', { src: src, alt: alt, class: className });
-}
-
-
-    YourInclusion.prototype.createHeading = function (level, text, className = '') {
-    return this.createEle(`h${level}`, { class: className }, text);
-}
 
 
     YourInclusion.prototype.createDiv = function(className, id = ''){
@@ -607,8 +578,8 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
     this.createToolbox();
     this.createSideButton();
     const toolboxdiv = this.createDiv('syi-toolboxdiv');
-    const toolboxdiv1 = this.createDiv('syi-toolboxdiv1');
-    const toolboxdiv2 = this.createDiv('syi-toolboxdiv2');
+    const toolboxdiv1 = this.createDiv('syi-toolboxdiv-wrapper');
+    const toolboxdiv2 = this.createDiv('syi-toolboxdiv-container');
     const toolbox = document.getElementById('syi-toolbox');
     const sideButton = document.getElementById('openToolboxButton');
     const extra = this.createExtralargeButton(); 
@@ -653,7 +624,7 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
     this.createStateManager();
     this.listenForControlOne(sideButton);
 };
-YourInclusion.prototype.listenForControlOne = function (sideButton) {
+YourInclusion.prototype.listenForControlOne = function (sideButton) {   // To activate the toolbox using Control key and 1
     document.addEventListener('keydown', (event) => {
         if (event.ctrlKey && event.key === '1') {
             event.preventDefault(); 
@@ -661,7 +632,7 @@ YourInclusion.prototype.listenForControlOne = function (sideButton) {
         }
     });
 };
- YourInclusion.prototype.createStateManager= function(storageKey = 'AppState') {
+ YourInclusion.prototype.createStateManager= function(storageKey = 'AppState') { // To create a statemanger to store state of popups and function
     const defaultState = {
         isFontSizePopupActive: false,
         isSettingsPopupActive: false,
@@ -736,10 +707,10 @@ YourInclusion.prototype.createSideButtonCheckmark = function (svgPath) {
 };
 
 /***
- * Checkmart for Sidebutton
+ * Checkmark for Sidebutton
  */
 
-YourInclusion.prototype.updateSideButtonState = function () {
+YourInclusion.prototype.updateSideButtonState = function () {  
     const sideButton = document.getElementById('openToolboxButton');
 
     if (!sideButton) {
@@ -780,9 +751,6 @@ YourInclusion.prototype.createSideButtonElement = function () {
 };
 
 YourInclusion.prototype.makeSideButtonDraggable = function (sideButton) {
-    let isDragging = false;
-    let offsetX, offsetY;
-
     sideButton.addEventListener('mousedown', (e) => this.startDragging(e, sideButton));
     document.addEventListener('mousemove', (e) => this.dragSideButton(e, sideButton));
     document.addEventListener('mouseup', () => this.stopDragging());
@@ -820,6 +788,15 @@ YourInclusion.prototype.dragSideButton = function (event, sideButton) {
     if (y < scrollY + padding) {
         y = scrollY + padding; 
     }
+
+
+     const isOutOfView = (x < 0 || x > windowWidth || y < scrollY || y > scrollY + windowHeight);
+
+     if (isOutOfView) {
+         x = padding; 
+         y = scrollY + padding; 
+         this.refreshToolbox();
+     }
 
     sideButton.style.left = `${x}px`;
     sideButton.style.top = `${y}px`;
@@ -942,22 +919,6 @@ YourInclusion.prototype.toggleImages = function () {
     }
 };
 
-
-/*** Button Click Color change */
-
-document.addEventListener('DOMContentLoaded', () => {
-   
-    const buttons = document.querySelectorAll('.syi-toolbox-button');
-
-    buttons.forEach(button => {
-        button.addEventListener('click', () => {
-            
-            buttons.forEach(btn => (btn.style.backgroundColor = "rgba(255, 255, 255, 0.3)"));
-
-            button.style.backgroundColor = "rgba(52, 88, 185, 1)";
-        });
-    });
-});
 
 /*** Font size setting PopuP */
 YourInclusion.prototype.addFontSizePopup = function () {
@@ -1565,34 +1526,6 @@ YourInclusion.prototype.progressBarReset = function (){
     this.updateCursorSizeProgressBar('cursor-size-btn', 0);
 };
 
-YourInclusion.prototype.updateSideButtonState = function () {
-    const sideButton = document.getElementById('openToolboxButton');
-
-    if (!sideButton) {
-        return;
-    }
-
-    const isActive = Array.from(document.querySelectorAll('.syi-toolbox-button'))
-        .some(button => button.dataset.active === 'true');
-
-    const checkmark = sideButton.querySelector('.syi-side-button-checkmark');
-
-    if (isActive) {
-        if (checkmark) {
-            checkmark.style.visibility = 'visible';
-        }
-        sideButton.style.border = '2px solid #28a745'; 
-    } else {
-        if (checkmark) {
-            checkmark.style.visibility = 'hidden';
-        }
-        sideButton.style.border = 'none';
-    }
-};
-
-
-
-
 
 /*** Contrast Mode */
 
@@ -1716,7 +1649,7 @@ YourInclusion.prototype.createContrastPopupHeader = function (titleText, closeCa
     return header;
 };
 
-YourInclusion.prototype.addPresetModes = function (container) {
+YourInclusion.prototype.addPresetModes = function (container) {  // Greyscale color option
     const switchContainer = document.createElement('div');
     switchContainer.className = 'switch-container';
     const label = document.createElement('p');
@@ -1967,7 +1900,7 @@ YourInclusion.prototype.saveToolbarState = function () {
         textSpacingIndex: this.currentTextSpacingIndex || 0,
         lineHeightIndex: this.currentLineHeightIndex || 0,
         cursorSizeIndex: this.currentCursorSizeIndex || 0,
-        accessibleFont: document.body.classList.contains('accessible-font') || false,
+        accessibleFont: document.body.classList.contains('syi-accessible-font') || false,
         animationsDisabled: document.body.classList.contains('disable-animations') || false,
         contrastMode: this.getContrastMode(),
         customBackgroundColor: this.customBackgroundColor || null, 
@@ -1999,7 +1932,7 @@ YourInclusion.prototype.showToast = function (message) {
 };
 
 // Load Toolbar State
-YourInclusion.prototype.loadToolbarState = function () {
+YourInclusion.prototype.loadToolbarState = function () { 
     const savedState = JSON.parse(localStorage.getItem('toolbarState')) || null;
 
     if (!savedState) { 
@@ -2031,18 +1964,24 @@ YourInclusion.prototype.loadToolbarState = function () {
 
     // Restore Audio Mute State
     const audioButton = document.getElementById('remove-audio-btn');
-if (audioButton) {
-    const soundElements = document.querySelectorAll('audio, video');
-    const isAlreadyMuted = Array.from(soundElements).every(el => el.muted);
 
-    // Check if the audio button is already active
-    const isAudioButtonActive = audioButton.classList.contains('active') || audioButton.dataset.active === 'true';
+    if (audioButton) {
+        const soundElements = document.querySelectorAll('audio, video');
+        const isAlreadyMuted = Array.from(soundElements).every(el => el.muted);
+        const toolbarState = window.toolbarState || {};
+        const activeButtons = toolbarState.activeButtons || []; 
 
-    if (!isAudioButtonActive && isAlreadyMuted) {
-    } else if (!isAudioButtonActive) {
-        audioButton.click(); 
+        const isAudioButtonInToolbar = activeButtons.includes('remove-audio-btn');
+
+        if (isAudioButtonInToolbar) {
+            const isAudioButtonActive = audioButton.classList.contains('active') || audioButton.dataset.active === 'true';
+            if (!isAudioButtonActive && !isAlreadyMuted) {
+                audioButton.click();
+            }
+        }
     }
-}
+
+
   
      // Restore Highlight Links
      if (savedState.highlightedLinks) {
@@ -2055,13 +1994,15 @@ if (audioButton) {
         this.highlightContent('headers');
         this.setActiveButton('highlight-headers-btn', true);
     }
+    
+    // Restore Night Mode 
 
     if (savedState.nightModeActive) {
         setTimeout(() => {
             const nightModeButton = document.getElementById('night-mode-btn');
     
             if (nightModeButton) {
-                nightModeButton.click(); // Enable night mode directly
+                nightModeButton.click();
             }
         }, 2000);
     }
@@ -2128,11 +2069,12 @@ if (audioButton) {
 }
 
     // Restore accessible font state
-    if (savedState.accessibleFont) {
-        document.body.classList.add('accessible-font');
-        this.setActiveButton('accessible-font-btn', true);
+    if (savedState.accessibleFont) {  
+        const fontToggleButton = document.getElementById('accessible-font-btn');  
+        if (fontToggleButton) { 
+                fontToggleButton.click();  
+        }  
     }
-
 
 
   // Restore Custom Text Color
@@ -2210,6 +2152,7 @@ if (audioButton) {
 
 
 // Helper Functions
+// To apply the saved font size
 YourInclusion.prototype.simulateFontSizeAdjustment = function (change) {
     const waitForElement = (selector, timeout = 5000) => {
         return new Promise((resolve, reject) => {
@@ -2359,7 +2302,7 @@ YourInclusion.prototype.createSettingsPopup = function () {
 
     const popup = this.createPopupContainer();
     const header = this.createPopupHeader(language[CONFIG.LANGUAGE]['SETTINGS'], popup);
-    const colorPicker = this.createColorPicker(header);;
+    const colorPicker = this.createColorPicker(header);
     const body = this.createPopupBody(header, colorPicker);
     popup.appendChild(header);
     popup.appendChild(body)
@@ -2757,7 +2700,7 @@ YourInclusion.prototype.initAudioRemoval = function () {
     const audioRemovalButton = document.getElementById('remove-audio-btn');
     if (audioRemovalButton) {
         audioRemovalButton.addEventListener('click', () => {
-            this.audioRemoval(); 
+            this.audioRemoval(false); 
             this.setActiveButton('remove-audio-btn', this.isMuted); 
         });
 
@@ -2769,7 +2712,7 @@ YourInclusion.prototype.initAudioRemoval = function () {
             this.setActiveButton('remove-audio-btn', this.isMuted); 
         }
     }
-};;
+};
 
 
 // Toggle Audio Mute/Unmute
@@ -2853,9 +2796,7 @@ YourInclusion.prototype.highlightContent = function (type) {
         } else {
             element.classList.toggle(highlightClass);
         }
-    });
-
-  
+    }); 
 };
 YourInclusion.prototype.getHighlightedButtons = function () {
     const highlighted = [];
@@ -2873,15 +2814,6 @@ YourInclusion.prototype.getHighlightedButtons = function () {
  */
 
 // Stop Animation Functionality
-YourInclusion.prototype.stopAnimations = function () {
-    const isDisabled = document.body.classList.toggle('disable-animations'); 
-    localStorage.setItem('animationsDisabled', isDisabled);
-    if (isDisabled) {
-        this.setActiveButton('stop-animations-btn', true);  
-    } else {
-        this.setActiveButton('stop-animations-btn', false); 
-    }
-};;
 
 // Restore Animation State on Load
 YourInclusion.prototype.stopAnimations = function () {
@@ -3098,8 +3030,8 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
             })
             .then(svgContent => {
                 const parser = new DOMParser();
-                const doc = parser.parseFromString(svgContent, "image/svg+xml");
-                const svgElement = doc.querySelector("svg");
+                const svgElementParent = parser.parseFromString(svgContent, "image/svg+xml");
+                const svgElement = svgElementParent.querySelector("svg");
 
                 if (!svgElement) throw new Error("Invalid SVG content");
 
@@ -3107,7 +3039,7 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
                 svgElement.setAttribute("height", "27px");
                 svgElement.classList.add("button-icon");
 
-                // ✅ Fix: Directly apply the stored color to the icon
+                //  Fix: Directly apply the stored color to the icon
                 this.updateSvgColor(svgElement, cursorColor);
 
                 const iconWrapper = document.createElement("div");
@@ -3131,7 +3063,7 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
     this.updateCursorSizeProgressBar(buttonId, this.currentCursorSizeIndex);
 };
 
-// ✅ Ensure updateSvgColor applies the color correctly
+// Ensure updateSvgColor applies the color correctly
 YourInclusion.prototype.updateSvgColor = function (svgElement, color) {
     if (!svgElement) return;
     svgElement.style.fill = color;
@@ -3838,23 +3770,6 @@ YourInclusion.prototype.stopAllReadAloud = function () {
 };
 
 
-//Button Click Color change
-
-document.addEventListener('DOMContentLoaded', () => {
-   
-    const buttons = document.querySelectorAll('.syi-toolbox-button');
-
-    buttons.forEach(button => {
-        button.addEventListener('click', () => {
-            
-            buttons.forEach(btn => (btn.style.backgroundColor = "rgba(255, 255, 255, 0.3)"));
-
-            button.style.backgroundColor = "rgba(52, 88, 185, 1)";
-        });
-    });
-});
-
-
 // Keyboard Navigation
 
 // Keyboard Navigation Initialization
@@ -4542,7 +4457,7 @@ YourInclusion.prototype.startPlugin = async function () {
 };
 
 
-YourInclusion.prototype.validateAndStartPlugin = async function () {     
+YourInclusion.prototype.validateAndStartPlugin = async function () { this.startPlugin();  return;
 
     try {
         let isLicenseValid = false;
@@ -4604,7 +4519,7 @@ YourInclusion.prototype.validateAndStartPlugin = async function () {
         return false; 
     }
 };
-
+// Used to check for liscence when plugin resets
 YourInclusion.prototype.validateAndStartPluginReset = async function () {
     try {
         const apiJson = await this.fetchAndValidateLicense();
