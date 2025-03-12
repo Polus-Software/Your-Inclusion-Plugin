@@ -8,6 +8,7 @@ function YourInclusion(init) {
     this.removedImages = [];
     this.imagesHidden = false;
     this.isMuted = false;  
+    this.stateManager = this.createStateManager('AppState'); 
 
 }
 
@@ -90,8 +91,8 @@ YourInclusion.prototype.getDashesForButton = function (id) {
     let filledDashes = 0;
     let totalDashes = 0;
 
-    const stateManager = this.createStateManager('AppState'); 
-    const state = stateManager.getState(); 
+    // const stateManager = this.createStateManager('AppState'); 
+    const state = this.stateManager.getState(); 
 
     switch (id) {
         case 'text-spacing-btn':
@@ -474,8 +475,8 @@ YourInclusion.prototype.toggleExtralargeToolbox = function () {
     }
     
     // Store the state in AppState
-    const stateManager = this.createStateManager('AppState');
-    stateManager.updateState({ isExtraLargeToolboxActive: isLargeMode });
+    // const stateManager = this.createStateManager('AppState');
+    this.stateManager.updateState({ isExtraLargeToolboxActive: isLargeMode });
 };
   
 
@@ -563,8 +564,8 @@ YourInclusion.prototype.initializeProperties = function () {
 
   /*** Check the status of each popup flag */
   YourInclusion.prototype.areAllPopupsInactive = function () {
-    const stateManager = this.createStateManager('AppState'); 
-    const state = stateManager.getState(); 
+    // const stateManager = this.createStateManager('AppState'); 
+    const state = this.stateManager.getState(); 
 
     const anyPopupActive = state.isFontSizePopupActive || state.isSettingsPopupActive || state.isContrastPopupActive;
     return !anyPopupActive;
@@ -932,7 +933,7 @@ YourInclusion.prototype.addFontSizePopup = function () {
 
     this.isFontSizeChanged = false;
     this.isFontSizePopupActive = false;
-    const stateManager = this.createStateManager('AppState');
+    // const stateManager = this.createStateManager('AppState');
    
     this.fontSizeChange = this.fontSizeChange || 0; 
 
@@ -1026,20 +1027,20 @@ YourInclusion.prototype.addFontSizePopup = function () {
             });
       closeButton.addEventListener('click', () => {
         fontSizePopup.style.display = 'none';
-        stateManager.updateState({ isFontSizePopupActive: false });
+        this.stateManager.updateState({ isFontSizePopupActive: false });
     });
 }
 if (fontSizePopup.style.display === 'block') {
     fontSizePopup.style.display = 'none';
-    stateManager.updateState({ isFontSizePopupActive: false });
+    this.stateManager.updateState({ isFontSizePopupActive: false });
 } else {
     this.closeAllPopups(); 
     fontSizePopup.style.display = 'block';
-    stateManager.updateState({ isFontSizePopupActive: true }); 
+    this.stateManager.updateState({ isFontSizePopupActive: true }); 
     const isToolboxOnLeft = this.determineToolboxPosition(fontSizePopup);
     this.updatePopupPositions(isToolboxOnLeft)
 }
-const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive;
+const isExtraLargeToolboxActive = this.stateManager.getState().isExtraLargeToolboxActive;
 if (isExtraLargeToolboxActive) {
     const toggleClassForElements = (selector, className) => {
         document.querySelectorAll(selector).forEach(element => {
@@ -1104,35 +1105,35 @@ YourInclusion.prototype.initTextSpacingFeature = function () {
 };
 
 YourInclusion.prototype.toggleTextSpacing = function (buttonId) {
-    const elementsToAdjust = document.querySelectorAll('body *:not(.syi-toolbox):not(.syi-toolbox *):not(.syi-checkmark-wrapper):not(.syi-checkmark-wrapper *):not(#keyboard-navigation-popup):not(.syi-extralargebutton *)');
     const spacingStates = ['normal', '0.1em', '0.2em', '0.3em'];
 
     if (this.currentTextSpacingIndex === undefined) {
         this.currentTextSpacingIndex = 0;
     }
+
     this.currentTextSpacingIndex = (this.currentTextSpacingIndex + 1) % spacingStates.length;
-    const spacingLevel = spacingStates[this.currentTextSpacingIndex];
+    this.applyTextSpacing(this.currentTextSpacingIndex, buttonId);
+    const stateManager = this.createStateManager('AppState');
+    this.stateManager.updateState({
+        textSpacingIndex: this.currentTextSpacingIndex
+    });
+};
+YourInclusion.prototype.applyTextSpacing = function (textSpacingIndex, buttonId = 'text-spacing-btn') {
+    const spacingStates = ['normal', '0.1em', '0.2em', '0.3em'];
+    const spacingLevel = spacingStates[textSpacingIndex];
+
+    const elementsToAdjust = document.querySelectorAll(
+        'body *:not(.syi-toolbox):not(.syi-toolbox *):not(.syi-checkmark-wrapper):not(.syi-checkmark-wrapper *):not(#keyboard-navigation-popup):not(.syi-extralargebutton *)'
+    );
 
     elementsToAdjust.forEach(element => {
         element.style.letterSpacing = spacingLevel;
     });
-
-    const stateManager = this.createStateManager('AppState');
-    const currentState = stateManager.getState();
-
-    let newTextSpacingIncrement = currentState.textSpacingIncrement || 0;
-    if (spacingLevel === 'normal') {
-        newTextSpacingIncrement = 0;
-    } else {
-        newTextSpacingIncrement = Math.min(newTextSpacingIncrement + 1, 3);
-    }
-    stateManager.updateState({
-        textSpacingIncrement: newTextSpacingIncrement
-    });
-    this.updateTextSpacingProgressBar(buttonId, newTextSpacingIncrement);
-  
+    this.updateTextSpacingProgressBar(buttonId, textSpacingIndex);
     this.setActiveButton(buttonId, spacingLevel !== 'normal');
 };
+
+
 
 
 
@@ -1148,50 +1149,40 @@ YourInclusion.prototype.initLineHeightFeature = function () {
 
 
 YourInclusion.prototype.toggleLineHeight = function (buttonId) {
-    const elementsToAdjust = Array.from(document.querySelectorAll('body *'))
-    .filter(element => {
-        const isExcluded = element.closest('#syi-toolbox, .syi-popup, .syi-header, .syi-button, .syi-checkmark, #keyboard-navigation-popup ');
-        const hasTextContent = Array.from(element.childNodes).some(node => node.nodeType === Node.TEXT_NODE);
-        return !isExcluded && hasTextContent;
-    });
     const lineHeightStates = ['normal', '1.5', '2', '2.5'];
 
-   
     if (this.currentLineHeightIndex === undefined) {
         this.currentLineHeightIndex = 0;
     }
 
- 
     this.currentLineHeightIndex = (this.currentLineHeightIndex + 1) % lineHeightStates.length;
-    const lineHeightLevel = lineHeightStates[this.currentLineHeightIndex];
+    this.applyLineHeight(this.currentLineHeightIndex, buttonId);
 
-  
+    // Manage state persistence
+    const stateManager = this.createStateManager('AppState');
+    this.stateManager.updateState({
+        lineHeightIndex: this.currentLineHeightIndex
+    });
+};
+
+YourInclusion.prototype.applyLineHeight = function (lineHeightIndex, buttonId = 'line-height-btn') {
+    const lineHeightStates = ['normal', '1.5', '2', '2.5'];
+    const lineHeightLevel = lineHeightStates[lineHeightIndex];
+
+    const elementsToAdjust = Array.from(document.querySelectorAll('body *'))
+        .filter(element => {
+            const isExcluded = element.closest('#syi-toolbox, .syi-popup, .syi-header, .syi-button, .syi-checkmark, #keyboard-navigation-popup');
+            const hasTextContent = Array.from(element.childNodes).some(node => node.nodeType === Node.TEXT_NODE);
+            return !isExcluded && hasTextContent;
+        });
+
     elementsToAdjust.forEach(element => {
         element.style.lineHeight = lineHeightLevel;
     });
-      const stateManager = this.createStateManager('AppState');
-      const currentState = stateManager.getState();
-      let newLineHeightIncrement = currentState.lineHeightIncrement || 0;
 
-      if (lineHeightLevel === 'normal') {
-          newLineHeightIncrement = 0;
-      } else {
-          newLineHeightIncrement += 1;
-      }
-      stateManager.updateState({
-          lineHeightIncrement: newLineHeightIncrement
-      });
-  
-      this.updateLineHeightProgressBar(buttonId, newLineHeightIncrement);
-
-    if (lineHeightLevel === 'normal') {
-        this.setActiveButton(buttonId, false); 
-    } else {
-        this.setActiveButton(buttonId, true); 
-    }
-
+    this.updateLineHeightProgressBar(buttonId, lineHeightIndex);
+    this.setActiveButton(buttonId, lineHeightLevel !== 'normal');
 };
-
 
 /*** Button Active */
 
@@ -1540,7 +1531,7 @@ YourInclusion.prototype.initContrastFeature = function () {
             if (existingPopup) {
                 existingPopup.remove(); 
                 this.resetContrast();
-                stateManager.updateState({ isContrastPopupActive: false });     
+                this.stateManager.updateState({ isContrastPopupActive: false });     
             } else {
                 this.createContrastPopup(); 
             }
@@ -1557,7 +1548,7 @@ YourInclusion.prototype.createContrastPopup = function () {
     if (existingPopup) {
         existingPopup.remove();
         this.isContrastPopupActive = false;
-        stateManager.updateState({ isContrastPopupActive: false });
+        this.stateManager.updateState({ isContrastPopupActive: false });
         return;
     }
 
@@ -1592,7 +1583,7 @@ YourInclusion.prototype.createContrastPopup = function () {
     closeButton.addEventListener('click', () => { 
         event.stopPropagation(); 
         popup.remove();
-        stateManager.updateState({ isContrastPopupActive: false });       
+        this.stateManager.updateState({ isContrastPopupActive: false });       
     });
      body.appendChild(closeButton);
  
@@ -1618,8 +1609,8 @@ YourInclusion.prototype.createContrastPopup = function () {
     const isToolboxOnLeft = this.determineToolboxPosition(popup);
     this.updatePopupPositions(isToolboxOnLeft);
 
-    stateManager.updateState({ isContrastPopupActive: true });
-    const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive;
+    this.stateManager.updateState({ isContrastPopupActive: true });
+    const isExtraLargeToolboxActive = this.stateManager.getState().isExtraLargeToolboxActive;
 
     if (isExtraLargeToolboxActive) {
         const toggleClassForElements = (selector, className) => {
@@ -1887,7 +1878,7 @@ YourInclusion.prototype.initSaveFeature = function () {
 YourInclusion.prototype.saveToolbarState = function () {
     const stateManager = this.createStateManager('AppState');
     const currentState = stateManager.getState(); 
-    const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive || false;
+    const isExtraLargeToolboxActive = this.stateManager.getState().isExtraLargeToolboxActive || false;
     const state = {
         blueFilterActive: document.querySelector('.syi-blue-overlay')?.classList.contains('active') || false,
         imagesHidden: this.imagesHidden || false,
@@ -1973,7 +1964,7 @@ YourInclusion.prototype.loadToolbarState = function () {
 
         const isAudioButtonInToolbar = activeButtons.includes('remove-audio-btn');
 
-        if (isAudioButtonInToolbar) {
+    if (isAudioButtonInToolbar) {
             const isAudioButtonActive = audioButton.classList.contains('active') || audioButton.dataset.active === 'true';
             if (!isAudioButtonActive && !isAlreadyMuted) {
                 audioButton.click();
@@ -2017,15 +2008,16 @@ YourInclusion.prototype.loadToolbarState = function () {
 
     // Restore Text Spacing
     if (typeof savedState.textSpacingIndex !== 'undefined') {
-        this.currentTextSpacingIndex = savedState.textSpacingIndex - 1; 
-        this.toggleTextSpacing('text-spacing-btn');
+        this.currentTextSpacingIndex = savedState.textSpacingIndex; 
+        this.applyTextSpacing(this.currentTextSpacingIndex, 'text-spacing-btn'); 
     }
 
-    // Restore Line Height
-    if (typeof savedState.lineHeightIndex !== 'undefined') {
-        this.currentLineHeightIndex = savedState.lineHeightIndex - 1; 
-        this.toggleLineHeight('line-height-btn');
-    }
+   // Restore Line Height
+   if (typeof savedState.lineHeightIndex !== 'undefined') {
+    this.currentLineHeightIndex = savedState.lineHeightIndex; 
+    this.applyLineHeight(this.currentLineHeightIndex, 'line-height-btn'); 
+}
+
 
     // Restore Cursor Size
     if (typeof savedState.cursorSizeIndex !== 'undefined') {
@@ -2309,11 +2301,11 @@ YourInclusion.prototype.createSettingsPopup = function () {
 
     document.body.appendChild(popup);
 
-    stateManager.updateState({ isSettingsPopupActive: true });
+    this.stateManager.updateState({ isSettingsPopupActive: true });
 
     const isToolboxOnLeft = this.determineToolboxPosition(popup);
     this.updatePopupPositions(isToolboxOnLeft);
-    const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive;
+    const isExtraLargeToolboxActive = this.stateManager.getState().isExtraLargeToolboxActive;
 
     if (isExtraLargeToolboxActive) {
         const toggleClassForElements = (selector, className) => {
@@ -2599,7 +2591,7 @@ YourInclusion.prototype.createSettingsPopupCloseButton = function (popup) {
     closeButton.addEventListener('click', (event) => {
         event.stopPropagation();
         popup.remove();
-        stateManager.updateState({ isSettingsPopupActive: false });
+        this.stateManager.updateState({ isSettingsPopupActive: false });
     });
     return closeButton;
 };
@@ -2677,7 +2669,7 @@ YourInclusion.prototype.closeAllPopups = function (excludeSelector) {
                                 popup.style.display = 'none';
                             });
                             closeButton.click(); 
-                                stateManager.updateState({
+                            this.stateManager.updateState({
                                     isFontSizePopupActive: false,
                                     isSettingsPopupActive: false,
                                     isContrastPopupActive: false,
@@ -2863,7 +2855,7 @@ YourInclusion.prototype.toggleZoom = function () {
     this.applyZoom(zoomLevel);
     localStorage.setItem('zoomLevel', zoomLevel);
     const stateManager = this.createStateManager('AppState');
-    const currentState = stateManager.getState();
+    const currentState = this.stateManager.getState();
     let newZoomIncrement = currentState.zoomIncrement;
     if (zoomLevel === 1) {
         newZoomIncrement = 0; 
@@ -2871,7 +2863,7 @@ YourInclusion.prototype.toggleZoom = function () {
         newZoomIncrement += 1; 
     }
 
-    stateManager.updateState({
+    this.stateManager.updateState({
         zoomLevel: zoomLevel,
         zoomIncrement: newZoomIncrement
     });
@@ -3007,7 +2999,7 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
         document.head.appendChild(style);
     }
     const stateManager = this.createStateManager('AppState');
-    const currentState = stateManager.getState();
+    const currentState = this.stateManager.getState();
     let newCursorSizeIncrement = currentState.cursorSizeIncrement || 0;
 
     // Reset the counter when 'normal' cursor size is selected
@@ -3018,7 +3010,7 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
     }
 
     // Update the state with the new increment
-    stateManager.updateState({ cursorSizeIncrement: newCursorSizeIncrement });
+    this.stateManager.updateState({ cursorSizeIncrement: newCursorSizeIncrement });
 
     // Handle the button update with the selected cursor and color
     const button = document.getElementById(buttonId);
@@ -3382,7 +3374,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
     controls.appendChild(volumeSection);
     toolbar.appendChild(controls);
     document.body.appendChild(toolbar);
-    const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive;
+    const isExtraLargeToolboxActive = this.stateManager.getState().isExtraLargeToolboxActive;
 
     if (isExtraLargeToolboxActive) {
         const toggleClassForElements = (selector, className) => {
@@ -4182,7 +4174,7 @@ YourInclusion.prototype.showKeyboardNavigationPopup = function () {
 
     popup.appendChild(body);
     document.body.appendChild(popup);
-    const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive;
+    const isExtraLargeToolboxActive = this.stateManager.getState().isExtraLargeToolboxActive;
 
     if (isExtraLargeToolboxActive) {
         const toggleClassForElements = (selector, className) => {
@@ -4384,7 +4376,7 @@ YourInclusion.prototype.checkToolbarState = function () {
         localStorage.removeItem('AppState')
         const appState = JSON.parse(localStorage.getItem('AppState')) || {};
         const stateManager = this.createStateManager('AppState');
-        const currentState = stateManager.getState() || {};
+        const currentState = this.stateManager.getState() || {};
         delete currentState.isExtraLargeToolboxActive; 
 
         localStorage.setItem('AppState', JSON.stringify(currentState));
