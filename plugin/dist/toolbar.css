@@ -115,10 +115,13 @@
 .syi-toolbox-body::-webkit-scrollbar-track {
     background: rgba(255, 255, 255, 0.2); 
 }
-
+.text-spacing-btn .active-button{
+    border: 1px solid black!important;
+    border-color: var(--bg-color) !important;
+}
 .syi-toolbox-button {
     background-color: white !important;
-    border: none;
+    border: none ;
     border-radius: 10px; 
     padding: 10px;
     display: flex;

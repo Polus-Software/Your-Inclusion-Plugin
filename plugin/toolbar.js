@@ -4390,7 +4390,7 @@ YourInclusion.prototype.checkToolbarState = function () {
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
     const payload = {
-        websiteUrl: window.location.origin, 
+        websiteUrl: "https://www.polussolutions.com/", 
     };
   
     try {
