@@ -11,8 +11,8 @@ const CONFIG = {
 
     // URLs and Endpoints
     URLS: {
-        API_Endpoint: "http://10.199.100.56:63530/api/PluginDetail/license",
-        BASE_URL: "https://yourinclusionweb.polussolutions.com/plugin/",
+        API_Endpoint: process.env.API_ENDPOINT, // Loaded from .env
+        BASE_URL: process.env.BASE_URL, // Loaded from .env
     },
 };
 

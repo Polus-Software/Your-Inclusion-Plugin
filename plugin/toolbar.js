@@ -8,6 +8,7 @@ function YourInclusion(init) {
     this.removedImages = [];
     this.imagesHidden = false;
     this.isMuted = false;  
+    this.stateManager = this.createStateManager('AppState'); 
 
 }
 
@@ -90,8 +91,7 @@ YourInclusion.prototype.getDashesForButton = function (id) {
     let filledDashes = 0;
     let totalDashes = 0;
 
-    const stateManager = this.createStateManager('AppState'); 
-    const state = stateManager.getState(); 
+    const state = this.stateManager.getState(); 
 
     switch (id) {
         case 'text-spacing-btn':
@@ -270,18 +270,6 @@ YourInclusion.prototype.createTextWrapper = function (text) {
 };
 
 
-YourInclusion.prototype.createButtonWithIcon = function (id, iconClass) {
-    const button = document.createElement('button');
-    button.className = 'header-btn';
-    button.id = id;
-
-    const icon = document.createElement('span');
-    icon.className = iconClass; 
-    button.appendChild(icon);
-
-    return button;
-};
-
 YourInclusion.prototype.createButtonWithSVG = function (id, iconName, style = 'solid') {
     const button = document.createElement('button');
     button.className = 'header-btn';
@@ -296,23 +284,6 @@ YourInclusion.prototype.createButtonWithSVG = function (id, iconName, style = 's
     button.appendChild(icon);
     return button;
 };
-
-
-    YourInclusion.prototype.createDiv = function(className, id = ''){
-    const attributes = { class: className };
-    if (id) attributes.id = id;
-    return this.createEle('div', attributes);
-}
-
-
-    YourInclusion.prototype.createImage = function (src, alt, className) {
-    return this.createEle('img', { src: src, alt: alt, class: className });
-}
-
-
-    YourInclusion.prototype.createHeading = function (level, text, className = '') {
-    return this.createEle(`h${level}`, { class: className }, text);
-}
 
 
     YourInclusion.prototype.createDiv = function(className, id = ''){
@@ -503,8 +474,7 @@ YourInclusion.prototype.toggleExtralargeToolbox = function () {
     }
     
     // Store the state in AppState
-    const stateManager = this.createStateManager('AppState');
-    stateManager.updateState({ isExtraLargeToolboxActive: isLargeMode });
+    this.stateManager.updateState({ isExtraLargeToolboxActive: isLargeMode });
 };
   
 
@@ -592,8 +562,7 @@ YourInclusion.prototype.initializeProperties = function () {
 
   /*** Check the status of each popup flag */
   YourInclusion.prototype.areAllPopupsInactive = function () {
-    const stateManager = this.createStateManager('AppState'); 
-    const state = stateManager.getState(); 
+    const state = this.stateManager.getState(); 
 
     const anyPopupActive = state.isFontSizePopupActive || state.isSettingsPopupActive || state.isContrastPopupActive;
     return !anyPopupActive;
@@ -607,8 +576,8 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
     this.createToolbox();
     this.createSideButton();
     const toolboxdiv = this.createDiv('syi-toolboxdiv');
-    const toolboxdiv1 = this.createDiv('syi-toolboxdiv1');
-    const toolboxdiv2 = this.createDiv('syi-toolboxdiv2');
+    const toolboxdiv1 = this.createDiv('syi-toolboxdiv-wrapper');
+    const toolboxdiv2 = this.createDiv('syi-toolboxdiv-container');
     const toolbox = document.getElementById('syi-toolbox');
     const sideButton = document.getElementById('openToolboxButton');
     const extra = this.createExtralargeButton(); 
@@ -650,10 +619,9 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
     toolboxdiv.appendChild(extra);
     document.body.appendChild(toolboxdiv2);
     this.initializeProperties();
-    this.createStateManager();
     this.listenForControlOne(sideButton);
 };
-YourInclusion.prototype.listenForControlOne = function (sideButton) {
+YourInclusion.prototype.listenForControlOne = function (sideButton) {   // To activate the toolbox using Control key and 1
     document.addEventListener('keydown', (event) => {
         if (event.ctrlKey && event.key === '1') {
             event.preventDefault(); 
@@ -661,7 +629,7 @@ YourInclusion.prototype.listenForControlOne = function (sideButton) {
         }
     });
 };
- YourInclusion.prototype.createStateManager= function(storageKey = 'AppState') {
+ YourInclusion.prototype.createStateManager= function(storageKey = 'AppState') { // To create a statemanger to store state of popups and function
     const defaultState = {
         isFontSizePopupActive: false,
         isSettingsPopupActive: false,
@@ -680,8 +648,12 @@ YourInclusion.prototype.listenForControlOne = function (sideButton) {
             localStorage.setItem(this.storageKey, JSON.stringify(state));
         },
         getState() {
-            const state = JSON.parse(localStorage.getItem(this.storageKey)) || {};
-            return state;
+            try {
+                const state = JSON.parse(localStorage.getItem(this.storageKey));
+                return state || defaultState;
+            } catch (e) {
+                console.log('Error parsing state from localStorage:', e);
+            }
         },
         updateState(updates) {
             const currentState = this.getState();
@@ -736,10 +708,10 @@ YourInclusion.prototype.createSideButtonCheckmark = function (svgPath) {
 };
 
 /***
- * Checkmart for Sidebutton
+ * Checkmark for Sidebutton
  */
 
-YourInclusion.prototype.updateSideButtonState = function () {
+YourInclusion.prototype.updateSideButtonState = function () {  
     const sideButton = document.getElementById('openToolboxButton');
 
     if (!sideButton) {
@@ -780,9 +752,6 @@ YourInclusion.prototype.createSideButtonElement = function () {
 };
 
 YourInclusion.prototype.makeSideButtonDraggable = function (sideButton) {
-    let isDragging = false;
-    let offsetX, offsetY;
-
     sideButton.addEventListener('mousedown', (e) => this.startDragging(e, sideButton));
     document.addEventListener('mousemove', (e) => this.dragSideButton(e, sideButton));
     document.addEventListener('mouseup', () => this.stopDragging());
@@ -820,6 +789,15 @@ YourInclusion.prototype.dragSideButton = function (event, sideButton) {
     if (y < scrollY + padding) {
         y = scrollY + padding; 
     }
+
+
+     const isOutOfView = (x < 0 || x > windowWidth || y < scrollY || y > scrollY + windowHeight);
+
+     if (isOutOfView) {
+         x = padding; 
+         y = scrollY + padding; 
+         this.refreshToolbox();
+     }
 
     sideButton.style.left = `${x}px`;
     sideButton.style.top = `${y}px`;
@@ -943,22 +921,6 @@ YourInclusion.prototype.toggleImages = function () {
 };
 
 
-/*** Button Click Color change */
-
-document.addEventListener('DOMContentLoaded', () => {
-   
-    const buttons = document.querySelectorAll('.syi-toolbox-button');
-
-    buttons.forEach(button => {
-        button.addEventListener('click', () => {
-            
-            buttons.forEach(btn => (btn.style.backgroundColor = "rgba(255, 255, 255, 0.3)"));
-
-            button.style.backgroundColor = "rgba(52, 88, 185, 1)";
-        });
-    });
-});
-
 /*** Font size setting PopuP */
 YourInclusion.prototype.addFontSizePopup = function () {
     const fontSizeDiv = document.querySelector('.font-size-btn'); 
@@ -971,7 +933,6 @@ YourInclusion.prototype.addFontSizePopup = function () {
 
     this.isFontSizeChanged = false;
     this.isFontSizePopupActive = false;
-    const stateManager = this.createStateManager('AppState');
    
     this.fontSizeChange = this.fontSizeChange || 0; 
 
@@ -1065,20 +1026,20 @@ YourInclusion.prototype.addFontSizePopup = function () {
             });
       closeButton.addEventListener('click', () => {
         fontSizePopup.style.display = 'none';
-        stateManager.updateState({ isFontSizePopupActive: false });
+        this.stateManager.updateState({ isFontSizePopupActive: false });
     });
 }
 if (fontSizePopup.style.display === 'block') {
     fontSizePopup.style.display = 'none';
-    stateManager.updateState({ isFontSizePopupActive: false });
+    this.stateManager.updateState({ isFontSizePopupActive: false });
 } else {
     this.closeAllPopups(); 
     fontSizePopup.style.display = 'block';
-    stateManager.updateState({ isFontSizePopupActive: true }); 
+    this.stateManager.updateState({ isFontSizePopupActive: true }); 
     const isToolboxOnLeft = this.determineToolboxPosition(fontSizePopup);
     this.updatePopupPositions(isToolboxOnLeft)
 }
-const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive;
+const isExtraLargeToolboxActive = this.stateManager.getState().isExtraLargeToolboxActive;
 if (isExtraLargeToolboxActive) {
     const toggleClassForElements = (selector, className) => {
         document.querySelectorAll(selector).forEach(element => {
@@ -1143,35 +1104,34 @@ YourInclusion.prototype.initTextSpacingFeature = function () {
 };
 
 YourInclusion.prototype.toggleTextSpacing = function (buttonId) {
-    const elementsToAdjust = document.querySelectorAll('body *:not(.syi-toolbox):not(.syi-toolbox *):not(.syi-checkmark-wrapper):not(.syi-checkmark-wrapper *):not(#keyboard-navigation-popup):not(.syi-extralargebutton *)');
     const spacingStates = ['normal', '0.1em', '0.2em', '0.3em'];
 
     if (this.currentTextSpacingIndex === undefined) {
         this.currentTextSpacingIndex = 0;
     }
+
     this.currentTextSpacingIndex = (this.currentTextSpacingIndex + 1) % spacingStates.length;
-    const spacingLevel = spacingStates[this.currentTextSpacingIndex];
+    this.applyTextSpacing(this.currentTextSpacingIndex, buttonId);
+    this.stateManager.updateState({
+        textSpacingIndex: this.currentTextSpacingIndex
+    });
+};
+YourInclusion.prototype.applyTextSpacing = function (textSpacingIndex, buttonId = 'text-spacing-btn') {
+    const spacingStates = ['normal', '0.1em', '0.2em', '0.3em'];
+    const spacingLevel = spacingStates[textSpacingIndex];
+
+    const elementsToAdjust = document.querySelectorAll(
+        'body *:not(.syi-toolbox):not(.syi-toolbox *):not(.syi-checkmark-wrapper):not(.syi-checkmark-wrapper *):not(#keyboard-navigation-popup):not(.syi-extralargebutton *)'
+    );
 
     elementsToAdjust.forEach(element => {
         element.style.letterSpacing = spacingLevel;
     });
-
-    const stateManager = this.createStateManager('AppState');
-    const currentState = stateManager.getState();
-
-    let newTextSpacingIncrement = currentState.textSpacingIncrement || 0;
-    if (spacingLevel === 'normal') {
-        newTextSpacingIncrement = 0;
-    } else {
-        newTextSpacingIncrement = Math.min(newTextSpacingIncrement + 1, 3);
-    }
-    stateManager.updateState({
-        textSpacingIncrement: newTextSpacingIncrement
-    });
-    this.updateTextSpacingProgressBar(buttonId, newTextSpacingIncrement);
-  
+    this.updateTextSpacingProgressBar(buttonId, textSpacingIndex);
     this.setActiveButton(buttonId, spacingLevel !== 'normal');
 };
+
+
 
 
 
@@ -1187,50 +1147,39 @@ YourInclusion.prototype.initLineHeightFeature = function () {
 
 
 YourInclusion.prototype.toggleLineHeight = function (buttonId) {
-    const elementsToAdjust = Array.from(document.querySelectorAll('body *'))
-    .filter(element => {
-        const isExcluded = element.closest('#syi-toolbox, .syi-popup, .syi-header, .syi-button, .syi-checkmark, #keyboard-navigation-popup ');
-        const hasTextContent = Array.from(element.childNodes).some(node => node.nodeType === Node.TEXT_NODE);
-        return !isExcluded && hasTextContent;
-    });
     const lineHeightStates = ['normal', '1.5', '2', '2.5'];
 
-   
     if (this.currentLineHeightIndex === undefined) {
         this.currentLineHeightIndex = 0;
     }
 
- 
     this.currentLineHeightIndex = (this.currentLineHeightIndex + 1) % lineHeightStates.length;
-    const lineHeightLevel = lineHeightStates[this.currentLineHeightIndex];
+    this.applyLineHeight(this.currentLineHeightIndex, buttonId);
 
-  
+    // Manage state persistence
+    this.stateManager.updateState({
+        lineHeightIndex: this.currentLineHeightIndex
+    });
+};
+
+YourInclusion.prototype.applyLineHeight = function (lineHeightIndex, buttonId = 'line-height-btn') {
+    const lineHeightStates = ['normal', '1.5', '2', '2.5'];
+    const lineHeightLevel = lineHeightStates[lineHeightIndex];
+
+    const elementsToAdjust = Array.from(document.querySelectorAll('body *'))
+        .filter(element => {
+            const isExcluded = element.closest('#syi-toolbox, .syi-popup, .syi-header, .syi-button, .syi-checkmark, #keyboard-navigation-popup');
+            const hasTextContent = Array.from(element.childNodes).some(node => node.nodeType === Node.TEXT_NODE);
+            return !isExcluded && hasTextContent;
+        });
+
     elementsToAdjust.forEach(element => {
         element.style.lineHeight = lineHeightLevel;
     });
-      const stateManager = this.createStateManager('AppState');
-      const currentState = stateManager.getState();
-      let newLineHeightIncrement = currentState.lineHeightIncrement || 0;
 
-      if (lineHeightLevel === 'normal') {
-          newLineHeightIncrement = 0;
-      } else {
-          newLineHeightIncrement += 1;
-      }
-      stateManager.updateState({
-          lineHeightIncrement: newLineHeightIncrement
-      });
-  
-      this.updateLineHeightProgressBar(buttonId, newLineHeightIncrement);
-
-    if (lineHeightLevel === 'normal') {
-        this.setActiveButton(buttonId, false); 
-    } else {
-        this.setActiveButton(buttonId, true); 
-    }
-
+    this.updateLineHeightProgressBar(buttonId, lineHeightIndex);
+    this.setActiveButton(buttonId, lineHeightLevel !== 'normal');
 };
-
 
 /*** Button Active */
 
@@ -1565,40 +1514,11 @@ YourInclusion.prototype.progressBarReset = function (){
     this.updateCursorSizeProgressBar('cursor-size-btn', 0);
 };
 
-YourInclusion.prototype.updateSideButtonState = function () {
-    const sideButton = document.getElementById('openToolboxButton');
-
-    if (!sideButton) {
-        return;
-    }
-
-    const isActive = Array.from(document.querySelectorAll('.syi-toolbox-button'))
-        .some(button => button.dataset.active === 'true');
-
-    const checkmark = sideButton.querySelector('.syi-side-button-checkmark');
-
-    if (isActive) {
-        if (checkmark) {
-            checkmark.style.visibility = 'visible';
-        }
-        sideButton.style.border = '2px solid #28a745'; 
-    } else {
-        if (checkmark) {
-            checkmark.style.visibility = 'hidden';
-        }
-        sideButton.style.border = 'none';
-    }
-};
-
-
-
-
 
 /*** Contrast Mode */
 
 YourInclusion.prototype.initContrastFeature = function () {
     const contrastButton = document.getElementById('contrast-btn');
-     const stateManager = this.createStateManager('AppState');
     
     if (contrastButton) {
         contrastButton.addEventListener('click', () => {
@@ -1607,7 +1527,7 @@ YourInclusion.prototype.initContrastFeature = function () {
             if (existingPopup) {
                 existingPopup.remove(); 
                 this.resetContrast();
-                stateManager.updateState({ isContrastPopupActive: false });     
+                this.stateManager.updateState({ isContrastPopupActive: false });     
             } else {
                 this.createContrastPopup(); 
             }
@@ -1618,13 +1538,11 @@ YourInclusion.prototype.initContrastFeature = function () {
 
 YourInclusion.prototype.createContrastPopup = function () {
     this.closeAllPopups(); 
-    const stateManager = this.createStateManager('AppState');
-
     const existingPopup = document.getElementById('syi-contrast-popup');
     if (existingPopup) {
         existingPopup.remove();
         this.isContrastPopupActive = false;
-        stateManager.updateState({ isContrastPopupActive: false });
+        this.stateManager.updateState({ isContrastPopupActive: false });
         return;
     }
 
@@ -1659,7 +1577,7 @@ YourInclusion.prototype.createContrastPopup = function () {
     closeButton.addEventListener('click', () => { 
         event.stopPropagation(); 
         popup.remove();
-        stateManager.updateState({ isContrastPopupActive: false });       
+        this.stateManager.updateState({ isContrastPopupActive: false });       
     });
      body.appendChild(closeButton);
  
@@ -1685,8 +1603,8 @@ YourInclusion.prototype.createContrastPopup = function () {
     const isToolboxOnLeft = this.determineToolboxPosition(popup);
     this.updatePopupPositions(isToolboxOnLeft);
 
-    stateManager.updateState({ isContrastPopupActive: true });
-    const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive;
+    this.stateManager.updateState({ isContrastPopupActive: true });
+    const isExtraLargeToolboxActive = this.stateManager.getState().isExtraLargeToolboxActive;
 
     if (isExtraLargeToolboxActive) {
         const toggleClassForElements = (selector, className) => {
@@ -1716,7 +1634,7 @@ YourInclusion.prototype.createContrastPopupHeader = function (titleText, closeCa
     return header;
 };
 
-YourInclusion.prototype.addPresetModes = function (container) {
+YourInclusion.prototype.addPresetModes = function (container) {  // Greyscale color option
     const switchContainer = document.createElement('div');
     switchContainer.className = 'switch-container';
     const label = document.createElement('p');
@@ -1952,9 +1870,8 @@ YourInclusion.prototype.initSaveFeature = function () {
     }
 };
 YourInclusion.prototype.saveToolbarState = function () {
-    const stateManager = this.createStateManager('AppState');
-    const currentState = stateManager.getState(); 
-    const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive || false;
+    const currentState = this.stateManager.getState(); 
+    const isExtraLargeToolboxActive = this.stateManager.getState().isExtraLargeToolboxActive || false;
     const state = {
         blueFilterActive: document.querySelector('.syi-blue-overlay')?.classList.contains('active') || false,
         imagesHidden: this.imagesHidden || false,
@@ -1967,7 +1884,7 @@ YourInclusion.prototype.saveToolbarState = function () {
         textSpacingIndex: this.currentTextSpacingIndex || 0,
         lineHeightIndex: this.currentLineHeightIndex || 0,
         cursorSizeIndex: this.currentCursorSizeIndex || 0,
-        accessibleFont: document.body.classList.contains('accessible-font') || false,
+        accessibleFont: document.body.classList.contains('syi-accessible-font') || false,
         animationsDisabled: document.body.classList.contains('disable-animations') || false,
         contrastMode: this.getContrastMode(),
         customBackgroundColor: this.customBackgroundColor || null, 
@@ -1999,7 +1916,7 @@ YourInclusion.prototype.showToast = function (message) {
 };
 
 // Load Toolbar State
-YourInclusion.prototype.loadToolbarState = function () {
+YourInclusion.prototype.loadToolbarState = function () { 
     const savedState = JSON.parse(localStorage.getItem('toolbarState')) || null;
 
     if (!savedState) { 
@@ -2031,18 +1948,24 @@ YourInclusion.prototype.loadToolbarState = function () {
 
     // Restore Audio Mute State
     const audioButton = document.getElementById('remove-audio-btn');
-if (audioButton) {
-    const soundElements = document.querySelectorAll('audio, video');
-    const isAlreadyMuted = Array.from(soundElements).every(el => el.muted);
 
-    // Check if the audio button is already active
-    const isAudioButtonActive = audioButton.classList.contains('active') || audioButton.dataset.active === 'true';
+    if (audioButton) {
+        const soundElements = document.querySelectorAll('audio, video');
+        const isAlreadyMuted = Array.from(soundElements).every(el => el.muted);
+        const toolbarState = window.toolbarState || {};
+        const activeButtons = toolbarState.activeButtons || []; 
 
-    if (!isAudioButtonActive && isAlreadyMuted) {
-    } else if (!isAudioButtonActive) {
-        audioButton.click(); 
+        const isAudioButtonInToolbar = activeButtons.includes('remove-audio-btn');
+
+    if (isAudioButtonInToolbar) {
+            const isAudioButtonActive = audioButton.classList.contains('active') || audioButton.dataset.active === 'true';
+            if (!isAudioButtonActive && !isAlreadyMuted) {
+                audioButton.click();
+            }
+        }
     }
-}
+
+
   
      // Restore Highlight Links
      if (savedState.highlightedLinks) {
@@ -2055,13 +1978,15 @@ if (audioButton) {
         this.highlightContent('headers');
         this.setActiveButton('highlight-headers-btn', true);
     }
+    
+    // Restore Night Mode 
 
     if (savedState.nightModeActive) {
         setTimeout(() => {
             const nightModeButton = document.getElementById('night-mode-btn');
     
             if (nightModeButton) {
-                nightModeButton.click(); // Enable night mode directly
+                nightModeButton.click();
             }
         }, 2000);
     }
@@ -2076,15 +2001,16 @@ if (audioButton) {
 
     // Restore Text Spacing
     if (typeof savedState.textSpacingIndex !== 'undefined') {
-        this.currentTextSpacingIndex = savedState.textSpacingIndex - 1; 
-        this.toggleTextSpacing('text-spacing-btn');
+        this.currentTextSpacingIndex = savedState.textSpacingIndex; 
+        this.applyTextSpacing(this.currentTextSpacingIndex, 'text-spacing-btn'); 
     }
 
-    // Restore Line Height
-    if (typeof savedState.lineHeightIndex !== 'undefined') {
-        this.currentLineHeightIndex = savedState.lineHeightIndex - 1; 
-        this.toggleLineHeight('line-height-btn');
-    }
+   // Restore Line Height
+   if (typeof savedState.lineHeightIndex !== 'undefined') {
+    this.currentLineHeightIndex = savedState.lineHeightIndex; 
+    this.applyLineHeight(this.currentLineHeightIndex, 'line-height-btn'); 
+}
+
 
     // Restore Cursor Size
     if (typeof savedState.cursorSizeIndex !== 'undefined') {
@@ -2128,11 +2054,12 @@ if (audioButton) {
 }
 
     // Restore accessible font state
-    if (savedState.accessibleFont) {
-        document.body.classList.add('accessible-font');
-        this.setActiveButton('accessible-font-btn', true);
+    if (savedState.accessibleFont) {  
+        const fontToggleButton = document.getElementById('accessible-font-btn');  
+        if (fontToggleButton) { 
+                fontToggleButton.click();  
+        }  
     }
-
 
 
   // Restore Custom Text Color
@@ -2210,6 +2137,7 @@ if (audioButton) {
 
 
 // Helper Functions
+// To apply the saved font size
 YourInclusion.prototype.simulateFontSizeAdjustment = function (change) {
     const waitForElement = (selector, timeout = 5000) => {
         return new Promise((resolve, reject) => {
@@ -2354,23 +2282,22 @@ YourInclusion.prototype.addSettingsButtonListener = function () {
 
 YourInclusion.prototype.createSettingsPopup = function () {
     this.closeAllPopups();
-    const stateManager = this.createStateManager('AppState');
     if (document.querySelector('.syi-settings-popup')) return;
 
     const popup = this.createPopupContainer();
     const header = this.createPopupHeader(language[CONFIG.LANGUAGE]['SETTINGS'], popup);
-    const colorPicker = this.createColorPicker(header);;
+    const colorPicker = this.createColorPicker(header);
     const body = this.createPopupBody(header, colorPicker);
     popup.appendChild(header);
     popup.appendChild(body)
 
     document.body.appendChild(popup);
 
-    stateManager.updateState({ isSettingsPopupActive: true });
+    this.stateManager.updateState({ isSettingsPopupActive: true });
 
     const isToolboxOnLeft = this.determineToolboxPosition(popup);
     this.updatePopupPositions(isToolboxOnLeft);
-    const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive;
+    const isExtraLargeToolboxActive = this.stateManager.getState().isExtraLargeToolboxActive;
 
     if (isExtraLargeToolboxActive) {
         const toggleClassForElements = (selector, className) => {
@@ -2645,7 +2572,6 @@ YourInclusion.prototype.resetPopupSettings = function (header, colorPicker) {
 };
 
 YourInclusion.prototype.createSettingsPopupCloseButton = function (popup) {
-    const stateManager = this.createStateManager('AppState');
     const closeButton = this.createEle('button', { class: 'popup-close' });
     const icon = this.createEle('img', { 
         src: `${CONFIG.URLS.BASE_URL}/assets/xmark.svg`,
@@ -2656,7 +2582,7 @@ YourInclusion.prototype.createSettingsPopupCloseButton = function (popup) {
     closeButton.addEventListener('click', (event) => {
         event.stopPropagation();
         popup.remove();
-        stateManager.updateState({ isSettingsPopupActive: false });
+        this.stateManager.updateState({ isSettingsPopupActive: false });
     });
     return closeButton;
 };
@@ -2720,7 +2646,6 @@ YourInclusion.prototype.determineToolboxPosition = function (popup) {
 // Popup Close
 YourInclusion.prototype.closeAllPopups = function (excludeSelector) {
     const popupSelectors = ['.syi-settings-popup', '.syi-contrast-popup', '.syi-font-size-popup']; 
-    const stateManager = this.createStateManager('AppState');
     popupSelectors.forEach((selector) => {
         if (selector !== excludeSelector) {
             const popup = document.querySelector(selector);
@@ -2734,7 +2659,7 @@ YourInclusion.prototype.closeAllPopups = function (excludeSelector) {
                                 popup.style.display = 'none';
                             });
                             closeButton.click(); 
-                                stateManager.updateState({
+                            this.stateManager.updateState({
                                     isFontSizePopupActive: false,
                                     isSettingsPopupActive: false,
                                     isContrastPopupActive: false,
@@ -2757,7 +2682,7 @@ YourInclusion.prototype.initAudioRemoval = function () {
     const audioRemovalButton = document.getElementById('remove-audio-btn');
     if (audioRemovalButton) {
         audioRemovalButton.addEventListener('click', () => {
-            this.audioRemoval(); 
+            this.audioRemoval(false); 
             this.setActiveButton('remove-audio-btn', this.isMuted); 
         });
 
@@ -2769,7 +2694,7 @@ YourInclusion.prototype.initAudioRemoval = function () {
             this.setActiveButton('remove-audio-btn', this.isMuted); 
         }
     }
-};;
+};
 
 
 // Toggle Audio Mute/Unmute
@@ -2853,9 +2778,7 @@ YourInclusion.prototype.highlightContent = function (type) {
         } else {
             element.classList.toggle(highlightClass);
         }
-    });
-
-  
+    }); 
 };
 YourInclusion.prototype.getHighlightedButtons = function () {
     const highlighted = [];
@@ -2873,15 +2796,6 @@ YourInclusion.prototype.getHighlightedButtons = function () {
  */
 
 // Stop Animation Functionality
-YourInclusion.prototype.stopAnimations = function () {
-    const isDisabled = document.body.classList.toggle('disable-animations'); 
-    localStorage.setItem('animationsDisabled', isDisabled);
-    if (isDisabled) {
-        this.setActiveButton('stop-animations-btn', true);  
-    } else {
-        this.setActiveButton('stop-animations-btn', false); 
-    }
-};;
 
 // Restore Animation State on Load
 YourInclusion.prototype.stopAnimations = function () {
@@ -2930,8 +2844,7 @@ YourInclusion.prototype.toggleZoom = function () {
     const zoomLevel = this.zoomStates[this.zoomIndex];
     this.applyZoom(zoomLevel);
     localStorage.setItem('zoomLevel', zoomLevel);
-    const stateManager = this.createStateManager('AppState');
-    const currentState = stateManager.getState();
+    const currentState = this.stateManager.getState();
     let newZoomIncrement = currentState.zoomIncrement;
     if (zoomLevel === 1) {
         newZoomIncrement = 0; 
@@ -2939,7 +2852,7 @@ YourInclusion.prototype.toggleZoom = function () {
         newZoomIncrement += 1; 
     }
 
-    stateManager.updateState({
+    this.stateManager.updateState({
         zoomLevel: zoomLevel,
         zoomIncrement: newZoomIncrement
     });
@@ -3074,8 +2987,7 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
         `;
         document.head.appendChild(style);
     }
-    const stateManager = this.createStateManager('AppState');
-    const currentState = stateManager.getState();
+    const currentState = this.stateManager.getState();
     let newCursorSizeIncrement = currentState.cursorSizeIncrement || 0;
 
     // Reset the counter when 'normal' cursor size is selected
@@ -3086,7 +2998,7 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
     }
 
     // Update the state with the new increment
-    stateManager.updateState({ cursorSizeIncrement: newCursorSizeIncrement });
+    this.stateManager.updateState({ cursorSizeIncrement: newCursorSizeIncrement });
 
     // Handle the button update with the selected cursor and color
     const button = document.getElementById(buttonId);
@@ -3098,8 +3010,8 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
             })
             .then(svgContent => {
                 const parser = new DOMParser();
-                const doc = parser.parseFromString(svgContent, "image/svg+xml");
-                const svgElement = doc.querySelector("svg");
+                const svgElementParent = parser.parseFromString(svgContent, "image/svg+xml");
+                const svgElement = svgElementParent.querySelector("svg");
 
                 if (!svgElement) throw new Error("Invalid SVG content");
 
@@ -3107,7 +3019,7 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
                 svgElement.setAttribute("height", "27px");
                 svgElement.classList.add("button-icon");
 
-                // ✅ Fix: Directly apply the stored color to the icon
+                //  Fix: Directly apply the stored color to the icon
                 this.updateSvgColor(svgElement, cursorColor);
 
                 const iconWrapper = document.createElement("div");
@@ -3131,7 +3043,7 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
     this.updateCursorSizeProgressBar(buttonId, this.currentCursorSizeIndex);
 };
 
-// ✅ Ensure updateSvgColor applies the color correctly
+// Ensure updateSvgColor applies the color correctly
 YourInclusion.prototype.updateSvgColor = function (svgElement, color) {
     if (!svgElement) return;
     svgElement.style.fill = color;
@@ -3211,7 +3123,6 @@ YourInclusion.prototype.toggleReadAloud = function (buttonId) {
 // Create the Read Aloud Toolbar
 YourInclusion.prototype.createReadAloudToolbar = function () {
     const toolbox = document.getElementById('syi-toolbox');
-    const stateManager = this.createStateManager('AppState');
     if (!toolbox || !toolbox.classList.contains('visible')) {
         const existingToolbar = document.getElementById('read-aloud-toolbar');
         if (existingToolbar) {
@@ -3450,7 +3361,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
     controls.appendChild(volumeSection);
     toolbar.appendChild(controls);
     document.body.appendChild(toolbar);
-    const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive;
+    const isExtraLargeToolboxActive = this.stateManager.getState().isExtraLargeToolboxActive;
 
     if (isExtraLargeToolboxActive) {
         const toggleClassForElements = (selector, className) => {
@@ -3838,23 +3749,6 @@ YourInclusion.prototype.stopAllReadAloud = function () {
 };
 
 
-//Button Click Color change
-
-document.addEventListener('DOMContentLoaded', () => {
-   
-    const buttons = document.querySelectorAll('.syi-toolbox-button');
-
-    buttons.forEach(button => {
-        button.addEventListener('click', () => {
-            
-            buttons.forEach(btn => (btn.style.backgroundColor = "rgba(255, 255, 255, 0.3)"));
-
-            button.style.backgroundColor = "rgba(52, 88, 185, 1)";
-        });
-    });
-});
-
-
 // Keyboard Navigation
 
 // Keyboard Navigation Initialization
@@ -4192,7 +4086,6 @@ YourInclusion.prototype.clearAllSelectionHighlight = function () {
 // Show Keyboard Shortcuts Popup
 YourInclusion.prototype.showKeyboardNavigationPopup = function () {
     const existingPopup = document.getElementById('keyboard-navigation-popup');
-    const stateManager = this.createStateManager('AppState');
 
    
     if (existingPopup) return;
@@ -4267,7 +4160,7 @@ YourInclusion.prototype.showKeyboardNavigationPopup = function () {
 
     popup.appendChild(body);
     document.body.appendChild(popup);
-    const isExtraLargeToolboxActive = stateManager.getState().isExtraLargeToolboxActive;
+    const isExtraLargeToolboxActive = this.stateManager.getState().isExtraLargeToolboxActive;
 
     if (isExtraLargeToolboxActive) {
         const toggleClassForElements = (selector, className) => {
@@ -4468,8 +4361,7 @@ YourInclusion.prototype.checkToolbarState = function () {
         localStorage.removeItem('readAloudActive');
         localStorage.removeItem('AppState')
         const appState = JSON.parse(localStorage.getItem('AppState')) || {};
-        const stateManager = this.createStateManager('AppState');
-        const currentState = stateManager.getState() || {};
+        const currentState = this.stateManager.getState() || {};
         delete currentState.isExtraLargeToolboxActive; 
 
         localStorage.setItem('AppState', JSON.stringify(currentState));
@@ -4537,12 +4429,10 @@ YourInclusion.prototype.startPlugin = async function () {
     }, 500); 
       
 
-    const readAloudToolbar = document.getElementById('read-aloud-toolbar');
-    const instance = new YourInclusion();
 };
 
 
-YourInclusion.prototype.validateAndStartPlugin = async function () {     
+YourInclusion.prototype.validateAndStartPlugin = async function () { 
 
     try {
         let isLicenseValid = false;
@@ -4604,7 +4494,7 @@ YourInclusion.prototype.validateAndStartPlugin = async function () {
         return false; 
     }
 };
-
+// Used to check for liscence when plugin resets
 YourInclusion.prototype.validateAndStartPluginReset = async function () {
     try {
         const apiJson = await this.fetchAndValidateLicense();
@@ -4649,7 +4539,13 @@ YourInclusion.prototype.updateLanguageInConfig = function (apiLanguage) {
 document.addEventListener('DOMContentLoaded', async () => { 
     const plugin = new YourInclusion();
     const isLicenseValid = await plugin.validateAndStartPlugin();
-    
+    console.log("API URL:", process.env.API_URL);
+
+    fetch(process.env.API_URL + "/api-endpoint")
+        .then(response => response.json())
+        .then(data => console.log(data))
+        .catch(error => console.error("Error fetching data:", error));
+
 
     if (!isLicenseValid) {
         console.log("Plugin will not function due to invalid license.");

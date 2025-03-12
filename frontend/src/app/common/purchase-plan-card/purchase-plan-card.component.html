@@ -13,8 +13,11 @@
         </div>
         <span class="fw-bold">
             €{{planDetails.amount}} 
-            <span *ngIf="planDetails.name !== 'Life Time'" class="fw-normal">
+            <span *ngIf="isYear(planDetails.validityInDays)" class="fw-normal">
                 /{{'purchase_plan_component.year' | translate}}
+            </span>
+            <span *ngIf="!isYear(planDetails.validityInDays)" class="fw-normal">
+                /{{'purchase_plan_component_month.month' | translate}}
             </span>
         </span>
     </label>

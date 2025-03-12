@@ -36,9 +36,11 @@
             ],
             "scripts": [
               "node_modules/@popperjs/core/dist/umd/popper.min.js",
-              "node_modules/bootstrap/dist/js/bootstrap.min.js"
-
-            ]
+              "node_modules/bootstrap/dist/js/bootstrap.min.js",
+              "public/assets/bootstrap/bootstrap.bundle.min.js",
+              "public/assets/fontawesome/3d83a30103.js",
+              "public/assets/platform.js"     
+             ]
           },
           "configurations": {
             "production": {

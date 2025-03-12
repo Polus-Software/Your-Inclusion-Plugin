@@ -151,6 +151,9 @@
   "purchase_plan_component": {
     "year": "year"
   },
+  "purchase_plan_component_month": {
+    "month": "Month"
+  },
   "payment_confirmation_page": {
     "success": "Payment Successful!",
     "failure": "Payment Failed!",

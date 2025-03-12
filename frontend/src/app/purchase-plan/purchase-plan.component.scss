@@ -68,6 +68,10 @@
 
 .pricing-options {
     max-width: 50%;
+    max-height: 350px; /* Adjust the height as needed */
+    overflow-y: auto; /* Enable vertical scrolling */
+    overflow-x: hidden; /* Hide horizontal scroll */
+    padding: 10px; /* Optional: Adjust padding */
 }
 
 @media (max-width: 767px) {
