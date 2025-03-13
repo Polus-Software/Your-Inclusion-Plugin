@@ -75,7 +75,7 @@ The **Your-Inclusion Plugin** offers a wide range of accessibility features:
 - 🖱️ **Cursor Customization** – Offers multiple cursor styles.  
 - ⌨️ **Keyboard Navigation** – Enables keyboard-only navigation.  
 - 🔊 **Read Aloud** – Converts text into speech. 
-- 🔎 Extra Large Zoom – Enlarges buttons and pop-ups for better accessibility. 
+- 🔎 **Extra Large Zoom** – Enlarges buttons and pop-ups for better accessibility. 
 - 💾 **Save Settings** – Saves accessibility preferences.  
 - 🔄 **Reset Settings** – Restores default values.  
 - ✅ **Backend Validation** – Ensures secure storage of preferences.  
@@ -101,7 +101,7 @@ We use **Webpack** to bundle and optimize the plugin.
 ---
 
 ## 📂 Folder Structure  
-
+```plaintext
 plugin/
 ├── assets/
 ├── audio/
@@ -122,6 +122,7 @@ plugin/
 
 
 ---
+```
 
 ## 🔧 Building the Plugin  
 
