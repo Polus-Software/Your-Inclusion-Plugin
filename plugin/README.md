@@ -128,13 +128,13 @@ plugin/
 
 ### 1️⃣ Install Dependencies  
 - Ensure **Node.js** and **npm** are installed.
-
+```plaintext
 npm install
-
+```
 2️⃣ Install Webpack & CLI
-
+```plaintext
 npm install --save-dev webpack webpack-cli
-
+```
 3️⃣ Make Your Changes
 - Modify the src/ files as needed.
 
@@ -150,69 +150,29 @@ npm install --save-dev webpack webpack-cli
 -npm run build:prod
 
 
-Bundles JavaScript & CSS.
-Optimizes the output for production.
-Places final files in dist/ folder.
-5️⃣ Test Locally
-Use the dist/ files for testing on different browsers and devices.
+- Bundles JavaScript & CSS.
+- Optimizes the output for production.
+- Places final files in dist/ folder.
+- 5️⃣ Test Locally
+- Use the dist/ files for testing on different browsers and devices.
 
-6️⃣ Deploy the Updated Plugin
-Upload the dist/ folder to your website or application.
+- 6️⃣ Deploy the Updated Plugin
+- Upload the dist/ folder to your website or application.
 
 
-🛠 Error Handling
-The toolbox automatically repositions if outside the visible area.
-Prevents overlapping elements or positioning issues.
+## 🛠 Error Handling
+- The toolbox automatically repositions if outside the visible area.
+- Prevents overlapping elements or positioning issues.
 
-✅ Testing Guidelines
-🌐 Cross-Browser Compatibility
-Test on Chrome, Firefox, Safari, Edge for consistency.
-📱 Responsive Behavior
-Verify on desktop, tablet, and mobile.
-🔄 Draggability
-Ensure smooth dragging and proper alignment.
-📏 Toolbox Positioning
-Test different screen edges and orientations.
-📄 Annexure 1: Easy Language Feature
-The Easy Language feature simplifies website text using LLaMA 3.1 AI.
+- ✅ Testing Guidelines
+- 🌐 Cross-Browser Compatibility
+- Test on Chrome, Firefox, Safari, Edge for consistency.
+- 📱 Responsive Behavior
+- Verify on desktop, tablet, and mobile.
+- 🔄 Draggability
+- Ensure smooth dragging and proper alignment.
+- 📏 Toolbox Positioning
+- Test different screen edges and orientations.
 
-🔹 How It Works
-User clicks a paragraph to simplify.
-Plugin sends text to the Python backend via fetch().
-Backend checks Redis cache (if enabled).
-If no cache, sends to LLaMA API for simplification.
-Returns simplified text and replaces original content.
-🔧 Backend Setup
-Prerequisites:
-
-Python 3.x
-Redis (optional)
-Ollama API access
-Backend Installation:
-
-pip install requests flask flask_cors redis
-
-Configuration:
-
-Update config.json for Redis & Ollama settings.
-Use Nginx to secure Ollama API access.
-📢 Conclusion
-The Your-Inclusion Plugin enhances website accessibility with a lightweight, customizable toolbox.
-With multi-language support, AI-powered text simplification, and backend validation, it meets modern accessibility standards.
-
-🌟 Key Features
-✅ Save & Reset Options
-✅ Backend Validation
-✅ Responsive & Adaptive Design
-
-Development Summary:
-1️⃣ Install dependencies (npm install).
-2️⃣ Install Webpack (npm install --save-dev webpack webpack-cli).
-3️⃣ Modify src/ files.
-4️⃣ Update .env files for environment settings.
-5️⃣ Build (npm run build:dev or npm run build:prod).
-6️⃣ Test & deploy.
-
-🚀 This ensures the plugin is always optimized and ready for production.
 
 
