@@ -11,8 +11,9 @@ const CONFIG = {
 
     // URLs and Endpoints
     URLS: {
-        API_Endpoint: process.env.API_ENDPOINT, // Loaded from .env
-        BASE_URL: process.env.BASE_URL, // Loaded from .env
+        API_Endpoint: process.env.API_ENDPOINT, 
+        BASE_URL: process.env.BASE_URL, 
+        BACKEND_AI: process.env.BACKEND_AI
     },
 };
 
