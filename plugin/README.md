@@ -128,13 +128,17 @@ plugin/
 
 ### 1️⃣ Install Dependencies  
 - Ensure **Node.js** and **npm** are installed.
+
 ```plaintext
 npm install
 ```
+
 2️⃣ Install Webpack & CLI
+
 ```plaintext
 npm install --save-dev webpack webpack-cli
 ```
+
 3️⃣ Make Your Changes
 - Modify the src/ files as needed.
 
@@ -145,9 +149,16 @@ npm install --save-dev webpack webpack-cli
 -Update webpack.config.js to load the correct .env file based on the environment.
 ## Build the plugin:
 ### For development:
+
+```plaintext
 - npm run build:dev
+``` 
+
 ### For production
+
+```plaintext
 -npm run build:prod
+``` 
 
 
 - Bundles JavaScript & CSS.
