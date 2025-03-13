@@ -88,7 +88,7 @@ The **Your-Inclusion Plugin** offers a wide range of accessibility features:
 We use **Webpack** to bundle and optimize the plugin.  
 
 ### 🔹 Features Configured  
-- **Entry Point**: `index.js` in `src/` folder.  
+- **Entry Point**: `toolbar.js` 
 - **Output**: Bundled files in `dist/` folder.  
 - **Loaders**:  
   - Babel Loader – Transpiles ES6+ JavaScript to ES5.  
