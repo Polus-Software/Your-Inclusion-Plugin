@@ -79,7 +79,7 @@ The **Your-Inclusion Plugin** offers a wide range of accessibility features:
 - 💾 **Save Settings** – Saves accessibility preferences.  
 - 🔄 **Reset Settings** – Restores default values.  
 - ✅ **Backend Validation** – Ensures secure storage of preferences.  
-- 📝 **Easy Language** – Simplifies paragraphs with **LLaMA 3.1 AI** (Annexure 1).  
+- 📝 **Easy Language** – Simplifies paragraphs with **LLaMA 3.1 AI** (Phase 2 Underdevelopment ).  
 
 ---
 
