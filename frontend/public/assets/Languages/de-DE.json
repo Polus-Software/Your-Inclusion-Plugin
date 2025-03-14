@@ -149,10 +149,9 @@
     "nextButton": "Jetzt kaufen"
   },
   "purchase_plan_component": {
-    "year": "Jahr"
-  },
-  "purchase_plan_component_month": {
-    "month": "Monat"
+    "year": "Jahr",
+    "month": "Monat",
+    "life": "Lebensdauer"
   },
   "payment_confirmation_page": {
     "success": "Zahlung erfolgreich!",

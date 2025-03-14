@@ -2,7 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AdminHeaderComponent } from "../admin-header/admin-header.component";
 import { CommonModule, registerLocaleData } from '@angular/common';
-import { PaymentPeriodDetails } from './payment-period.interface';
+import { PaymentPeriodDetails, PaymentPeriod } from './payment-period.interface';
 import { AuthService } from '../../services/auth.service';
 import localeDe from '@angular/common/locales/de';
 import { Subscription } from 'rxjs';
@@ -22,13 +22,15 @@ export class PaymentPeriodComponent implements OnInit {
   mandatoryList = new Map();
   $subscriptions: Subscription[] = [];
   isEdit = false;
+  PaymentPeriod = PaymentPeriod;
 
   constructor() {
     registerLocaleData(localeDe);
   }
 
   paymentPeriods: PaymentPeriodDetails[] = [];
-  newPaymentPeriod: PaymentPeriodDetails = { id: 0, name: '', validityInDays: 0, amount: 0 };
+  
+  newPaymentPeriod: PaymentPeriodDetails = { id: 0, name: '', validityInDays: 0, amount: 0, period: PaymentPeriod.None };
 
 
   ngOnInit(): void {
@@ -54,7 +56,7 @@ export class PaymentPeriodComponent implements OnInit {
       this.$subscriptions.push(this._authService.addPaymentPeriod(this.newPaymentPeriod).subscribe({
         next: (value: PaymentPeriodDetails) => {
          this.paymentPeriods.push(value);
-         this.newPaymentPeriod = { id: 0, name: '', validityInDays: 0, amount: 0 };
+         this.newPaymentPeriod = { id: 0, name: '', validityInDays: 0, amount: 0 , period: PaymentPeriod.None};
          this._toastService.showToast('Added Successfully', 'success');
         },
         error: (error) => {
@@ -74,7 +76,7 @@ export class PaymentPeriodComponent implements OnInit {
           if (period) {
             Object.assign(period, value); // Updates all fields
           }
-          this.newPaymentPeriod = { id: 0, name: '', validityInDays: 0, amount: 0 };
+          this.newPaymentPeriod = { id: 0, name: '', validityInDays: 0, amount: 0, period: PaymentPeriod.None };
           this._toastService.showToast('Updated Successfully', 'success');
         },
         error: (error) => {
@@ -111,7 +113,7 @@ export class PaymentPeriodComponent implements OnInit {
   }
 
   editCancel(){
-    this.newPaymentPeriod = { id: 0, name: '', validityInDays: 0, amount: 0 };
+    this.newPaymentPeriod = { id: 0, name: '', validityInDays: 0, amount: 0, period: PaymentPeriod.None };
     this.isEdit = false;
   }
 
