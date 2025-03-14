@@ -28,6 +28,15 @@
                         <p class="mt-2 text-danger fw-semibold" *ngIf="mandatoryList?.has('periodAmount')">
                             {{mandatoryList?.get('periodAmount')}}</p>
                     </div>
+                    <div class="form-group">
+                        <label for="period-amount">Period</label>
+                    <select class="form-select" [(ngModel)]="newPaymentPeriod.period">
+                        <option [ngValue]="PaymentPeriod.None" disabled>Select Period</option>
+                        <option [ngValue]="PaymentPeriod.Monthly">Monthly</option>
+                        <option [ngValue]="PaymentPeriod.Yearly">Yearly</option>
+                        <option [ngValue]="PaymentPeriod.LifeTime">Life Time</option>
+                      </select>
+                    </div>
                     <button class="btn sp-btn mt-3" *ngIf="!isEdit" (click)="addPaymentPeriod()">Add Payment Period</button>
                     <button class="btn sp-btn mt-3" *ngIf="isEdit" (click)="editPaymentPeriod()">Update Payment Period</button>
                     <button class="btn sp-btn mt-3 me-2" *ngIf="isEdit" (click)="editCancel()">Cancel</button>
@@ -46,6 +55,7 @@
                                     <th>Name</th>
                                     <th>Validity in Days</th>
                                     <th>Amount</th>
+                                    <th>Period</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
@@ -54,6 +64,7 @@
                                     <td>{{ paymentPeriod.name }}</td>
                                     <td>{{ paymentPeriod.validityInDays }}</td>
                                     <td>{{ paymentPeriod.amount | currency:'EUR':'symbol':'1.2-2':'de-DE' }}</td>
+                                    <td>{{ PaymentPeriod[paymentPeriod.period]}}</td>
                                     <td class="text-start">
                                       
                                         <button class="btn action-btn me-2" (click)="editPeriod(paymentPeriod)">Edit</button>
