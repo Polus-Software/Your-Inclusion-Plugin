@@ -49,6 +49,9 @@ YourInclusion.prototype.initEasyLanguage = function () {
     const easyLangButton = document.querySelector('#easy-language-btn');
     if (easyLangButton) {
         easyLangButton.addEventListener('click', () => {
+            if(this.isEasyLanguageProcessing()){
+                return;
+            }
             this.easyLangButtonEnabled = !this.easyLangButtonEnabled;
             if (this.easyLangButtonEnabled) {
                 this.setActiveButton('easy-language-btn', true);
@@ -62,6 +65,13 @@ YourInclusion.prototype.initEasyLanguage = function () {
     this.elements.forEach((element) => {
         element.addEventListener('click', (event) => this.changeToEasyLang(event));
     })
+}
+
+YourInclusion.prototype.isEasyLanguageProcessing = function () {
+    if(this.isFetchingEasyLanguage) {
+        this.showToast(language[CONFIG.LANGUAGE]['SERVER_BUSY']);
+        return true;
+    }
 }
 
 YourInclusion.prototype.toggleEasyLanguage = function () {
@@ -91,6 +101,14 @@ YourInclusion.prototype.resetEasyLangSingleEl = function (element) {
     element.style.background = "transparent";
     element.classList.remove('syi-easy-lang-original');
     this.removeDuplicateEasyLangEl(element);
+}
+
+YourInclusion.prototype.clearEasyLang = function () {
+    this.resetEasyLanguage();
+    const easyLangButton = document.querySelector('#easy-language-btn');
+    if (easyLangButton && this.easyLangButtonEnabled) {
+        easyLangButton.click();
+    }
 }
 
 
@@ -147,8 +165,7 @@ YourInclusion.prototype.insertSimplifiedText = function (element, simplifiedText
 
 
 YourInclusion.prototype.fetchEasyLanguage = async function (originalText, originalEl) {
-    if (this.isFetchingEasyLanguage){
-        this.showToast(language[CONFIG.LANGUAGE]['SERVER_BUSY']);
+    if (this.isEasyLanguageProcessing()) {
         this.resetEasyLangSingleEl(originalEl);
         return;
     }
@@ -174,7 +191,7 @@ YourInclusion.prototype.fetchEasyLanguage = async function (originalText, origin
         return data.simplified_text;
     } catch (error) {
         console.log(error);
-        this.showToast('Server busy. Try again later.');
+        this.showToast(language[CONFIG.LANGUAGE]['SERVER_BUSY']);
         this.resetEasyLangSingleEl(originalEl);
     } finally {
         this.isFetchingEasyLanguage = false;
@@ -1421,6 +1438,10 @@ YourInclusion.prototype.initResetFeature = function () {
 };
 
 YourInclusion.prototype.resetToolbox = function () {
+    if(this.isEasyLanguageProcessing()){
+        return;
+    }
+    this.clearEasyLang();
     this.closeAllPopups();
     this.removeAllHighlights();
     this.restoreDefaultFontStyles();
@@ -4586,7 +4607,7 @@ YourInclusion.prototype.checkToolbarState = function () {
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
     const payload = {
-        websiteUrl: "https://www.polussolutions.com/", 
+        websiteUrl: window.location.origin,
     };
   
     try {
