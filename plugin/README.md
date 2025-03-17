@@ -79,7 +79,7 @@ The **Your-Inclusion Plugin** offers a wide range of accessibility features:
 - 💾 **Save Settings** – Saves accessibility preferences.  
 - 🔄 **Reset Settings** – Restores default values.  
 - ✅ **Backend Validation** – Ensures secure storage of preferences.  
-- 📝 **Easy Language** – Simplifies paragraphs with **LLaMA 3.1 AI** (Phase 2 Underdevelopment ).  
+- 📝 **Easy Language** – Simplifies paragraphs with **LLaMA 3.1 AI**  
 
 ---
 
@@ -185,5 +185,143 @@ npm install --save-dev webpack webpack-cli
 - 📏 Toolbox Positioning
 - Test different screen edges and orientations.
 
+## Annexure 1: Easy Language Feature  
+ 
+The **Your-Inclusion Plugin** includes an **Easy Language** feature that allows users to simplify any paragraph text on a website with a single click. When enabled, this feature processes text using the **Ollama API**, which utilizes the **LLaMA 3.1** model for text simplification.  
+ 
+### **How It Works**  
+ 
+1. **User Clicks on a Paragraph**  
+   - The user selects a paragraph they want to simplify.  
+ 
+2. **Plugin Sends Text to Backend**  
+   - The plugin fetches the paragraph text and sends it to the Python backend via the **Fetch API**.  
+ 
+3. **Backend Handles Text Simplification**  
+   - The backend receives the text and checks **Redis** (if enabled) for cached results.  
+   - If no cached result is found, the backend sends the request to the **LLaMA 3.1** model for text simplification.  
+ 
+4. **Redis Caching (Optional)**  
+   - If Redis is enabled, the simplified text is stored for future use, improving performance.  
+ 
+5. **Simplified Text is Returned**  
+   - The processed text replaces the original content on the webpage.  
+ 
+6. **Language Change Handling**  
+   - If the website’s language (from the `<html lang>` attribute) changes, the simplified text resets to the original content to maintain accessibility compliance.  
+ 
+### **Key Features**  
+ 
+✅ **Ollama API Integration**  
+- Uses **LLaMA 3.1** for text simplification.  
+ 
+✅ **Fetch API Communication**  
+- The plugin sends requests to the **Python backend** for processing.  
+ 
+✅ **Redis Caching (Optional)**  
+- Stores simplified text for future retrieval to reduce processing time.  
+ 
+✅ **Language Adaptation**  
+- Automatically resets text when website language changes.  
+ 
+---
+ 
+## **Installation**  
+ 
+### **Prerequisites**  
+Ensure the following dependencies are installed before setting up the plugin:  
+ 
+- **Python 3.x** (for backend processing)  
+- **Redis Server** (Optional, for caching)  
+- **Ollama API Access** (Using LLaMA 3.1 model)  
+ 
+### **Backend Installation (Python)**  
+ 
+1. Clone the Python backend repository.  
+2. Install dependencies using `pip`:  
+ 
+   ```sh
+   pip install requests flask flask_cors hashlib json redis
+   ```
+   ### Redis Setup (Optional):
 
+If you choose to use Redis caching, install Redis and configure the server. You can skip this step if you don't want Redis integration.
 
+### Authentication Setup for Ollama:
+
+Ollama itself does not have a built-in basic authentication mechanism. Therefore, configure **Nginx** to proxy requests to a local Ollama instance while restricting access to only a specific IP address. All other IP addresses will be denied access to the service.
+
+Essentially, you cannot directly configure basic authentication within the Ollama application itself.
+
+---
+
+## Configuration
+
+### Plugin Configuration:
+
+`config.js`:
+
+```js
+URLS: {
+    ...........,
+    BACKEND_AI: "http://127.0.0.1:5000"
+}
+```
+
+The `BACKEND_AI` configuration option should point to the path of the Python application.
+
+### Example Setup:
+
+#### Backend Configuration:
+
+`config.json`
+
+```json
+{
+    "redis": {
+        "use_redis": true,
+        "host": "10.199.100.100",
+        "port": 6375,
+        "password": "",
+        "db": 0
+    },
+    "ollama": {
+        "base_url": "http://10.199.100.80:11434/api/generate",
+        "model": "llama3.1"
+    }
+}
+```
+
+The `config.json` file offers a configuration option (`use_redis`) to enable or disable Redis caching.
+
+All other Redis and Ollama configurations can be added in the JSON file.
+
+Ensure you have access to the **Ollama API**, which will interface with the **LLaMA 3.1** model.
+
+## How It Works
+
+### 1. User Clicks on Paragraph:
+
+The user clicks on a paragraph of text that they wish to simplify.
+
+### 2. Plugin Sends Text to Python Backend:
+
+The plugin fetches the paragraph text and sends it to the Python backend via the fetch API.
+
+### 3. Backend Handles Text Simplification:
+
+The Python backend receives the text, checks Redis for any cached simplified text, and if not found, sends the request to the **LLaMA 3.1** model to simplify the text.
+
+### 4. Redis Caching (Optional):
+
+If Redis caching is enabled, the simplified text is saved in Redis with the original text as the key for future use.
+
+### 5. Simplified Text is Returned:
+
+The simplified text is sent back to the plugin and replaces the original text in the DOM.
+
+---
+
+## Conclusion
+
+This **Easy Language** feature in the plugin simplifies text using the **LLaMA 3.1** model and supports optional **Redis caching** to improve performance. The backend Python server handles the communication with the LLaMA model. Redis caching ensures that repeated requests for the same text can be served quickly without reprocessing the text via LLaMA.
