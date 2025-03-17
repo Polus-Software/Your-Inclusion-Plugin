@@ -4,7 +4,7 @@
   </div>
   <h1>Admin Dashboard</h1>
   <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-0 mt-3">
-    @for (analytic of AnalyticEcommerce; track analytic) {
+    @for (analytic of AnalyticECommerce; track analytic) {
     <div class="col p-2">
       <app-card [showHeader]="false" blockClass="dashboard-card">
         <h6 class="mb-2 f-w-400 text-muted">{{ analytic.title }}</h6>

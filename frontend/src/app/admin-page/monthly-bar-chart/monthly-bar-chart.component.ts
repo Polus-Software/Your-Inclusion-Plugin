@@ -1,6 +1,8 @@
-import { Component, inject, OnInit, ViewChild } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { NgApexchartsModule, ChartComponent, ApexOptions } from 'ng-apexcharts';
-import { AuthService } from '../../services/auth.service';
+import { AdminService } from '../admin.service';
+import { Subscription } from 'rxjs';
+import { MonthlyCount, MonthlyData, MonthlySumResponse } from '../admin.interface';
 
 @Component({
   selector: 'app-monthly-bar-chart',
@@ -8,19 +10,17 @@ import { AuthService } from '../../services/auth.service';
   templateUrl: './monthly-bar-chart.component.html',
   styleUrl: './monthly-bar-chart.component.scss'
 })
-export class MonthlyBarChartComponent implements OnInit {
+export class MonthlyBarChartComponent implements OnInit, OnDestroy {
+  $subscription = new Subscription();
 
-  private authServices = inject(AuthService);
+  constructor(private _adminService: AdminService) { }
 
   @ViewChild('chart', { static: false }) chart!: ChartComponent;
-
   // Chart options for displaying the data
   chartOptions: Partial<ApexOptions> = {};
-
   // Data for plugins sold and total income
   pluginsSoldData: number[] = [];
   totalIncome: number[] = [];
-
   // Constant array for month names
   readonly months: string[] = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -29,13 +29,16 @@ export class MonthlyBarChartComponent implements OnInit {
     this.toggleActive('month');
   }
 
+  ngOnDestroy(): void {
+    this.$subscription.unsubscribe();
+  }
+
   /**
    * Initializes the chart data and settings.
    */
   private initializeChartData(): void {
     this.getPluginsPerMonth();
     this.getIncomePerMonth();
-
     this.chartOptions = this.createChartOptions();
   }
 
@@ -43,30 +46,30 @@ export class MonthlyBarChartComponent implements OnInit {
    * API call to get plugins sold data for the current year.
    */
   getPluginsPerMonth(): void {
-    const currentYear = new Date().getFullYear();
-    this.authServices.getPluginsPerMonth(currentYear).subscribe((response) => {
+    const CURRENT_YEAR = new Date().getFullYear();
+    this.$subscription.add(this._adminService.getPluginsPerMonth(CURRENT_YEAR).subscribe((response: MonthlyData) => {
       if (response?.success) {
         this.pluginsSoldData = this.formatData(response.data, 'count');
         this.updateChartData('month');
       } else {
         console.error('Error fetching plugins data:', response.message);
       }
-    });
+    }));
   }
 
   /**
    * API call to get income data for the current year.
    */
   getIncomePerMonth(): void {
-    const currentYear = new Date().getFullYear();
-    this.authServices.getIncomePerMonth(currentYear).subscribe((response) => {
+    const CURRENT_YEAR = new Date().getFullYear();
+    this.$subscription.add(this._adminService.getIncomePerMonth(CURRENT_YEAR).subscribe((response: MonthlySumResponse) => {
       if (response?.success) {
         this.totalIncome = this.formatData(response.data, 'sum');
         this.updateChartData('month');
       } else {
         console.error('Error fetching income data:', response.message);
       }
-    });
+    }));
   }
 
   /**
@@ -75,7 +78,7 @@ export class MonthlyBarChartComponent implements OnInit {
    * @param property - The property to extract (e.g., 'count' or 'sum')
    * @returns Formatted data array
    */
-  formatData(apiData: any[], property: string): number[] {
+  private formatData(apiData: any[], property: string): number[] {
     return this.months.map((month) => {
       const monthData = apiData.find((item) => item.month === month);
       return monthData ? monthData[property] : 0;
@@ -143,7 +146,7 @@ export class MonthlyBarChartComponent implements OnInit {
    * Updates the chart data based on the selected view.
    * @param view - The selected view ('month' or other options)
    */
-  updateChartData(view: string): void {
+  private updateChartData(view: string): void {
     if (view === 'month') {
       this.chartOptions.series = [
         { name: 'Income', data: this.totalIncome },

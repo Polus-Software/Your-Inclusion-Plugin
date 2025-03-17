@@ -54,8 +54,7 @@
                                     <td>{{ paymentPeriod.name }}</td>
                                     <td>{{ paymentPeriod.validityInDays }}</td>
                                     <td>{{ paymentPeriod.amount | currency:'EUR':'symbol':'1.2-2':'de-DE' }}</td>
-                                    <td class="text-start">
-                                      
+                                    <td class="text-start">                                      
                                         <button class="btn action-btn me-2" (click)="editPeriod(paymentPeriod)">Edit</button>
                                         <button class="btn action-btn" (click)="deletePaymentPeriod(paymentPeriod.id)">Delete</button>
                                     </td>

@@ -2,8 +2,8 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, of, tap, timer } from 'rxjs';
-import { PaymentPeriodDetails } from '../admin-page/payment-period/payment-period.interface';
 import apis from '../../../public/assets/api.config';
+import { ChangePasswordRequest } from '../admin-page/admin.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -26,15 +26,11 @@ export class AuthService {
   private assistance = this.BASE_URL + '/api/contact';
   private refreshTokenAPI = this.BASE_URL + '/api/user/refresh';
   private invoiceBaseURL = this.BASE_URL + '/api/PluginDetail/invoice';
-  private pluginsPerMonth = this.BASE_URL + '/api/admin/pluginspermonth';
-  private paymentsPerMonth = this.BASE_URL + '/api/admin/paymentspermonth';
-  private adminPluginDetails = this.BASE_URL + '/api/admin/plugindetails';
+
+
   private adminCounts = this.BASE_URL + '/api/admin/counts';
-  private adminPayments = this.BASE_URL + '/api/admin/payments';
-  private getpaymentperioddetails =   this.BASE_URL +'/api/PaymentPeriod/getpaymentperioddetails';
-  private addpaymentperiod =   this.BASE_URL +'/api/PaymentPeriod/addpaymentperiod';
-  private updatepaymentperiod =  this.BASE_URL +'/api/PaymentPeriod/updatepaymentperiod';
-  private deletepaymentperiod = this.BASE_URL + '/api/PaymentPeriod/deletepaymentperiod';
+
+
 
 
   // Token Key
@@ -129,7 +125,7 @@ export class AuthService {
    * @param password - New password.
    * @returns Observable with the API response.
    */
-  resetPassword(password: string): Observable<any> {
+  resetPassword(password: ChangePasswordRequest): Observable<any> {
     // const headers = this.createAuthorizationHeaderWithLanguage();
     return this.http.post(this.resetPasswordUrl, password);
   }
@@ -254,59 +250,10 @@ export class AuthService {
     return !!this.getToken();
   }
 
-  /**
- * Get the admin payment data.
- * @param pageNumber - Page number for pagination.
- * @param pageSize - Page size for pagination.
- * @returns Observable with the admin payment data.
- */
-  getAdminPayment(pageNumber: number, pageSize: number): Observable<any> {
-    const params = {
-      pageNumber: pageNumber.toString(),
-      pageSize: pageSize.toString(),
-    };
 
-    return this.http.get(this.adminPayments, { params });
-  }
 
-  /**
-   * Get the number of plugins used per month for a given year.
-   * @param currentYear - The year for which the data is requested.
-   * @returns Observable with the plugins per month data.
-   */
-  getPluginsPerMonth(currentYear: any): Observable<any> {
-    const params = {
-      year: currentYear.toString(),
-    }
-    return this.http.get(this.pluginsPerMonth, { params });
-  }
 
-  /**
-   * Get the income per month for a given year.
-   * @param currentYear - The year for which the data is requested.
-   * @returns Observable with the income per month data.
-   */
-  getIncomePerMonth(currentYear: any): Observable<any> {
-    const params = {
-      year: currentYear.toString(),
-    }
-    return this.http.get(this.paymentsPerMonth, { params });
-  }
 
-  /**
-   * Get the admin plugin details with pagination.
-   * @param pageNumber - Page number for pagination.
-   * @param pageSize - Page size for pagination.
-   * @returns Observable with the admin plugin details.
-   */
-  getAdminPluginDetails(pageNumber: number, pageSize: number): Observable<any> {
-    const params = {
-      pageNumber: pageNumber.toString(),
-      pageSize: pageSize.toString(),
-    };
-
-    return this.http.get(this.adminPluginDetails, { params });
-  }
 
   /**
    * Get the total counts for a given year.
@@ -321,20 +268,6 @@ export class AuthService {
     return this.http.get(this.adminCounts, { params });
   }
 
-  getAllPaymentPeriodDetails(): Observable<PaymentPeriodDetails[]> {
-    return this.http.get<PaymentPeriodDetails[]>(this.getpaymentperioddetails);
-  }
 
-  addPaymentPeriod(paymentPeriod: any): Observable<PaymentPeriodDetails> {
-    return this.http.post<PaymentPeriodDetails>(this.addpaymentperiod, paymentPeriod);
-  }
-
-  editPaymentPeriod(paymentPeriod: any): Observable<PaymentPeriodDetails> {
-    return this.http.put<PaymentPeriodDetails>(this.updatepaymentperiod, paymentPeriod);
-  }
-
-  deletePaymentPeriod(id: number): Observable<boolean> {
-    return this.http.delete<boolean>(`${this.deletepaymentperiod}/${id}`);
-  }
 
 }

@@ -21,11 +21,11 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <input type="email" class="form-control mt-3" placeholder="Email" [(ngModel)]="newPassword.email" />
+                <input type="email" class="form-control mt-3" placeholder="Email" [(ngModel)]="changePassword.email" />
                 <input type="password" class="form-control mt-3" placeholder="Old Password"
-                    [(ngModel)]="newPassword.oldPassword" />
+                    [(ngModel)]="changePassword.oldPassword" />
                 <input type="password" class="form-control mt-3" placeholder="New Password"
-                    [(ngModel)]="newPassword.newPassword" />
+                    [(ngModel)]="changePassword.newPassword" />
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-success" (click)="resetPassword()">Change

@@ -1,187 +1,186 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AdminHeaderComponent } from "../admin-header/admin-header.component";
 import { CommonModule, registerLocaleData } from '@angular/common';
-import { PaymentPeriodDetails } from './payment-period.interface';
 import { AuthService } from '../../services/auth.service';
 import localeDe from '@angular/common/locales/de';
 import { Subscription } from 'rxjs';
 import { ToastServiceService } from '../../services/toast-service.service';
-
+import { AdminService } from '../admin.service';
+import { PaymentPeriodDetails } from '../admin.interface';
 
 
 @Component({
-  selector: 'app-payment-period',
-  templateUrl: './payment-period.component.html',
-  imports: [CommonModule, FormsModule, AdminHeaderComponent],
-  styleUrls: ['./payment-period.component.scss']
+	selector: 'app-payment-period',
+	templateUrl: './payment-period.component.html',
+	imports: [CommonModule, FormsModule, AdminHeaderComponent],
+	styleUrls: ['./payment-period.component.scss']
 })
-export class PaymentPeriodComponent implements OnInit {
-  private _authService = inject(AuthService);
-  private _toastService = inject(ToastServiceService);
-  mandatoryList = new Map();
-  $subscriptions: Subscription[] = [];
-  isEdit = false;
+export class PaymentPeriodComponent implements OnInit, OnDestroy {
+	mandatoryList = new Map();
+	$subScription = new Subscription();
+	isEdit = false;
+	paymentPeriods: PaymentPeriodDetails[] = [];
+	newPaymentPeriod: PaymentPeriodDetails = { id: 0, name: '', validityInDays: 0, amount: 0 };
+	itemsPerPage: number = 10;
+	currentPage: number = 1;
 
-  constructor() {
-    registerLocaleData(localeDe);
-  }
+	constructor(private _adminService: AdminService, private _toastService: ToastServiceService) {
+		registerLocaleData(localeDe);
+	}
 
-  paymentPeriods: PaymentPeriodDetails[] = [];
-  newPaymentPeriod: PaymentPeriodDetails = { id: 0, name: '', validityInDays: 0, amount: 0 };
+	ngOnInit(): void {
+		this.loadPaymentPeriods();
+	}
 
+	ngOnDestroy(): void {
+		this.$subScription.unsubscribe();
+	}
 
-  ngOnInit(): void {
-    this.loadPaymentPeriods();
-  }
+	private loadPaymentPeriods(): void {
+		this.$subScription.add(this._adminService.getAllPaymentPeriodDetails().subscribe({
+			next: (value: PaymentPeriodDetails[]) => {
+				this.paymentPeriods = value;
+			},
+			error: (error) => {
+				console.log(error);
+			}
+		}));
 
-  private loadPaymentPeriods(): void {
-  this.$subscriptions.push(this._authService.getAllPaymentPeriodDetails().subscribe({
-    next: (value: PaymentPeriodDetails[]) => {
-      this.paymentPeriods = value;
-    },
-    error: (error) => {
-      console.log(error);
-    }
-  }));
-    
-  }
+	}
 
-  addPaymentPeriod(): void {
-    this.mandatoryList.clear();
-    this.paymentPeriodValidation();
-    if (!this.mandatoryList.size) {
-      this.$subscriptions.push(this._authService.addPaymentPeriod(this.newPaymentPeriod).subscribe({
-        next: (value: PaymentPeriodDetails) => {
-         this.paymentPeriods.push(value);
-         this.newPaymentPeriod = { id: 0, name: '', validityInDays: 0, amount: 0 };
-         this._toastService.showToast('Added Successfully', 'success');
-        },
-        error: (error) => {
-          this._toastService.showToast('Something went wrong, Please try again', 'error');
-        }
-      }));
-    }
-  }
+	addPaymentPeriod(): void {
+		this.mandatoryList.clear();
+		this.paymentPeriodValidation();
+		if (!this.mandatoryList.size) {
+			this.$subScription.add(this._adminService.addPaymentPeriod(this.newPaymentPeriod).subscribe({
+				next: (value: PaymentPeriodDetails) => {
+					this.paymentPeriods.push(value);
+					this.clearDetails();
+					this._toastService.showToast('Added Successfully', 'success');
+				},
+				error: (error) => {
+					this._toastService.showToast('Something went wrong, Please try again', 'error');
+				}
+			}));
+		}
+	}
 
-  editPaymentPeriod(): void {
-    this.mandatoryList.clear();
-    this.paymentPeriodValidation();
-    if (!this.mandatoryList.size) {
-      this.$subscriptions.push(this._authService.editPaymentPeriod(this.newPaymentPeriod).subscribe({
-        next: (value: PaymentPeriodDetails) => {
-          let period = this.paymentPeriods.find(period => period.id === this.newPaymentPeriod.id);
-          if (period) {
-            Object.assign(period, value); // Updates all fields
-          }
-          this.newPaymentPeriod = { id: 0, name: '', validityInDays: 0, amount: 0 };
-          this._toastService.showToast('Updated Successfully', 'success');
-        },
-        error: (error) => {
-          this._toastService.showToast('Something went wrong, Please try again', 'error');
-        }
-      }));
-    }
-  }
+	editPaymentPeriod(): void {
+		this.mandatoryList.clear();
+		this.paymentPeriodValidation();
+		if (!this.mandatoryList.size) {
+			this.$subScription.add(this._adminService.editPaymentPeriod(this.newPaymentPeriod).subscribe({
+				next: (value: PaymentPeriodDetails) => {
+					let period = this.paymentPeriods.find(period => period.id === this.newPaymentPeriod.id);
+					if (period) {
+						Object.assign(period, value); // Updates all fields
+					}
+					this.clearDetails();
+					this._toastService.showToast('Updated Successfully', 'success');
+				},
+				error: (error) => {
+					this._toastService.showToast('Something went wrong, Please try again', 'error');
+				}
+			}));
+		}
+	}
 
-  deletePaymentPeriod(periodId: number): void {
-    this.$subscriptions.push(this._authService.deletePaymentPeriod(periodId).subscribe({
-      next: (value: any) => {
-        console.log(value);
-        if (value) {
-          const index = this.paymentPeriods.findIndex(period => period.id === periodId);
-          if (index !== -1) {
-            this.paymentPeriods.splice(index, 1);          
-          }
-          this._toastService.showToast('Deleted Successfully', 'success');
-        }
-      },
-      error: (error) => {
-        this._toastService.showToast('Something went wrong, Please try again', 'error');
-      }
-    }));
-  }
+	deletePaymentPeriod(periodId: number): void {
+		this.$subScription.add(this._adminService.deletePaymentPeriod(periodId).subscribe({
+			next: (value: boolean) => {
+				if (value) {
+					const index = this.paymentPeriods.findIndex(period => period.id === periodId);
+					if (index !== -1) {
+						this.paymentPeriods.splice(index, 1);
+					}
+					this._toastService.showToast('Deleted Successfully', 'success');
+					this.clearDetails();
+				}
+			},
+			error: (error) => {
+				this._toastService.showToast('Something went wrong, Please try again', 'error');
+			}
+		}));
+	}
 
-  editPeriod(PaymentPeriod : PaymentPeriodDetails){
-    this.newPaymentPeriod.id = PaymentPeriod.id;
-    this.newPaymentPeriod.name = PaymentPeriod.name;
-    this.newPaymentPeriod.validityInDays = PaymentPeriod.validityInDays;
-    this.newPaymentPeriod.amount = PaymentPeriod.amount;
-    this.isEdit = true;
-  }
+	editPeriod(paymentPeriod: PaymentPeriodDetails) {
+		this.newPaymentPeriod = paymentPeriod;
+		this.isEdit = true;
+	}
 
-  editCancel(){
-    this.newPaymentPeriod = { id: 0, name: '', validityInDays: 0, amount: 0 };
-    this.isEdit = false;
-  }
+	editCancel() {
+		this.clearDetails();
+	}
 
-  private paymentPeriodValidation(): void {
-    if (!this.newPaymentPeriod.name) {
-        this.mandatoryList.set('periodName', 'Please enter Name.');
-    }
-    if (!this.newPaymentPeriod.validityInDays) {
-        this.mandatoryList.set('periodValidity', 'Please enter Validity.');
-    }
-    if (!this.newPaymentPeriod.amount) {
-        this.mandatoryList.set('periodAmount', 'Please enter Amount.');
-    }
-}
+	clearDetails(): void{
+		this.newPaymentPeriod = { id: 0, name: '', validityInDays: 0, amount: 0 };
+		this.isEdit = false;
+	}
 
-  // Pagination properties
-  itemsPerPage: number = 10;
-  currentPage: number = 1;
+	private paymentPeriodValidation(): void {
+		if (!this.newPaymentPeriod.name) {
+			this.mandatoryList.set('periodName', 'Please enter Name.');
+		}
+		if (!this.newPaymentPeriod.validityInDays) {
+			this.mandatoryList.set('periodValidity', 'Please enter Validity.');
+		}
+		if (!this.newPaymentPeriod.amount) {
+			this.mandatoryList.set('periodAmount', 'Please enter Amount.');
+		}
+	}
 
-  // Returns the coupons for the current page.
-  get paginatedPaymentPeriods(): PaymentPeriodDetails[] {
-    const start = (this.currentPage - 1) * this.itemsPerPage;
-    return this.paymentPeriods.slice(start, start + this.itemsPerPage);
-  }
+	// Returns the coupons for the current page.
+	get paginatedPaymentPeriods(): PaymentPeriodDetails[] {
+		const START = (this.currentPage - 1) * this.itemsPerPage;
+		return this.paymentPeriods.slice(START, START + this.itemsPerPage);
+	}
 
-  // Computes the total number of pages.
-  get totalPages(): number {
-    return Math.ceil(this.paymentPeriods.length / this.itemsPerPage) || 1;
-  }
+	// Computes the total number of pages.
+	get totalPages(): number {
+		return Math.ceil(this.paymentPeriods.length / this.itemsPerPage) || 1;
+	}
 
-  // Returns an array of pagination items (numbers and ellipsis)
-  get paginationButtons(): (number | string)[] {
-    const total = this.totalPages;
-    const current = this.currentPage;
+	// Returns an array of pagination items (numbers and ellipsis)
+	get paginationButtons(): (number | string)[] {
+		const TOTAL = this.totalPages;
+		const CURRENT = this.currentPage;
 
-    // If total pages is less than or equal to 5, display them all.
-    if (total <= 5) {
-      return Array.from({ length: total }, (_, i) => i + 1);
-    }
+		// If total pages is less than or equal to 5, display them all.
+		if (TOTAL <= 5) {
+			return Array.from({ length: TOTAL }, (_, i) => i + 1);
+		}
 
-    // If current page is near the start: show first three pages, ellipsis, last page.
-    if (current <= 3) {
-      return [1, 2, 3, '...', total];
-    }
+		// If current page is near the start: show first three pages, ellipsis, last page.
+		if (CURRENT <= 3) {
+			return [1, 2, 3, '...', TOTAL];
+		}
 
-    // If current page is near the end: show first page, ellipsis, last three pages.
-    if (current >= total - 2) {
-      return [1, '...', total - 2, total - 1, total];
-    }
+		// If current page is near the end: show first page, ellipsis, last three pages.
+		if (CURRENT >= TOTAL - 2) {
+			return [1, '...', TOTAL - 2, TOTAL - 1, TOTAL];
+		}
 
-    // Otherwise, show first page, ellipsis, previous page, current, next page, ellipsis, last page.
-    return [1, '...', current - 1, current, current + 1, '...', total];
-  }
+		// Otherwise, show first page, ellipsis, previous page, current, next page, ellipsis, last page.
+		return [1, '...', CURRENT - 1, CURRENT, CURRENT + 1, '...', TOTAL];
+	}
 
-  // Helper method to set currentPage ensuring type safety.
-  setPage(page: number | string): void {
-    if (typeof page === 'number') {
-      this.currentPage = page;
-    }
-  }
+	// Helper method to set currentPage ensuring type safety.
+	setPage(page: number | string): void {
+		if (typeof page === 'number') {
+			this.currentPage = page;
+		}
+	}
 
-  prevPage(): void {
-    if (this.currentPage > 1) {
-      this.currentPage--;
-    }
-  }
+	prevPage(): void {
+		if (this.currentPage > 1) {
+			this.currentPage--;
+		}
+	}
 
-  nextPage(): void {
-    if (this.currentPage < this.totalPages) {
-      this.currentPage++;
-    }
-  }
+	nextPage(): void {
+		if (this.currentPage < this.totalPages) {
+			this.currentPage++;
+		}
+	}
 }
