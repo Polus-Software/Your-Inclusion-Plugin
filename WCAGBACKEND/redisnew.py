@@ -44,6 +44,7 @@ from celery.exceptions import Retry
 from celery.utils.log import get_task_logger
 from celery import Celery
 from threading import Lock
+import logging
 
 
 LAMBDA_API_URL = "http://10.199.100.80:11434/api/generate"
@@ -80,7 +81,13 @@ logger = get_task_logger(__name__)
 active_scans = set()
 lock = Lock()
 
+# Logging Setup
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
+# Lock for thread-safe access
+lock = threading.Lock()
+active_scans = set()
 # celery_app.conf.update(
 #     task_routes={
 #         "scan_website_full": {"queue": "scanning"},
@@ -553,50 +560,44 @@ def send_email_with_attachment(to_email, subject, body, file_path, sender_email,
     except Exception as e:
         print(f"❌ Email sending failed: {e}")
 def analyze_page_with_air(url):
-    """Runs axe-core and Lighthouse in parallel, then gets Llama AI suggestions."""
+    """Runs axe-core and Lighthouse in parallel and gets AI suggestions."""
     try:
-        # Set Chrome options for fast loading
         options = webdriver.ChromeOptions()
         options.add_argument("--headless")
         options.add_argument("--disable-gpu")
         options.add_argument("--no-sandbox")
         options.add_argument("--disable-dev-shm-usage")
-        options.add_argument("--blink-settings=imagesEnabled=false")  # Disable images
-        options.page_load_strategy = "eager"  # Load faster by skipping heavy resources
+        options.add_argument("--blink-settings=imagesEnabled=false")
+        options.page_load_strategy = "eager"
 
         service = Service(ChromeDriverManager().install())
         driver = webdriver.Chrome(service=service, options=options)
-
         driver.get(url)
 
-        # Run Axe-core in a separate thread
         def run_axe(driver):
             axe = Axe(driver)
             axe.inject()
             return axe.run()
 
-        # Run Lighthouse in parallel using multiprocessing (faster than threads)
-        with concurrent.futures.ProcessPoolExecutor() as executor:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
             lighthouse_future = executor.submit(run_lighthouse, url)
-            axe_results = run_axe(driver)  # Run Axe-core while Lighthouse runs
-        
+            axe_results = run_axe(driver)
+
         driver.quit()
 
-        # Classify issues & generate WCAG score
         violations = axe_results.get("violations", [])
         classified_issues, page_score = classify_issues(violations)
-
-        # Generate Llama suggestions for fixes
         suggestions = generate_llama_suggestions(violations)
 
         return {
             "axe": axe_results,
-            "lighthouse": lighthouse_future.result(),  # Get parallel Lighthouse result
+            "lighthouse": lighthouse_future.result(),
             "score": page_score,
             "suggestions": suggestions
         }
 
     except Exception as e:
+        logger.error(f"Error analyzing {url}: {e}")
         return {"error": str(e)}
 
 def analyze_entire_website(base_url):
@@ -606,16 +607,18 @@ def analyze_entire_website(base_url):
     service = Service(ChromeDriverManager().install())
     driver = webdriver.Chrome(service=service, options=options)
 
-    print(f"🔎 Crawling website: {base_url}")
+    logger.info(f"🔎 Crawling website: {base_url}")
     pages = get_all_links(base_url, driver)
-    print(f"✅ Found {len(pages)} pages.")
+    logger.info(f"✅ Found {len(pages)} pages.")
 
     driver.quit()
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
-        full_site_report = {page: executor.submit(analyze_page_with_air, page).result() for page in pages[1:]}
+        results = executor.map(analyze_page_with_air, pages)
 
-    print("🚀 Full site scan is done!")
+    full_site_report = dict(zip(pages, results))
+    
+    logger.info("🚀 Full site scan is done!")
     return full_site_report
 
 
@@ -1201,7 +1204,8 @@ async def scan_websiteai(request: ScanRequest):
 
 def generate_redis_key(url):
     """Generate a hash-based Redis key to avoid storing URLs directly."""
-    return f"{REDIS_SCAN_FLAG_PREFIX}{url}"
+    return f"{REDIS_SCAN_FLAG_PREFIX}{hashlib.md5(url.encode()).hexdigest()}"
+
 
 @celery_app.task(bind=True, max_retries=3)
 def scan_website_full(self, url):
@@ -1209,37 +1213,33 @@ def scan_website_full(self, url):
     redis_key = generate_redis_key(url)
 
     try:
-        redis_client.set(redis_key, "running")  # Mark scan as running
-        print(f"🔍 Starting scan for: {url}")
+        redis_client.set(redis_key, "running")
+        logger.info(f"🔍 Starting scan for: {url}")
 
-        # Perform website scan
         scan_result = analyze_entire_website(url)
 
-        # Save results in Redis
-        redis_client.set(redis_key, "completed")
-        print(f"✅ Scan completed for: {url}")
+        redis_client.set(redis_key, json.dumps(scan_result))
+        logger.info(f"✅ Scan completed for: {url}")
 
         return scan_result
 
     except Exception as e:
-        print(f"❌ Error scanning {url}: {e}")
+        logger.error(f"❌ Error scanning {url}: {e}")
         traceback.print_exc()
-
-        # Retry logic
-        retry_delay = 5  # Wait 5 seconds before retrying
-        self.retry(countdown=retry_delay, exc=e)
+        self.retry(countdown=5, exc=e)
 
     finally:
-        redis_client.delete(redis_key)  # Cleanup
-    # API Endpoint to trigger scan
+        redis_client.delete(redis_key)
+
 @app.post("/scanfullpage")
-async def scan_websitefull(request: ScanRequest):
+async def scan_websitefull(request: dict):
     """Starts scan using Celery and returns task ID."""
     try:
-        if not request.url.startswith(("http://", "https://")):
-            request.url = "https://" + request.url
+        url = request.get("url", "").strip()
+        if not url.startswith(("http://", "https://")):
+            url = f"https://{url}"
 
-        task = scan_website_full.apply_async(args=[request.url])  # Run Celery task
+        task = scan_website_full.apply_async(args=[url])
         return {"success": True, "message": "Scan started", "task_id": task.id}
 
     except Exception as e:
@@ -1258,16 +1258,6 @@ async def get_scan_status(task_id: str):
         return {"status": "Failed", "error": str(task.info)}
     else:
         return {"status": task.state}
-
-# Celery task to scan a website
-@celery_app.task(bind=True, max_retries=3)
-def scan_website_full(self, url):
-    try:
-        print(f"Received URL in task: {url}")  # Debug statement
-        background_scan(url)
-    except Exception as exc:
-        logger.error(f"Scan failed for {url}: {exc}")
-        raise self.retry(exc=exc, countdown=60)  # Retry after 60 seconds
 
 # Background scan function
 def background_scan(url: str):
