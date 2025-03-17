@@ -149,10 +149,9 @@
     "nextButton": "Buy Now"
   },
   "purchase_plan_component": {
-    "year": "year"
-  },
-  "purchase_plan_component_month": {
-    "month": "Month"
+    "year": "Year",
+    "month": "Month",
+    "life": "Life time"
   },
   "payment_confirmation_page": {
     "success": "Payment Successful!",
