@@ -40,6 +40,7 @@ import uvicorn
 from celery import Celery
 from celery.result import AsyncResult
 import redis
+import hashlib
 
 
 LAMBDA_API_URL = "http://10.199.100.80:11434/api/generate"
@@ -167,16 +168,7 @@ def analyze_page(url):
 def analyze_page_with_ai(url):
     """Runs axe-core and Lighthouse in parallel, then gets Llama AI suggestions."""
     try:
-        options = webdriver.ChromeOptions()
-        options.add_argument("--headless")
-        options.add_argument("--disable-gpu")
-        options.add_argument("--no-sandbox")
-        options.add_argument("--disable-dev-shm-usage")
-        options.page_load_strategy = "eager"
-
-        service = Service(ChromeDriverManager().install())
-        driver = webdriver.Chrome(service=service, options=options)
-
+        driver = get_driver()  # Use a function to get WebDriver instance
         driver.get(url)
 
         def run_axe(driver):
@@ -184,16 +176,21 @@ def analyze_page_with_ai(url):
             axe.inject()
             return axe.run()
 
-        with concurrent.futures.ProcessPoolExecutor() as executor:
+        with concurrent.futures.ThreadPoolExecutor() as executor:
             lighthouse_future = executor.submit(run_lighthouse, url)
             axe_results = run_axe(driver)
 
         driver.quit()
 
         violations = axe_results.get("violations", [])
+
         classified_issues, page_score = classify_issues(violations)
 
-        suggestions = generate_llama_suggestions(violations)
+        # Run Llama suggestions safely
+        try:
+            suggestions = generate_llama_suggestions(violations)
+        except Exception as e:
+            suggestions = {"error": str(e)}
 
         return {
             "axe": axe_results,
@@ -204,6 +201,69 @@ def analyze_page_with_ai(url):
 
     except Exception as e:
         return {"error": str(e)}
+
+    
+    
+def get_driver():
+    options = webdriver.ChromeOptions()
+    options.add_argument("--headless=new")  # Use new headless mode
+    options.add_argument("--disable-gpu")
+    options.add_argument("--no-sandbox")
+    options.add_argument("--disable-dev-shm-usage")
+    options.add_argument("--disable-software-rasterizer")
+    options.add_argument("--disable-features=VizDisplayCompositor")
+    options.add_argument("--disable-features=UseSkiaRenderer")
+    options.page_load_strategy = "eager"
+    
+    service = Service(ChromeDriverManager().install())
+    return webdriver.Chrome(service=service, options=options)    
+
+
+def analyze_page_with_air(url):
+    """Retrieve scan results from Redis or perform a fresh scan, then run AI analysis."""
+    try:
+        redis_key = generate_redis_key(url)
+        cached_data = redis_client.get(redis_key)
+
+        if cached_data:
+            print(f"🔄 Using cached scan result for AI analysis: {url}")
+            scan_results = json.loads(cached_data)
+            print(f"🔍 Cached scan data: {scan_results}")  # Debugging print
+        else:
+            print(f"🚨 No cached scan found, performing a fresh scan: {url}")
+            scan_results = analyze_page(url)
+
+            if not isinstance(scan_results, dict) or "Issues" not in scan_results:
+                return {"error": "Invalid scan results format."}
+
+            redis_client.setex(redis_key, 180, json.dumps(scan_results, ensure_ascii=False))
+
+        # 🔹 Extract all issues from different categories
+        all_issues = []
+        issues_data = scan_results.get("Issues", {})
+
+        for severity, issues in issues_data.items():
+            if isinstance(issues, list):  # Ensure it's a list
+                for issue in issues:
+                    all_issues.append({
+                        "severity": severity,
+                        "description": issue.get("Description", "No description"),
+                        "wcag": issue.get("WCAG Success Criteria", "N/A"),
+                        "disability_affected": issue.get("Disability Affected", "Unknown")
+                    })
+
+        if not all_issues:
+            print("✅ No violations detected, skipping AI analysis.")
+            scan_results["AI Suggestions"] = "No accessibility issues detected."
+            return scan_results
+
+        # 🔥 Send extracted issues to Llama for AI suggestions
+        scan_results["AI Suggestions"] = generate_llama_suggestions(all_issues)
+        return scan_results
+
+    except Exception as e:
+        return {"error": str(e)}
+
 def run_lighthouse(url):
     """Runs Google Lighthouse in an optimized way."""
     try:
@@ -520,12 +580,15 @@ def analyze_entire_website(base_url):
     options.add_argument("--disable-gpu")  
     options.add_argument("--no-sandbox")  
     options.add_argument("--disable-extensions")  
+    options.add_argument("--disable-software-rasterizer")
+    options.add_argument("--disable-accelerated-2d-canvas")
     options.add_argument("--disable-dev-shm-usage")  
+    options.add_argument("--use-gl=swiftshader")
     options.add_argument("--blink-settings=imagesEnabled=false")
 
-    caps = DesiredCapabilities.CHROME  # ✅ Initialize before using it
-    caps["pageLoadStrategy"] = "eager"  # ✅ Now it exists before assignment
-    
+    caps = DesiredCapabilities.CHROME  
+    caps["pageLoadStrategy"] = "eager"  
+
     options.set_capability("goog:loggingPrefs", {"performance": "ALL"})
     options.set_capability("pageLoadStrategy", "eager")
     options.page_load_strategy = "eager"
@@ -1084,30 +1147,54 @@ class ScanRequest(BaseModel):
 async def scan_website(request: ScanRequest):
     """Receives a URL, ensures it has HTTPS, scans the first page, and returns accessibility results as JSON."""
     try:
-        # Ensure the URL has a valid scheme
         if not request.url.startswith(("http://", "https://")):
             request.url = "https://" + request.url  # Default to HTTPS
         
         results = first_page_scan(request.url)
         if results is None:
             raise HTTPException(status_code=400, detail="Invalid URL or no scan data available.")
+
+        # 🔹 Store scan results in Redis for 3 minutes
+        redis_key = generate_redis_key(request.url)
+        redis_client.setex(redis_key, 180, json.dumps(results))
+
         return results  # 🔥 Return JSON response
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
 @app.post("/scanwithai")
 async def scan_websiteai(request: ScanRequest):
-    """Receives a URL, ensures it has HTTPS, scans the first page, and returns accessibility results as JSON."""
+    """Receives a URL, retrieves cached scan results, sends them to AI for suggestions, and returns accessibility results."""
     try:
-        # Ensure the URL has a valid scheme
         if not request.url.startswith(("http://", "https://")):
             request.url = "https://" + request.url  # Default to HTTPS
-        
-        results = first_page_scan_with_ai(request.url)
-        if results is None:
+
+        redis_key = generate_redis_key(request.url)
+        cached_data = redis_client.get(redis_key)
+
+        if cached_data:
+            print(f"🔄 Using cached scan result for AI analysis: {request.url}")
+            raw_scan_results = json.loads(cached_data)
+        else:
+            print(f"🚨 No cached scan found, performing a fresh scan: {request.url}")
+            raw_scan_results = analyze_page(request.url)
+
+        if raw_scan_results is None:
             raise HTTPException(status_code=400, detail="Invalid URL or no scan data available.")
-        return results  # 🔥 Return JSON response
+
+        # 🔥 Send scan results to AI for accessibility suggestions
+        results_with_ai = analyze_page_with_air(request.url)
+
+        return results_with_ai  # ✅ Return JSON response with AI suggestions
+
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+def generate_redis_key(url):
+    """Generate a hash-based Redis key to avoid storing URLs directly."""
+    return f"{REDIS_SCAN_FLAG_PREFIX}{hashlib.md5(url.encode()).hexdigest()}"
     
 @app.post("/scanfullpage")
 async def scan_websitefull(request: ScanRequest):
