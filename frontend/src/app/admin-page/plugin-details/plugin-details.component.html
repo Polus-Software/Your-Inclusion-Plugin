@@ -1,50 +1,43 @@
 <div>
-    <h5 class="mb-3 fw-bold">Plugin Details</h5>
-
-
-    <div class="table-responsive">
-        <table class="table table-bordered table-hover">
-            <thead class="thead-dark">
-                <tr>
-                    <th>ID</th>
-                    <th>User ID</th>
-                    <th>Website URL</th>
-                    <th>Start Date</th>
-                    <th>End Date</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr *ngFor="let plugin of pluginDetails">
-                    <td>{{ plugin.id }}</td>
-                    <td>{{ plugin.userId }}</td>
-                    <td>{{ plugin.websiteUrl }}</td>
-                    <td>{{ plugin.createdOn | date: 'dd/MM/yyyy' }}</td>
-                    <td>{{ plugin.endDate | date: 'dd/MM/yyyy' }}</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-
-    <div class="pagination mt-3 d-flex flex-wrap justify-content-center" style="gap: 5px;">
-        <button class="btn btn-primary p-2" [disabled]="pagination.pageNumber === 1"
-            (click)="goToPage(pagination.pageNumber - 1)">
-            Previous
-        </button>
-        <button *ngFor="let page of pagination.pageNumbers" class="btn btn-outline-primary p-2"
-            [class.active]="page === pagination.pageNumber" (click)="goToPage(page)">
-            {{ page }}
-        </button>
-        <button class="btn btn-primary p-2" [disabled]="pagination.pageNumber === pagination.totalPages"
-            (click)="goToPage(pagination.pageNumber + 1)">
-            Next
-        </button>
-
-    </div>
-
-
-
-    <!-- Pagination Controls -->
-    <div class="d-flex justify-content-center align-items-center mt-3">
-        <span>Page {{ pagination.pageNumber }} of {{ pagination.totalPages }}</span>
-    </div>
+	<h5 class="mb-3 fw-bold">Plugin Details</h5>
+	<div class="table-responsive">
+		<table class="table table-bordered table-hover">
+			<thead class="thead-dark">
+				<tr>
+					<th>ID</th>
+					<th>User ID</th>
+					<th>Website URL</th>
+					<th>Start Date</th>
+					<th>End Date</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr *ngFor="let plugin of pluginDetails">
+					<td>{{ plugin.id }}</td>
+					<td>{{ plugin.userId }}</td>
+					<td>{{ plugin.websiteUrl }}</td>
+					<td>{{ plugin.createdOn | date: 'dd/MM/yyyy' }}</td>
+					<td>{{ plugin.endDate | date: 'dd/MM/yyyy' }}</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<div class="pagination mt-3 d-flex flex-wrap justify-content-center" style="gap: 5px;">
+		<button class="btn btn-primary p-2" [disabled]="pagination.pageNumber === 1"
+			(click)="goToPage(pagination.pageNumber - 1)">
+			Previous
+		</button>
+		<button *ngFor="let page of pagination.pageNumbers" class="btn btn-outline-primary p-2"
+			[class.active]="page === pagination.pageNumber" (click)="goToPage(page)">
+			{{ page }}
+		</button>
+		<button class="btn btn-primary p-2" [disabled]="pagination.pageNumber === pagination.totalPages"
+			(click)="goToPage(pagination.pageNumber + 1)">
+			Next
+		</button>
+	</div>
+	<!-- Pagination Controls -->
+	<div class="d-flex justify-content-center align-items-center mt-3">
+		<span>Page {{ pagination.pageNumber }} of {{ pagination.totalPages }}</span>
+	</div>
 </div>

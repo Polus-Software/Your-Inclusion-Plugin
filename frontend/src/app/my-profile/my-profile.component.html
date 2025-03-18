@@ -28,9 +28,9 @@
             </div>
             <div class="modal-body">
                 <input type="password" class="form-control mt-3" placeholder="{{'UserProfile.oldPassword' | translate}}"
-                    [(ngModel)]="newPassword.oldPassword" />
+                    [(ngModel)]="createNewPassword.oldPassword" />
                 <input type="password" class="form-control mt-3" placeholder="{{'UserProfile.newPassword' | translate}}"
-                    [(ngModel)]="newPassword.newPassword" />
+                    [(ngModel)]="createNewPassword.newPassword" />
                 <div class="text-danger p-2">{{errorMessage | translate}}</div>
             </div>
             <div class="modal-footer">

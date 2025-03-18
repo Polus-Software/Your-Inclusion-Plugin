@@ -15,12 +15,12 @@
             class="sp-purchase-theme-configuration w-100 mb-4 d-flex justify-content-start align-items-center gap-2 p-2">
             <div class="sp-purchase-theme-configuration-input-group d-flex align-items-center gap-1">
                 <input class="form-check-input" type="radio" name="planType" id="" value="default"
-                    [(ngModel)]="selectedOption" (change)="onChange()" />
+                    [(ngModel)]="selectedOption" (ngModelChange)="onChange()" />
                 <label for="" class="pt-1">{{'configuration_UI.defaultColor' | translate}}</label>
             </div>
             <div class="sp-purchase-theme-configuration-input-group d-flex align-items-center gap-1">
                 <input class="form-check-input" type="radio" name="planType" id="" value="custom"
-                    [(ngModel)]="selectedOption" (change)="onChange()" />
+                    [(ngModel)]="selectedOption" (ngModelChange)="onChange()" />
                 <label for="" class="pt-1">{{'configuration_UI.customColor' | translate}}</label>
             </div>
             <div class="sp-purchase-theme-configuration-input-group">
@@ -39,7 +39,7 @@
         </div>
 
         <label for="website-url" class="fw-semibold mb-1">{{'configuration_UI.languageLabel' | translate}}</label>
-        <select id="Language" class="p-3 w-100" [(ngModel)]="selectedLanguageId" (change)="changeLanguage()">
+        <select id="Language" class="p-3 w-100" [(ngModel)]="selectedLanguageId" (ngModelChange)="changeLanguage()">
             <option *ngFor="let language of languages" [ngValue]="language.iSoCode">{{ language.cultureName }}</option>
         </select>
     </div>
@@ -71,8 +71,11 @@
         </div>
         <div class="syi-toolbox-header-right">
             <button class="header-btn" id="info-btn">
-                <span class="fas fa-info-circle" aria-hidden="true"></span></button>
-            <button (click)="closePreview()" class="header-btn" id="close-btn"><span class="fas fa-times" aria-hidden="true"></span></button>
+                <span class="fas fa-info-circle" aria-hidden="true"></span>
+            </button>
+            <button (click)="closePreview()" class="header-btn" id="close-btn">
+                <span class="fas fa-times" aria-hidden="true"></span>
+            </button>
         </div>
     </div>
 

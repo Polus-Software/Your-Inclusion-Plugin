@@ -1,13 +1,13 @@
 {
-  "Landing Page": {
+  "landing_page": {
     "Header": "No barriers, no limits",
     "Subheader": "Digital accessibility: Crucial for many, useful for all!",
     "Button": "Purchase",
     "Link": "ARRANGE APPOINTMENT"
   },
-  "Services Header": "Our services",
-  "Services SubHeader": "Digital accessibility made easy",
-  "Info Card": {
+  "services_header": "Our services",
+  "services_sub_header": "Digital accessibility made easy",
+  "info_card": {
     "report": {
       "heading": "Report",
       "title": "Control center for digital accessibility",
@@ -51,13 +51,13 @@
       "buttonText": "Our Workshops and Tests"
     }
   },
-  "About Page": {
+  "about_page": {
     "heading": "About",
-    "SubHeader Span": "Site Point",
+    "sub_header_span": "Site Point",
     "SubHeader": "is a Digital Accessibility Innovator",
     "description": "A wide range of skills are required in the field of professional web development. A good Internet presence in a business environment must be both functionally convincing and graphically appealing. We use professional content management systems (CMS) as the basis for most of our web projects to give our customers the opportunity to adapt the content of their websites at any time and with just a few clicks."
   },
-  "Pricing Page": {
+  "pricing_page": {
     "heading": "Pricing",
     "SubHeader": "Choose Your Accessibility Plan",
     "description": "Unlock the full potential of digital accessibility with flexible pricing options tailored to your website",
@@ -140,7 +140,8 @@
     "customColor": "Custom",
     "languageLabel": "Select Language",
     "backButton": "Back",
-    "nextButton": "Next"
+    "nextButton": "Next",
+    "saveButton": "Save"
   },
   "purchase_plan": {
     "header": "Purchase",
@@ -281,6 +282,12 @@
     "description":"Please enter your email address to reset your password.",
     "enterEmail":"Enter your email",
     "buttonText":"Submit"
+  },
+  "payment_cancelled":{
+    "header":"Your payment has been cancelled.",
+    "description":"We regret that your payment could not be completed. If you have any questions, feel free to contact support.",
+    "redirectText":"If not redirected automatically,",
+    "redirectLink":"Click here to redirect."
   },
   "BLUE_FILTER": "Blue Filter",
   "CONTRAST_MODES": "Contrast Modes",

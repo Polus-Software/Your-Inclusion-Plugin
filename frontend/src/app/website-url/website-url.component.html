@@ -10,7 +10,7 @@
     </app-breadcrumb>
     <div class="sp-purchase-input d-flex flex-column justify-content-start mt-5">
         <label for="website-url" class="fw-semibold mb-1">{{'website-url.label' | translate}}</label>
-        <input id="website-url" class="p-3 w-100" type="text" [(ngModel)]="websiteURL"
+        <input id="website-url" class="p-3 w-100" type="text" [(ngModel)]="websiteURLInput"
             placeholder="Ex: https://google.com" (keydown.enter)="navigateToConfigration()">
         <p class="mt-2 text-danger fw-semibold" *ngIf="error">{{'website-url.validation_error' | translate}}</p>
     </div>

@@ -50,7 +50,7 @@
                     <td colspan="5" class="text-center fw-bold" style="height: 100px;">No Data Present</td>
                 </tr>
                 <tr *ngFor="let payment of filteredPayments">
-                    <td>{{ payment.transationId }}</td>
+                    <td>{{ payment.transactionId }}</td>
                     <td>{{ payment.pluginDetailId }}</td>
                     <td>{{ payment.totalAmount | number:'1.2-2':'de' }}</td>
                     <td>{{ payment.createdOn | date: 'dd/MM/yyyy' }}</td>

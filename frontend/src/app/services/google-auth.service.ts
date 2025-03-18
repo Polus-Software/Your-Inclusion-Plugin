@@ -1,11 +1,15 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
-import { AuthService } from './auth.service';
+import { Injectable, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { SharedServicesService } from './shared-services.service';
 import { SpinnerServicesService } from './spinner-services.service';
 import { ToastServiceService } from './toast-service.service';
+import { AuthService } from './auth.service';
+import { Subscription } from 'rxjs';
 import apis from '../../../public/assets/api.config';
+import { DataService } from './data.service.service';
+import { environment } from '../../environments/environment';
+
 
 declare global {
   interface Window {
@@ -13,28 +17,34 @@ declare global {
   }
 }
 
+interface GoogleLoginResponse {
+  token: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
-export class GoogleAuthService {
-  private BASE_URL =   apis.BASE_URL;
+
+export class GoogleAuthService implements OnDestroy {
+  private BASE_URL = apis.BASE_URL;
   googleLoginAPI = this.BASE_URL + '/api/user/googleLogin';
+  private clientId = environment.googleClientId;
 
-  private http = inject(HttpClient);
-  private authService = inject(AuthService);
-  private router = inject(Router);
-  private sharedServices = inject(SharedServicesService);
-  private spinnerServices = inject(SpinnerServicesService);
-  private toastService = inject(ToastServiceService)
+$subscriptions: Subscription = new Subscription();
 
+  constructor(
+    private _http: HttpClient,
+    private _authService: AuthService,
+    private _router: Router,
+    private _sharedServices: SharedServicesService,
+    private _toastService: ToastServiceService,
+    private _dataService: DataService
 
-  private clientId = '403611175600-7q6abgp16ji48kbch77rqiplts4no4j4.apps.googleusercontent.com';
-
-  constructor() { }
+  ) { }
 
   private loadGoogleScript(): Promise<void> {
     return new Promise((resolve, reject) => {
-      if (window['google']) {
+      if (window.google) {
         resolve();
       } else {
         const script = document.createElement('script');
@@ -58,7 +68,6 @@ export class GoogleAuthService {
   initGoogleButton(elementId: string): Promise<void> {
     return this.loadGoogleScript().then(() => {
       this.initializeGoogleSignIn();
-
       window.google.accounts.id.renderButton(
         document.getElementById(elementId),
         { theme: 'outline', size: 'large' }
@@ -66,46 +75,46 @@ export class GoogleAuthService {
     });
   }
 
-  private handleCredentialResponse(response: any) {
+  private handleCredentialResponse(response: any): void {
     const credential = {
-      "GoogleToken": response.credential
-    }
+      GoogleToken: response.credential
+    };
 
-    interface GoogleLoginResponse {
-      token: string;
-    }
-
-    this.http.post<GoogleLoginResponse>(this.googleLoginAPI, credential).subscribe({
-      next: (res: GoogleLoginResponse) => {
-        this.spinnerServices.showLoading();
-        const token = res.token;
-        this.authService.saveToken(token);
-        this.spinnerServices.hideLoading();
-        this.router.navigate(['/my-orders']);
-        this.getUserProfile();
-      },
-      error: (err) => {
-        this.spinnerServices.hideLoading();
-        this.toastService.showToast('toastMessages.googleLogin.error', 'error')
-        console.error('Login failed:', err);
-      }
-    });
+    this.$subscriptions.add(
+      this._http.post<GoogleLoginResponse>(this.googleLoginAPI, credential).subscribe({
+        next: (res: GoogleLoginResponse) => {
+          const token = res.token;
+          this._authService.saveToken(token);
+          this._router.navigate(['/my-orders']);
+          this.getUserProfile();
+        },
+        error: (err) => {
+          this._toastService.showToast('toastMessages.googleLogin.error', 'error');
+          console.error('Login failed:', err);
+        }
+      })
+    );
   }
 
   getUserProfile(): void {
-    this.authService.getUserProfile().subscribe({
-      next: (response) => {
-        if (response?.success) {
-          this.sharedServices.setUserProfile(response.data);
-        } else {
-          const errorMessage = response?.message || 'toastMessages.googleLogin.error';
-          this.toastService.showToast(errorMessage, 'error');
+    this.$subscriptions.add(
+      this._dataService.getUserProfile().subscribe({
+        next: (response) => {
+          if (response?.success) {
+            this._sharedServices.setUserProfile(response.data);
+          } else {
+            const errorMessage = response?.message || 'toastMessages.googleLogin.error';
+            this._toastService.showToast(errorMessage, 'error');
+          }
+        },
+        error: () => {
+          this._toastService.showToast('toastMessages.googleLogin.error', 'error');
         }
-      },
-      error: () => {
-        this.toastService.showToast('toastMessages.googleLogin.error', 'error');
-      },
-    });
+      })
+    );
   }
 
+  ngOnDestroy(): void {
+    this.$subscriptions.unsubscribe();
+  }
 }

@@ -1,8 +1,11 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { HeaderComponent } from "../shared/header/header.component";
 import { ToastServiceService } from '../services/toast-service.service';
 import { LanguageService } from '../services/language-service.service';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateModule } from '@ngx-translate/core';
+import { environment } from '../../environments/environment';
+
 
 @Component({
   selector: 'app-script-generation-section',
@@ -10,37 +13,38 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
   templateUrl: './script-generation-section.component.html',
   styleUrl: './script-generation-section.component.scss'
 })
-export class ScriptGenerationSectionComponent implements OnInit {
-
-  private toastService = inject(ToastServiceService);
-  private languageService = inject(LanguageService);
-  private translate = inject(TranslateService);
-
+export class ScriptGenerationSectionComponent implements OnInit, OnDestroy {
   currentLanguage: string = 'en-US';
+  scriptContent: string = environment.inclusionScript;
+
+  private $subscriptions: Subscription = new Subscription();
+
+  constructor(
+    private _toastService: ToastServiceService,
+    private _languageService: LanguageService,
+  ) { }
 
   ngOnInit() {
-    const savedLang = localStorage.getItem('language') || 'en-US';
-    this.translate.setDefaultLang(savedLang);
-    this.translate.use(savedLang);
-
-    this.languageService.currentLanguage$.subscribe((lang) => {
-      this.currentLanguage = lang;
-    });
-
+    this.selectComponentLanguage();
   }
 
-  scriptContent: string = `
-  <link rel="stylesheet"
-    href="https://yourinclusionweb.polussolutions.com/plugin/toolbar.css">
-  <script src="https://yourinclusionweb.polussolutions.com/plugin/YourInclusion.js"
-    defer></script>
- `
+  ngOnDestroy() {
+    this.$subscriptions.unsubscribe();
+  }
 
-  copyContent() {
+  selectComponentLanguage(): void {
+    this.$subscriptions.add(
+      this._languageService.currentLanguage$.subscribe((lang) => {
+        this.currentLanguage = lang;
+      })
+    );
+  }
+
+  copyContent(): void {
     navigator.clipboard.writeText(this.scriptContent).then(() => {
-      this.toastService.showToast('toastMessages.copyScript.success', 'success');
+      this._toastService.showToast('toastMessages.copyScript.success', 'success');
     }).catch(err => {
-      this.toastService.showToast('toastMessages.copyScript.error', 'error');
+      this._toastService.showToast('toastMessages.copyScript.error', 'error');
     });
   }
 }

@@ -1,77 +1,84 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule, Location } from '@angular/common';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '../services/language-service.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-payment-confirmation-page',
   imports: [CommonModule, TranslateModule],
   templateUrl: './payment-confirmation-page.component.html',
-  styleUrl: './payment-confirmation-page.component.scss'
+  styleUrls: ['./payment-confirmation-page.component.scss']
 })
-export class PaymentConfirmationPageComponent implements OnInit {
-
-  private router = inject(Router);
-  private location = inject(Location);
-  private route = inject(ActivatedRoute);
-  private languageService = inject(LanguageService);
-  private translate = inject(TranslateService);
+export class PaymentConfirmationPageComponent implements OnInit, OnDestroy {
 
   countdown: number = 3;
-  timer: any;
+  timerId: any;
   isSuccess: boolean = true;
   currentLanguage: string = 'en-US';
 
+  private subscriptions: Subscription = new Subscription();
+
+  constructor(
+    private _router: Router,
+    private _location: Location,
+    private _route: ActivatedRoute,
+    private _languageService: LanguageService,
+  ) { }
+
   ngOnInit(): void {
+    this.selectComponentLanguage();
+    this.handleQueryParams();
+    this.startCountdownTimer();
+  }
 
-    this.route.queryParams.subscribe((params) => {
-      const successParam = params['success'];
-      if (successParam === 'true' || successParam === 'false') {
-        this.isSuccess = successParam === 'true';
-      } else {
-        this.router.navigate([`/${this.currentLanguage}/home`])
-      }
-    });
+  selectComponentLanguage(): void {
+    this.subscriptions.add(
+      this._languageService.currentLanguage$.subscribe(lang => {
+        this.currentLanguage = lang;
+      })
+    );
+  }
 
-    this.route.queryParams.subscribe(params => {
-      const flag = params['success'];
-      this.isSuccess = flag === 'true';
-    });
+  handleQueryParams(): void {
+    this.subscriptions.add(
+      this._route.queryParams.subscribe(params => {
+        const successParam = params['success'];
+        if (successParam === 'true' || successParam === 'false') {
+          this.isSuccess = successParam === 'true';
+        } else {
+          this._router.navigate([`/${this.currentLanguage}/home`]);
+        }
+      })
+    );
+  }
 
-    this.timer = setInterval(() => {
+  startCountdownTimer(): void {
+    this.timerId = setInterval(() => {
       this.countdown--;
 
-      document.getElementById("countdown")!.textContent = this.countdown.toString();
-
       if (this.countdown <= 0) {
-        clearInterval(this.timer);
-        if (this.isSuccess === true) {
-          this.router.navigate([`/${this.currentLanguage}/generate-script`], {
-            replaceUrl: true,
-          }).then(() => {
-            this.location.replaceState(`/${this.currentLanguage}/generate-script`);
-          });
+        clearInterval(this.timerId);
+        if (this.isSuccess) {
+          this._router.navigate([`/${this.currentLanguage}/generate-script`], { replaceUrl: true })
+            .then(() => this._location.replaceState(`/${this.currentLanguage}/generate-script`));
         } else {
-          this.router.navigate([`/${this.currentLanguage}/purchase-plan`],{
-            replaceUrl: true,
-          }).then(()=>{
-            this.location.replaceState(`/${this.currentLanguage}/purchase-plan`);
-          })
+          this._router.navigate([`/${this.currentLanguage}/purchase-plan`], { replaceUrl: true })
+            .then(() => this._location.replaceState(`/${this.currentLanguage}/purchase-plan`));
         }
       }
     }, 1000);
-
-    const savedLang = localStorage.getItem('language') || 'en-US';
-    this.translate.setDefaultLang(savedLang);
-    this.translate.use(savedLang);
-
-    this.languageService.currentLanguage$.subscribe((lang) => {
-      this.currentLanguage = lang;
-    });
   }
-redirectURL(){
-  this.location.replaceState(`/${this.currentLanguage}/generate-script`);
-}
 
+  redirectURL(): void {
+    this._location.replaceState(`/${this.currentLanguage}/generate-script`);
+  }
+
+  ngOnDestroy(): void {
+    if (this.timerId) {
+      clearInterval(this.timerId);
+    }
+    this.subscriptions.unsubscribe();
+  }
 }

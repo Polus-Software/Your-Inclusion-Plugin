@@ -1,9 +1,11 @@
-import { Component, ElementRef, HostListener, inject, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AuthService } from '../../services/auth.service';
 import { FormsModule } from '@angular/forms';
 import { ToastServiceService } from '../../services/toast-service.service';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { ChangePasswordRequest } from '../admin.interface';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-admin-header',
@@ -11,22 +13,21 @@ import { CommonModule } from '@angular/common';
   templateUrl: './admin-header.component.html',
   styleUrls: ['./admin-header.component.scss']
 })
-export class AdminHeaderComponent {
+export class AdminHeaderComponent implements OnDestroy {
+  $subscription = new Subscription();
   isScrolled = false;
   isSideMenuOpen = false;
-  newPassword: any = { email: "", oldPassword: "", newPassword: "" };
-
-  private authServices = inject(AuthService);
-  private toastService = inject(ToastServiceService);
-  private router = inject(Router);
-  private elementRef = inject(ElementRef);
-
-  @ViewChild('sideMenu', { static: false }) sideMenu!: ElementRef;
-
+  changePassword: ChangePasswordRequest = { email: "", oldPassword: "", newPassword: "" };
   // Define a scroll threshold constant for clarity
   private readonly scrollThreshold = 50;
 
-  constructor() {
+  @ViewChild('sideMenu', { static: false }) sideMenu!: ElementRef;
+
+  constructor(private _authService : AuthService, private _toastService: ToastServiceService, private _router: Router, private _elementRef: ElementRef) {
+  }
+
+  ngOnDestroy(): void {
+      this.$subscription.unsubscribe();
   }
 
   @HostListener('window:scroll', [])
@@ -40,9 +41,9 @@ export class AdminHeaderComponent {
     // If the side menu is open and the click target is not within the side menu...
     if (this.isSideMenuOpen && !this.sideMenu?.nativeElement.contains(event.target)) {
       // ...and the click target is not the hamburger icon, close the menu.
-      const hamburgerIcon = this.elementRef.nativeElement.querySelector('.fa-bars');
-      const clickedOnHamburger = hamburgerIcon?.contains(event.target as Node);
-      if (!clickedOnHamburger) {
+      const HAMBURGER_ICON = this._elementRef.nativeElement.querySelector('.fa-bars');
+      const CLICKED_ON_HAMBURGER = HAMBURGER_ICON?.contains(event.target as Node);
+      if (!CLICKED_ON_HAMBURGER) {
         this.isSideMenuOpen = false;
       }
     }
@@ -53,24 +54,24 @@ export class AdminHeaderComponent {
   }
 
   onLogout(): void {
-    this.authServices.logout();
+    this._authService.logout();
   }
 
   resetPassword(): void {
-    this.authServices.resetPassword(this.newPassword).subscribe({
+   this.$subscription.add(this._authService.resetPassword(this.changePassword).subscribe({
       next: (response) => {
         if (response?.success) {
-          this.toastService.showToast('toastMessages.myProfile.success', 'success');
+          this._toastService.showToast('toastMessages.myProfile.success', 'success');
         } else {
-          this.toastService.showToast(response?.message || 'An error occurred', 'error');
+          this._toastService.showToast(response?.message || 'An error occurred', 'error');
         }
         this.closeModal();
       },
       error: () => {
-        this.toastService.showToast('Something went wrong, Please try again', 'error');
-        this.closeModal();  
+        this._toastService.showToast('Something went wrong, Please try again', 'error');
+        this.closeModal();
       }
-    });
+    }));
   }
 
   closeModal(): void {
@@ -80,13 +81,12 @@ export class AdminHeaderComponent {
     }
   }
 
-
   navigateToPaymentPeriod(): void {
-    this.router.navigateByUrl("admin/dashboard/payment-period");
+    this._router.navigateByUrl("admin/dashboard/payment-period");
   }
 
   navigateToDashboard(): void {
-    this.router.navigateByUrl("admin/dashboard");
+    this._router.navigateByUrl("admin/dashboard");
   }
 }
 

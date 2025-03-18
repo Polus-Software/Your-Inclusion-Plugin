@@ -1,9 +1,9 @@
-import { Component, ElementRef, inject, Input, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
 import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas';
 import { CommonModule, DecimalPipe, registerLocaleData } from '@angular/common';
-import { Invoice } from '../my-orders-section/my-orders-section.component';
 import localeDe from '@angular/common/locales/de';
+import { Invoice } from '../my-orders-section/my-orders.interface';
 
 @Component({
   selector: 'app-invoice-generator',
@@ -12,16 +12,14 @@ import localeDe from '@angular/common/locales/de';
   styleUrl: './invoice-generator.component.scss'
 })
 
-
 export class InvoiceGeneratorComponent implements OnInit {
-
-
   todayDate: string = '';
 
   @ViewChild('sp-invoice', { static: false }) invoiceElement!: ElementRef;
   @ViewChild('offscreenInvoice', { static: false }) offscreenInvoiceElement!: ElementRef;
 
   @Input() invoiceData: Invoice | null = null;
+
   constructor() {
     registerLocaleData(localeDe);
   }
