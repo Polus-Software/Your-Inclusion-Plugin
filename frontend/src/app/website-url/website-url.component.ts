@@ -1,12 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HeaderComponent } from "../shared/header/header.component";
 import { BreadcrumbComponent } from "../common/breadcrumb/breadcrumb.component";
 import { SharedServicesService } from '../services/shared-services.service';
 import { LanguageService } from '../services/language-service.service';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateModule } from '@ngx-translate/core';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-website-url',
@@ -14,7 +15,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
   templateUrl: './website-url.component.html',
   styleUrl: './website-url.component.scss'
 })
-export class WebsiteUrlComponent implements OnInit {
+export class WebsiteUrlComponent implements OnInit, OnDestroy {
 
   isSectionVisible = false;
 
@@ -22,39 +23,39 @@ export class WebsiteUrlComponent implements OnInit {
   configuration = '2';
   buy = "3"
   isHtmlContent = true;
-
-  private router = inject(Router);
-  private sharedServicesService = inject(SharedServicesService);
-  private languageService = inject(LanguageService);
-  private translate = inject(TranslateService);
-
-
-  websiteURL: string = "";
+  websiteURLInput: string = "";
   error: boolean = false;
   currentLanguage: string = 'en-US';
 
+  $languageSubscription: Subscription = new Subscription();
+
+  constructor(private _router: Router, private _sharedServicesService: SharedServicesService, private _languageService: LanguageService) { }
+
   ngOnInit() {
-    const savedLang = localStorage.getItem('language') || 'en-US';
-    this.translate.setDefaultLang(savedLang);
-    this.translate.use(savedLang);
-
-    this.languageService.currentLanguage$.subscribe((lang) => {
-      this.currentLanguage = lang;
-    });
-
+    this.selectComponentLanguage();
   }
 
-  navigateToConfigration() {
-    if (this.validateUrl(this.websiteURL.trim())) {
+  ngOnDestroy() {
+    this.$languageSubscription.unsubscribe();
+  }
+
+  selectComponentLanguage() {
+    this.$languageSubscription.add(this._languageService.currentLanguage$.subscribe((lang) => {
+      this.currentLanguage = lang;
+    }));
+  }
+
+  navigateToConfigration():void {
+    if (this.validateUrl(this.websiteURLInput.trim())) {
       this.setDataToSharedService();
-      this.router.navigate([`/${this.currentLanguage}/configuration-ui`])
+      this._router.navigate([`/${this.currentLanguage}/configuration-ui`]);
     } else {
       this.error = true;
     }
   }
 
-  setDataToSharedService() {
-    this.sharedServicesService.setValue('WebsiteUrl', this.websiteURL)
+  setDataToSharedService():void {
+    this._sharedServicesService.setValue('WebsiteUrl', this.websiteURLInput);
   }
 
   validateUrl(url: string): boolean {

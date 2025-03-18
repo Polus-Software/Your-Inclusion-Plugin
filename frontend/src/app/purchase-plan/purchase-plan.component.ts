@@ -1,119 +1,122 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Router } from '@angular/router';
 import { BreadcrumbComponent } from "../common/breadcrumb/breadcrumb.component";
 import { HeaderComponent } from "../shared/header/header.component";
 import { PurchasePlanCardComponent } from "../common/purchase-plan-card/purchase-plan-card.component";
-import { AuthService } from '../services/auth.service';
 import { SharedServicesService } from '../services/shared-services.service';
 import { CommonModule } from '@angular/common';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '../services/language-service.service';
 import { ToastServiceService } from '../services/toast-service.service';
-import { SpinnerServicesService } from '../services/spinner-services.service';
+import { Subscription } from 'rxjs';
+import { DataService } from '../services/data.service.service';
+
+interface PaymentPeriod {
+  id: number;
+  name: string;
+  validityInDays: number;
+  amount: number;
+}
 
 @Component({
   selector: 'app-purchase-plan',
   imports: [BreadcrumbComponent, HeaderComponent, PurchasePlanCardComponent, CommonModule, TranslateModule],
   templateUrl: './purchase-plan.component.html',
-  styleUrl: './purchase-plan.component.scss'
+  styleUrls: ['./purchase-plan.component.scss']
 })
-export class PurchasePlanComponent implements OnInit {
-
+export class PurchasePlanComponent implements OnInit, OnDestroy {
   isSectionVisible = false;
-
   webSiteURL = '<img src="assets/Images/icon-check.svg" alt="icon-check">';
   configuration = '<img src="assets/Images/icon-check.svg" alt="icon-check">';
-  buy = "3"
+  buy = "3";
   isHtmlContent = true;
-
   selectedPlanId: number = 0;
   isPlanSelected = false;
   currentLanguage: string = 'en-US';
+  paymentPeriod: PaymentPeriod[] = [];
 
+  $subscriptions = new Subscription();
 
-  private authService = inject(AuthService);
-  private sharedServicesService = inject(SharedServicesService);
-  private router = inject(Router);
-  private languageService = inject(LanguageService);
-  private translate = inject(TranslateService);
-  private toast = inject(ToastServiceService);
-  private spinnerService = inject(SpinnerServicesService)
-
-
-  paymentPeriod: { id: number; name: string, validityInDays: number, amount: number }[] = [];
+  constructor(
+    private _sharedServicesService: SharedServicesService,
+    private _router: Router,
+    private _languageService: LanguageService,
+    private _toast: ToastServiceService,
+    private _dataService: DataService
+  ) { }
 
   ngOnInit(): void {
     this.getPaymentPeriod();
-    const savedLang = localStorage.getItem('language') || 'en-US';
-    this.translate.setDefaultLang(savedLang);
-    this.translate.use(savedLang);
 
-    this.languageService.currentLanguage$.subscribe((lang) => {
-      this.currentLanguage = lang;
-    });
-
+    this.$subscriptions.add(
+      this._languageService.currentLanguage$.subscribe((lang) => {
+        this.currentLanguage = lang;
+      })
+    );
   }
 
-  getPaymentPeriod() {
-    this.authService.getPaymentPeriod().subscribe({
-      next: (response) => {
-        if (response?.success) {
-          this.paymentPeriod = response?.data;
-          if (this.paymentPeriod.length > 0) {
-            this.selectedPlanId = this.paymentPeriod[0].id;
-            this.isPlanSelected = true;
+  ngOnDestroy(): void {
+    this.$subscriptions.unsubscribe();
+  }
+
+  getPaymentPeriod(): void {
+    this.$subscriptions.add(
+      this._dataService.getPaymentPeriod().subscribe({
+        next: (response) => {
+          if (response?.success) {
+            this.paymentPeriod = response?.data;
+            if (this.paymentPeriod.length > 0) {
+              this.selectedPlanId = this.paymentPeriod[0].id;
+              this.isPlanSelected = true;
+            }
+          } else {
+            const errorMessage = response?.message || "authorizationError.error";
+            this._toast.showToast(errorMessage, "error");
           }
-        } else {
-          const errorMessage = response?.message || "authorizationError.error";
-          this.toast.showToast(errorMessage, "error");
+        },
+        error: () => {
+          this._toast.showToast("authorizationError.error", "error");
         }
-      },
-      error: (error) => {
-        this.toast.showToast("authorizationError.error", "error");
-      }
-    });
+      })
+    );
   }
 
-  onPlanSelected(plan: { id: number; name: string; validityInDays: number; amount: number }) {
+  onPlanSelected(plan: PaymentPeriod): void {
     this.isPlanSelected = true;
     this.selectedPlanId = plan.id;
   }
 
-  setDataToSharedService() {
-    this.sharedServicesService.setValue('PaymentPeriodId', this.selectedPlanId);
+  setDataToSharedService(): void {
+    this._sharedServicesService.setValue('PaymentPeriodId', this.selectedPlanId);
     this.submitPluginDetails();
   }
 
-  gobackButton() {
-    this.router.navigate([`/${this.currentLanguage}/configuration-ui`]);
+  gobackButton(): void {
+    this._router.navigate([`/${this.currentLanguage}/configuration-ui`]);
   }
 
-  submitPluginDetails() {
-    this.spinnerService.showLoading();
-    const pluginDetails = this.sharedServicesService.getAllData();
-    this.authService.savePluginDetails(pluginDetails).subscribe({
-      next: (response) => {
-        if (response?.success) {
-          const redirectUrl = response?.data.approvalUrl;
-          this.spinnerService.hideLoading();
-          if (redirectUrl) {
-            window.location.href = redirectUrl;
-            return;
+  submitPluginDetails(): void {
+    const pluginDetails = this._sharedServicesService.getAllData();
+    this.$subscriptions.add(
+      this._dataService.savePluginDetails(pluginDetails).subscribe({
+        next: (response) => {
+          if (response?.success) {
+            const redirectUrl = response?.data.approvalUrl;
+            if (redirectUrl) {
+              window.location.href = redirectUrl;
+              return;
+            }
+          } else {
+            const errorMessage = response?.message || "authorizationError.error";
+            this._toast.showToast(errorMessage, "error");
           }
-        } else {
-          this.spinnerService.hideLoading();
-          const errorMessage = response?.message || "authorizationError.error";
-          this.toast.showToast(errorMessage, "error");
+        },
+        error: () => {
+          this._router.navigate([`/${this.currentLanguage}/payment-status`], {
+            queryParams: { success: 'false' },
+          });
         }
-      },
-      error: (error) => {
-        this.spinnerService.hideLoading();
-        this.router.navigate([`/${this.currentLanguage}/payment-status`], {
-          queryParams: { success: 'false' },
-        });
-      }
-    });
+      })
+    );
   }
-
-  
 }

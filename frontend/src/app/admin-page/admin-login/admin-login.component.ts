@@ -8,6 +8,7 @@ import { ToastServiceService } from '../../services/toast-service.service';
 import { SharedServicesService } from '../../services/shared-services.service';
 import { UserCredentials } from '../admin.interface';
 import { Subscription } from 'rxjs';
+import { DataService } from '../../services/data.service.service';
 @Component({
   selector: 'app-admin-login',
   imports: [CommonModule, FormsModule],
@@ -23,8 +24,8 @@ export class AdminLoginComponent implements OnDestroy {
     isAdmin: true
   };
 
-  constructor(private _authService: AuthService, private _router: Router, private _spinnerService: SpinnerServicesService,
-    private _toasterService: ToastServiceService, private _sharedService: SharedServicesService) {
+  constructor(private _authService: AuthService, private _router: Router,
+    private _toasterService: ToastServiceService, private _sharedService: SharedServicesService, private _dataService: DataService) {
 
   }
 
@@ -37,7 +38,6 @@ export class AdminLoginComponent implements OnDestroy {
       this.userCredentials.errorMessage = "Login Failed! Please enter username and password.";
       return;
     }
-    this._spinnerService.showLoading();
     this.$subscription.add(this._authService.signIn(this.userCredentials).subscribe({
       next: (response) => {
         if (response?.success) {
@@ -47,23 +47,20 @@ export class AdminLoginComponent implements OnDestroy {
           this._authService.saveRefreshToken(REFRESH_TOKEN);
           this.getUserProfile();
           setTimeout(() => {
-            this._spinnerService.hideLoading();
             this._router.navigate(["/admin/dashboard"]);
           }, 500);
         } else {
-          this._spinnerService.hideLoading();
           this.userCredentials.errorMessage = response?.message || "Signin Failed! Incorrect username or password.";
         }
       },
       error: (error) => {
-        this._spinnerService.hideLoading();
         this._toasterService.showToast("Something went wrong, Please try again", "error");
       },
     }));
   }
 
   private getUserProfile(): void {
-    this.$subscription.add(this._authService.getUserProfile().subscribe({
+    this.$subscription.add(this._dataService.getUserProfile().subscribe({
       next: (response) => {
         if (response?.success) {
           this._sharedService.setUserProfile(response?.data);

@@ -1,13 +1,13 @@
 {
-  "Landing Page": {
+  "landing_page": {
     "Header": "Keine Barrieren, keine Grenzen",
     "Subheader": "Digitale Barrierefreiheit: Für viele unverzichtbar, für alle nützlich!",
     "Button": "Kaufen",
     "Link": "TERMIN VEREINBAREN"
   },
-  "Services Header": "Unsere Leistungen",
-  "Services SubHeader": "Digitale Barrierefreiheit leicht gemacht",
-  "Info Card": {
+  "services_header": "Unsere Leistungen",
+  "services_sub_header": "Digitale Barrierefreiheit leicht gemacht",
+  "info_card": {
     "report": {
       "heading": "Bericht",
       "title": "Kontrollzentrum für digitale Barrierefreiheit",
@@ -51,13 +51,13 @@
       "buttonText": "Unsere Workshops und Tests"
     }
   },
-  "About Page": {
+  "about_page": {
     "heading": "Um",
-    "SubHeader Span": "Site Point",
+    "sub_header_span": "Site Point",
     "SubHeader": "ist ein Innovator im Bereich digitale Barrierefreiheit",
     "description": "Im Bereich der professionellen Webentwicklung sind vielfältige Fähigkeiten gefragt. Ein guter Internetauftritt im Business-Umfeld muss sowohl funktional überzeugen als auch grafisch ansprechend sein. Für die meisten unserer Webprojekte verwenden wir professionelle Content Management Systeme (CMS) als Basis, um unseren Kunden die Möglichkeit zu geben, die Inhalte ihrer Webseiten jederzeit und mit wenigen Klicks anzupassen."
   },
-  "Pricing Page": {
+  "pricing_page": {
     "heading": "Preise",
     "SubHeader": "Wählen Sie Ihren Barrierefreiheitsplan",
     "description": "Entfesseln Sie das volle Potenzial digitaler Barrierefreiheit mit flexiblen Preisoptionen, die auf Ihre Website zugeschnitten sind",
@@ -140,7 +140,8 @@
     "customColor": "Brauch",
     "languageLabel": "Wählen Sie Sprache aus",
     "backButton": "Zurück",
-    "nextButton": "Nächste"
+    "nextButton": "Nächste",
+    "saveButton": "speichern"
   },
   "purchase_plan": {
     "header": "Kaufen",
@@ -220,7 +221,6 @@
     "newPassword": "Neues Passwort",
     "changePasswordButton": "Passwort ändern",
     "passwordEmptyError": "Passwortänderung fehlgeschlagen! Bitte füllen Sie beide Felder aus"
-
   },
   "toastMessages": {
     "registration": {
@@ -283,6 +283,12 @@
     "description": "Bitte geben Sie Ihre E-Mail-Adresse ein, um Ihr Passwort zurückzusetzen.",
     "enterEmail": "Geben Sie Ihre E-Mail ein",
     "buttonText": "Absenden"
+  },
+  "payment_cancelled": {
+    "header": "Ihre Zahlung wurde storniert.",
+    "description": "Wir bedauern, dass Ihre Zahlung nicht abgeschlossen werden konnte. Bei Fragen können Sie sich gerne an den Support wenden.",
+    "redirectText": "Falls Sie nicht automatisch weitergeleitet werden,",
+    "redirectLink": "Klicken Sie hier, um weiterzuleiten."
   },
   "BLUE_FILTER": "Blaufilter",
   "CONTRAST_MODES": "Kontrastmodi",

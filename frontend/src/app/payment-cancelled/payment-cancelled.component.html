@@ -1,17 +1,17 @@
 <div class="container py-5">
-    <div class="row justify-content-center">
-      <div class="col-md-8">
-        <div class="card shadow-sm">
-          <div class="card-header bg-danger text-white">
-            <h4 class="mb-0">Payment Cancelled</h4>
-          </div>
-          <div class="sp-card-body">
-            <h5 class="text-center text-danger">Your payment has been cancelled.</h5>
-            <p class="text-center">We regret that your payment could not be completed. If you have any questions, feel free to contact support.</p>
-    
-          </div>
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card shadow-sm">
+        <div class="card-header bg-danger text-white">
+          <h4 class="mb-0">Payment Cancelled</h4>
+        </div>
+        <div class="sp-card-body">
+          <h5 class="text-center text-danger">{{"payment_cancelled.header"| translate}}</h5>
+          <p class="text-center">{{"payment_cancelled.description"| translate}}</p>
+          <p class="text-center">{{"payment_cancelled.redirectText"| translate}} <a (click)="redirectPage()"
+              class="link-primary link-opacity-10-hover link-underline-primary">{{"payment_cancelled.redirectLink"| translate}}</a> </p>
         </div>
       </div>
     </div>
   </div>
-  
+</div>

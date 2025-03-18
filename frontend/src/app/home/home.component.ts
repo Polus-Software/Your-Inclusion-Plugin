@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { HeaderComponent } from "../shared/header/header.component";
 import { LandingPageComponent } from "../landing-page/landing-page.component";
 import { InfoCardComponent } from "../common/info-card/info-card.component";
@@ -7,7 +7,17 @@ import { PricingPageComponent } from "../pricing-page/pricing-page.component";
 import { ContactPageComponent } from "../contact-page/contact-page.component";
 import { FooterComponent } from "../shared/footer/footer.component";
 import { CommonModule } from '@angular/common';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateModule } from '@ngx-translate/core';
+
+interface Card {
+  heading: string;
+  title: string;
+  description: string;
+  imageSrc: string;
+  buttonText: string;
+  swapLayout: boolean;
+  visible: boolean;
+}
 
 @Component({
   selector: 'app-home',
@@ -16,80 +26,72 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'
 })
-export class HomeComponent implements OnInit {
+export class HomeComponent {
 
-  private translate = inject(TranslateService);
-
-  ngOnInit() {
-    const savedLang = localStorage.getItem('language') || 'en-US';
-    this.translate.setDefaultLang(savedLang);
-    this.translate.use(savedLang);
-  }
-
-
-  cards = [
+  cards: Card[] = [
     {
-      heading: 'Info Card.report.heading',
-      title: 'Info Card.report.title',
-      description: 'Info Card.report.description',
+      heading: 'info_card.report.heading',
+      title: 'info_card.report.title',
+      description: 'info_card.report.description',
       imageSrc: "assets/Images/info-card-image-one.png",
-      buttonText: 'Info Card.report.buttonText',
+      buttonText: 'info_card.report.buttonText',
       swapLayout: false,
       visible: false
     },
     {
-      heading: 'Info Card.audit.heading',
-      title: 'Info Card.audit.title',
-      description: 'Info Card.audit.description',
+      heading: 'info_card.audit.heading',
+      title: 'info_card.audit.title',
+      description: 'info_card.audit.description',
       imageSrc: "assets/Images/info-card-image-two.png",
-      buttonText: 'Info Card.audit.buttonText',
+      buttonText: 'info_card.audit.buttonText',
       swapLayout: true,
       visible: false
     },
     {
-      heading: 'Info Card.allyAI.heading',
-      title: 'Info Card.allyAI.title',
-      description: 'Info Card.report.description',
+      heading: 'info_card.allyAI.heading',
+      title: 'info_card.allyAI.title',
+      description: 'info_card.report.description',
       imageSrc: "assets/Images/info-card-image-three.png",
-      buttonText: 'Info Card.report.buttonText',
+      buttonText: 'info_card.report.buttonText',
       swapLayout: false,
       visible: false
     },
     {
-      heading: 'Info Card.plainLanguageAI.heading',
-      title: 'Info Card.plainLanguageAI.title',
-      description: 'Info Card.plainLanguageAI.description',
+      heading: 'info_card.plainLanguageAI.heading',
+      title: 'info_card.plainLanguageAI.title',
+      description: 'info_card.plainLanguageAI.description',
       imageSrc: "assets/Images/info-card-image-four.png",
-      buttonText: 'Info Card.plainLanguageAI.buttonText',
+      buttonText: 'info_card.plainLanguageAI.buttonText',
       swapLayout: true,
       visible: false
     },
     {
-      heading: 'Info Card.aiTranslation.heading',
-      title: 'Info Card.aiTranslation.title',
-      description: 'Info Card.aiTranslation.description',
+      heading: 'info_card.aiTranslation.heading',
+      title: 'info_card.aiTranslation.title',
+      description: 'info_card.aiTranslation.description',
       imageSrc: "assets/Images/info-card-image-five.png",
-      buttonText: 'Info Card.aiTranslation.buttonText',
+      buttonText: 'info_card.aiTranslation.buttonText',
       swapLayout: false,
       visible: false
     },
     {
-      heading: 'Info Card.assist.heading',
-      title: 'Info Card.assist.title',
-      description: 'Info Card.assist.description',
+      heading: 'info_card.assist.heading',
+      title: 'info_card.assist.title',
+      description: 'info_card.assist.description',
       imageSrc: "assets/Images/info-card-image-six.png",
-      buttonText: 'Info Card.assist.buttonText',
+      buttonText: 'info_card.assist.buttonText',
       swapLayout: true,
       visible: false
     },
     {
-      heading: 'Info Card.workshopsAndTests.heading',
-      title: 'Info Card.workshopsAndTests.title',
-      description: 'Info Card.workshopsAndTests.description',
+      heading: 'info_card.workshopsAndTests.heading',
+      title: 'info_card.workshopsAndTests.title',
+      description: 'info_card.workshopsAndTests.description',
       imageSrc: "assets/Images/info-card-image-seven.png",
-      buttonText: 'Info Card.workshopsAndTests.buttonText',
+      buttonText: 'info_card.workshopsAndTests.buttonText',
       swapLayout: false,
       visible: false
     }
   ]
+
 }

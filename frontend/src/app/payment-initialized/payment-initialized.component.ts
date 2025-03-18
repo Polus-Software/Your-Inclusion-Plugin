@@ -1,8 +1,9 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AuthService } from '../services/auth.service';
+import { Subscription } from 'rxjs';
+import { DataService } from '../services/data.service.service';
 
-interface PaymentDetails {
+export interface PaymentDetails {
   PaymentId: string;
   PayerId: string;
 }
@@ -11,50 +12,59 @@ interface PaymentDetails {
   selector: 'app-payment-initialized',
   imports: [],
   templateUrl: './payment-initialized.component.html',
-  styleUrls: ['./payment-initialized.component.scss']
+  styleUrl: './payment-initialized.component.scss'
 })
-export class PaymentInitializedComponent implements OnInit {
+export class PaymentInitializedComponent implements OnInit, OnDestroy {
 
-  private activatedRoute = inject(ActivatedRoute);
-  private authServices = inject(AuthService);
-  private router = inject(Router);
+  private subscriptions = new Subscription();
+
+  constructor(
+    private _activatedRoute: ActivatedRoute,
+    private _router: Router,
+    private _dataService: DataService
+  ) { }
 
   paymentDetail!: PaymentDetails;
-
-  currentLanguage: any
+  currentLanguage: string = '';
 
   ngOnInit(): void {
-    this.currentLanguage = localStorage.getItem('language') || 'en-US'
-    const queryParams = this.activatedRoute.snapshot.queryParams;
+    this.currentLanguage = localStorage.getItem('language') || 'en-US';
+    const queryParams = this._activatedRoute.snapshot.queryParams;
     const paymentId = queryParams['paymentId'];
-    const token = queryParams['token'];
     const PayerID = queryParams['PayerID'];
 
     this.paymentDetail = {
       PaymentId: paymentId,
       PayerId: PayerID
     };
+
     this.postPaymentDetails(this.paymentDetail);
   }
 
-  postPaymentDetails(payment: any): void {
-    this.authServices.postPaymentDetails(payment).subscribe({
-      next: (response) => {
-        if (response?.success) {
-          this.router.navigate([`/${this.currentLanguage}/payment-status`], {
-            queryParams: { success: 'true' },
-          });
-        } else {
-          this.router.navigate([`/${this.currentLanguage}/payment-status`], {
-            queryParams: { success: 'false' },
+  postPaymentDetails(payment: PaymentDetails): void {
+    this.subscriptions.add(
+      this._dataService.postPaymentDetails(payment).subscribe({
+        next: (response) => {
+          if (response?.success) {
+            this._router.navigate([`/${this.currentLanguage}/payment-status`], {
+              queryParams: { success: 'true' }
+            });
+          } else {
+            this._router.navigate([`/${this.currentLanguage}/payment-status`], {
+              queryParams: { success: 'false' }
+            });
+          }
+        },
+        error: () => {
+          this._router.navigate([`/${this.currentLanguage}/payment-status`], {
+            queryParams: { success: 'false' }
           });
         }
-      },
-      error: (error) => {
-        this.router.navigate([`/${this.currentLanguage}/payment-status`], {
-          queryParams: { success: 'false' },
-        });
-      }
-    })
+      })
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
   }
 }

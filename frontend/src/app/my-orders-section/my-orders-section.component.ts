@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HeaderComponent } from "../shared/header/header.component";
 import { AuthService } from '../services/auth.service';
@@ -6,30 +6,12 @@ import { DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { InvoiceGeneratorComponent } from '../invoice-generator/invoice-generator.component';
 import { SpinnerServicesService } from '../services/spinner-services.service';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '../services/language-service.service';
 import { ToastServiceService } from '../services/toast-service.service';
-
-interface Order {
-  id: number;
-  websiteUrl: string;
-  createdOn: string;
-  paymentStatus: any;
-  endDate: string;
-}
-
-export interface Invoice {
-  transationId: number;
-  invoiceNumber: string;
-  websiteURL: string;
-  createdOn: string;
-  endDate: string;
-  amount: number;
-  tax: number;
-  totalAmount: number;
-  userFullName: string;
-  userEmailID: string;
-}
+import { Subscription } from 'rxjs';
+import { Invoice, Order, paymentStatusMap } from './my-orders.interface';
+import { DataService } from '../services/data.service.service';
 
 @Component({
   selector: 'app-my-orders-section',
@@ -38,7 +20,8 @@ export interface Invoice {
   styleUrls: ['./my-orders-section.component.scss'],
   providers: [DatePipe]
 })
-export class MyOrdersSectionComponent implements OnInit {
+
+export class MyOrdersSectionComponent implements OnInit, OnDestroy {
 
   currentInvoice: Invoice = {
     transationId: 0,
@@ -55,14 +38,15 @@ export class MyOrdersSectionComponent implements OnInit {
 
   @ViewChild(InvoiceGeneratorComponent) invoiceGenerator!: InvoiceGeneratorComponent;
 
-  private authService = inject(AuthService);
-  private datePipe = inject(DatePipe);
-  private router = inject(Router);
-  private spinnerServices = inject(SpinnerServicesService);
-  private languageService = inject(LanguageService);
-  private translate = inject(TranslateService);
-  private toast = inject(ToastServiceService);
-
+  constructor(
+    private _authService: AuthService,
+    private _datePipe: DatePipe,
+    private _router: Router,
+    private _languageService: LanguageService,
+    private _toast: ToastServiceService,
+    private _dataService: DataService,
+    private _spinnerService: SpinnerServicesService
+  ) { }
 
   orders: Order[] = [];
   currentPage: number = 1;
@@ -70,48 +54,52 @@ export class MyOrdersSectionComponent implements OnInit {
   totalPages: number = 0;
   currentLanguage: string = 'en-US';
 
+  $subscriptions: Subscription = new Subscription();
+  private invoiceTimeoutId: any;
+
   ngOnInit() {
     this.fetchOrders();
-    const savedLang = localStorage.getItem('language') || 'en-US';
-    this.translate.setDefaultLang(savedLang);
-    this.translate.use(savedLang);
-
-    this.languageService.currentLanguage$.subscribe((lang) => {
-      this.currentLanguage = lang;
-    });
-
+    this.selectComponentLanguage();
   }
 
-  fetchOrders() {
-    this.spinnerServices.showLoading();
-    this.authService.getPluginDetails().subscribe({
-      next: (response: any) => {        
-        if (response?.success && Array.isArray(response?.data)) {
-          this.spinnerServices.hideLoading();
-          const paymentStatusMap: { [key: number]: string } = {
-            0: "Pending",
-            1: "Failed",
-            2: "Success",
-          };
-          this.orders = response.data.map((order: Order) => ({
-            ...order,
-            paymentStatus: paymentStatusMap[order.paymentStatus] || "Unknown",
-            createdOn: this.datePipe.transform(order.createdOn, 'dd/MM/yyyy'),
-            endDate: this.datePipe.transform(order.endDate, 'dd/MM/yyyy'),
-          }))
-            .filter((order: Order) => order.paymentStatus === "Success");
-          this.totalPages = Math.ceil(this.orders.length / this.itemsPerPage);
-        } else {
-          this.spinnerServices.hideLoading();
-          this.toast.showToast(response?.message || "authorizationError.error", "error");
-        }
-      },
-      error: (error) => {
-        this.spinnerServices.hideLoading();
-        this.authService.logout();
-        this.toast.showToast("authorizationError.error", "error");
-      },
-    });
+  ngOnDestroy() {
+    this.$subscriptions.unsubscribe();
+    if (this.invoiceTimeoutId) {
+      clearTimeout(this.invoiceTimeoutId);
+    }
+  }
+
+  selectComponentLanguage(): void {
+    this.$subscriptions.add(
+      this._languageService.currentLanguage$.subscribe((lang) => {
+        this.currentLanguage = lang;
+      })
+    );
+  }
+
+  fetchOrders(): void {
+    this.$subscriptions.add(
+      this._dataService.getPluginDetails().subscribe({
+        next: (response: any) => {
+          if (response?.success && Array.isArray(response?.data)) {
+            this.orders = response.data.map((order: Order) => ({
+              ...order,
+              paymentStatus: paymentStatusMap[order.paymentStatus] || "Unknown",
+              createdOn: this._datePipe.transform(order.createdOn, 'dd/MM/yyyy') || '',
+              endDate: this._datePipe.transform(order.endDate, 'dd/MM/yyyy') || '',
+            }))
+              .filter((order: Order) => order.paymentStatus === "Success");
+            this.totalPages = Math.ceil(this.orders.length / this.itemsPerPage);
+          } else {
+            this._toast.showToast(response?.message || "authorizationError.error", "error");
+          }
+        },
+        error: (error) => {
+          this._authService.logout();
+          this._toast.showToast("authorizationError.error", "error");
+        },
+      })
+    );
   }
 
   get displayedOrders(): Order[] {
@@ -119,82 +107,77 @@ export class MyOrdersSectionComponent implements OnInit {
     return this.orders.slice(start, start + this.itemsPerPage);
   }
 
-  goToPage(page: number) {
+  goToPage(page: number): void {
     if (page >= 1 && page <= this.totalPages) {
       this.currentPage = page;
     }
   }
 
-  nextPage() {
+  nextPage(): void {
     if (this.currentPage < this.totalPages) {
       this.currentPage++;
     }
   }
 
-  previousPage() {
+  previousPage(): void {
     if (this.currentPage > 1) {
       this.currentPage--;
     }
   }
 
-  editOrder(orderID: number) {
-    this.router.navigate([`/${this.currentLanguage}/configuration-ui`], { queryParams: { isEditMode: true, purchaseID: orderID } });
-
+  editOrder(orderID: number): void {
+    this._router.navigate([`/${this.currentLanguage}/configuration-ui`], { queryParams: { isEditMode: true, purchaseID: orderID } });
   }
 
-  copyScript() {
-    this.router.navigateByUrl('/generate-script');
-    this.router.navigate([`/${this.currentLanguage}/generate-script`])
-
+  copyScript(): void {
+    this._router.navigate([`/${this.currentLanguage}/generate-script`]);
   }
 
   async generateInvoice(purchaseID: number) {
-    this.spinnerServices.showLoading();
-    await this.getInvoiceDetails(purchaseID);
-    setTimeout(() => {
+    this._spinnerService.showLoading();
+    await this.getInvoiceDetails(purchaseID)
+    this.invoiceTimeoutId = setTimeout(() => {
       this.downloadInvoice();
-      this.spinnerServices.hideLoading();
+      this._spinnerService.hideLoading();
     }, 3000);
   }
 
-  downloadInvoice() {
+  downloadInvoice(): void {
     if (this.invoiceGenerator) {
       this.invoiceGenerator.downloadInvoice();
     } else {
       console.error('InvoiceGeneratorComponent is not initialized.');
     }
-
   }
+
   getInvoiceDetails(purchaseID: number): Promise<void> {
     return new Promise((resolve, reject) => {
       const userProfile = localStorage.getItem("userProfile");
-      this.authService.generateInvoice(purchaseID).subscribe(
-        (response) => {
-          console.log(response);
-
-          if (response?.success) {
-            this.currentInvoice = {
-              transationId: response ? response.data.successfullPayment.transationId : '',
-              invoiceNumber: response ? response.data.successfullPayment.invoiceNumber : '',
-              websiteURL: response ? response.data.pluginDetail.data.websiteUrl : '',
-              createdOn: this.datePipe.transform(response ? response.data.pluginDetail.data.createdOn : '', 'dd.MM.yy') || "",
-              endDate: this.datePipe.transform(response ? response.data.pluginDetail.data.endDate : '', 'dd.MM.yy') || "",
-              amount: response ? response.data.successfullPayment.amount : '',
-              tax: response ? response.data.successfullPayment.tax : '',
-              totalAmount: response ? response.data.successfullPayment.totalAmount : '',
-              userFullName: userProfile ? JSON.parse(userProfile).name : '',
-              userEmailID: userProfile ? JSON.parse(userProfile).email : ''
-            };
-            resolve();
-          } else {
-            this.spinnerServices.hideLoading();
-            this.toast.showToast(response?.message, "error")
+      this.$subscriptions.add(
+        this._dataService.generateInvoice(purchaseID).subscribe(
+          (response) => {
+            if (response?.success) {
+              this.currentInvoice = {
+                transationId: response.data.successfullPayment.transationId,
+                invoiceNumber: response.data.successfullPayment.invoiceNumber,
+                websiteURL: response.data.pluginDetail.data.websiteUrl,
+                createdOn: this._datePipe.transform(response.data.pluginDetail.data.createdOn, 'dd.MM.yy') || "",
+                endDate: this._datePipe.transform(response.data.pluginDetail.data.endDate, 'dd.MM.yy') || "",
+                amount: response.data.successfullPayment.amount,
+                tax: response.data.successfullPayment.tax,
+                totalAmount: response.data.successfullPayment.totalAmount,
+                userFullName: userProfile ? JSON.parse(userProfile).name : '',
+                userEmailID: userProfile ? JSON.parse(userProfile).email : ''
+              };
+              resolve();
+            } else {
+              this._toast.showToast(response?.message, "error");
+            }
+          },
+          (error) => {
+            reject(error);
           }
-        },
-        (error) => {
-          this.spinnerServices.hideLoading();
-          reject(error);
-        }
+        )
       );
     });
   }

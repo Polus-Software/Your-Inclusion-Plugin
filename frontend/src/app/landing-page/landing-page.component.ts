@@ -1,10 +1,10 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { InfoCardComponent } from "../common/info-card/info-card.component";
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { Router, RouterModule } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '../services/language-service.service';
 import { AuthService } from '../services/auth.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-landing-page',
@@ -16,35 +16,39 @@ import { AuthService } from '../services/auth.service';
   templateUrl: './landing-page.component.html',
   styleUrl: './landing-page.component.scss'
 })
-export class LandingPageComponent implements OnInit {
-
-  private route = inject(ActivatedRoute);
-  private router = inject(Router);
-  private languageService = inject(LanguageService);
-  private translate = inject(TranslateService);
-  private authServices = inject(AuthService)
+export class LandingPageComponent implements OnInit, OnDestroy {
 
   currentLanguage: string = 'en-US';
+  $subscriptions: Subscription = new Subscription();
 
+  constructor(
+    private _router: Router,
+    private _languageService: LanguageService,
+    private _authServices: AuthService
+  ) { }
 
   ngOnInit() {
-    const savedLang = localStorage.getItem('language') || 'en-US';
-    this.translate.setDefaultLang(savedLang);
-    this.translate.use(savedLang);
-
-    this.languageService.currentLanguage$.subscribe((lang) => {
-      this.currentLanguage = lang;
-    });
-
+    this.selectComponentLanguage();
   }
-  
-  navigateToWebsiteUrl() {
-    const isLoggedIn = this.authServices.isLoggedIn();
-    if (isLoggedIn) {
-      this.router.navigate([`/${this.currentLanguage}/website-url`]);
-    }else{
-      this.router.navigate([`/${this.currentLanguage}/sign-IN`]);
 
+  ngOnDestroy() {
+    this.$subscriptions.unsubscribe();
+  }
+
+  selectComponentLanguage() {
+    this.$subscriptions.add(
+      this._languageService.currentLanguage$.subscribe((lang) => {
+        this.currentLanguage = lang;
+      })
+    );
+  }
+
+  navigateToWebsiteUrl() {
+    const isLoggedIn = this._authServices.isLoggedIn();
+    if (isLoggedIn) {
+      this._router.navigate([`/${this.currentLanguage}/website-url`]);
+    } else {
+      this._router.navigate([`/${this.currentLanguage}/sign-IN`]);
     }
   }
 }

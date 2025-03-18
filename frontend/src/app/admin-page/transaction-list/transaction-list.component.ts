@@ -30,7 +30,7 @@ export class TransactionListComponent implements OnInit {
 		toDate: '',
 	};
 
-	constructor(private _adminService: AdminService, private _spinnerService: SpinnerServicesService,
+	constructor(private _adminService: AdminService,
 		private _toasterService: ToastServiceService, private _datePipe: DatePipe) {
 		registerLocaleData(localeDe);
 	}
@@ -40,16 +40,14 @@ export class TransactionListComponent implements OnInit {
 	}
 
 	getPayments(pageNumber: number = 1, pageSize: number = 10) {
-		this._spinnerService.showLoading();
 		this._adminService.getAdminPayment(pageNumber, pageSize).subscribe({
 			next: (response) => {
 				if (response?.data?.items && Array.isArray(response.data.items)) {
-					this._spinnerService.hideLoading();					
 					this.payments = response.data.items.map((order: any) => ({
 						transactionId: order.transationId,
 						pluginDetailId: order.pluginDetailId,
 						totalAmount: order.totalAmount,
-						paymentStatus:  PAYMENT_STATUS_MAP[order.paymentStatus] || 'Unknown',
+						paymentStatus: PAYMENT_STATUS_MAP[order.paymentStatus] || 'Unknown',
 						createdOn: new Date(order.createdOn),
 					}));
 					this.filteredPayments = [...this.payments];
@@ -63,12 +61,10 @@ export class TransactionListComponent implements OnInit {
 						(_, i) => i + 1
 					);
 				} else {
-					this._spinnerService.hideLoading();
 					this._toasterService.showToast(response?.message || "Something went wrong, Please try again", "error");
 				}
 			},
 			error: () => {
-				this._spinnerService.hideLoading();
 				this._toasterService.showToast("Something went wrong, Please try again", "error");
 			},
 		});

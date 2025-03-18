@@ -24,7 +24,7 @@ export class PurchasePlanCardComponent {
   @Output() planSelected = new EventEmitter<void>();
 
   onSelectPlan() {
-    this.planSelected.emit(); // Emit selection event
+    this.planSelected.emit();
   }
 
   isYear(months: number): boolean {

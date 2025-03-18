@@ -6,14 +6,18 @@ import {
 } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { AuthService } from './auth.service';
-import { Observable, of } from 'rxjs';
+import { finalize, Observable } from 'rxjs';
 import { catchError, switchMap, throwError } from 'rxjs';
+import { SpinnerServicesService } from './spinner-services.service';
+import { SHOW_SPINNER } from '../shared/spinner/spinner.component';
+
 
 export const interceptorFn: HttpInterceptorFn = (
   req: HttpRequest<any>,
   next: HttpHandlerFn
 ): Observable<HttpEvent<any>> => {
   const authService = inject(AuthService);
+  const spinnerService = inject(SpinnerServicesService);
   const token = authService.getToken();
   const currentLanguage = localStorage.getItem('language') || 'en-US';
 
@@ -25,6 +29,11 @@ export const interceptorFn: HttpInterceptorFn = (
       'Content-Type': 'application/json',
     },
   });
+
+  const showSpinner = req.context.get(SHOW_SPINNER);
+  if (showSpinner) {
+    spinnerService.showLoading();
+  }
 
   // Handle request and check for token validity
   return next(modifiedRequest).pipe(
@@ -60,6 +69,11 @@ export const interceptorFn: HttpInterceptorFn = (
 
       // Pass other errors through
       return throwError(() => error);
+    }),
+    finalize(() => {
+      if (showSpinner) {
+        spinnerService.hideLoading();
+      }
     })
   );
 };
