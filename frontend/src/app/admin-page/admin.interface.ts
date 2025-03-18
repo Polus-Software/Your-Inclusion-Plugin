@@ -19,10 +19,18 @@ export interface UserCredentials {
 }
 
 export interface PaymentPeriodDetails {
-    id: number;
-    name: string;
-    validityInDays: number;
-    amount: number;
+  id: number;
+  name: string;
+  validityInDays: number;
+  amount: number;
+  period: PaymentPeriod;
+}
+
+export enum PaymentPeriod {
+  None = 0,
+  Monthly = 1,
+  Yearly = 2,
+  LifeTime = 3,
 }
 
 export interface PluginDetails {
