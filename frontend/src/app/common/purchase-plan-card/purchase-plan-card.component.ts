@@ -1,15 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { PaymentPeriod } from '../../admin-page/admin.interface';
+import { PaymentPeriod, PaymentPeriodDetails } from '../../admin-page/admin.interface';
 
-export interface PaymentPeriodDetails {
-  id: number
-  name: string
-  validityInDays: number
-  amount: number
-  period: PaymentPeriod
-}
+
 
 @Component({
   selector: 'app-purchase-plan-card',

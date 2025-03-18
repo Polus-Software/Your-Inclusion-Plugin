@@ -10,6 +10,7 @@ import { LanguageService } from '../services/language-service.service';
 import { ToastServiceService } from '../services/toast-service.service';
 import { Subscription } from 'rxjs';
 import { DataService } from '../services/data.service.service';
+import { PaymentPeriodDetails } from '../admin-page/admin.interface';
 
 interface PaymentPeriod {
   id: number;
@@ -34,7 +35,7 @@ export class PurchasePlanComponent implements OnInit, OnDestroy {
   selectedPlanId: number = 0;
   isPlanSelected = false;
   currentLanguage: string = 'en-US';
-  paymentPeriod: PaymentPeriod[] = [];
+  paymentPeriod: PaymentPeriodDetails[] = [];
 
   $subscriptions = new Subscription();
 
@@ -82,7 +83,7 @@ export class PurchasePlanComponent implements OnInit, OnDestroy {
     );
   }
 
-  onPlanSelected(plan: PaymentPeriod): void {
+  onPlanSelected(plan: PaymentPeriodDetails): void {
     this.isPlanSelected = true;
     this.selectedPlanId = plan.id;
   }
