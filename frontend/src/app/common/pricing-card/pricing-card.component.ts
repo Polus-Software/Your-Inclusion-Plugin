@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, Input, OnInit } from '@angular/core';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { Component, Input } from '@angular/core';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-pricing-card',
@@ -8,15 +8,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
   templateUrl: './pricing-card.component.html',
   styleUrl: './pricing-card.component.scss'
 })
-export class PricingCardComponent implements OnInit {
-  private translate = inject(TranslateService);
-
-  ngOnInit() {
-    const savedLang = localStorage.getItem('language') || 'en-US';
-    this.translate.setDefaultLang(savedLang);
-    this.translate.use(savedLang);    
-  }
-
+export class PricingCardComponent {
 
   @Input() title!: string
   @Input() price!: string

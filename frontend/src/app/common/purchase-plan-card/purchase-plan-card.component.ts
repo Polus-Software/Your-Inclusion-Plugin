@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { TranslateModule } from '@ngx-translate/core';
 import { PaymentPeriod, PaymentPeriodDetails } from '../../admin-page/admin.interface';
 
 
@@ -11,15 +11,7 @@ import { PaymentPeriod, PaymentPeriodDetails } from '../../admin-page/admin.inte
   templateUrl: './purchase-plan-card.component.html',
   styleUrl: './purchase-plan-card.component.scss'
 })
-export class PurchasePlanCardComponent implements OnInit {
-
-  private translate = inject(TranslateService);
-
-  ngOnInit() {
-    const savedLang = localStorage.getItem('language') || 'en-US';
-    this.translate.setDefaultLang(savedLang);
-    this.translate.use(savedLang);    
-  }
+export class PurchasePlanCardComponent {
 
   @Input() planDetails!: PaymentPeriodDetails; 
   @Input() isSelected: boolean = false;
