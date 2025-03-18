@@ -1,13 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../services/language-service.service';
+import { PaymentPeriod } from '../../admin-page/payment-period/payment-period.interface';
 
-export interface PaymentPeriod {
+export interface PaymentPeriodDetails {
   id: number
   name: string
   validityInDays: number
   amount: number
+  period: PaymentPeriod
 }
 
 @Component({
@@ -16,10 +18,19 @@ export interface PaymentPeriod {
   templateUrl: './purchase-plan-card.component.html',
   styleUrl: './purchase-plan-card.component.scss'
 })
-export class PurchasePlanCardComponent {
+export class PurchasePlanCardComponent implements OnInit {
 
-  @Input() planDetails!: PaymentPeriod; 
+  private translate = inject(TranslateService);
+
+  ngOnInit() {
+    const savedLang = localStorage.getItem('language') || 'en-US';
+    this.translate.setDefaultLang(savedLang);
+    this.translate.use(savedLang);    
+  }
+
+  @Input() planDetails!: PaymentPeriodDetails; 
   @Input() isSelected: boolean = false;
+  PaymentPeriod = PaymentPeriod;
 
   @Output() planSelected = new EventEmitter<void>();
 

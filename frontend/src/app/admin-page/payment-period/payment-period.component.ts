@@ -7,7 +7,7 @@ import localeDe from '@angular/common/locales/de';
 import { Subscription } from 'rxjs';
 import { ToastServiceService } from '../../services/toast-service.service';
 import { AdminService } from '../admin.service';
-import { PaymentPeriodDetails } from '../admin.interface';
+import { PaymentPeriod, PaymentPeriodDetails } from '../admin.interface';
 
 
 @Component({
@@ -21,17 +21,16 @@ export class PaymentPeriodComponent implements OnInit, OnDestroy {
 	$subScription = new Subscription();
 	isEdit = false;
 	paymentPeriods: PaymentPeriodDetails[] = [];
-	newPaymentPeriod: PaymentPeriodDetails = { id: 0, name: '', validityInDays: 0, amount: 0 };
+	newPaymentPeriod: PaymentPeriodDetails = { id: 0, name: '', validityInDays: 0, amount: 0, period: PaymentPeriod.None };
 	itemsPerPage: number = 10;
 	currentPage: number = 1;
-
-	constructor(private _adminService: AdminService, private _toastService: ToastServiceService) {
-		registerLocaleData(localeDe);
-	}
 
 	ngOnInit(): void {
 		this.loadPaymentPeriods();
 	}
+	constructor(private _adminService: AdminService, private _toasterService: ToastServiceService) { }
+
+
 
 	ngOnDestroy(): void {
 		this.$subScription.unsubscribe();
@@ -56,11 +55,11 @@ export class PaymentPeriodComponent implements OnInit, OnDestroy {
 			this.$subScription.add(this._adminService.addPaymentPeriod(this.newPaymentPeriod).subscribe({
 				next: (value: PaymentPeriodDetails) => {
 					this.paymentPeriods.push(value);
-					this.clearDetails();
-					this._toastService.showToast('Added Successfully', 'success');
+					this.newPaymentPeriod = { id: 0, name: '', validityInDays: 0, amount: 0, period: PaymentPeriod.None };
+					this._toasterService.showToast('Added Successfully', 'success');
 				},
 				error: (error) => {
-					this._toastService.showToast('Something went wrong, Please try again', 'error');
+					this._toasterService.showToast('Something went wrong, Please try again', 'error');
 				}
 			}));
 		}
@@ -76,11 +75,11 @@ export class PaymentPeriodComponent implements OnInit, OnDestroy {
 					if (period) {
 						Object.assign(period, value); // Updates all fields
 					}
-					this.clearDetails();
-					this._toastService.showToast('Updated Successfully', 'success');
+					this.newPaymentPeriod = { id: 0, name: '', validityInDays: 0, amount: 0, period: PaymentPeriod.None };
+					this._toasterService.showToast('Updated Successfully', 'success');
 				},
 				error: (error) => {
-					this._toastService.showToast('Something went wrong, Please try again', 'error');
+					this._toasterService.showToast('Something went wrong, Please try again', 'error');
 				}
 			}));
 		}
@@ -94,12 +93,12 @@ export class PaymentPeriodComponent implements OnInit, OnDestroy {
 					if (index !== -1) {
 						this.paymentPeriods.splice(index, 1);
 					}
-					this._toastService.showToast('Deleted Successfully', 'success');
+					this._toasterService.showToast('Deleted Successfully', 'success');
 					this.clearDetails();
 				}
 			},
 			error: (error) => {
-				this._toastService.showToast('Something went wrong, Please try again', 'error');
+				this._toasterService.showToast('Something went wrong, Please try again', 'error');
 			}
 		}));
 	}
@@ -110,11 +109,12 @@ export class PaymentPeriodComponent implements OnInit, OnDestroy {
 	}
 
 	editCancel() {
-		this.clearDetails();
+		this.newPaymentPeriod = { id: 0, name: '', validityInDays: 0, amount: 0, period: PaymentPeriod.None };
+		this.isEdit = false;
 	}
 
-	clearDetails(): void{
-		this.newPaymentPeriod = { id: 0, name: '', validityInDays: 0, amount: 0 };
+	clearDetails(): void {
+		this.newPaymentPeriod = { id: 0, name: '', validityInDays: 0, amount: 0, period: PaymentPeriod.None };
 		this.isEdit = false;
 	}
 
