@@ -1,9 +1,7 @@
-import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AdminHeaderComponent } from "../admin-header/admin-header.component";
-import { CommonModule, registerLocaleData } from '@angular/common';
-import { AuthService } from '../../services/auth.service';
-import localeDe from '@angular/common/locales/de';
+import { CommonModule} from '@angular/common';
 import { Subscription } from 'rxjs';
 import { ToastServiceService } from '../../services/toast-service.service';
 import { AdminService } from '../admin.service';
@@ -24,6 +22,7 @@ export class PaymentPeriodComponent implements OnInit, OnDestroy {
 	newPaymentPeriod: PaymentPeriodDetails = { id: 0, name: '', validityInDays: 0, amount: 0, period: PaymentPeriod.None };
 	itemsPerPage: number = 10;
 	currentPage: number = 1;
+	PaymentPeriod = PaymentPeriod;
 
 	ngOnInit(): void {
 		this.loadPaymentPeriods();

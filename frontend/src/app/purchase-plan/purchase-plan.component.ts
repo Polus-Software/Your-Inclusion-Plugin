@@ -16,6 +16,7 @@ interface PaymentPeriod {
   name: string;
   validityInDays: number;
   amount: number;
+  period: PaymentPeriod
 }
 
 @Component({

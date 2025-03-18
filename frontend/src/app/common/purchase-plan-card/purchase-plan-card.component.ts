@@ -1,8 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { LanguageService } from '../../services/language-service.service';
-import { PaymentPeriod } from '../../admin-page/payment-period/payment-period.interface';
+import { PaymentPeriod } from '../../admin-page/admin.interface';
 
 export interface PaymentPeriodDetails {
   id: number
