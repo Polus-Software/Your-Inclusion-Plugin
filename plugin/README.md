@@ -128,6 +128,7 @@ plugin/
 
 ### 1️⃣ Install Dependencies  
 - Ensure **Node.js** and **npm** are installed.
+- Then, navigate to the plugin folder:
 
 ```plaintext
 npm install
@@ -157,7 +158,7 @@ npm install --save-dev webpack webpack-cli
 ### For production
 
 ```plaintext
--npm run build:prod
+- npm run build:prod
 ``` 
 
 

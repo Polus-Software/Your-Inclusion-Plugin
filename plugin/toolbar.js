@@ -3,6 +3,7 @@ import language  from './languages.json';
 import './toolbar.css';
 
 
+
 function YourInclusion(init) { 
 
     this.init = init || {};
@@ -1443,6 +1444,7 @@ YourInclusion.prototype.resetToolbox = function () {
         return;
     }
     this.clearEasyLang();
+    this.resetCursorSize();
     this.closeAllPopups();
     this.removeAllHighlights();
     this.restoreDefaultFontStyles();
@@ -1450,7 +1452,6 @@ YourInclusion.prototype.resetToolbox = function () {
     this.restoreImages();
     this.resetAudioSettings();
     this.resetNightMode();
-    this.resetCursorSize();
     this.resetAccessibleFont();
     this.reEnableAnimations();
     this.resetContrastSettings();
@@ -1541,7 +1542,17 @@ YourInclusion.prototype.resetNightMode = function () {
 
 YourInclusion.prototype.resetCursorSize = function () {
     document.documentElement.style.cursor = 'auto';
-    
+
+    // Get the default color from localStorage or fallback to CONFIG.BACKGROUND_COLOR
+    const defaultColor = (() => {
+        const storedConfig = localStorage.getItem('config');
+        if (storedConfig) {
+            const config = JSON.parse(storedConfig);
+            return config.colorCode || CONFIG.BACKGROUND_COLOR || "#393636";
+        }
+        return CONFIG.BACKGROUND_COLOR || "#393636"; 
+    })();
+
     const button = document.getElementById("cursor-size-btn");
     if (button) {
         const iconWrapper = document.createElement("div");
@@ -1562,11 +1573,19 @@ YourInclusion.prototype.resetCursorSize = function () {
                 label.classList.add("button-label");
                 label.textContent = ` ${language[CONFIG.LANGUAGE]['CURSOR_SIZE']}`;
                 button.appendChild(label);
-                this.updateSvgColor(svgContentElement, this.selectedHeaderColor); 
+
+                // Reset SVG color using the same default color logic
+                this.updateSvgColor(svgContentElement, defaultColor);
+
+                //  Reset button styles
+                button.style.backgroundColor = defaultColor;
+                button.style.borderColor = defaultColor;
+                button.style.color = defaultColor;
             })
             .catch(error => console.error("Error fetching SVG:", error));
     }
 };
+
 
 
 
@@ -1621,10 +1640,12 @@ YourInclusion.prototype.resetButtonStates = function () {
 };
 
 YourInclusion.prototype.resetPopupSettings = function () {
+    const trueDefaultColor = CONFIG.DEFAULT_COLOR || '#393636';
     const defaultSettings = { 
-        color: this.selectedHeaderColor, 
+        color: trueDefaultColor, 
         language: CONFIG.LANGUAGE 
     };
+    this.selectedHeaderColor = trueDefaultColor;
 
     // Reset the popup header color
     if (header) {
@@ -1958,6 +1979,7 @@ YourInclusion.prototype.applyBackgroundColor = function (color) {
         element.style.backgroundColor = color;
     });
     this.customBackgroundColor = color;
+    this.updateContrastFlag(true);
     
 
 };
@@ -1983,6 +2005,7 @@ YourInclusion.prototype.applyCustomTextColor = function (color) {
         });
 
         this.customTextColor = color; 
+        this.updateContrastFlag(true);
     }
 };
 
@@ -2006,6 +2029,7 @@ YourInclusion.prototype.resetContrast = function () {
     if (checkbox) {
         checkbox.checked = false;
     }
+    this.updateContrastFlag(false);
 };
 
 YourInclusion.prototype.toggleContrastMode = function (mode, button) {
@@ -2839,11 +2863,27 @@ YourInclusion.prototype.updateToolboxColor = function (header, color) {
     toolboxButtons.forEach(button => {
         button.style.backgroundColor = selectedColor;
         button.style.borderColor = selectedColor;
+        button.style.color = selectedColor; 
+
+       
+        button.childNodes.forEach(node => {
+            if (node.nodeType === Node.TEXT_NODE) {
+                node.textContent = node.textContent.trim(); 
+            }
+        });
+
+ 
+        const textNode = button.querySelector('.button-text');
+        if (textNode) {
+            textNode.style.color = selectedColor;
+        }
     });
+  
 
     const root = document.documentElement; 
     root.style.setProperty('--bg-color', selectedColor, 'important')
     ;
+    
 
     this.selectedHeaderColor = selectedColor; 
 
@@ -3164,7 +3204,7 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
             label: language[CONFIG.LANGUAGE]['LARGE_BLACK'],
             icon: `${CONFIG.URLS.BASE_URL}/assets/largeblackicon.svg`,
         },
-    ];
+    ]
 
     // Keep track of the current cursor size
     if (this.currentCursorSizeIndex === undefined) this.currentCursorSizeIndex = 0;
@@ -3219,44 +3259,50 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
     this.stateManager.updateState({ cursorSizeIncrement: newCursorSizeIncrement });
 
     // Handle the button update with the selected cursor and color
-    const button = document.getElementById(buttonId);
-    if (button) {
-        fetch(selectedCursor.icon)
-            .then(response => {
-                if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
-                return response.text();
-            })
-            .then(svgContent => {
-                const parser = new DOMParser();
-                const svgElementParent = parser.parseFromString(svgContent, "image/svg+xml");
-                const svgElement = svgElementParent.querySelector("svg");
+  // Handle the button update with the selected cursor and color
+const button = document.getElementById(buttonId);
+if (button) {
+    // **Update the label immediately before fetching the new icon**
+    button.textContent = ` ${selectedCursor.label}`;
+    button.style.color = this.selectedHeaderColor; // Ensure text color updates
 
-                if (!svgElement) throw new Error("Invalid SVG content");
+    fetch(selectedCursor.icon)
+        .then(response => {
+            if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+            return response.text();
+        })
+        .then(svgContent => {
+            const parser = new DOMParser();
+            const svgElementParent = parser.parseFromString(svgContent, "image/svg+xml");
+            const svgElement = svgElementParent.querySelector("svg");
 
-                svgElement.setAttribute("width", "27px");
-                svgElement.setAttribute("height", "27px");
-                svgElement.classList.add("button-icon");
+            if (!svgElement) throw new Error("Invalid SVG content");
 
-                //  Fix: Directly apply the stored color to the icon
-                this.updateSvgColor(svgElement, cursorColor);
+            svgElement.setAttribute("width", "27px");
+            svgElement.setAttribute("height", "27px");
+            svgElement.classList.add("button-icon");
 
-                const iconWrapper = document.createElement("div");
-                iconWrapper.classList.add("icon-wrapper");
-                iconWrapper.appendChild(svgElement);
+            // Fix: Directly apply the stored color to the icon
+            this.updateSvgColor(svgElement, this.selectedHeaderColor);
 
-                // Keep the progress bar if present
-                const progressBar = button.querySelector('.syi-progress-bar-container');
+            const iconWrapper = document.createElement("div");
+            iconWrapper.classList.add("icon-wrapper");
+            iconWrapper.appendChild(svgElement);
 
-                button.innerHTML = ''; // Clear old content
-                button.appendChild(iconWrapper);
-                button.appendChild(document.createTextNode(` ${selectedCursor.label}`));
-                if (progressBar) button.appendChild(progressBar);
+            // Keep the progress bar if present
+            const progressBar = button.querySelector('.syi-progress-bar-container');
 
-                // Ensure button text color updates
-                button.style.color = selectedColor; 
-            })
-            .catch(error => console.log("Error fetching SVG:", error));
-    }
+            button.innerHTML = ''; // Clear old content
+            button.appendChild(iconWrapper);
+            button.appendChild(document.createTextNode(` ${selectedCursor.label}`));
+            if (progressBar) button.appendChild(progressBar);
+
+            // Ensure button text color updates
+            button.style.color = this.selectedHeaderColor;
+        })
+        .catch(error => console.log("Error fetching SVG:", error));
+}
+
 
     this.updateCursorSizeProgressBar(buttonId, this.currentCursorSizeIndex);
 };
@@ -4607,9 +4653,14 @@ YourInclusion.prototype.checkToolbarState = function () {
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
+    // const payload = {
+    //     websiteUrl: window.location.origin,
+    // }; 
+
     const payload = {
-        websiteUrl: window.location.origin,
+        websiteUrl: "https://yourinclusionweb.polussolutions.com/",
     }; 
+    
     try {
         const response = await fetch(url, {
             method: 'POST',
