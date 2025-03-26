@@ -1,5 +1,6 @@
 import CONFIG from "./config";
 import language  from './languages.json';
+import './toolbar.css';
 
 
 function YourInclusion(init) { 
@@ -4608,8 +4609,7 @@ YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
     const payload = {
         websiteUrl: window.location.origin,
-    };
-  
+    }; 
     try {
         const response = await fetch(url, {
             method: 'POST',
@@ -4758,12 +4758,11 @@ YourInclusion.prototype.updateLanguageInConfig = function (apiLanguage) {
 document.addEventListener('DOMContentLoaded', async () => { 
     const plugin = new YourInclusion();
     const isLicenseValid = await plugin.validateAndStartPlugin();
-    console.log("API URL:", process.env.API_URL);
 
-    fetch(process.env.API_URL + "/api-endpoint")
+    fetch(process.env.API_ENDPOINT + "/api-endpoint")
         .then(response => response.json())
         .then(data => console.log(data))
-        .catch(error => console.log("Error fetching data:"));
+        .catch(error => console.log());
 
 
     if (!isLicenseValid) {
