@@ -152,13 +152,13 @@ npm install --save-dev webpack webpack-cli
 ### For development:
 
 ```plaintext
-- npm run build:dev
+npm run build:dev
 ``` 
 
 ### For production
 
 ```plaintext
-- npm run build:prod
+npm run build:prod
 ``` 
 
 
