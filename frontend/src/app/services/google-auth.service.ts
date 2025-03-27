@@ -2,10 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { SharedServicesService } from './shared-services.service';
-import { SpinnerServicesService } from './spinner-services.service';
 import { ToastServiceService } from './toast-service.service';
 import { AuthService } from './auth.service';
-import { Subscription } from 'rxjs';
+import { catchError, Observable, Subscription, tap, throwError } from 'rxjs';
 import apis from '../../../public/assets/api.config';
 import { DataService } from './data.service.service';
 import { environment } from '../../environments/environment';
@@ -51,9 +50,7 @@ export class GoogleAuthService implements OnInit, OnDestroy {
     private _sharedServices: SharedServicesService,
     private _toastService: ToastServiceService,
     private _dataService: DataService,
-    private _languageService: LanguageService
-
-
+    private _languageService: LanguageService,
   ) { }
   ngOnInit(): void {
     this.$subscriptions.add(
@@ -99,12 +96,11 @@ export class GoogleAuthService implements OnInit, OnDestroy {
   }
 
   private handleCredentialResponse(response: any): void {
-    const credential = {
-      GoogleToken: response.credential
-    };
+    const credential = { GoogleToken: response.credential };
 
     this.$subscriptions.add(
       this._http.post<GoogleLoginResponse>(this.googleLoginAPI, credential).subscribe({
+        
         next: (res: GoogleLoginResponse) => {
           if (!res || !res.success) {
             const errorMessage = res?.message || 'authorizationError.error';
@@ -113,31 +109,38 @@ export class GoogleAuthService implements OnInit, OnDestroy {
           }
           const token = res.data.token;
           this._authService.saveToken(token);
-          this._router.navigate([`/${this.currentLanguage}/my-orders`]);
-          this.getUserProfile();
+
+          this.$subscriptions.add(
+            this.getUserProfile().subscribe({
+              next: () => {                
+                this._router.navigate([`/${this.currentLanguage}/my-orders`]);
+              },
+              error: () => {
+                this._toastService.showToast('toastMessages.googleLogin.error', 'error');
+              }
+            })
+          );
         },
         error: (err) => {
           this._toastService.showToast('toastMessages.googleLogin.error', 'error');
-          console.error('Login failed:', err);
         }
       })
     );
   }
 
-  getUserProfile(): void {
-    this.$subscriptions.add(
-      this._dataService.getUserProfile().subscribe({
-        next: (response) => {
-          if (response?.success) {
-            this._sharedServices.setUserProfile(response.data);
-          } else {
-            const errorMessage = response?.message || 'toastMessages.googleLogin.error';
-            this._toastService.showToast(errorMessage, 'error');
-          }
-        },
-        error: () => {
-          this._toastService.showToast('toastMessages.googleLogin.error', 'error');
+  getUserProfile(): Observable<any> {
+    return this._dataService.getUserProfile().pipe(
+      tap((response) => {
+        if (response?.success) {
+          this._sharedServices.setUserProfile(response.data);
+        } else {
+          const errorMessage = response?.message || 'toastMessages.googleLogin.error';
+          this._toastService.showToast(errorMessage, 'error');
         }
+      }),
+      catchError((error) => {
+        this._toastService.showToast('toastMessages.googleLogin.error', 'error');
+        return throwError(() => error);
       })
     );
   }
