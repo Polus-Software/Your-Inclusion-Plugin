@@ -12,21 +12,21 @@
                         <input id="period-name" [(ngModel)]="newPaymentPeriod.name" type="text"
                             class="form-control sp-input" name="period-name" placeholder="Enter Name" />
                         <p class="mt-2 text-danger fw-semibold" *ngIf="mandatoryList?.has('periodName')">
-                            {{mandatoryList?.get('periodName')}}</p>
+                            {{mandatoryList.get('periodName')}}</p>
                     </div>
                     <div class="form-group">
                         <label for="period-validity">Validity</label>
                         <input id="period-validity" [(ngModel)]="newPaymentPeriod.validityInDays" type="number"
                             class="form-control sp-input" name="period-validity" placeholder="Enter Validity" />
                         <p class="mt-2 text-danger fw-semibold" *ngIf="mandatoryList?.has('periodValidity')">
-                            {{mandatoryList?.get('periodValidity')}}</p>
+                            {{mandatoryList.get('periodValidity')}}</p>
                     </div>
                     <div class="form-group">
                         <label for="period-amount">Amount</label>
                         <input id="period-amount" [(ngModel)]="newPaymentPeriod.amount" type="number"
                             class="form-control sp-input" name="period-amount" placeholder="Enter Amount" />
                         <p class="mt-2 text-danger fw-semibold" *ngIf="mandatoryList?.has('periodAmount')">
-                            {{mandatoryList?.get('periodAmount')}}</p>
+                            {{mandatoryList.get('periodAmount')}}</p>
                     </div>
                     <div class="form-group">
                         <label for="period-amount">Period</label>

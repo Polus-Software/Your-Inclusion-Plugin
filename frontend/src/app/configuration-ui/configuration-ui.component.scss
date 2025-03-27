@@ -32,7 +32,7 @@
 
 .sp-purchase-theme-configuration {
     height: 60px;
-    background-color: #ffffff;
+    background-color: var(--text-color-button);
     border: #000000 solid 1px;
 }
 
@@ -40,12 +40,12 @@
 .sp-back-button {
     width: 100px;
     height: 55px;
-    background-color: #991109;
-    color: #FFFFFF;
+    background-color: var(--primary-color);
+    color: var(--text-color-button);
     border: none;
 
     &:hover {
-        background-color: #500703;
+        background-color: var(--hover-color);
     }
 }
 

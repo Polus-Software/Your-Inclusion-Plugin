@@ -24,7 +24,7 @@
 
 // Card header styling using the deep red theme.
 .sp-card-header {
-  background-color: #991109;
+  background-color: var(--primary-color);
   color: #fff;
   padding: 1rem 1rem;
 }
@@ -35,7 +35,7 @@
   border: 1px solid #ced4da;
 
   &:focus {
-    border-color: #991109;
+    border-color: var(--primary-color);
     box-shadow: 0 0 4px rgba(153, 17, 9, 0.5);
   }
 
@@ -48,6 +48,7 @@
 
   // Remove spinner for Firefox.
   &[type="number"] {
+    appearance: textfield;
     -moz-appearance: textfield;
   }
 }
@@ -63,31 +64,13 @@
   border: none;
   padding: 0.5rem 1rem;
   transition: transform 0.2s ease;
-  background-color: #991109;
+  background-color: var(--primary-color);
   color: #fff;
   float: right;
 
   &:hover {
     transform: scale(1.03);
     background-color: #b9130a;
-  }
-}
-
-// Button style for Activate action: a lighter version of the deep red.
-.sp-btn-activate {
-  background-color: lighten(#991109, 20%);
-
-  &:hover {
-    background-color: lighten(#991109, 15%);
-  }
-}
-
-// Button style for Deactivate action: the primary deep red.
-.sp-btn-deactivate {
-  background-color: #991109;
-
-  &:hover {
-    background-color: darken(#991109, 10%);
   }
 }
 
@@ -117,7 +100,7 @@
   border: none;
   padding: 0.5rem 1rem;
   transition: transform 0.2s ease;
-  background-color: #991109;
+  background-color: var(--primary-color);
   color: #fff;
 
   &:hover {

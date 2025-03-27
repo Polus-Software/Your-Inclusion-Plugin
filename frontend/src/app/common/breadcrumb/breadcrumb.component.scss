@@ -33,12 +33,12 @@
 
         .sp-circle-success {
             background-color: #1E7E0B;
-            color: #FFFFFF;
+            color: var(--text-color-button);
         }
 
         .sp-circle-danger {
             background-color: #9A1109;
-            color: #FFFFFF;
+            color: var(--text-color-button);
         }
 
         .sp-breadcrumb-text {

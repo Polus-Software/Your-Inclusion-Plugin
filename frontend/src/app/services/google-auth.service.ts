@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, OnDestroy } from '@angular/core';
+import { Injectable, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { SharedServicesService } from './shared-services.service';
 import { SpinnerServicesService } from './spinner-services.service';
@@ -9,6 +9,7 @@ import { Subscription } from 'rxjs';
 import apis from '../../../public/assets/api.config';
 import { DataService } from './data.service.service';
 import { environment } from '../../environments/environment';
+import { LanguageService } from './language-service.service';
 
 
 declare global {
@@ -18,19 +19,30 @@ declare global {
 }
 
 interface GoogleLoginResponse {
-  token: string;
+  success: boolean
+  data: googleLoginData
+  message: string
 }
+
+interface googleLoginData {
+  token: string
+  refreshToken: any
+  success: boolean
+}
+
 
 @Injectable({
   providedIn: 'root'
 })
 
-export class GoogleAuthService implements OnDestroy {
+export class GoogleAuthService implements OnInit, OnDestroy {
   private BASE_URL = apis.BASE_URL;
   googleLoginAPI = this.BASE_URL + '/api/user/googleLogin';
   private clientId = environment.googleClientId;
+  currentLanguage: string = 'en-US';
 
-$subscriptions: Subscription = new Subscription();
+
+  $subscriptions: Subscription = new Subscription();
 
   constructor(
     private _http: HttpClient,
@@ -38,9 +50,20 @@ $subscriptions: Subscription = new Subscription();
     private _router: Router,
     private _sharedServices: SharedServicesService,
     private _toastService: ToastServiceService,
-    private _dataService: DataService
+    private _dataService: DataService,
+    private _languageService: LanguageService
+
 
   ) { }
+  ngOnInit(): void {
+    this.$subscriptions.add(
+      this._languageService.currentLanguage$.subscribe((lang) => {
+        this.currentLanguage = lang;
+      })
+    );
+    console.log(this.currentLanguage);
+
+  }
 
   private loadGoogleScript(): Promise<void> {
     return new Promise((resolve, reject) => {
@@ -83,9 +106,14 @@ $subscriptions: Subscription = new Subscription();
     this.$subscriptions.add(
       this._http.post<GoogleLoginResponse>(this.googleLoginAPI, credential).subscribe({
         next: (res: GoogleLoginResponse) => {
-          const token = res.token;
+          if (!res || !res.success) {
+            const errorMessage = res?.message || 'authorizationError.error';
+            this._toastService.showToast(errorMessage, 'error');
+            return;
+          }
+          const token = res.data.token;
           this._authService.saveToken(token);
-          this._router.navigate(['/my-orders']);
+          this._router.navigate([`/${this.currentLanguage}/my-orders`]);
           this.getUserProfile();
         },
         error: (err) => {

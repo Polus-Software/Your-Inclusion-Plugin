@@ -34,12 +34,12 @@
     .sp-next-button {
         width: 100px;
         height: 55px;
-        background-color: #991109;
-        color: #FFFFFF;
+        background-color: var(--primary-color);
+        color: var(--text-color-button);
         border: none;
 
         &:hover {
-            background-color: #500703;
+            background-color: var(--hover-color);
         }
     }
 }
