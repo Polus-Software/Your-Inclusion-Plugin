@@ -22,14 +22,15 @@ src/
 │   │   ├── pricing-card/
 │   │   ├── purchase-plan-card/
 │   ├── services/
-│   │   ├── auth-guard/
-│   │   ├── auth-services/
-│   │   ├── google-auth-services/
-│   │   ├── language-services/
-│   │   ├── shared-services/
-│   │   ├── spinner-services/
-│   │   ├── toast-service/
-│   │   ├── interceptor/
+│   │   ├── auth-guard.ts/
+│   │   ├── auth-services.ts/
+│   │   ├── data.service.service.ts/
+│   │   ├── google-auth-services.ts/
+│   │   ├── language-services.ts/
+│   │   ├── shared-services.ts/
+│   │   ├── spinner-services.ts/
+│   │   ├── toast-service.ts/
+│   │   ├── interceptor.ts/
 │   ├── shared/
 │   │   ├── footer/
 │   │   ├── header/
@@ -44,6 +45,8 @@ src/
 │   │   ├── monthly-bar-chart/
 │   │   ├── plugin-details/
 │   │   ├── transaction-list/
+│   │   ├── admin.interface.ts
+│   │   ├── admin.service.ts
 │   ├── configuration-ui/
 │   ├── contact-page/
 │   ├── create-new-password/
@@ -62,29 +65,78 @@ src/
 │   ├── script-generation-section/
 │   ├── sign-in/
 │   ├── website-url/
+├── environments/
+│   ├──environment.ts
 │-- public/
 │   ├── assets/
+|   |   |──bootstrap
+|   |   |──fontawesome
+|   |   |──fonts
 │   │   ├── Images/
 │   │   ├── Languages/
 │   │   │   ├── de-DE.json
 │   │   │   ├── en-US.json
+│   │   │──api.config.js
+│   │   │──platform.js
+
 
 ```
+
+## User Service Files
+
+```plaintext
+
+│   ├── services/
+│   │   ├── auth-guard.ts/
+│   │   ├── auth-services.ts/
+│   │   ├── data.service.service.ts/
+│   │   ├── google-auth-services.ts/
+│   │   ├── language-services.ts/
+│   │   ├── shared-services.ts/
+│   │   ├── spinner-services.ts/
+│   │   ├── toast-service.ts/
+│   │   ├── interceptor.ts/
+
+```
+## Admin Service Files & Interface File
+
+```
+
+│   ├── admin-page/
+│   │   ├── admin.interface.ts
+│   │   ├── admin.service.ts
+
+
+```
+
 
 ## Back-End Base URL
 
 ```plaintext
 
-File Name
-│   ├── services/
-│   │   ├── auth-services/
-│   │   ├── google-auth-services/
+│-- public/
+│   ├── assets/
+│   │   │──api.config.js
+
 
 To change the back-end connection: Modify the target Base URL:
 
 private BASE_URL = 'https://jukebox.runasp.net'
 
 ```
+
+## environment file
+
+```
+src/
+│   ├── environments/
+│       ├──environment.ts
+
+
+Contains googleClientId &  inclusionScript
+
+```
+
 
 ## Change website content
 
