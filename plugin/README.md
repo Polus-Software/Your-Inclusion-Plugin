@@ -141,7 +141,7 @@ npm install --save-dev webpack webpack-cli
 ```
 
 3️⃣ Make Your Changes
-- Modify the src/ files as needed.
+- Modify the API_ENDPOINT and BASE_URL in the .env files in the root folder as needed.
 
 4️⃣ Rebuild the Plugin
 -Set up environment files:
