@@ -601,9 +601,14 @@ def analyze_entire_website(base_url):
     print(f"✅ Found {len(pages)} pages.")
 
     driver.quit()
-
-    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
-        full_site_report = {page: executor.submit(analyze_page_with_ai, page).result() for page in pages[1:]}
+    full_site_report = {}
+    if len(pages) == 1:  # If only one page exists, analyze it
+            print(f"📌 Single-page website detected: {base_url}")
+            full_site_report[base_url] = analyze_page_with_ai(base_url)
+    else:  # Otherwise, analyze all pages in parallel
+            with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
+                full_site_report = {page: executor.submit(analyze_page_with_ai, page).result() for page in pages[1:]}
+    
     generate_pdf_report(base_url, full_site_report, PDF_REPORT, sender_email, sender_password)
     
     print("🚀 Full site scan is done!")
@@ -1141,21 +1146,31 @@ class ScanRequest(BaseModel):
     # serProfile: Optional[UserProfile] 
 
 
-   
+def get_base_url(url):
+    """Extracts the root URL (scheme + domain) from a full URL."""
+    parsed_url = urlparse(url)
+    return f"{parsed_url.scheme}://{parsed_url.netloc}/"   
 
 @app.post("/scan")
 async def scan_website(request: ScanRequest):
-    """Receives a URL, ensures it has HTTPS, scans the first page, and returns accessibility results as JSON."""
+    """Receives a URL, ensures it has HTTPS, extracts the base domain, and starts scanning."""
     try:
+        # Ensure HTTPS
         if not request.url.startswith(("http://", "https://")):
-            request.url = "https://" + request.url  # Default to HTTPS
-        
-        results = first_page_scan(request.url)
+            request.url = "https://" + request.url  
+
+        # Extract root URL
+        root_url = get_base_url(request.url)
+
+        print(f"🔎 Crawling website: {request.url}")
+        print(f"🌐 Adjusting scan to start from base domain: {root_url}")
+
+        results = first_page_scan(root_url)  # Always start scan from base domain
         if results is None:
             raise HTTPException(status_code=400, detail="Invalid URL or no scan data available.")
 
         # 🔹 Store scan results in Redis for 3 minutes
-        redis_key = generate_redis_key(request.url)
+        redis_key = generate_redis_key(root_url)
         redis_client.setex(redis_key, 180, json.dumps(results))
 
         return results  # 🔥 Return JSON response
@@ -1167,24 +1182,31 @@ async def scan_website(request: ScanRequest):
 async def scan_websiteai(request: ScanRequest):
     """Receives a URL, retrieves cached scan results, sends them to AI for suggestions, and returns accessibility results."""
     try:
+        # Ensure HTTPS
         if not request.url.startswith(("http://", "https://")):
-            request.url = "https://" + request.url  # Default to HTTPS
+            request.url = "https://" + request.url  
 
-        redis_key = generate_redis_key(request.url)
+        # Extract root URL
+        root_url = get_base_url(request.url)
+
+        print(f"🔎 Checking scan results for: {request.url}")
+        print(f"🌐 Adjusting AI analysis to base domain: {root_url}")
+
+        redis_key = generate_redis_key(root_url)  # Store and fetch using base URL
         cached_data = redis_client.get(redis_key)
 
         if cached_data:
-            print(f"🔄 Using cached scan result for AI analysis: {request.url}")
+            print(f"🔄 Using cached scan result for AI analysis: {root_url}")
             raw_scan_results = json.loads(cached_data)
         else:
-            print(f"🚨 No cached scan found, performing a fresh scan: {request.url}")
-            raw_scan_results = analyze_page(request.url)
+            print(f"🚨 No cached scan found, performing a fresh scan: {root_url}")
+            raw_scan_results = analyze_page(root_url)
 
         if raw_scan_results is None:
             raise HTTPException(status_code=400, detail="Invalid URL or no scan data available.")
 
         # 🔥 Send scan results to AI for accessibility suggestions
-        results_with_ai = analyze_page_with_air(request.url)
+        results_with_ai = analyze_page_with_air(root_url)
 
         return results_with_ai  # ✅ Return JSON response with AI suggestions
 
