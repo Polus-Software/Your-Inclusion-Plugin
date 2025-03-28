@@ -176,12 +176,16 @@ YourInclusion.prototype.fetchEasyLanguage = async function (originalText, origin
     try {
         this.createSpinner(originalEl);
         const apiUrl = `${CONFIG.URLS.BACKEND_AI}/api/simplify`;
+        const websiteUrl = window.location.origin;
         const response = await fetch(apiUrl, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify(originalText)
+            body: JSON.stringify({
+                website_url: websiteUrl,
+                text: originalText
+            })
         });
 
         if (!response.ok) {
@@ -949,7 +953,7 @@ YourInclusion.prototype.updateSideButtonState = function () {
 YourInclusion.prototype.createSideButtonElement = function () {
     const sideButton = this.createDiv('syi-side-button', 'openToolboxButton');
     const buttonImage = this.createImage(
-        `${CONFIG.URLS.BASE_URL}assets/logoacc.png`,
+        `${CONFIG.URLS.BASE_URL}/assets/logoacc.png`,
         'Open Toolbox',
         'syi-side-button-image'
     );
