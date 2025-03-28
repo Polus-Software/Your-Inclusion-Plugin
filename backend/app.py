@@ -39,7 +39,6 @@ def simplify_text(text):
         response = requests.post(ollama_api_url, json=payload, headers={})
         print(response.json())
         if response.status_code == 200:
-            # print(json.loads(response.json()["response"])["simplified"])
             simplified = json.loads(response.json()["response"])["simplified"]
             return simplified
         else:
@@ -49,26 +48,31 @@ def simplify_text(text):
 
 @app.route('/api/simplify', methods=['POST'])
 def post_data():
-    original_text = request.get_json()
+    original_text = request.get_json().get('text')
+    print(original_text)
     if(redis_config["use_redis"]):
-        encoded_key = hashlib.sha256(original_text.encode()).hexdigest()
-        print(encoded_key)
-        simplified_text = r.get(encoded_key)
+        try:
+            encoded_key = hashlib.sha256(original_text.encode()).hexdigest()
+            print(encoded_key)
+            simplified_text = r.get(encoded_key)
+        except redis.ConnectionError:
+            print("Error: Redis Connection Error")
+            simplified_text = None            
     else:
         simplified_text = None
 
     if simplified_text:
         print('found in redis')
-        print(r.get(encoded_key))
-        r.delete(encoded_key)
         return jsonify({'simplified_text': simplified_text})
     else:
         print('not found in redis')
-        simplified_text = simplify_text(request.get_json())
-        # print(type(simplified_text))  # Should be <class 'str'>
+        simplified_text = simplify_text(original_text)
         print(simplified_text)
         if(redis_config["use_redis"]):
-            r.set(encoded_key, simplified_text)
+            try:
+                r.set(encoded_key, simplified_text)
+            except redis.ConnectionError:
+                print("Error: Redis Connection Error")
         return jsonify({'simplified_text': simplified_text}), 201
 
 if __name__ == '__main__':

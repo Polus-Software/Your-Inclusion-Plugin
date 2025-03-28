@@ -173,7 +173,7 @@ YourInclusion.prototype.fetchEasyLanguage = async function (originalText, origin
 
     try {
         this.createSpinner(originalEl);
-        const apiUrl = `${CONFIG.URLS.BACKEND_AI}/api/simplify`;
+        const apiUrl = `${CONFIG.URLS.API_Endpoint}/api/SimplifyMiddleware/simplifyText`;
         const response = await fetch(apiUrl, {
             method: "POST",
             headers: {
@@ -4605,7 +4605,7 @@ YourInclusion.prototype.checkToolbarState = function () {
 
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
-    const url = CONFIG.URLS.API_Endpoint;
+    const url = `${CONFIG.URLS.API_Endpoint}/api/PluginDetail/license`;
     const payload = {
         websiteUrl: window.location.origin,
     };
@@ -4758,13 +4758,6 @@ YourInclusion.prototype.updateLanguageInConfig = function (apiLanguage) {
 document.addEventListener('DOMContentLoaded', async () => { 
     const plugin = new YourInclusion();
     const isLicenseValid = await plugin.validateAndStartPlugin();
-    console.log("API URL:", process.env.API_URL);
-
-    fetch(process.env.API_URL + "/api-endpoint")
-        .then(response => response.json())
-        .then(data => console.log(data))
-        .catch(error => console.log("Error fetching data:"));
-
 
     if (!isLicenseValid) {
         console.log("Plugin will not function due to invalid license.");
