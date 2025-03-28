@@ -123,4 +123,13 @@ export class HeaderComponent implements OnInit {
   gotologin() {
     this.router.navigate([`/${this.currentLanguage}/sign-IN`]);
   }
+
+  navigateToWebsiteUrl() {
+    const isLoggedIn = this.authService.isLoggedIn();
+    if (isLoggedIn) {
+      this.router.navigate([`/${this.currentLanguage}/website-url`]);
+    } else {
+      this.router.navigate([`/${this.currentLanguage}/sign-IN`]);
+    }
+  }
 }

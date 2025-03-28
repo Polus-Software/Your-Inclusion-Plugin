@@ -1,13 +1,12 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AdminHeaderComponent } from "../admin-header/admin-header.component";
-import { CommonModule} from '@angular/common';
+import { CommonModule, registerLocaleData} from '@angular/common';
 import { Subscription } from 'rxjs';
 import { ToastServiceService } from '../../services/toast-service.service';
 import { AdminService } from '../admin.service';
 import { PaymentPeriod, PaymentPeriodDetails } from '../admin.interface';
-
-
+import localeDe from '@angular/common/locales/de';
 @Component({
 	selector: 'app-payment-period',
 	templateUrl: './payment-period.component.html',
@@ -27,10 +26,9 @@ export class PaymentPeriodComponent implements OnInit, OnDestroy {
 	ngOnInit(): void {
 		this.loadPaymentPeriods();
 	}
-	constructor(private _adminService: AdminService, private _toasterService: ToastServiceService) { }
-
-
-
+	constructor(private _adminService: AdminService, private _toasterService: ToastServiceService) { 
+		registerLocaleData(localeDe);
+	}
 	ngOnDestroy(): void {
 		this.$subScription.unsubscribe();
 	}
@@ -103,7 +101,7 @@ export class PaymentPeriodComponent implements OnInit, OnDestroy {
 	}
 
 	editPeriod(paymentPeriod: PaymentPeriodDetails) {
-		this.newPaymentPeriod = paymentPeriod;
+		this.newPaymentPeriod  = { ...paymentPeriod };
 		this.isEdit = true;
 	}
 

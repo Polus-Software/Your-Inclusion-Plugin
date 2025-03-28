@@ -52,5 +52,9 @@ export const routes: Routes = [
     {
         path: 'admin/dashboard/payment-period',
         loadComponent: () => import('./admin-page/payment-period/payment-period.component').then(module => module.PaymentPeriodComponent), canActivate: [AuthGuardService], data: { role: 'admin' }
+    },
+    {
+        path: 'admin/dashboard/purchase-plan',
+        loadComponent: () => import('./admin-page/adminPurchasePlan/adminPurchasePlan.component').then(module => module.AdminPurchasePlanComponent), canActivate: [AuthGuardService], data: { role: 'admin' }
     }
 ];

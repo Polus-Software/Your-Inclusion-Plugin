@@ -21,6 +21,10 @@ export class AdminService {
   private deletepaymentperiod = this.BASE_URL + '/api/PaymentPeriod/deletepaymentperiod';
   private adminPluginDetails = this.BASE_URL + '/api/admin/plugindetails';
   private adminPayments = this.BASE_URL + '/api/admin/payments';
+  private pluginDetails = this.BASE_URL + '/api/admin/purchaseAdminPlugin';
+  private fetchAdminPlugin = this.BASE_URL + '/api/admin/fetchAdminPlugin';
+  private updateAdminPlugin = this.BASE_URL + '/api/admin/updateAdminPlugin';
+  private deleteAdminPlugin = this.BASE_URL + '/api/admin/deleteAdminPlugin';
 
   getAdminCounts(currentYear: any): Observable<DashboardStats> {
     const params = {
@@ -97,6 +101,22 @@ export class AdminService {
 
   deletePaymentPeriod(id: number): Observable<boolean> {
     return this._httpService.delete<boolean>(`${this.deletepaymentperiod}/${id}`);
+  }
+
+  adminPlanPurchase(pluginDetails: any): Observable<any> {
+    return this._httpService.post(this.pluginDetails, pluginDetails);
+  }
+
+  getPluginDetails(): Observable<any> {
+    return this._httpService.get<any>(this.fetchAdminPlugin);
+  }
+
+  editAdminPluginPurchase(pluginDetails: any): Observable<any> {
+    return this._httpService.put(this.updateAdminPlugin, pluginDetails);
+  }
+
+  deletePlugin(id: number): Observable<boolean> {
+    return this._httpService.delete<boolean>(`${this.deleteAdminPlugin}/${id}`);
   }
 
 }

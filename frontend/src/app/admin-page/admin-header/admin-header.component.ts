@@ -88,6 +88,10 @@ export class AdminHeaderComponent implements OnDestroy {
   navigateToDashboard(): void {
     this._router.navigateByUrl("admin/dashboard");
   }
+
+  navigateToPurchasePlan(): void {
+    this._router.navigateByUrl("admin/dashboard/purchase-plan");
+  }
 }
 
 

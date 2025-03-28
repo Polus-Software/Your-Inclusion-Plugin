@@ -1,21 +1,21 @@
 export interface AnalyticData {
-    title: string;
-    amount: string | number;
-    color: string;
-    number: string | number;
+  title: string;
+  amount: string | number;
+  color: string;
+  number: string | number;
 }
 
 export interface ChangePasswordRequest {
-    email: string;
-    oldPassword: string;
-    newPassword: string;
+  email: string;
+  oldPassword: string;
+  newPassword: string;
 }
 
 export interface UserCredentials {
-    email: string;
-    password: string;
-    errorMessage: string;
-    isAdmin: boolean;
+  email: string;
+  password: string;
+  errorMessage: string;
+  isAdmin: boolean;
 }
 
 export interface PaymentPeriodDetails {
@@ -34,69 +34,99 @@ export enum PaymentPeriod {
 }
 
 export interface PluginDetails {
-    id: number;
-    userId: number;
-    websiteUrl: string;
-    createdOn: string;
-    endDate: string;
+  id: number;
+  userId: number;
+  websiteUrl: string;
+  createdOn: string;
+  endDate: string;
 }
 export interface Pagination {
-    pageNumber: number;
-    pageSize: number;
-    totalCount: number;
-    totalPages: number;
-    pageNumbers?: number[];
+  pageNumber: number;
+  pageSize: number;
+  totalCount: number;
+  totalPages: number;
+  pageNumbers?: number[];
 }
 
 export interface Payment {
-    transactionId: any;
-    pluginDetailId: any;
-    createdOn: any;
-    paymentStatus: any;
-    totalAmount: any;
+  transactionId: any;
+  pluginDetailId: any;
+  createdOn: any;
+  paymentStatus: any;
+  totalAmount: any;
 }
 
 export const PAYMENT_STATUS_MAP: { [key: number]: string } = {
-    0: 'Pending',
-    1: 'Failed',
-    2: 'Success',
-  };
+  0: 'Pending',
+  1: 'Failed',
+  2: 'Success',
+};
 
-  export interface DashboardStats {
-    success: boolean;
-    data: StatsData;
-    message: string;
-  }
-  
-  export interface StatsData {
-    pluginDetailsCount: number;
-    paymentDetailsCount: number;
-    endUserCount: number;
-    totalAmountReceived: number;
-    pluginDetailsCountPerYear: number;
-    paymentDetailsCountPerYear: number;
-    endUserCountPerYear: number;
-    totalAmountReceivedPerYear: number;
-  }
+export interface DashboardStats {
+  success: boolean;
+  data: StatsData;
+  message: string;
+}
 
-  export interface MonthlyData {
-    success: boolean;
-    data: MonthlyCount[];
-    message: string;
-  }
+export interface StatsData {
+  pluginDetailsCount: number;
+  paymentDetailsCount: number;
+  endUserCount: number;
+  totalAmountReceived: number;
+  pluginDetailsCountPerYear: number;
+  paymentDetailsCountPerYear: number;
+  endUserCountPerYear: number;
+  totalAmountReceivedPerYear: number;
+}
 
-  export interface MonthlyCount {
-    month: string;
-    count: number;
-  }
+export interface MonthlyData {
+  success: boolean;
+  data: MonthlyCount[];
+  message: string;
+}
 
-  export interface MonthlySumResponse {
-    success: boolean;
-    data: MonthlySum[];
-    message: string;
-  }
-  
-  export interface MonthlySum {
-    month: string;
-    sum: number;
-  }
+export interface MonthlyCount {
+  month: string;
+  count: number;
+}
+
+export interface MonthlySumResponse {
+  success: boolean;
+  data: MonthlySum[];
+  message: string;
+}
+
+export interface MonthlySum {
+  month: string;
+  sum: number;
+}
+
+export interface AdminPurchasePlan {
+  websiteUrl: string;
+  endDate: string;
+  userId: number;
+  PaymentPeriodId: number;
+  languageIsoCode: string;
+  colorCode: string;
+  id:number
+}
+
+export interface Language {
+  iSoCode: string;
+  cultureName: string;
+}
+
+export interface userResponse {
+  success: boolean
+  data: UserDetails
+  message: string
+}
+
+export class UserDetails {
+  id = 0;
+  username = '';
+  email = '';
+  name = '';
+  contentTypeAlias = '';
+}
+

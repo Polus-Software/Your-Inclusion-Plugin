@@ -15,7 +15,7 @@ import { environment } from '../../environments/environment';
 })
 export class ScriptGenerationSectionComponent implements OnInit, OnDestroy {
   currentLanguage: string = 'en-US';
-  scriptContent: string = environment.inclusionScript;
+  scriptContent: string = '';
 
   private $subscriptions: Subscription = new Subscription();
 
@@ -26,7 +26,13 @@ export class ScriptGenerationSectionComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.selectComponentLanguage();
+    this.setPurchaseScript();
   }
+
+  setPurchaseScript() {
+    this.scriptContent = `<link rel="stylesheet" href="${environment.inclusionScript}/plugin/toolbar.css">
+<script src="${environment.inclusionScript}/plugin/YourInclusion.js" defer></script>`
+	}
 
   ngOnDestroy() {
     this.$subscriptions.unsubscribe();
