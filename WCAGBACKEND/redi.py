@@ -946,6 +946,43 @@ def generate_json_report(base_url, report):
         "cat.large-text": "Elderly Users",
         "cat.slow-interactions": "Elderly Users",
         "cat.text-spacing": "Elderly Users",
+        
+        # Missing Categories Mapped
+
+        "cat.error-prevention": "Cognitive Disabilities",
+        "cat.device-sensors": "Motor Impairment",
+        "cat.customization": "Cognitive Disabilities",
+        "cat.multimedia": "Auditory Disabilities",
+        "cat.keyboard-navigation": "Motor Impairment",
+        "cat.dynamic-content": "Cognitive Disabilities",
+        "cat.authentication": "Cognitive Disabilities",
+        "cat.auto-updates": "Cognitive Disabilities",
+        "cat.page-refresh": "Cognitive Disabilities",
+        "cat.error-recovery": "Cognitive Disabilities",
+        "cat.form-error-handling": "Cognitive Disabilities",
+        "cat.tooltip": "Low Literacy / Non-Native Speakers",
+        "cat.auto-correct": "Cognitive Disabilities",
+        "cat.link-purpose": "Screen Reader Users",
+        "cat.touch-target-size": "Motor Impairment",
+        "cat.reflow": "Low Vision",
+        "cat.touch-gestures": "Motor Impairment",
+        "cat.loading-indicators": "Cognitive Disabilities",
+        "cat.progress-indicators": "Cognitive Disabilities",
+        "cat.text-overflow": "Low Vision",
+        "cat.line-height": "Low Vision",
+        "cat.sufficient-contrast": "Color Blindness",
+        "cat.text-transform": "Cognitive Disabilities",
+        "cat.page-titles": "Screen Reader Users",
+        "cat.data-tables": "Screen Reader Users",
+        "cat.fallback-content": "Auditory Disabilities",
+        "cat.live-region-updates": "Screen Reader Users",
+        "cat.button-labels": "Screen Reader Users",
+        "cat.layout-consistency": "Cognitive Disabilities",
+        "cat.redundant-links": "Cognitive Disabilities",
+        "cat.keyboard-focus": "Motor Impairment",
+        "cat.error-highlighting": "Cognitive Disabilities",
+        "cat.tooltip-visibility": "Low Literacy / Non-Native Speakers",
+
 
 
         #Low Literacy
@@ -1103,7 +1140,7 @@ def generate_json_report(base_url, report):
             issue_data = {
                 "Description": description,
                 "Total Failing Elements": total_failing_elements,
-                "Disability Affected": ", ".join(disabilities_affected) if disabilities_affected else "N/A",
+                "Disability Affected": ", ".join(disabilities_affected) if disabilities_affected else "General Accessibility",
                 "WCAG Success Criteria": ", ".join(wcag_criteria) if wcag_criteria else "N/A",
                 "WCAG Level": ", ".join(wcag_levels) if wcag_levels else "Unknown Level"
             }
