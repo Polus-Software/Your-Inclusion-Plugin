@@ -3,7 +3,7 @@
     "Header": "No barriers, no limits",
     "Subheader": "Digital accessibility: Crucial for many, useful for all!",
     "Button": "Purchase",
-    "Link": "ARRANGE APPOINTMENT"
+    "Link": "Check Website Compatibility"
   },
   "services_header": "Our services",
   "services_sub_header": "Digital accessibility made easy",
@@ -315,5 +315,50 @@
   "BACKGROUND" : "Background: ",
   "TEXT_COLOR" : "Text Color: ",
   "RESET_CONTRAST" : "Reset Contrast: ",
-  "FONT_SIZE_SETTINGS" : "Font Size Settings"
+  "FONT_SIZE_SETTINGS" : "Font Size Settings",
+  "compatibility_test": {
+    "website_url_report": {
+      "website_URL": "Audit results for",
+      "notification": "You've scanned 1 page so far. Scan your entire domain to uncover all critical accessibility issues.",
+      "notification_Link": "Scan full domain",
+      "pie_chart_header": "Audit Score",
+      "progress_bar_header": "WCAG 2.2 Criteria",
+      "issueList": {
+        "critical_issues": "Critical Issues",
+        "serious_issues": "Serious Issues",
+        "moderate_issues": "Moderate Issues",
+        "minor_issues": "Minor Issues"
+      }
+    },
+    "website_url_compatible": {
+      "header": "Find out if your website is Accessible and Compliant",
+      "sub_heading": "Our free ADA and WCAG compliance checker identifies web accessibility issues and gives exact instructions for fixing them. Type your URL to start now!",
+      "label": "Website URL",
+      "button_text": "Check Website"
+    },
+    "charts": {
+      "pie_chart": {
+        "header": "Websites with a score lower than 95 are at risk of accessibility lawsuits",
+        "passedLabel": "Audit Score Passed",
+        "remaininglabel": "Audit Score Remaining"
+      }
+    },
+    "complaint_tab": {
+      "critical_issues": "Critical Issues",
+      "serious_issues": "Serious Issues",
+      "moderate_issues": "Moderate Issues",
+      "minor_issues": "Minor Issues",
+      "table_main_header": "Interaction and Navigation Tests",
+      "table_header_issues": "Issue",
+      "table_header_failing_elements": "Total Failing Elements",
+      "table_header_disabilities": "Disabilities Affected",
+      "table_header_criteria": "WCAG Success Criteria",
+      "table_header_level": "WCAG Level"
+    },
+    "complaint_check_card": {
+      "header": "NOT COMPLIANT",
+      "description": "Your site may be at risk of accessibility lawsuits.",
+      "button_label": "Show AI Suggestions"
+    }
+  }
 }

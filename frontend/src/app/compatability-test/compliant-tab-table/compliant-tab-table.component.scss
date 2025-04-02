@@ -1,0 +1,118 @@
+table {
+    border: 1px solid #BFBFBF;
+    min-width: 600px;
+    width: 100%;
+    background-color: #FFFFFF;
+
+    tr {
+        border-bottom: 1px solid #BFBFBF;
+    }
+
+    th,
+    td {
+        padding: 10px;
+        text-align: left;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .failingElements {
+        background-color: #F1E1E1;
+        color: #540909;
+        padding: 5px;
+        border-radius: 10px;
+        width: fit-content;
+        height: fit-content;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .disabilitiesAffected,
+    .wcagCriteria {
+        background-color: #ECECEC;
+        color: #383232;
+        padding: 5px;
+        border-radius: 10px;
+        width: fit-content;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .disabilitiesRow,
+    .wcagCriteriaRow {
+        display: flex;
+        max-width: 300px;
+        padding: 5px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .clickable {
+        cursor: pointer;
+        background-color: #E1E9F1;
+        color: #2566DE;
+        padding: 10px;
+        border-radius: 10px;
+        width: fit-content;
+        font-weight: 600;
+        font-size: 14px;
+        margin-top: 10px;
+    }
+
+    .passedAudit {
+        background-color: #E4F1E1;
+        color: #195409;
+        padding: 5px;
+        border-radius: 10px;
+        width: fit-content;
+        font-weight: 600;
+        font-size: 14px;
+
+    }
+
+    .max-expanding-width-disability {
+        max-width: 250px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.3em;
+    }
+
+    .max-expanding-width-WCGA {
+        max-width: 250px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.3em;
+    }
+
+    .pill {
+        display: inline-block;
+        padding: 0.3em 0.6em;
+        margin: 0.2em;
+        border: none;
+        border-radius: 10px;
+        background-color: #ECECEC;
+        font-size: 0.9rem;
+    }
+
+    .expand-btn,
+    .collapse-btn {
+        margin-left: 0.5em;
+        padding: 0.3em 0.6em;
+        background-color: #E1E9F1;
+        border: none;
+        color: #2566DE;
+        border-radius: 4px;
+        cursor: pointer;
+
+        &:hover {
+            background-color: #bbc3ca;
+
+        }
+    }
+}

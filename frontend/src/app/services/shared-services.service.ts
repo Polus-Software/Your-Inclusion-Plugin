@@ -13,6 +13,10 @@ interface FormData {
 })
 export class SharedServicesService {
 
+  public redirectFlag = false;
+  public previousUrl: string = '';
+
+
   private userProfile = new BehaviorSubject<any>(this.getProfileFromLocalStorage());
   userProfile$ = this.userProfile.asObservable();
 
