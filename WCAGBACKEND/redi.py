@@ -60,14 +60,14 @@ SMTP_PORT = "587"
 RECEIVEREMAIL = "nivin@polussolutions.com"
 
 
-# ✅ Redis Configuration
+# Redis Configuration
 REDIS_HOST = "3.128.232.229"  
 REDIS_PORT = 6375  
 REDIS_PASSWORD = None  
 REDIS_DB = 0  
 REDIS_SCAN_FLAG_PREFIX = "scan_result:"
 
-# ✅ Celery Setup
+# Celery Setup
 def make_celery():
     celery = Celery(
         "wcag_scanner",
@@ -78,17 +78,17 @@ def make_celery():
 
 celery_app = make_celery()
 
-# ✅ Redis Client
+# Redis Client
 redis_client = redis.Redis(
     host=REDIS_HOST, port=REDIS_PORT, password=REDIS_PASSWORD, db=REDIS_DB, decode_responses=True
 )
 
-# ✅ Check Redis Connection
+# Check Redis Connection
 try:
     redis_client.ping()
-    print("✅ Connected to Redis!")
+    print(" Connected to Redis!")
 except Exception as e:
-    print(f"❌ Redis connection failed: {e}")
+    print(f" Redis connection failed: {e}")
 celery_app = make_celery()
 app.add_middleware(
     CORSMiddleware,
@@ -119,7 +119,7 @@ def get_all_links(base_url, driver):
                 if urlparse(full_url).netloc == urlparse(base_url).netloc and full_url not in visited:
                     to_visit.add(full_url)
         except Exception as e:
-            print(f"⚠️ Failed to fetch {url}: {e}")
+            print(f" Failed to fetch {url}: {e}")
 
     all_pages = sorted(all_pages, key=lambda x: (x != base_url, x))
     return all_pages
@@ -133,34 +133,31 @@ def analyze_page(url):
         options.add_argument("--disable-gpu")
         options.add_argument("--no-sandbox")
         options.add_argument("--disable-dev-shm-usage")
-        options.add_argument("--blink-settings=imagesEnabled=false")  # Disable images
-        options.page_load_strategy = "eager"  # Load faster by skipping heavy resources
+        options.add_argument("--blink-settings=imagesEnabled=false")  
+        options.page_load_strategy = "eager"  
 
         service = Service(ChromeDriverManager().install())
         driver = webdriver.Chrome(service=service, options=options)
 
         driver.get(url)
 
-        # Run Axe-core in a separate thread
+        # Run Axe-core 
         def run_axe(driver):
             axe = Axe(driver)
             axe.inject()
             return axe.run()
 
-        # Run Lighthouse in parallel using multiprocessing (faster than threads)
+        # Run Lighthouse 
         with concurrent.futures.ProcessPoolExecutor() as executor:
             lighthouse_future = executor.submit(run_lighthouse, url)
-            axe_results = run_axe(driver)  # Run Axe-core while Lighthouse runs
-        
+            axe_results = run_axe(driver)   
         driver.quit()
-
-        # Classify issues & generate WCAG score
         violations = axe_results.get("violations", [])
         classified_issues, page_score = classify_issues(violations)
 
         return {
             "axe": axe_results,
-            "lighthouse": lighthouse_future.result(),  # Get parallel Lighthouse result
+            "lighthouse": lighthouse_future.result(),  
             "score": page_score,
         }
 
@@ -169,7 +166,7 @@ def analyze_page(url):
 def analyze_page_with_ai(url):
     """Runs axe-core and Lighthouse in parallel, then gets Llama AI suggestions."""
     try:
-        driver = get_driver()  # Use a function to get WebDriver instance
+        driver = get_driver() 
         driver.get(url)
 
         def run_axe(driver):
@@ -186,8 +183,7 @@ def analyze_page_with_ai(url):
         violations = axe_results.get("violations", [])
 
         classified_issues, page_score = classify_issues(violations)
-
-        # Run Llama suggestions safely
+        
         try:
             suggestions = generate_llama_suggestions(violations)
         except Exception as e:
@@ -207,7 +203,7 @@ def analyze_page_with_ai(url):
     
 def get_driver():
     options = webdriver.ChromeOptions()
-    options.add_argument("--headless=new")  # Use new headless mode
+    options.add_argument("--headless=new")  
     options.add_argument("--disable-gpu")
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
@@ -227,11 +223,11 @@ def analyze_page_with_air(url):
         cached_data = redis_client.get(redis_key)
 
         if cached_data:
-            print(f"🔄 Using cached scan result for AI analysis: {url}")
+            print(f" Using cached scan result for AI analysis: {url}")
             scan_results = json.loads(cached_data)
-            print(f"🔍 Cached scan data: {scan_results}")  # Debugging print
+            print(f" Cached scan data: {scan_results}") 
         else:
-            print(f"🚨 No cached scan found, performing a fresh scan: {url}")
+            print(f" No cached scan found, performing a fresh scan: {url}")
             scan_results = analyze_page(url)
 
             if not isinstance(scan_results, dict) or "Issues" not in scan_results:
@@ -244,7 +240,7 @@ def analyze_page_with_air(url):
         issues_data = scan_results.get("Issues", {})
 
         for severity, issues in issues_data.items():
-            if isinstance(issues, list):  # Ensure it's a list
+            if isinstance(issues, list): 
                 for issue in issues:
                     all_issues.append({
                         "severity": severity,
@@ -254,11 +250,9 @@ def analyze_page_with_air(url):
                     })
 
         if not all_issues:
-            print("✅ No violations detected, skipping AI analysis.")
+            print(" No violations detected, skipping AI analysis.")
             scan_results["AI Suggestions"] = "No accessibility issues detected."
             return scan_results
-
-        # 🔥 Send extracted issues to Llama for AI suggestions
         scan_results["AI Suggestions"] = generate_llama_suggestions(all_issues)
         return scan_results
 
@@ -275,11 +269,11 @@ def run_lighthouse(url):
                 "--quiet",
                 "--output=json",
                 "--chrome-flags=--headless --no-sandbox --disable-gpu --disable-dev-shm-usage",
-                "--throttling-method=off",  # Disable network throttling for faster execution
-                "--disable-storage-reset",  # Prevents clearing cache/cookies to speed up scanning
-                "--max-wait-for-load=5000"  # Reduces max load wait time to 5s (default is 45s)
+                "--throttling-method=off", 
+                "--disable-storage-reset",  
+                "--max-wait-for-load=5000" 
             ],
-            capture_output=True, text=True, timeout=15  # Set timeout to prevent hanging
+            capture_output=True, text=True, timeout=15 
         )
 
         if result.returncode != 0:
@@ -299,7 +293,7 @@ def run_lighthouse(url):
 def classify_issues(issues):
     """Classifies issues and calculates a WCAG score for the page."""
     severity_levels = {"critical": [], "serious": [], "moderate": [], "minor": []}
-    score = 100  # Start at 100 and reduce based on violations
+    score = 100 
 
     for issue in issues:
         impact = issue.get("impact", "minor")
@@ -367,10 +361,10 @@ def generate_llama_suggestions(issues):
             return parse_ai_suggestions(structured_output)
 
         else:
-            return [{"error": f"⚠️ API Error: {response_json}"}]
+            return [{"error": f" API Error: {response_json}"}]
 
     except Exception as e:
-        return [{"error": f"⚠️ API Request Failed: {str(e)}"}]    
+        return [{"error": f" API Request Failed: {str(e)}"}]    
 
 def parse_ai_suggestions(ai_text):
     """Parses AI-generated accessibility suggestions into a structured JSON format."""
@@ -412,7 +406,7 @@ def generate_pdf_report(base_url, reports,recipient_email, sender_email, sender_
 
     # Generate file name with today's date
     today = datetime.date.today().strftime("%Y-%m-%d")
-    safe_url = re.sub(r'\W+', '_', base_url)  # Replace special characters with "_"
+    safe_url = re.sub(r'\W+', '_', base_url)  
     file_name = f"{safe_url}_{today}.pdf"
     compressed_file_name = os.path.join(reports_dir, f"{file_name}.gz")  
     buffer = BytesIO()  
@@ -455,53 +449,49 @@ def generate_pdf_report(base_url, reports,recipient_email, sender_email, sender_
     else:
         overall_score = "N/A"
 
-    # Display overall score on the first page
-    y_position = add_text("📊 Get Base URL Report", y_position - 30, bold=True, size=14)
-    y_position = add_text(f"🏆 Overall Site Score: {overall_score}/100", y_position - 20, bold=True, size=14)
+    y_position = add_text(" Get Base URL Report", y_position - 30, bold=True, size=14)
+    y_position = add_text(f" Overall Site Score: {overall_score}/100", y_position - 20, bold=True, size=14)
 
     # Start scanning each page
     first_page_done = False
 
     for page, data in reports.items():
-        # Ensure first page is always base URL (without paths)
         if not first_page_done:
             page = base_url  
             first_page_done = True
-        
-        # Start a new page for every URL
         c.showPage()
         y_position = height - 80
         add_border()
 
         c.setFont("Helvetica-Bold", 14)
-        y_position = add_text(f"📄 Page: {page}", y_position, bold=True)
+        y_position = add_text(f" Page: {page}", y_position, bold=True)
 
         if "error" in data:
-            y_position = add_text(f"⚠️ Error: {data['error']}", y_position - 20)
+            y_position = add_text(f" Error: {data['error']}", y_position - 20)
             continue
 
         violations = data.get("axe", {}).get("violations", [])
         classified_issues, page_score = classify_issues(violations)
 
-        y_position = add_text(f"🔢 WCAG Score: {page_score}/100", y_position - 20, bold=True)
+        y_position = add_text(f" WCAG Score: {page_score}/100", y_position - 20, bold=True)
 
         for severity, issues in classified_issues.items():
             y_position = add_text(f"🔹 {severity.capitalize()} Issues ({len(issues)}):", y_position - 20, bold=True)
 
             for issue in issues:
-                y_position = add_text(f"⚠️ {issue.get('description', 'No description available')}", y_position - 10)
+                y_position = add_text(f" {issue.get('description', 'No description available')}", y_position - 10)
 
         suggestions = data.get("suggestions", [])
 
-        y_position = add_text("💡 AI Suggestions:", y_position - 20, bold=True)
+        y_position = add_text(" AI Suggestions:", y_position - 20, bold=True)
 
         if isinstance(suggestions, list) and suggestions:
             for suggestion in suggestions:
                 if isinstance(suggestion, dict):  
-                    y_position = add_text(f"🔹 Issue: {suggestion.get('issue', 'No description')}", y_position - 10)
-                    y_position = add_text(f"   🛑 Impact: {suggestion.get('impact', 'Unknown')}", y_position - 10)
-                    y_position = add_text(f"   🛠️ Fix: {suggestion.get('fix', 'No fix provided')}", y_position - 10)
-                    y_position = add_text(f"   👤 Affected: {suggestion.get('affected', 'N/A')}", y_position - 15)
+                    y_position = add_text(f"    Issue: {suggestion.get('issue', 'No description')}", y_position - 10)
+                    y_position = add_text(f"   Impact: {suggestion.get('impact', 'Unknown')}", y_position - 10)
+                    y_position = add_text(f"   Fix: {suggestion.get('fix', 'No fix provided')}", y_position - 10)
+                    y_position = add_text(f"   Affected: {suggestion.get('affected', 'N/A')}", y_position - 15)
 
                     if y_position < 50:  
                         c.showPage()
@@ -518,16 +508,12 @@ def generate_pdf_report(base_url, reports,recipient_email, sender_email, sender_
             y_position = add_text("No AI suggestions available.", y_position - 10)
 
     c.save()
-    
-    # Get PDF content from memory
     buffer.seek(0)
     pdf_content = buffer.getvalue()
     
-    # Compress the PDF
     with gzip.open(compressed_file_name, "wb") as f:
         f.write(pdf_content)
 
-     # Send the email with the compressed report
     send_email_with_attachment(
         to_email="nivin@polussolutions.com",
         subject="WCAG Compliance Report",
@@ -537,7 +523,7 @@ def generate_pdf_report(base_url, reports,recipient_email, sender_email, sender_
         sender_password="ulqjcyexbjpizoma"
     )
 
-    print(f"📄 Report saved: {compressed_file_name}")
+    print(f"Report saved: {compressed_file_name}")
 
     return compressed_file_name  
 def send_email_with_attachment(to_email, subject, body, file_path, sender_email, sender_password): 
@@ -565,13 +551,13 @@ def send_email_with_attachment(to_email, subject, body, file_path, sender_email,
 
     # Send email
     try:
-       with smtplib.SMTP(SMTP_SERVER, SMTP_PORT) as server:  # Use TLS (STARTTLS)
-        server.starttls()  # Upgrade connection to secure TLS
+       with smtplib.SMTP(SMTP_SERVER, SMTP_PORT) as server:  
+        server.starttls() 
         server.login(sender_email, sender_password)
         server.send_message(msg)
-        print(f"✅ Email sent successfully to {to_email}")
+        print(f"Email sent successfully to {to_email}")
     except Exception as e:
-        print(f"❌ Email sending failed: {e}")
+        print(f"Email sending failed: {e}")
 
 
 def analyze_entire_website(base_url):
@@ -599,20 +585,20 @@ def analyze_entire_website(base_url):
 
     print(f"🔎 Crawling website: {base_url}")
     pages = get_all_links(base_url, driver)
-    print(f"✅ Found {len(pages)} pages.")
+    print(f"Found {len(pages)} pages.")
 
     driver.quit()
     full_site_report = {}
-    if len(pages) == 1:  # If only one page exists, analyze it
-            print(f"📌 Single-page website detected: {base_url}")
+    if len(pages) == 1: 
+            print(f"Single-page website detected: {base_url}")
             full_site_report[base_url] = analyze_page_with_ai(base_url)
-    else:  # Otherwise, analyze all pages in parallel
+    else: 
             with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
                 full_site_report = {page: executor.submit(analyze_page_with_ai, page).result() for page in pages[1:]}
     
     generate_pdf_report(base_url, full_site_report, PDF_REPORT, sender_email, sender_password)
     
-    print("🚀 Full site scan is done!")
+    print(" Full site scan is done!")
 
 
 def first_page_scan(base_url):
@@ -639,22 +625,20 @@ def first_page_scan(base_url):
     parsed_url = urlparse(base_url)
     base_domain = f"{parsed_url.scheme}://{parsed_url.netloc}"  
     
-    # Ensure we analyze only the exact base domain
+  
     if base_url.rstrip('/') != base_domain.rstrip('/'):
-        print(f"❌ Skipping analysis: {base_url} is not the base domain ({base_domain})")
+        print(f"Skipping analysis: {base_url} is not the base domain ({base_domain})")
         driver.quit()
         return
     
     print(f"📊 Analyzing base domain: {base_url}")
     report = {base_url: analyze_page(base_url)}
-    
-    # Generate JSON report and return it instead of saving
  
     json_data = generate_json_report(base_url, report)
-    print(f"✅ First page scan completed!")
+    print(f"First page scan completed!")
 
     driver.quit()
-    return json_data  # 🔥 Now it returns JSON data
+    return json_data  
 
 def first_page_scan_with_ai(base_url):
     """Scans only the exact base URL, ignoring subpages."""
@@ -680,7 +664,7 @@ def first_page_scan_with_ai(base_url):
     parsed_url = urlparse(base_url)
     base_domain = f"{parsed_url.scheme}://{parsed_url.netloc}"  
     
-    # Ensure we analyze only the exact base domain
+    # Exact base domain
     if base_url.rstrip('/') != base_domain.rstrip('/'):
         print(f"❌ Skipping analysis: {base_url} is not the base domain ({base_domain})")
         driver.quit()
@@ -688,29 +672,21 @@ def first_page_scan_with_ai(base_url):
     
     print(f"📊 Analyzing base domain: {base_url}")
     report = {base_url: analyze_page_with_ai(base_url)}
-    
-    # Generate JSON report and return it instead of saving
  
     json_data = generate_json_report(base_url, report)
-    print(f"✅ First page scan completed!")
+    print(f"First page scan completed!")
 
     driver.quit()
-    return json_data  # 🔥 Now it returns JSON data
+    return json_data  
 
 def generate_json_report(base_url, report):
     """Extracts only required details, grouping by issue severity, and saves structured JSON locally."""
     try:
         filename = "wcag_report_first_page.json"
         violations = report.get(base_url, {}).get("axe", {}).get("violations", [])
-    
-        
-        # Get WCAG score (default to 0 if not found)
         wcag_score = report.get(base_url, {}).get("score", 0)
-        
-        # Determine compliance status
-        compliance_status = "Compliant" if wcag_score >= 95 else "Not Compliant"
 
-        # Dictionary to store classified issues
+        compliance_status = "Compliant" if wcag_score >= 95 else "Not Compliant"
         classified_issues = {
             "Critical Issues": [],
             "Serious Issues": [],
@@ -718,7 +694,6 @@ def generate_json_report(base_url, report):
             "Minor Issues": []
         }
 
-        # Define disability mappings for better understanding
         disability_mapping = {
         # Motor Impairments
         "cat.keyboard": "Motor Impairment",
@@ -1116,10 +1091,6 @@ def generate_json_report(base_url, report):
         "wcag339": "Level AAA",  # Accessible Authentication (Enhanced)
     }
 
-    
-
-
-
         # Categorize issues based on impact
         for issue in violations:
             impact = issue.get("impact", "").lower()
@@ -1133,7 +1104,6 @@ def generate_json_report(base_url, report):
             # Map disability categories using defined mapping
             disabilities_affected = [disability_mapping.get(tag, tag) for tag in issue.get("tags", []) if tag in disability_mapping]
 
-            # Check if there are missing values for disabilities or WCAG level and print them
             if "Unknown Level" in wcag_levels:
                 print(f"Missing WCAG Level for issue: {description}")
 
@@ -1173,16 +1143,8 @@ def generate_json_report(base_url, report):
             "success": False,
             "message": str(e)
         }
-# class UserProfile(BaseModel):
-#     id: int
-#     username: str
-#     email: str
-#     name: str
-
 class ScanRequest(BaseModel):
     url: str
-    # serProfile: Optional[UserProfile] 
-
 
 def get_base_url(url):
     """Extracts the root URL (scheme + domain) from a full URL."""
@@ -1204,30 +1166,26 @@ async def scan_website(request: ScanRequest):
         root_url = get_base_url(request.url)
         print(f"🔎 Crawling website: {request.url}")
 
-        # Run scan in parallel
         scan_task = asyncio.create_task(run_in_executor(first_page_scan, root_url))
-
-        # Store scan results in Redis (if needed)
-        scan_results = await scan_task  # Wait for scan to complete
+        scan_results = await scan_task  
         if scan_results is None:
             raise HTTPException(status_code=400, detail="Invalid URL or no scan data available.")
 
         redis_key = generate_redis_key(root_url)
-        redis_client.setex(redis_key, 180, json.dumps(scan_results))  # Store scan data
-        redis_client.setex(redis_key + "_complete", 180, "true")  # Store scan complete flag ✅
+        redis_client.setex(redis_key, 180, json.dumps(scan_results)) 
+        redis_client.setex(redis_key + "_complete", 180, "true") 
 
-        return scan_results  # Return scan results immediately
+        return scan_results  
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-import asyncio  # Import for retry delay
+import asyncio 
 
 @app.post("/scanwithai")
 async def scan_websiteai(request: ScanRequest):
     """Receives a URL, retrieves cached scan results, ensures scan is complete, and sends them to AI."""
     try:
-        # Ensure HTTPS
         if not request.url.startswith(("http://", "https://")):
             request.url = "https://" + request.url  
 
@@ -1237,35 +1195,29 @@ async def scan_websiteai(request: ScanRequest):
 
         redis_key = generate_redis_key(root_url)
 
-        # Retry for 14 seconds if scan results are incomplete
-        for _ in range(7):  # 7 retries (every 2 seconds)
+        for _ in range(7):  # Retry times
             cached_data = redis_client.get(redis_key)
             scan_complete = redis_client.get(redis_key + "_complete")
 
             if cached_data and scan_complete == b"true":
-                print(f"✅ Scan complete! Proceeding with AI analysis: {root_url}")
+                print(f" Scan complete! Proceeding with AI analysis: {root_url}")
                 raw_scan_results = json.loads(cached_data)
                 break
             
             print(f"⏳ Waiting for scan to complete... Retrying in 2 seconds")
-            await asyncio.sleep(2)  # Wait 2 seconds before retrying
+            await asyncio.sleep(2) 
 
         if not cached_data:
             raise HTTPException(status_code=400, detail="Scan data unavailable after timeout.")
-
-        # 🔥 Send scan results to AI for accessibility suggestions
         results_with_ai = analyze_page_with_air(root_url)
         redis_client.delete(redis_key)
-        redis_client.delete(redis_key + "_complete")  # Cleanup flag
+        redis_client.delete(redis_key + "_complete")  
         print(f"🗑️ Cache cleared for {root_url}")
 
-        return results_with_ai  # Return JSON response with AI suggestions
+        return results_with_ai 
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
-
-
-
 
 def generate_redis_key(url):
     """Generate a hash-based Redis key to avoid storing URLs directly."""
@@ -1278,7 +1230,7 @@ async def scan_websitefull(request: ScanRequest):
         print("Received Request:", request.dict())
 
         if not request.url.startswith(("http://", "https://")):
-            request.url = "https://" + request.url  # Default to HTTPS
+            request.url = "https://" + request.url  
 
         # Check if scan is already running
         if redis_client.hget("active_scans", request.url):
@@ -1303,11 +1255,9 @@ def retry_failed_scans():
         failed_scans = redis_client.hgetall("failed_scans")
         for url, error in failed_scans.items():
             print(f"🔄 Retrying failed scan for: {url}")
-            background_scan.delay(url)  # Resubmit scan task
-            redis_client.hdel("failed_scans", url)  # Remove from failed scans
-        time.sleep(60)  # Retry every 60 seconds
-
-# Run this in a separate thread
+            background_scan.delay(url)  
+            redis_client.hdel("failed_scans", url)  
+        time.sleep(60)  
 import threading
 threading.Thread(target=retry_failed_scans, daemon=True).start()
 
@@ -1315,25 +1265,19 @@ threading.Thread(target=retry_failed_scans, daemon=True).start()
 def background_scan(self, url: str):
     """Runs the scan in the background and retries on failure."""
     try:
-        print(f"🔍 Starting scan for: {url}")
-
-        # Mark scan as active in Redis
+        print(f" Starting scan for: {url}")
         redis_client.hset("active_scans", url, "in_progress")
-
-        # Run scan
         analyze_entire_website(url)
-
-        # Mark scan as completed
         redis_client.hset("active_scans", url, "completed")
-        print(f"✅ Scan completed for: {url}")
+        print(f" Scan completed for: {url}")
 
     except Exception as e:
-        print(f"❌ Scan failed for {url}: {e}")
-        redis_client.hset("failed_scans", url, str(e))  # Store failed scan
-        raise self.retry(exc=e)  # Retry scan
+        print(f" Scan failed for {url}: {e}")
+        redis_client.hset("failed_scans", url, str(e))  
+        raise self.retry(exc=e)  
 
     finally:
-        redis_client.hdel("active_scans", url)  # Ensure it's removed
+        redis_client.hdel("active_scans", url)  
         
 retry_thread = threading.Thread(target=retry_failed_scans, daemon=True)
 retry_thread.start()       
@@ -1348,7 +1292,6 @@ async def get_wcag_report():
         raise HTTPException(status_code=404, detail="No report found. Run a scan first.")
 
     try:
-        # Read JSON report from the file
         with open(JSON_FILE_PATH, "r", encoding="utf-8") as json_file:
             report_data = json.load(json_file)
 
@@ -1357,7 +1300,6 @@ async def get_wcag_report():
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error reading JSON: {str(e)}")
     
-# Run the API if this script is executed directly
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)
 
