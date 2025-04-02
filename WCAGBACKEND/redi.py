@@ -41,7 +41,7 @@ from celery import Celery
 from celery.result import AsyncResult
 import redis
 import hashlib
-
+from concurrent.futures import ThreadPoolExecutor
 
 LAMBDA_API_URL = "http://10.199.100.80:11434/api/generate"
 OPENAI_API_URL = "https://api.openai.com/v1/chat/completions"
@@ -50,6 +50,7 @@ PDF_REPORT = "wcag_report.pdf"
 app = FastAPI()
 active_scans = set()
 lock = threading.Lock()
+executor = ThreadPoolExecutor(max_workers=10)
 
 # Email credentials
 sender_email = "myinclusionpolus@gmail.com"
@@ -1188,67 +1189,82 @@ def get_base_url(url):
     parsed_url = urlparse(url)
     return f"{parsed_url.scheme}://{parsed_url.netloc}/"   
 
+async def run_in_executor(func, *args):
+    """Run a blocking function in a separate thread to avoid blocking the main loop."""
+    loop = asyncio.get_running_loop()
+    return await loop.run_in_executor(executor, func, *args)
+
 @app.post("/scan")
 async def scan_website(request: ScanRequest):
     """Receives a URL, ensures it has HTTPS, extracts the base domain, and starts scanning."""
     try:
-        # Ensure HTTPS
         if not request.url.startswith(("http://", "https://")):
             request.url = "https://" + request.url  
 
-        # Extract root URL
         root_url = get_base_url(request.url)
-
         print(f"🔎 Crawling website: {request.url}")
-        print(f"🌐 Adjusting scan to start from base domain: {root_url}")
 
-        results = first_page_scan(root_url)  # Always start scan from base domain
-        if results is None:
+        # Run scan in parallel
+        scan_task = asyncio.create_task(run_in_executor(first_page_scan, root_url))
+
+        # Store scan results in Redis (if needed)
+        scan_results = await scan_task  # Wait for scan to complete
+        if scan_results is None:
             raise HTTPException(status_code=400, detail="Invalid URL or no scan data available.")
 
-        # 🔹 Store scan results in Redis for 3 minutes
         redis_key = generate_redis_key(root_url)
-        redis_client.setex(redis_key, 180, json.dumps(results))
+        redis_client.setex(redis_key, 180, json.dumps(scan_results))  # Store scan data
+        redis_client.setex(redis_key + "_complete", 180, "true")  # Store scan complete flag ✅
 
-        return results  # 🔥 Return JSON response
+        return scan_results  # Return scan results immediately
+
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+import asyncio  # Import for retry delay
 
 @app.post("/scanwithai")
 async def scan_websiteai(request: ScanRequest):
-    """Receives a URL, retrieves cached scan results, sends them to AI for suggestions, and returns accessibility results."""
+    """Receives a URL, retrieves cached scan results, ensures scan is complete, and sends them to AI."""
     try:
         # Ensure HTTPS
         if not request.url.startswith(("http://", "https://")):
             request.url = "https://" + request.url  
 
-        # Extract root URL
         root_url = get_base_url(request.url)
-
         print(f"🔎 Checking scan results for: {request.url}")
         print(f"🌐 Adjusting AI analysis to base domain: {root_url}")
 
-        redis_key = generate_redis_key(root_url)  # Store and fetch using base URL
-        cached_data = redis_client.get(redis_key)
+        redis_key = generate_redis_key(root_url)
 
-        if cached_data:
-            print(f"🔄 Using cached scan result for AI analysis: {root_url}")
-            raw_scan_results = json.loads(cached_data)
-        else:
-            print(f"🚨 No cached scan found, performing a fresh scan: {root_url}")
-            raw_scan_results = analyze_page(root_url)
+        # Retry for 14 seconds if scan results are incomplete
+        for _ in range(7):  # 7 retries (every 2 seconds)
+            cached_data = redis_client.get(redis_key)
+            scan_complete = redis_client.get(redis_key + "_complete")
 
-        if raw_scan_results is None:
-            raise HTTPException(status_code=400, detail="Invalid URL or no scan data available.")
+            if cached_data and scan_complete == b"true":
+                print(f"✅ Scan complete! Proceeding with AI analysis: {root_url}")
+                raw_scan_results = json.loads(cached_data)
+                break
+            
+            print(f"⏳ Waiting for scan to complete... Retrying in 2 seconds")
+            await asyncio.sleep(2)  # Wait 2 seconds before retrying
+
+        if not cached_data:
+            raise HTTPException(status_code=400, detail="Scan data unavailable after timeout.")
 
         # 🔥 Send scan results to AI for accessibility suggestions
         results_with_ai = analyze_page_with_air(root_url)
+        redis_client.delete(redis_key)
+        redis_client.delete(redis_key + "_complete")  # Cleanup flag
+        print(f"🗑️ Cache cleared for {root_url}")
 
-        return results_with_ai  # ✅ Return JSON response with AI suggestions
+        return results_with_ai  # Return JSON response with AI suggestions
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
 
 
 def generate_redis_key(url):
