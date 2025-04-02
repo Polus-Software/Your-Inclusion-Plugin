@@ -391,13 +391,14 @@ def parse_ai_suggestions(ai_text):
     return structured_data
 
 
-def wrap_text(text, max_words_per_line=8):
+
+def wrap_text(text, max_words_per_line=10):
     """Wrap text to ensure no more than `max_words_per_line` words per row."""
     words = text.split()
     lines = [" ".join(words[i:i + max_words_per_line]) for i in range(0, len(words), max_words_per_line)]
     return lines
 
-def generate_pdf_report(base_url, reports,recipient_email, sender_email, sender_password):
+def generate_pdf_report(base_url, reports, recipient_email, sender_email, sender_password):
     """Generates a well-formatted and compressed WCAG report with word wrapping and AI suggestions."""
 
     # Ensure "reports/" directory exists
@@ -412,27 +413,40 @@ def generate_pdf_report(base_url, reports,recipient_email, sender_email, sender_
     buffer = BytesIO()  
     c = canvas.Canvas(buffer, pagesize=letter)
     width, height = letter
-    margin = 50  
+    margin = 70  # Increased margin for better spacing
     right_limit = width - margin  
 
-    def add_text(text, y, font="Helvetica", size=10, bold=False, max_width=right_limit - margin):
-        """Handles text wrapping and ensures content doesn't overflow."""
+    def add_text(text, y, font="Helvetica", size=12, bold=False, center=False):
+        """Handles text placement, wrapping, and alignment."""
         c.setFont("Helvetica-Bold" if bold else font, size)
-        wrapped_text = simpleSplit(text, font, size, max_width)
-        for line in wrapped_text:
-            c.drawString(margin, y, line)
-            y -= 15  
+        wrapped_lines = wrap_text(text, max_words_per_line=12)
+        
+        for line in wrapped_lines:
+            if center:
+                text_width = c.stringWidth(line, font, size)
+                x = (width - text_width) / 2  
+            else:
+                x = margin  
+            c.drawString(x, y, line)
+            y -= 25  # Increased spacing  
+        
         return y  
 
     def add_border():
-        """Draws a border around the content."""
-        c.rect(margin - 10, 30, width - 2 * (margin - 10), height - 60)
+        """Draws a border around the content with padding."""
+        border_margin = 30
+        c.rect(margin - border_margin, border_margin, width - 2 * (margin - border_margin), height - 2 * border_margin)
 
-    # Start first page with overall score
-    c.setFont("Helvetica-Bold", 16)
-    c.drawString(margin, height - 50, f"WCAG Accessibility Report for {base_url}")
-    y_position = height - 80
+    # --- First Page (Report Title & Overall Score Centered) ---
+    c.setFont("Helvetica-Bold", 18)
+
+    # Title (Centered)
+    y_position = height / 2 + 100  
     add_border()
+    y_position = add_text("WCAG Accessibility Report for", y_position, bold=True, size=22, center=True)
+    
+    # Website URL (Centered)
+    y_position = add_text(base_url, y_position, bold=True, size=18, center=True)
 
     # Calculate overall score
     total_score = 0
@@ -444,69 +458,68 @@ def generate_pdf_report(base_url, reports,recipient_email, sender_email, sender_
         total_score += page_score
         page_count += 1
 
-    if page_count > 0:
-        overall_score = total_score // page_count
-    else:
-        overall_score = "N/A"
+    overall_score = total_score // page_count if page_count > 0 else "N/A"
 
-    y_position = add_text(" Get Base URL Report", y_position - 30, bold=True, size=14)
-    y_position = add_text(f" Overall Site Score: {overall_score}/100", y_position - 20, bold=True, size=14)
+    # Display Overall Score (Centered)
+    y_position -= 50  
+    add_text(f"Overall Site Score: {overall_score}/100", y_position, bold=True, size=26, center=True)
 
-    # Start scanning each page
-    first_page_done = False
+    c.showPage()  # Move to next page
+
+    # --- Start Scanning Each Page ---
+    first_page = True
 
     for page, data in reports.items():
-        if not first_page_done:
-            page = base_url  
-            first_page_done = True
-        c.showPage()
-        y_position = height - 80
-        add_border()
+        if not first_page:
+            c.showPage()
+        else:
+            first_page = False
 
-        c.setFont("Helvetica-Bold", 14)
-        y_position = add_text(f" Page: {page}", y_position, bold=True)
+        add_border()
+        y_position = height - 80
+
+        y_position = add_text(f"Page: {page}", y_position, bold=True, size=16)
+        y_position -= 25  
 
         if "error" in data:
-            y_position = add_text(f" Error: {data['error']}", y_position - 20)
+            y_position = add_text(f"Error: {data['error']}", y_position, size=14)
             continue
 
         violations = data.get("axe", {}).get("violations", [])
         classified_issues, page_score = classify_issues(violations)
 
-        y_position = add_text(f" WCAG Score: {page_score}/100", y_position - 20, bold=True)
+        y_position = add_text(f"WCAG Score: {page_score}/100", y_position, bold=True, size=16)
+        y_position -= 25  
 
         for severity, issues in classified_issues.items():
-            y_position = add_text(f"🔹 {severity.capitalize()} Issues ({len(issues)}):", y_position - 20, bold=True)
-
+            y_position = add_text(f"🔹 {severity.capitalize()} Issues ({len(issues)}):", y_position, bold=True, size=14)
             for issue in issues:
-                y_position = add_text(f" {issue.get('description', 'No description available')}", y_position - 10)
+                y_position = add_text(f"  {issue.get('description', 'No description available')}", y_position, size=12)
 
+        # AI Suggestions
         suggestions = data.get("suggestions", [])
-
-        y_position = add_text(" AI Suggestions:", y_position - 20, bold=True)
+        y_position = add_text("AI Suggestions:", y_position - 30, bold=True, size=14)
 
         if isinstance(suggestions, list) and suggestions:
             for suggestion in suggestions:
                 if isinstance(suggestion, dict):  
-                    y_position = add_text(f"    Issue: {suggestion.get('issue', 'No description')}", y_position - 10)
-                    y_position = add_text(f"   Impact: {suggestion.get('impact', 'Unknown')}", y_position - 10)
-                    y_position = add_text(f"   Fix: {suggestion.get('fix', 'No fix provided')}", y_position - 10)
-                    y_position = add_text(f"   Affected: {suggestion.get('affected', 'N/A')}", y_position - 15)
+                    y_position = add_text(f"  Issue: {suggestion.get('issue', 'No description')}", y_position, size=12)
+                    y_position = add_text(f"  Impact: {suggestion.get('impact', 'Unknown')}", y_position, size=12)
+                    y_position = add_text(f"  Fix: {suggestion.get('fix', 'No fix provided')}", y_position, size=12)
+                    y_position = add_text(f"  Affected: {suggestion.get('affected', 'N/A')}", y_position - 15, size=12)
 
-                    if y_position < 50:  
-                        c.showPage()
-                        y_position = height - 80
-                        add_border()
                 else:
-                    y_position = add_text(f"🔹 {suggestion}", y_position - 10)
+                    y_position = add_text(f"🔹 {suggestion}", y_position, size=12)
 
-                if y_position < 50:  
+                if y_position < 80:  # Prevents content from touching the bottom border
                     c.showPage()
-                    y_position = height - 80
                     add_border()
-        else:
-            y_position = add_text("No AI suggestions available.", y_position - 10)
+                    y_position = height - 80
 
+        else:
+            add_text("No AI suggestions available.", y_position, size=12)
+
+    # Save the PDF
     c.save()
     buffer.seek(0)
     pdf_content = buffer.getvalue()
@@ -514,6 +527,7 @@ def generate_pdf_report(base_url, reports,recipient_email, sender_email, sender_
     with gzip.open(compressed_file_name, "wb") as f:
         f.write(pdf_content)
 
+    # --- Send Email with Report ---
     send_email_with_attachment(
         to_email="nivin@polussolutions.com",
         subject="WCAG Compliance Report",
@@ -523,9 +537,9 @@ def generate_pdf_report(base_url, reports,recipient_email, sender_email, sender_
         sender_password="ulqjcyexbjpizoma"
     )
 
-    print(f"Report saved: {compressed_file_name}")
+    print(f"Report saved and emailed: {compressed_file_name}")
 
-    return compressed_file_name  
+    return compressed_file_name 
 def send_email_with_attachment(to_email, subject, body, file_path, sender_email, sender_password): 
     # Email credentials
 
