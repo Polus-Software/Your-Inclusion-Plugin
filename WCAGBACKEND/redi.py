@@ -597,7 +597,7 @@ def analyze_entire_website(base_url):
     service = Service(ChromeDriverManager().install())
     driver = webdriver.Chrome(service=service, options=options)
 
-    print(f"🔎 Crawling website: {base_url}")
+    print(f" Crawling website: {base_url}")
     pages = get_all_links(base_url, driver)
     print(f"Found {len(pages)} pages.")
 
@@ -608,7 +608,9 @@ def analyze_entire_website(base_url):
             full_site_report[base_url] = analyze_page_with_ai(base_url)
     else: 
             with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
-                full_site_report = {page: executor.submit(analyze_page_with_ai, page).result() for page in pages[1:]}
+                futures = {executor.submit(analyze_page_with_ai, page): page for page in pages}
+                for future in concurrent.futures.as_completed(futures):
+                    full_site_report[futures[future]] = future.result()
     
     generate_pdf_report(base_url, full_site_report, PDF_REPORT, sender_email, sender_password)
     
@@ -634,7 +636,7 @@ def first_page_scan(base_url):
     driver = webdriver.Chrome(service=service, options=options)
 
 
-    print(f"🔎 Crawling website: {base_url}")
+    print(f" Crawling website: {base_url}")
     
     parsed_url = urlparse(base_url)
     base_domain = f"{parsed_url.scheme}://{parsed_url.netloc}"  
@@ -645,7 +647,7 @@ def first_page_scan(base_url):
         driver.quit()
         return
     
-    print(f"📊 Analyzing base domain: {base_url}")
+    print(f" Analyzing base domain: {base_url}")
     report = {base_url: analyze_page(base_url)}
  
     json_data = generate_json_report(base_url, report)
@@ -673,18 +675,18 @@ def first_page_scan_with_ai(base_url):
     driver = webdriver.Chrome(service=service, options=options)
 
 
-    print(f"🔎 Crawling website: {base_url}")
+    print(f" Crawling website: {base_url}")
     
     parsed_url = urlparse(base_url)
     base_domain = f"{parsed_url.scheme}://{parsed_url.netloc}"  
     
     # Exact base domain
     if base_url.rstrip('/') != base_domain.rstrip('/'):
-        print(f"❌ Skipping analysis: {base_url} is not the base domain ({base_domain})")
+        print(f" Skipping analysis: {base_url} is not the base domain ({base_domain})")
         driver.quit()
         return
     
-    print(f"📊 Analyzing base domain: {base_url}")
+    print(f" Analyzing base domain: {base_url}")
     report = {base_url: analyze_page_with_ai(base_url)}
  
     json_data = generate_json_report(base_url, report)
@@ -1178,7 +1180,7 @@ async def scan_website(request: ScanRequest):
             request.url = "https://" + request.url  
 
         root_url = get_base_url(request.url)
-        print(f"🔎 Crawling website: {request.url}")
+        print(f" Crawling website: {request.url}")
 
         scan_task = asyncio.create_task(run_in_executor(first_page_scan, root_url))
         scan_results = await scan_task  
@@ -1204,8 +1206,8 @@ async def scan_websiteai(request: ScanRequest):
             request.url = "https://" + request.url  
 
         root_url = get_base_url(request.url)
-        print(f"🔎 Checking scan results for: {request.url}")
-        print(f"🌐 Adjusting AI analysis to base domain: {root_url}")
+        print(f" Checking scan results for: {request.url}")
+        print(f" Adjusting AI analysis to base domain: {root_url}")
 
         redis_key = generate_redis_key(root_url)
 
@@ -1218,7 +1220,7 @@ async def scan_websiteai(request: ScanRequest):
                 raw_scan_results = json.loads(cached_data)
                 break
             
-            print(f"⏳ Waiting for scan to complete... Retrying in 2 seconds")
+            print(f" Waiting for scan to complete... Retrying in 2 seconds")
             await asyncio.sleep(2) 
 
         if not cached_data:
@@ -1246,52 +1248,49 @@ async def scan_websitefull(request: ScanRequest):
         if not request.url.startswith(("http://", "https://")):
             request.url = "https://" + request.url  
 
-        # Check if scan is already running
-        if redis_client.hget("active_scans", request.url):
-            return {"success": False, "message": "A scan is already running.", "url": request.url}
-
-        # Start Celery background scan
-        task = background_scan.delay(request.url)
+        # Start Celery background scan without checking active scans
+        task = background_scan.apply_async(args=[request.url])
 
         return {"success": True, "message": "Scan started", "task_id": task.id, "url": request.url}
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+
 @app.get("/scan/status/{task_id}")
 async def get_scan_status(task_id: str):
     """Check the status of a scan task."""
     task = AsyncResult(task_id, app=celery_app)
-    
+    return {"task_id": task_id, "status": task.state}
+
 def retry_failed_scans():
-    """Restarts failed scans when the server is back online."""
+    """Restarts failed scans in parallel when the server is back online."""
     while True:
         failed_scans = redis_client.hgetall("failed_scans")
-        for url, error in failed_scans.items():
-            print(f"🔄 Retrying failed scan for: {url}")
-            background_scan.delay(url)  
-            redis_client.hdel("failed_scans", url)  
-        time.sleep(60)  
-import threading
-threading.Thread(target=retry_failed_scans, daemon=True).start()
+        if failed_scans:
+            print(f"Retrying {len(failed_scans)} failed scans...")
+        
+        with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
+            for url in failed_scans.keys():
+                executor.submit(background_scan.apply_async, args=[url])  # 
+                redis_client.hdel("failed_scans", url)  
+
+        time.sleep(60)
+
 
 @celery_app.task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 3, "countdown": 10})
 def background_scan(self, url: str):
     """Runs the scan in the background and retries on failure."""
     try:
         print(f" Starting scan for: {url}")
-        redis_client.hset("active_scans", url, "in_progress")
-        analyze_entire_website(url)
-        redis_client.hset("active_scans", url, "completed")
-        print(f" Scan completed for: {url}")
+        analyze_entire_website(url)  
 
     except Exception as e:
         print(f" Scan failed for {url}: {e}")
         redis_client.hset("failed_scans", url, str(e))  
-        raise self.retry(exc=e)  
+        raise self.retry(exc=e)   
 
-    finally:
-        redis_client.hdel("active_scans", url)  
+
         
 retry_thread = threading.Thread(target=retry_failed_scans, daemon=True)
 retry_thread.start()       
