@@ -73,6 +73,7 @@ def make_celery():
         "wcag_scanner",
         broker=f"redis://{REDIS_HOST}:{REDIS_PORT}/{REDIS_DB}",
         backend=f"redis://{REDIS_HOST}:{REDIS_PORT}/{REDIS_DB}",
+        include=['redi'] 
     )
     return celery
 
@@ -1228,7 +1229,7 @@ async def scan_websiteai(request: ScanRequest):
         results_with_ai = analyze_page_with_air(root_url)
         redis_client.delete(redis_key)
         redis_client.delete(redis_key + "_complete")  
-        print(f"🗑️ Cache cleared for {root_url}")
+        print(f" Cache cleared for {root_url}")
 
         return results_with_ai 
 
