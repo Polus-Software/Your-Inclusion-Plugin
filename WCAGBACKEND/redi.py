@@ -6,7 +6,6 @@ import re
 import gzip
 import datetime
 import subprocess
-import traceback
 import asyncio
 import smtplib
 import requests
@@ -14,7 +13,6 @@ import mimetypes
 from email.message import EmailMessage
 import concurrent.futures
 from io import BytesIO
-from typing import Optional
 from selenium import webdriver
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.support.ui import WebDriverWait
@@ -27,12 +25,8 @@ from bs4 import BeautifulSoup
 from urllib.parse import urljoin, urlparse
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
-from reportlab.lib.utils import simpleSplit
 from reportlab.lib.pagesizes import letter
-from reportlab.platypus import SimpleDocTemplate
-from reportlab.lib.colors import black
 from urllib.parse import urlparse
-from multiprocessing import Process, Manager
 from fastapi import FastAPI, HTTPException,BackgroundTasks
 from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
@@ -42,6 +36,14 @@ from celery.result import AsyncResult
 import redis
 import hashlib
 from concurrent.futures import ThreadPoolExecutor
+import textwrap
+import traceback
+from typing import Optional
+from reportlab.platypus import SimpleDocTemplate
+from reportlab.lib.utils import simpleSplit
+from reportlab.lib.colors import black
+from multiprocessing import Process, Manager
+
 
 LAMBDA_API_URL = "http://10.199.100.80:11434/api/generate"
 OPENAI_API_URL = "https://api.openai.com/v1/chat/completions"
@@ -100,7 +102,7 @@ app.add_middleware(
 )
 
 def get_all_links(base_url, driver):
-    """Crawl the website and collect all internal links, ensuring polussolutions.com is first."""
+    """Crawl the website and collect all internal links"""
     visited = set()
     to_visit = {base_url}
     all_pages = []
@@ -126,7 +128,7 @@ def get_all_links(base_url, driver):
     return all_pages
 
 def analyze_page(url):
-    """Runs axe-core and Lighthouse in parallel, then gets Llama AI suggestions."""
+    """Runs axe-core and Lighthouse in parallel"""
     try:
         # Set Chrome options for fast loading
         options = webdriver.ChromeOptions()
@@ -414,23 +416,30 @@ def generate_pdf_report(base_url, reports, recipient_email, sender_email, sender
     buffer = BytesIO()  
     c = canvas.Canvas(buffer, pagesize=letter)
     width, height = letter
-    margin = 70  # Increased margin for better spacing
+    margin = 70  
     right_limit = width - margin  
 
     def add_text(text, y, font="Helvetica", size=12, bold=False, center=False):
         """Handles text placement, wrapping, and alignment."""
         c.setFont("Helvetica-Bold" if bold else font, size)
-        wrapped_lines = wrap_text(text, max_words_per_line=12)
+        max_chars_per_line = 90  # Adjust based on your PDF width
+        wrapped_lines = textwrap.wrap(text, width=max_chars_per_line)  
         
         for line in wrapped_lines:
+            if y < 80:  
+                c.showPage()  
+                add_border()
+                y = height - 80 
+
             if center:
                 text_width = c.stringWidth(line, font, size)
-                x = (width - text_width) / 2  
+                x = (width - text_width) / 2
             else:
                 x = margin  
+
             c.drawString(x, y, line)
-            y -= 25  # Increased spacing  
-        
+            y -= 22  
+
         return y  
 
     def add_border():
@@ -438,15 +447,13 @@ def generate_pdf_report(base_url, reports, recipient_email, sender_email, sender
         border_margin = 30
         c.rect(margin - border_margin, border_margin, width - 2 * (margin - border_margin), height - 2 * border_margin)
 
-    # --- First Page (Report Title & Overall Score Centered) ---
+    
     c.setFont("Helvetica-Bold", 18)
 
-    # Title (Centered)
     y_position = height / 2 + 100  
     add_border()
     y_position = add_text("WCAG Accessibility Report for", y_position, bold=True, size=22, center=True)
-    
-    # Website URL (Centered)
+
     y_position = add_text(base_url, y_position, bold=True, size=18, center=True)
 
     # Calculate overall score
@@ -461,13 +468,12 @@ def generate_pdf_report(base_url, reports, recipient_email, sender_email, sender
 
     overall_score = total_score // page_count if page_count > 0 else "N/A"
 
-    # Display Overall Score (Centered)
+    # Display Overall Score
     y_position -= 50  
     add_text(f"Overall Site Score: {overall_score}/100", y_position, bold=True, size=26, center=True)
 
-    c.showPage()  # Move to next page
+    c.showPage()  
 
-    # --- Start Scanning Each Page ---
     first_page = True
 
     for page, data in reports.items():
@@ -512,7 +518,7 @@ def generate_pdf_report(base_url, reports, recipient_email, sender_email, sender
                 else:
                     y_position = add_text(f"🔹 {suggestion}", y_position, size=12)
 
-                if y_position < 80:  # Prevents content from touching the bottom border
+                if y_position < 80:  
                     c.showPage()
                     add_border()
                     y_position = height - 80
@@ -1212,7 +1218,7 @@ async def scan_websiteai(request: ScanRequest):
 
         redis_key = generate_redis_key(root_url)
 
-        for _ in range(7):  # Retry times
+        for _ in range(12):  # Retry times
             cached_data = redis_client.get(redis_key)
             scan_complete = redis_client.get(redis_key + "_complete")
 
@@ -1221,8 +1227,7 @@ async def scan_websiteai(request: ScanRequest):
                 raw_scan_results = json.loads(cached_data)
                 break
             
-            print(f" Waiting for scan to complete... Retrying in 2 seconds")
-            await asyncio.sleep(2) 
+            await asyncio.sleep(3) 
 
         if not cached_data:
             raise HTTPException(status_code=400, detail="Scan data unavailable after timeout.")
