@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import apis from '../../../public/assets/api.config';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { DashboardStats, MonthlyData, MonthlySumResponse, PaymentPeriodDetails } from './admin.interface';
+import { DashboardStats, DiscountCoupon, DiscountCouponResponse, MonthlyData, MonthlySumResponse, PaymentPeriodDetails } from './admin.interface';
 
 @Injectable({
   providedIn: 'root'
@@ -21,6 +21,10 @@ export class AdminService {
   private deletepaymentperiod = this.BASE_URL + '/api/PaymentPeriod/deletepaymentperiod';
   private adminPluginDetails = this.BASE_URL + '/api/admin/plugindetails';
   private adminPayments = this.BASE_URL + '/api/admin/payments';
+  private addDiscountCouponAPI = this.BASE_URL + '/api/Admin/addDiscountCoupon';
+  private fetchDiscountCouponAPI = this.BASE_URL + '/api/Admin/fetchDiscountCoupon';
+  private updateDiscountCouponAPI = this.BASE_URL + '/api/Admin/updateDiscountCoupon';
+  private deleteDiscountCouponAPI = this.BASE_URL + '/api/Admin/deleteDiscountCoupon';
 
   getAdminCounts(currentYear: any): Observable<DashboardStats> {
     const params = {
@@ -97,6 +101,22 @@ export class AdminService {
 
   deletePaymentPeriod(id: number): Observable<boolean> {
     return this._httpService.delete<boolean>(`${this.deletepaymentperiod}/${id}`);
+  }
+
+  addDiscountCoupon(discountCoupon: DiscountCoupon): Observable<DiscountCoupon> {
+    return this._httpService.post<DiscountCoupon>(this.addDiscountCouponAPI, discountCoupon);
+  }
+
+  getDiscountCoupons(): Observable<DiscountCouponResponse> {
+    return this._httpService.get<DiscountCouponResponse>(this.fetchDiscountCouponAPI);
+  }
+
+  editDiscountCoupon(discountCoupon: DiscountCoupon): Observable<DiscountCoupon> {
+    return this._httpService.put<DiscountCoupon>(this.updateDiscountCouponAPI, discountCoupon);
+  }
+
+  deletedCoupon(id: number): Observable<boolean> {
+    return this._httpService.delete<boolean>(`${this.deleteDiscountCouponAPI}/${id}`);
   }
 
 }

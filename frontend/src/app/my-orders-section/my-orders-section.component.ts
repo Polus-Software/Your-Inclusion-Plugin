@@ -33,7 +33,8 @@ export class MyOrdersSectionComponent implements OnInit, OnDestroy {
     tax: 0,
     totalAmount: 0,
     userFullName: '',
-    userEmailID: ''
+    userEmailID: '',
+    discountAmount: 0
   };
 
   @ViewChild(InvoiceGeneratorComponent) invoiceGenerator!: InvoiceGeneratorComponent;
@@ -167,7 +168,8 @@ export class MyOrdersSectionComponent implements OnInit, OnDestroy {
                 tax: response.data.successfullPayment.tax,
                 totalAmount: response.data.successfullPayment.totalAmount,
                 userFullName: userProfile ? JSON.parse(userProfile).name : '',
-                userEmailID: userProfile ? JSON.parse(userProfile).email : ''
+                userEmailID: userProfile ? JSON.parse(userProfile).email : '',
+                discountAmount: response.data.successfullPayment.discountAmount
               };
               resolve();
             } else {

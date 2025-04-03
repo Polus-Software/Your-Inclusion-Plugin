@@ -64,6 +64,10 @@
           <td style="text-align: end;">€ {{invoiceData.tax | number:'1.2-2':'de'}}</td>
         </tr>
         <tr>
+          <td colspan="3" style="text-align: end;"><strong>Rabatt:</strong></td>
+          <td style="text-align: end;">€ {{invoiceData.discountAmount | number:'1.2-2':'de'}}</td>
+        </tr>
+        <tr>
           <td colspan="3" style="text-align: end;"><strong>Gesamtsumme:</strong></td>
           <td style="text-align: end;">€ {{invoiceData.totalAmount | number:'1.2-2':'de'}}</td>
         </tr>

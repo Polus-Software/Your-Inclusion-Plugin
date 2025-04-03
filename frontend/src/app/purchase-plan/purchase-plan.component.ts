@@ -11,6 +11,7 @@ import { ToastServiceService } from '../services/toast-service.service';
 import { Subscription } from 'rxjs';
 import { DataService } from '../services/data.service.service';
 import { PaymentPeriodDetails } from '../admin-page/admin.interface';
+import { FormsModule } from '@angular/forms';
 
 interface PaymentPeriod {
   id: number;
@@ -22,7 +23,7 @@ interface PaymentPeriod {
 
 @Component({
   selector: 'app-purchase-plan',
-  imports: [BreadcrumbComponent, HeaderComponent, PurchasePlanCardComponent, CommonModule, TranslateModule],
+  imports: [BreadcrumbComponent, HeaderComponent, PurchasePlanCardComponent, CommonModule, TranslateModule, FormsModule],
   templateUrl: './purchase-plan.component.html',
   styleUrls: ['./purchase-plan.component.scss']
 })
@@ -36,6 +37,9 @@ export class PurchasePlanComponent implements OnInit, OnDestroy {
   isPlanSelected = false;
   currentLanguage: string = 'en-US';
   paymentPeriod: PaymentPeriodDetails[] = [];
+  couponCode: string = '';
+  couponError: string = '';
+  couponSuccess: string = '';
 
   $subscriptions = new Subscription();
 
@@ -90,6 +94,7 @@ export class PurchasePlanComponent implements OnInit, OnDestroy {
 
   setDataToSharedService(): void {
     this._sharedServicesService.setValue('PaymentPeriodId', this.selectedPlanId);
+    this._sharedServicesService.setValue('CouponCode', this.couponCode);
     this.submitPluginDetails();
   }
 
@@ -117,6 +122,26 @@ export class PurchasePlanComponent implements OnInit, OnDestroy {
           this._router.navigate([`/${this.currentLanguage}/payment-status`], {
             queryParams: { success: 'false' },
           });
+        }
+      })
+    );
+  }
+
+  checkCoupon(){
+    this.$subscriptions.add(
+      this._dataService.validateCoupon(this.couponCode).subscribe({
+        next: (response) => {
+          if (response) {
+           this.couponSuccess = 'Coupon applied!.'
+           this.couponError = '';
+          } else {
+            this.couponCode = '';
+            this.couponSuccess = '';
+            this.couponError = 'Invalid coupon code!.'
+          }
+        },
+        error: () => {
+        
         }
       })
     );

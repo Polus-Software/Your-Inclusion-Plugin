@@ -19,6 +19,8 @@ export class DataService {
   private assistance = this.BASE_URL + '/api/contact';
   private invoiceBaseURL = this.BASE_URL + '/api/PluginDetail/invoice';
   private adminCounts = this.BASE_URL + '/api/admin/counts';
+  private validateDiscountCouponAPI = this.BASE_URL + '/api/Admin/validateDiscountCoupon';
+
 
   private http = inject(HttpClient);
 
@@ -67,5 +69,9 @@ export class DataService {
   getAdminCounts(currentYear: any): Observable<any> {
     const params = { year: currentYear.toString() };
     return this.http.get(this.adminCounts, { params });
+  }
+
+  validateCoupon(coupon: string): Observable<boolean> {
+    return this.http.get<boolean>(`${this.validateDiscountCouponAPI}/${coupon}`);
   }
 }

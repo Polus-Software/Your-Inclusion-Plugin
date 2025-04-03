@@ -1,0 +1,150 @@
+<div class="sp-discount-parent d-flex flex-column gap-5 h-auto min-vh-100 w-100">
+  <app-admin-header />
+  <div class="p-5 pt-2">
+      <div class="container sp-container">
+          <div class="card sp-custom-card">
+              <div class="card-header sp-card-header">
+                  <h4 *ngIf="!isEdit" class="m-0">Add Discount Coupon</h4>
+                  <h4 *ngIf="isEdit" class="m-0">Update Discount Coupon</h4>
+              </div>
+              <div class="card-body">
+                <div class="row mb-2">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="discount-name">Coupon Code</label>
+                            <input id="discount-name" type="text" class="form-control sp-input" name="discount-name" [(ngModel)]="discountCoupon.name" placeholder="Enter Name" />
+                            <label class="text-danger fw-semibold" *ngIf="mandatoryList?.has('CouponName')">
+                                {{mandatoryList?.get('CouponName')}}
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="expiryDate" class="fw-semibold">Expiry Date</label>
+                            <input id="expiryDate" class="form-control w-100" type="date" [(ngModel)]="discountCoupon.expiryDate" name="expiryDate" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-2">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label for="discount-type">Discount Type</label>
+                      <select class="form-select" [(ngModel)]="discountCoupon.discountType">
+                        <option [ngValue]="discountType.Percentage">Percentage</option>
+                        <option [ngValue]="discountType.Price">Price</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group " *ngIf="discountCoupon.discountType == discountType.Percentage">
+                      <label for="discount-amount">Percentage</label>
+                      <input id="discount-amount" [(ngModel)]="discountCoupon.discountValue" type="number" class="form-control sp-input"
+                        name="discount-amount" placeholder="Enter Amount" min="0" max="100" />
+                      <label class="text-danger fw-semibold" *ngIf="mandatoryList?.has('DiscountValue')">
+                        {{mandatoryList?.get('DiscountValue')}}
+                      </label>
+                    </div>                  
+                    <div class="form-group" *ngIf="discountCoupon.discountType == discountType.Price">
+                      <label for="discount-amount">Price</label>
+                      <input id="discount-amount" [(ngModel)]="discountCoupon.discountValue" type="number" class="form-control sp-input"
+                        name="discount-amount" placeholder="Enter Amount" />
+                      <label class="text-danger fw-semibold" *ngIf="mandatoryList?.has('DiscountValue')">
+                        {{mandatoryList?.get('DiscountValue')}}
+                      </label>
+                    </div>
+                  </div>
+                </div>
+                <div class="row mb-2">
+                  <div class="col-md-6">
+                    <label for="discount-type">Use Type</label>
+                    <div class="form-control w-100">                   
+                          <div class="form-check">                           
+                              <input class="form-check-input" type="checkbox" id="oneTimeUse" [(ngModel)]="discountCoupon.oneTimeUse">
+                              <label class="form-check-label ms-2" for="oneTimeUse">
+                                  One-Time Use
+                              </label>
+                          </div>    
+                  </div>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="discount-type">Coupon Status</label>
+                    <div class="form-control w-100">       
+                    <div class="form-check">                      
+                      <input class="form-check-input" type="checkbox" id="active" [(ngModel)]="discountCoupon.active">
+                      <label class="form-check-label ms-2" for="active">
+                          Active
+                      </label>
+                      </div>
+                  </div>
+                  </div>
+                </div>            
+                <button class="btn sp-btn mt-3" *ngIf="!isEdit" (click)="addDiscountCoupon()">Add Discount</button>
+                <button class="btn sp-btn mt-3" *ngIf="isEdit" (click)="editDiscountCoupon()" >Update Discount</button>
+                <button class="btn sp-btn mt-3 me-2" *ngIf="isEdit" (click)="clearDetails()">Cancel</button>
+            </div>
+            
+          </div>
+
+          <div class="card sp-custom-card">
+              <div class="card-header sp-card-header">
+                  <h4 class="m-0">Discount Coupon Details</h4>
+              </div>
+              <div class="card-body">
+                  <div class="table-responsive sp-table-responsive">
+                      <table class="table sp-table">
+                          <thead>
+                              <tr>
+                                  <th>Coupon Code</th>
+                                  <th>Expiry Date</th>
+                                  <th>Discount Type</th>
+                                  <th>Discount Value</th>
+                                  <th>Status</th>
+                                  <th>Actions</th>
+                              </tr>
+                          </thead>
+                          <tbody>
+                              <tr *ngFor="let discountCoupon of paginatedDiscountCoupon">
+                                  <td>{{ discountCoupon.name }}</td>
+                                  <td>{{ discountCoupon.expiryDate | date: 'yyyy-MM-dd' }}</td>
+                                  <td>{{ discountType[discountCoupon.discountType]  }}</td>
+                                  <td>{{ discountCoupon.discountValue}}</td>
+                                  <td>{{ discountCoupon.active ? 'Active' : 'In-Active' }}</td>
+                                  <td class="text-start">                                    
+                                      <button class="btn action-btn me-2" (click)="editCoupon(discountCoupon)">Edit</button>
+                                      <button class="btn action-btn" (click)="deleteCoupon(discountCoupon.id)" >Delete</button>
+                                  </td>
+                              </tr>
+                          </tbody>
+                      </table>
+
+                  </div>
+
+                  <div *ngIf="totalPages > 1" class="pagination-controls mt-3 d-flex flex-column align-items-center">
+                      <div class="pagination-scroll">
+                          <div class="d-flex justify-content-center align-items-center">
+                              <button class="btn sp-btn me-2" (click)="prevPage()" [disabled]="currentPage === 1">
+                                  Prev
+                              </button>
+                              <ng-container *ngFor="let btn of paginationButtons">
+                                  <button *ngIf="btn !== '...'" class="btn sp-btn me-2"
+                                      [ngClass]="{'active': btn === currentPage}" (click)="setPage(btn)">
+                                      {{ btn }}
+                                  </button>
+                                  <span *ngIf="btn === '...'" class="me-2">...</span>
+                              </ng-container>
+                              <button class="btn sp-btn ms-2" (click)="nextPage()"
+                                  [disabled]="currentPage === totalPages">
+                                  Next
+                              </button>
+                          </div>
+                      </div>
+                      <div class="mt-2">
+                          Page {{ currentPage }} of {{ totalPages }}
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </div>
+  </div>
+</div>
