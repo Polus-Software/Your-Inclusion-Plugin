@@ -7,7 +7,7 @@ module.exports = {
     entry: './toolbar.js',
     output: {
         filename: 'YourInclusion.js',
-        path: path.resolve(__dirname, 'dist'), // Only one 'dist'
+        path: path.resolve(__dirname, '../frontend/src/plugins'),
         library: 'YourInclusion',
         libraryTarget: 'umd',
     },
