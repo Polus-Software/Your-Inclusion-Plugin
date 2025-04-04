@@ -85,11 +85,11 @@ The **Your-Inclusion Plugin** offers a wide range of accessibility features:
 
 ## 🛠 Webpack Usage  
 
-We use **Webpack** to bundle and optimize the plugin.  
+We use **Webpack** to bundle and optimize the plugin. Plugin should be compiled before building the angular application, so that both plugin and angualr files will be available in the dist folder of angular application.
 
 ### 🔹 Features Configured  
 - **Entry Point**: `toolbar.js` 
-- **Output**: Bundled files in `dist/` folder.  
+- **Output**: Bundled files in `frontend/src/plugins/` folder.  
 - **Loaders**:  
   - Babel Loader – Transpiles ES6+ JavaScript to ES5.  
   - CSS Loader – Bundles CSS files.  
