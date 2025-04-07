@@ -493,7 +493,30 @@ def generate_pdf_report(base_url, reports, recipient_email, sender_email, sender
             continue
 
         violations = data.get("axe", {}).get("violations", [])
+
+        # Lang attribute check
+        try:
+            from bs4 import BeautifulSoup
+            import requests
+
+            html_response = requests.get(page, timeout=10)
+            html_soup = BeautifulSoup(html_response.text, 'html.parser')
+            html_tag = html_soup.find('html')
+            lang_value = html_tag.get('lang', '').strip().lower() if html_tag else ''
+
+            if not lang_value or '-' not in lang_value:
+                # Add a fake violation for lang
+                violations.append({
+                    "description": "Missing or incomplete 'lang' attribute. Use a valid format like 'en-US'.",
+                    "impact": "serious",
+                    "tags": ["lang", "wcag311", "wcag2aa"]
+                })
+        except Exception as lang_err:
+            print(f"[Lang Check Failed - {page}] {lang_err}")
+
+        # Classify issues including the new lang one
         classified_issues, page_score = classify_issues(violations)
+
 
         y_position = add_text(f"WCAG Score: {page_score}/100", y_position, bold=True, size=16)
         y_position -= 25  
