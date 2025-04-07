@@ -582,45 +582,53 @@ def send_email_with_attachment(to_email, subject, body, file_path, sender_email,
 
 
 def analyze_entire_website(base_url):
-    """Scans first page immediately and then scans the entire site in parallel."""
+    """Scans first page immediately and then scans the entire site in parallel without ANY logging."""
+
     options = webdriver.ChromeOptions()
-    options.add_argument("--headless")
-    options.add_argument("--disable-gpu")  
-    options.add_argument("--no-sandbox")  
-    options.add_argument("--disable-extensions")  
+    options.add_argument("--headless=new")
+    options.add_argument("--no-sandbox")
+    options.add_argument("--disable-gpu")
+    options.add_argument("--disable-dev-shm-usage")
+    options.add_argument("--disable-extensions")
     options.add_argument("--disable-software-rasterizer")
+    options.add_argument("--disable-3d-apis")
     options.add_argument("--disable-accelerated-2d-canvas")
-    options.add_argument("--disable-dev-shm-usage")  
     options.add_argument("--use-gl=swiftshader")
+    options.add_argument("--disable-setuid-sandbox")
+    options.add_argument("--disable-features=VizDisplayCompositor")
     options.add_argument("--blink-settings=imagesEnabled=false")
-
-    caps = DesiredCapabilities.CHROME  
-    caps["pageLoadStrategy"] = "eager"  
-
-    options.set_capability("goog:loggingPrefs", {"performance": "ALL"})
+    options.add_argument("--log-level=3")
+    options.add_argument("--silent")
+    options.add_argument("--disable-logging")
+    options.add_experimental_option("excludeSwitches", ["enable-automation", "enable-logging"])
+    options.add_experimental_option("useAutomationExtension", False)
+    caps = DesiredCapabilities.CHROME.copy()
+    caps["pageLoadStrategy"] = "eager"
+    options.set_capability("goog:loggingPrefs", {"performance": "OFF"})
     options.set_capability("pageLoadStrategy", "eager")
     options.page_load_strategy = "eager"
 
-    service = Service(ChromeDriverManager().install())
-    driver = webdriver.Chrome(service=service, options=options)
+    service = Service(ChromeDriverManager().install(), log_path=os.devnull)
 
-    print(f" Crawling website: {base_url}")
-    pages = get_all_links(base_url, driver)
-    print(f"Found {len(pages)} pages.")
+    with open(os.devnull, 'w') as devnull:
+        driver = webdriver.Chrome(service=service, options=options)
 
-    driver.quit()
+        print(f" Crawling website: {base_url}")
+        pages = get_all_links(base_url, driver)
+        print(f"Found {len(pages)} pages.")
+        driver.quit()
+
     full_site_report = {}
-    if len(pages) == 1: 
-            print(f"Single-page website detected: {base_url}")
-            full_site_report[base_url] = analyze_page_with_ai(base_url)
-    else: 
-            with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
-                futures = {executor.submit(analyze_page_with_ai, page): page for page in pages}
-                for future in concurrent.futures.as_completed(futures):
-                    full_site_report[futures[future]] = future.result()
-    
+    if len(pages) == 1:
+        print(f"Single-page website detected: {base_url}")
+        full_site_report[base_url] = analyze_page_with_ai(base_url)
+    else:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
+            futures = {executor.submit(analyze_page_with_ai, page): page for page in pages}
+            for future in concurrent.futures.as_completed(futures):
+                full_site_report[futures[future]] = future.result()
+
     generate_pdf_report(base_url, full_site_report, PDF_REPORT, sender_email, sender_password)
-    
     print(" Full site scan is done!")
 
 
@@ -1114,23 +1122,18 @@ def generate_json_report(base_url, report):
         "wcag339": "Level AAA",  # Accessible Authentication (Enhanced)
     }
 
-        # Categorize issues based on impact
         for issue in violations:
             impact = issue.get("impact", "").lower()
             description = issue.get("description", "No description available")
-            total_failing_elements = len(issue.get("nodes", []))  # Count elements failing
+            total_failing_elements = len(issue.get("nodes", []))
 
-            # Extract WCAG Success Criteria and WCAG Level
             wcag_criteria = [tag for tag in issue.get("tags", []) if "wcag" in tag]
             wcag_levels = list({wcag_level_mapping.get(tag, "Unknown Level") for tag in wcag_criteria})
-
-            # Map disability categories using defined mapping
             disabilities_affected = [disability_mapping.get(tag, tag) for tag in issue.get("tags", []) if tag in disability_mapping]
 
             if "Unknown Level" in wcag_levels:
                 print(f"Missing WCAG Level for issue: {description}")
 
-            # Organize details for each issue
             issue_data = {
                 "Description": description,
                 "Total Failing Elements": total_failing_elements,
@@ -1139,7 +1142,6 @@ def generate_json_report(base_url, report):
                 "WCAG Level": ", ".join(wcag_levels) if wcag_levels else "Unknown Level"
             }
 
-            # Assign issue to appropriate severity category
             if impact == "critical":
                 classified_issues["Critical Issues"].append(issue_data)
             elif impact == "serious":
@@ -1149,17 +1151,37 @@ def generate_json_report(base_url, report):
             elif impact == "minor":
                 classified_issues["Minor Issues"].append(issue_data)
 
-        # Prepare final structured JSON response
+        # === Custom Lang Attribute Check (must be specific like 'en-US', not just 'en') ===
+        try:
+            html_response = requests.get(base_url, timeout=10)
+            html_soup = BeautifulSoup(html_response.text, 'html.parser')
+            html_tag = html_soup.find('html')
+
+            if html_tag:
+                lang_value = html_tag.get('lang', '').strip().lower()
+
+                if not lang_value or '-' not in lang_value:
+                    classified_issues["Serious Issues"].append({
+                        "Description": "The HTML page should declare a valid and specific language like 'en-US' or 'fr-FR', not just 'en' or leave it empty.",
+                        "Total Failing Elements": 1,
+                        "Disability Affected": "Screen Reader Users, Cognitive Disabilities",
+                        "WCAG Success Criteria": "wcag2aa, wcag311",
+                        "WCAG Level": "Level A"
+                    })
+                    wcag_score = max(wcag_score - 5, 0)  # Deduct 5 points for missing/incomplete lang
+        except Exception as lang_err:
+            print(f"Lang check failed: {lang_err}")
+
         extracted_data = {
             "success": True,
             "url": base_url,
             "WCAG Score": wcag_score,
-            "Compliance Status": compliance_status, 
+            "Compliance Status": "Compliant" if wcag_score >= 95 else "Not Compliant",
             "AI Suggestions": report.get(base_url, {}).get("suggestions", "No suggestions available"),
             "Issues": classified_issues
         }
 
-        return extracted_data  
+        return extracted_data
 
     except Exception as e:
         return {
@@ -1203,7 +1225,7 @@ async def scan_website(request: ScanRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-import asyncio 
+
 
 @app.post("/scanwithai")
 async def scan_websiteai(request: ScanRequest):
