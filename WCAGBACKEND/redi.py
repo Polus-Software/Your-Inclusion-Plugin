@@ -414,27 +414,44 @@ def generate_pdf_report(base_url, reports, recipient_email, sender_email, sender
     right_limit = width - margin  
 
     def add_text(text, y, font="Helvetica", size=12, bold=False, center=False):
-        """Handles text placement, wrapping, and alignment."""
+        """Handles text placement, wrapping, alignment, and long URL handling."""
         c.setFont("Helvetica-Bold" if bold else font, size)
-        max_chars_per_line = 90  
-        wrapped_lines = textwrap.wrap(text, width=max_chars_per_line)  
-        
+
+        # If it's a long URL, wrap more carefully
+        if text.startswith("http"):
+            # Force wrap at slashes or hyphens for better readability
+            split_text = re.split(r'([/-])', text)
+            combined_lines = []
+            line = ""
+            for part in split_text:
+                if len(line + part) > 80:
+                    combined_lines.append(line)
+                    line = part
+                else:
+                    line += part
+            if line:
+                combined_lines.append(line)
+            wrapped_lines = combined_lines
+        else:
+            # Normal text wrap
+            wrapped_lines = textwrap.wrap(text, width=90)
+
         for line in wrapped_lines:
-            if y < 80:  
-                c.showPage()  
+            if y < 80:
+                c.showPage()
                 add_border()
-                y = height - 80 
+                y = height - 80
 
             if center:
                 text_width = c.stringWidth(line, font, size)
                 x = (width - text_width) / 2
             else:
-                x = margin  
+                x = margin
 
             c.drawString(x, y, line)
-            y -= 22  
+            y -= 22
 
-        return y  
+        return y
 
     def add_border():
         """Draws a border around the content with padding."""
@@ -448,7 +465,7 @@ def generate_pdf_report(base_url, reports, recipient_email, sender_email, sender
     add_border()
     y_position = add_text("WCAG Accessibility Report for", y_position, bold=True, size=22, center=True)
 
-    y_position = add_text(base_url, y_position, bold=True, size=18, center=True)
+    y_position = add_text(base_url, y_position, bold=True, size=14, center=True)
 
     # Calculate overall score
     total_score = 0
@@ -479,8 +496,13 @@ def generate_pdf_report(base_url, reports, recipient_email, sender_email, sender
         add_border()
         y_position = height - 80
 
-        y_position = add_text(f"Page: {page}", y_position, bold=True, size=16)
-        y_position -= 25  
+        if page.startswith("http") and len(page) > 55:
+            y_position = add_text("Page:", y_position, size=15)
+            y_position = add_text(page, y_position, size=15)
+            y_position -= 25
+        else:
+            y_position = add_text(f"Page: {page}", y_position, size=15)
+            y_position -= 25 
 
         if "error" in data:
             y_position = add_text(f"Error: {data['error']}", y_position, size=14)
@@ -488,10 +510,8 @@ def generate_pdf_report(base_url, reports, recipient_email, sender_email, sender
 
         violations = data.get("axe", {}).get("violations", [])
 
-        # Lang attribute check
         try:
-            from bs4 import BeautifulSoup
-            import requests
+           
 
             html_response = requests.get(page, timeout=10)
             html_soup = BeautifulSoup(html_response.text, 'html.parser')
@@ -499,7 +519,6 @@ def generate_pdf_report(base_url, reports, recipient_email, sender_email, sender
             lang_value = html_tag.get('lang', '').strip().lower() if html_tag else ''
 
             if not lang_value or '-' not in lang_value:
-                # Add a fake violation for lang
                 violations.append({
                     "description": "Missing or incomplete 'lang' attribute. Use a valid format like 'en-US'.",
                     "impact": "serious",
@@ -507,8 +526,6 @@ def generate_pdf_report(base_url, reports, recipient_email, sender_email, sender
                 })
         except Exception as lang_err:
             print(f"[Lang Check Failed - {page}] {lang_err}")
-
-        # Classify issues including the new lang one
         classified_issues, page_score = classify_issues(violations)
 
 
