@@ -37,13 +37,7 @@ import redis
 import hashlib
 from concurrent.futures import ThreadPoolExecutor
 import textwrap
-import traceback
-from typing import Optional
-from reportlab.platypus import SimpleDocTemplate
-from reportlab.lib.utils import simpleSplit
-from reportlab.lib.colors import black
-from multiprocessing import Process, Manager
-
+from fastapi.responses import JSONResponse
 
 LAMBDA_API_URL = "http://10.199.100.80:11434/api/generate"
 OPENAI_API_URL = "https://api.openai.com/v1/chat/completions"
@@ -422,7 +416,7 @@ def generate_pdf_report(base_url, reports, recipient_email, sender_email, sender
     def add_text(text, y, font="Helvetica", size=12, bold=False, center=False):
         """Handles text placement, wrapping, and alignment."""
         c.setFont("Helvetica-Bold" if bold else font, size)
-        max_chars_per_line = 90  # Adjust based on your PDF width
+        max_chars_per_line = 90  
         wrapped_lines = textwrap.wrap(text, width=max_chars_per_line)  
         
         for line in wrapped_lines:
@@ -590,7 +584,7 @@ def send_email_with_attachment(to_email, subject, body, file_path, sender_email,
         with open(file_path, "rb") as f:
             msg.add_attachment(f.read(), maintype=mime_type, subtype="gzip", filename=os.path.basename(file_path))
     else:
-        print(f"⚠️ Error: File '{file_path}' not found.")
+        print(f"Error: File '{file_path}' not found.")
         return
 
     # Send email
@@ -604,7 +598,7 @@ def send_email_with_attachment(to_email, subject, body, file_path, sender_email,
         print(f"Email sending failed: {e}")
 
 
-def analyze_entire_website(base_url):
+def analyze_entire_website(base_url, redis_key=None):
     """Scans first page immediately and then scans the entire site in parallel without ANY logging."""
 
     options = webdriver.ChromeOptions()
@@ -642,17 +636,67 @@ def analyze_entire_website(base_url):
         driver.quit()
 
     full_site_report = {}
-    if len(pages) == 1:
-        print(f"Single-page website detected: {base_url}")
-        full_site_report[base_url] = analyze_page_with_ai(base_url)
+    total_pages = len(pages)
+    pages_scanned = 0
+    scan_start_time = time.time()
+
+    if redis_key:
+        redis_client.set(redis_key, json.dumps({
+            "status": "in_progress",
+            "progress": 0,
+            "started_at": datetime.datetime.utcnow().isoformat(),
+            "estimated_time_left": None
+        }))
+
+    if total_pages == 1:
+        report = analyze_page_with_ai(pages[0])
+        full_site_report[pages[0]] = report
+
+        if redis_key:
+            existing_data = json.loads(redis_client.get(redis_key) or "{}")
+            existing_data.update({
+                "status": "in_progress",
+                "progress": 50,
+                "estimated_time_left": 1,
+            })
+            redis_client.set(redis_key, json.dumps(existing_data))
     else:
         with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
             futures = {executor.submit(analyze_page_with_ai, page): page for page in pages}
             for future in concurrent.futures.as_completed(futures):
-                full_site_report[futures[future]] = future.result()
+                page_url = futures[future]
+                try:
+                    full_site_report[page_url] = future.result()
+                    pages_scanned += 1
+
+                    if redis_key:
+                        elapsed = time.time() - scan_start_time
+                        avg_time_per_page = elapsed / pages_scanned
+                        estimated_time_left = int(avg_time_per_page * (total_pages - pages_scanned))
+
+                        existing_data = json.loads(redis_client.get(redis_key) or "{}")
+                        existing_data.update({
+                            "status": "in_progress",
+                            "progress": int((pages_scanned / total_pages) * 100),
+                            "estimated_time_left": estimated_time_left,
+                        })
+                        redis_client.set(redis_key, json.dumps(existing_data))
+
+                except Exception as e:
+                    print(f"Error scanning page {page_url}: {e}")
+                    full_site_report[page_url] = {"error": str(e)}
+
+    if redis_key:
+        existing_data = json.loads(redis_client.get(redis_key) or "{}")
+        existing_data.update({
+            "status": "completed",
+            "progress": 100,
+            "estimated_time_left": 0
+        })
+        redis_client.set(redis_key, json.dumps(existing_data))
 
     generate_pdf_report(base_url, full_site_report, PDF_REPORT, sender_email, sender_password)
-    print(" Full site scan is done!")
+    print("Full site scan is done!")
 
 
 def first_page_scan(base_url):
@@ -1173,8 +1217,6 @@ def generate_json_report(base_url, report):
                 classified_issues["Moderate Issues"].append(issue_data)
             elif impact == "minor":
                 classified_issues["Minor Issues"].append(issue_data)
-
-        # === Custom Lang Attribute Check (must be specific like 'en-US', not just 'en') ===
         try:
             html_response = requests.get(base_url, timeout=10)
             html_soup = BeautifulSoup(html_response.text, 'html.parser')
@@ -1191,7 +1233,7 @@ def generate_json_report(base_url, report):
                         "WCAG Success Criteria": "wcag2aa, wcag311",
                         "WCAG Level": "Level A"
                     })
-                    wcag_score = max(wcag_score - 5, 0)  # Deduct 5 points for missing/incomplete lang
+                    wcag_score = max(wcag_score - 5, 0) 
         except Exception as lang_err:
             print(f"Lang check failed: {lang_err}")
 
@@ -1299,7 +1341,6 @@ async def scan_websitefull(request: ScanRequest):
         if not request.url.startswith(("http://", "https://")):
             request.url = "https://" + request.url  
 
-        # Start Celery background scan without checking active scans
         task = background_scan.apply_async(args=[request.url])
 
         return {"success": True, "message": "Scan started", "task_id": task.id, "url": request.url}
@@ -1308,11 +1349,60 @@ async def scan_websitefull(request: ScanRequest):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.get("/scan/status/{task_id}")
-async def get_scan_status(task_id: str):
-    """Check the status of a scan task."""
-    task = AsyncResult(task_id, app=celery_app)
-    return {"task_id": task_id, "status": task.state}
+@app.post("/scan/progress")
+async def get_scan_progress(request: ScanRequest):
+    try:
+        url = request.url.strip()
+        if not url.startswith(("http://", "https://")):
+            url = "https://" + url
+
+        redis_key = generate_redis_key(url)
+        data = redis_client.get(redis_key)
+
+        if data:
+            try:
+                data_json = json.loads(data)
+                status = data_json.get("status", "unknown")
+                progress = data_json.get("progress", 0)
+                started_at = data_json.get("started_at", None)
+                estimated_time_left = data_json.get("estimated_time_left", None)
+
+                if started_at:
+                    try:
+                        started_at = datetime.datetime.fromisoformat(started_at).strftime("%Y-%m-%d %H:%M:%S")
+                    except:
+                        pass  
+
+                return JSONResponse(content={
+                    "success": True,
+                    "url": url,
+                    "hash": redis_key,
+                    "status": status,
+                    "progress": progress,
+                    "started_at": started_at,
+                    "estimated_time_left": estimated_time_left,
+                    "message": "Scan metadata retrieved."
+                })
+
+            except json.JSONDecodeError:
+                return JSONResponse(status_code=500, content={
+                    "success": False,
+                    "message": "Corrupted scan data in Redis.",
+                    "hash": redis_key
+                })
+
+        return JSONResponse(status_code=404, content={
+            "success": False,
+            "url": url,
+            "hash": redis_key,
+            "message": "No scan found for this URL."
+        })
+
+    except Exception as e:
+        return JSONResponse(status_code=500, content={
+            "success": False,
+            "message": f"Error: {str(e)}"
+        })
 
 def retry_failed_scans():
     """Restarts failed scans in parallel when the server is back online."""
@@ -1331,16 +1421,46 @@ def retry_failed_scans():
 
 @celery_app.task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 3, "countdown": 10})
 def background_scan(self, url: str):
-    """Runs the scan in the background and retries on failure."""
+    redis_key = generate_redis_key(url)
+
     try:
+        started_at = datetime.datetime.utcnow().isoformat()
+
+        redis_client.set(redis_key, json.dumps({
+            "status": "in_progress",
+            "progress": 0,
+            "started_at": started_at,
+            "estimated_time_left": None
+        }))
+
         print(f" Starting scan for: {url}")
-        analyze_entire_website(url)  
+        analyze_entire_website(url, redis_key) 
+        existing_data = json.loads(redis_client.get(redis_key))
+        existing_data.update({
+            "status": "completed",
+            "progress": 100,
+            "estimated_time_left": 0
+        })
+
+        redis_client.set(redis_key, json.dumps(existing_data))
 
     except Exception as e:
         print(f" Scan failed for {url}: {e}")
-        redis_client.hset("failed_scans", url, str(e))  
-        raise self.retry(exc=e)   
+        redis_client.hset("failed_scans", url, str(e))
 
+        # Load existing to retain started_at
+        existing_data = redis_client.get(redis_key)
+        existing_data = json.loads(existing_data) if existing_data else {}
+
+        existing_data.update({
+            "status": "failed",
+            "progress": 0,
+            "estimated_time_left": None,
+            "started_at": existing_data.get("started_at")
+        })
+
+        redis_client.set(redis_key, json.dumps(existing_data))
+        raise self.retry(exc=e)
 
         
 retry_thread = threading.Thread(target=retry_failed_scans, daemon=True)
