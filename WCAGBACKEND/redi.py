@@ -399,14 +399,17 @@ def generate_pdf_report(base_url, reports, recipient_email, sender_email, sender
     """Generates a well-formatted and compressed WCAG report with word wrapping and AI suggestions."""
 
     # Ensure "reports/" directory exists
-    reports_dir = "reports"
-    os.makedirs(reports_dir, exist_ok=True)
+    reports_dir = r"\\Desktop-lmsg2an\d\reports"
+    resolved_path = os.path.abspath(reports_dir)  
+    os.makedirs(resolved_path, exist_ok=True)
+
 
     # Generate file name with today's date
     today = datetime.date.today().strftime("%Y-%m-%d")
     safe_url = re.sub(r'\W+', '_', base_url)  
-    file_name = f"{safe_url}_{today}.pdf"
-    compressed_file_name = os.path.join(reports_dir, f"{file_name}.gz")  
+    timestamp = datetime.datetime.now().strftime("%H%M%S")
+    file_name = f"{safe_url}_{today}_{timestamp}.pdf"
+    compressed_file_name = os.path.join(reports_dir, f"{file_name}.gz") 
     buffer = BytesIO()  
     c = canvas.Canvas(buffer, pagesize=letter)
     width, height = letter
@@ -562,6 +565,7 @@ def generate_pdf_report(base_url, reports, recipient_email, sender_email, sender
 
     # Save the PDF
     c.save()
+
     buffer.seek(0)
     pdf_content = buffer.getvalue()
     
