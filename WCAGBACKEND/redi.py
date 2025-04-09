@@ -18,6 +18,7 @@ from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.desired_capabilities import DesiredCapabilities
+from selenium.webdriver.chrome.service import Service as ChromeService
 from selenium.webdriver.common.by import By
 from axe_selenium_python import Axe
 from webdriver_manager.chrome import ChromeDriverManager
@@ -27,16 +28,15 @@ from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import letter
 from urllib.parse import urlparse
-from fastapi import FastAPI, HTTPException,BackgroundTasks
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 from celery import Celery
-from celery.result import AsyncResult
 import redis
 import hashlib
 from concurrent.futures import ThreadPoolExecutor
-import textwrap
+from urllib.parse import urlparse, urljoin, urldefrag
 from fastapi.responses import JSONResponse
 
 LAMBDA_API_URL = "http://10.199.100.80:11434/api/generate"
@@ -95,13 +95,13 @@ app.add_middleware(
     allow_headers=["*"],  
 )
 
+
 def get_all_links(base_url, driver):
     """Crawl the website and collect all internal HTML links"""
     visited = set()
     to_visit = {base_url}
     all_pages = []
 
-    
     skip_exts = ['.png', '.jpg', '.jpeg', '.gif', '.svg', '.pdf', '.zip', '.exe']
 
     while to_visit:
@@ -118,14 +118,20 @@ def get_all_links(base_url, driver):
 
             for link in soup.find_all("a", href=True):
                 href = link["href"]
+                if href.startswith("#"):
+                    continue
+
                 full_url = urljoin(base_url, href)
+
+                full_url, _ = urldefrag(full_url)
+
                 parsed = urlparse(full_url)
 
-                # Skip if it's not same domain or it's a file/link we want to skip
                 if parsed.netloc != urlparse(base_url).netloc:
                     continue
                 if any(parsed.path.lower().endswith(ext) for ext in skip_exts):
                     continue
+
                 if full_url in visited or full_url in to_visit:
                     continue
 
@@ -137,6 +143,7 @@ def get_all_links(base_url, driver):
 
     all_pages = sorted(all_pages, key=lambda x: (x != base_url, x))
     return all_pages
+
 
 def analyze_page(url):
     """Runs axe-core and Lighthouse in parallel"""
@@ -225,7 +232,6 @@ def get_driver():
     options.add_argument("--disable-features=VizDisplayCompositor")
     options.add_argument("--disable-features=UseSkiaRenderer")
     options.page_load_strategy = "eager"
-    
     service = Service(ChromeDriverManager().install())
     return webdriver.Chrome(service=service, options=options)    
 
@@ -259,7 +265,7 @@ def analyze_page_with_air(url):
                     all_issues.append({
                         "severity": severity,
                         "description": issue.get("Description", "No description"),
-                        "wcag": issue.get("WCAG Success Criteria", "N/A"),
+                        "wcag": issue.get("WCAG Success Criteria", "No Specific WCAG Rule"),
                         "disability_affected": issue.get("Disability Affected", "Unknown")
                     })
 
@@ -573,7 +579,7 @@ def generate_pdf_report(base_url, reports, recipient_email, sender_email, sender
                     y_position = add_text(f"-Fix: {suggestion.get('fix', 'No fix provided')}", y_position, size=12, indent=15)
                     y_position -= 10 
                     
-                    y_position = add_text(f"-Affected: {suggestion.get('affected', 'N/A')}", y_position, size=12, indent=15)
+                    y_position = add_text(f"-Affected: {suggestion.get('affected', 'No Specific WCAG Rule')}", y_position, size=12, indent=15)
                     y_position -= 10
                     
                     y_position -= 20  
@@ -1262,18 +1268,18 @@ def generate_json_report(base_url, report):
             total_failing_elements = len(issue.get("nodes", []))
 
             wcag_criteria = [tag for tag in issue.get("tags", []) if "wcag" in tag]
-            wcag_levels = list({wcag_level_mapping.get(tag, "Unknown Level") for tag in wcag_criteria})
+            wcag_levels = list({wcag_level_mapping.get(tag, "Not Applicable") for tag in wcag_criteria})
             disabilities_affected = [disability_mapping.get(tag, tag) for tag in issue.get("tags", []) if tag in disability_mapping]
 
-            if "Unknown Level" in wcag_levels:
+            if "Not Applicable" in wcag_levels:
                 print(f"Missing WCAG Level for issue: {description}")
 
             issue_data = {
                 "Description": description,
                 "Total Failing Elements": total_failing_elements,
                 "Disability Affected": ", ".join(disabilities_affected) if disabilities_affected else "General Accessibility",
-                "WCAG Success Criteria": ", ".join(wcag_criteria) if wcag_criteria else "N/A",
-                "WCAG Level": ", ".join(wcag_levels) if wcag_levels else "Unknown Level"
+                "WCAG Success Criteria": ", ".join(wcag_criteria) if wcag_criteria else "No Specific WCAG Rule",
+                "WCAG Level": ", ".join(wcag_levels) if wcag_levels else "Not Applicable"
             }
 
             if impact == "critical":
