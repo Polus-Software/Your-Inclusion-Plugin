@@ -96,15 +96,20 @@ app.add_middleware(
 )
 
 def get_all_links(base_url, driver):
-    """Crawl the website and collect all internal links"""
+    """Crawl the website and collect all internal HTML links"""
     visited = set()
     to_visit = {base_url}
     all_pages = []
 
+    
+    skip_exts = ['.png', '.jpg', '.jpeg', '.gif', '.svg', '.pdf', '.zip', '.exe']
+
     while to_visit:
         url = to_visit.pop()
+        if url in visited:
+            continue
         visited.add(url)
-        all_pages.append(url) 
+        all_pages.append(url)
 
         try:
             driver.get(url)
@@ -112,11 +117,23 @@ def get_all_links(base_url, driver):
             soup = BeautifulSoup(driver.page_source, "html.parser")
 
             for link in soup.find_all("a", href=True):
-                full_url = urljoin(base_url, link["href"])
-                if urlparse(full_url).netloc == urlparse(base_url).netloc and full_url not in visited:
-                    to_visit.add(full_url)
+                href = link["href"]
+                full_url = urljoin(base_url, href)
+                parsed = urlparse(full_url)
+
+                # Skip if it's not same domain or it's a file/link we want to skip
+                if parsed.netloc != urlparse(base_url).netloc:
+                    continue
+                if any(parsed.path.lower().endswith(ext) for ext in skip_exts):
+                    continue
+                if full_url in visited or full_url in to_visit:
+                    continue
+
+                to_visit.add(full_url)
+            time.sleep(1)
+
         except Exception as e:
-            print(f" Failed to fetch {url}: {e}")
+            print(f"[Failed to fetch] {url} — {e}")
 
     all_pages = sorted(all_pages, key=lambda x: (x != base_url, x))
     return all_pages
@@ -317,7 +334,7 @@ def generate_llama_suggestions(issues):
 
     descriptions = "\n".join([
         f"- **Issue:** {issue.get('description', 'No description')}"
-        for issue in issues[:10]  
+        for issue in issues[:15]  
     ])
 
     prompt = f"""
@@ -416,18 +433,18 @@ def generate_pdf_report(base_url, reports, recipient_email, sender_email, sender
     margin = 70  
     right_limit = width - margin  
 
-    def add_text(text, y, font="Helvetica", size=12, bold=False, center=False):
-        """Handles text placement, wrapping, alignment, and long URL handling."""
+    def add_text(text, y, font="Helvetica", size=12, bold=False, center=False, indent=0):
+        """Handles text placement, wrapping by visual length, alignment, and long URL handling."""
         c.setFont("Helvetica-Bold" if bold else font, size)
 
-        # If it's a long URL, wrap more carefully
+        max_line_width = width - 2 * margin - indent 
+
         if text.startswith("http"):
-            # Force wrap at slashes or hyphens for better readability
             split_text = re.split(r'([/-])', text)
             combined_lines = []
             line = ""
             for part in split_text:
-                if len(line + part) > 80:
+                if c.stringWidth(line + part, font, size) > max_line_width:
                     combined_lines.append(line)
                     line = part
                 else:
@@ -436,8 +453,18 @@ def generate_pdf_report(base_url, reports, recipient_email, sender_email, sender
                 combined_lines.append(line)
             wrapped_lines = combined_lines
         else:
-            # Normal text wrap
-            wrapped_lines = textwrap.wrap(text, width=90)
+            words = text.split()
+            wrapped_lines = []
+            line = ""
+            for word in words:
+                test_line = line + " " + word if line else word
+                if c.stringWidth(test_line, font, size) > max_line_width:
+                    wrapped_lines.append(line)
+                    line = word
+                else:
+                    line = test_line
+            if line:
+                wrapped_lines.append(line)
 
         for line in wrapped_lines:
             if y < 80:
@@ -445,12 +472,7 @@ def generate_pdf_report(base_url, reports, recipient_email, sender_email, sender
                 add_border()
                 y = height - 80
 
-            if center:
-                text_width = c.stringWidth(line, font, size)
-                x = (width - text_width) / 2
-            else:
-                x = margin
-
+            x = (width - c.stringWidth(line, font, size)) / 2 if center else margin + indent
             c.drawString(x, y, line)
             y -= 22
 
@@ -476,11 +498,14 @@ def generate_pdf_report(base_url, reports, recipient_email, sender_email, sender
 
     for page, data in reports.items():
         violations = data.get("axe", {}).get("violations", [])
-        _, page_score = classify_issues(violations)
+
+        violations.extend(check_html_lang(page))
+
+        classified_issues, page_score = classify_issues(violations)
         total_score += page_score
         page_count += 1
 
-    overall_score = total_score // page_count if page_count > 0 else "N/A"
+    overall_score = total_score // page_count if page_count > 0 else 0
 
     # Display Overall Score
     y_position -= 50  
@@ -512,23 +537,6 @@ def generate_pdf_report(base_url, reports, recipient_email, sender_email, sender
             continue
 
         violations = data.get("axe", {}).get("violations", [])
-
-        try:
-           
-
-            html_response = requests.get(page, timeout=10)
-            html_soup = BeautifulSoup(html_response.text, 'html.parser')
-            html_tag = html_soup.find('html')
-            lang_value = html_tag.get('lang', '').strip().lower() if html_tag else ''
-
-            if not lang_value or '-' not in lang_value:
-                violations.append({
-                    "description": "Missing or incomplete 'lang' attribute. Use a valid format like 'en-US'.",
-                    "impact": "serious",
-                    "tags": ["lang", "wcag311", "wcag2aa"]
-                })
-        except Exception as lang_err:
-            print(f"[Lang Check Failed - {page}] {lang_err}")
         classified_issues, page_score = classify_issues(violations)
 
 
@@ -537,31 +545,47 @@ def generate_pdf_report(base_url, reports, recipient_email, sender_email, sender
 
         for severity, issues in classified_issues.items():
             y_position = add_text(f"🔹 {severity.capitalize()} Issues ({len(issues)}):", y_position, bold=True, size=14)
+
             for issue in issues:
-                y_position = add_text(f"  {issue.get('description', 'No description available')}", y_position, size=12)
+                description = issue.get('description', 'No description available')
+                y_position = add_text(f"- {description}", y_position, size=12, indent=15)
+                y_position -= 10  
 
-        # AI Suggestions
-        suggestions = data.get("suggestions", [])
-        y_position = add_text("AI Suggestions:", y_position - 30, bold=True, size=14)
-
-        if isinstance(suggestions, list) and suggestions:
-            for suggestion in suggestions:
-                if isinstance(suggestion, dict):  
-                    y_position = add_text(f"  Issue: {suggestion.get('issue', 'No description')}", y_position, size=12)
-                    y_position = add_text(f"  Impact: {suggestion.get('impact', 'Unknown')}", y_position, size=12)
-                    y_position = add_text(f"  Fix: {suggestion.get('fix', 'No fix provided')}", y_position, size=12)
-                    y_position = add_text(f"  Affected: {suggestion.get('affected', 'N/A')}", y_position - 15, size=12)
-
-                else:
-                    y_position = add_text(f"🔹 {suggestion}", y_position, size=12)
-
-                if y_position < 80:  
+                if y_position < 80:
                     c.showPage()
                     add_border()
                     y_position = height - 80
 
+
+        # AI Suggestions
+        suggestions = data.get("suggestions", [])
+        y_position = add_text("■ AI Suggestions:", y_position - 30, bold=True, size=14, indent=-5)
+
+        if isinstance(suggestions, list) and suggestions:
+            for suggestion in suggestions:
+                if isinstance(suggestion, dict):  
+                    y_position = add_text(f"-Issue: {suggestion.get('issue', 'No description')}", y_position, size=12, indent=15)
+                    y_position -= 10 
+                    
+                    y_position = add_text(f"-Impact: {suggestion.get('impact', 'Unknown')}", y_position, size=12, indent=15)
+                    y_position -= 10 
+                    
+                    y_position = add_text(f"-Fix: {suggestion.get('fix', 'No fix provided')}", y_position, size=12, indent=15)
+                    y_position -= 10 
+                    
+                    y_position = add_text(f"-Affected: {suggestion.get('affected', 'N/A')}", y_position, size=12, indent=15)
+                    y_position -= 10
+                    
+                    y_position -= 20  
+                else:
+                    y_position = add_text(f"- {suggestion}", y_position, size=12, indent=15)
+
+                if y_position < 80:
+                    c.showPage()
+                    add_border()
+                    y_position = height - 80
         else:
-            add_text("No AI suggestions available.", y_position, size=12)
+            y_position = add_text("-No AI suggestions available.", y_position, size=12, indent=15)
 
     # Save the PDF
     c.save()
@@ -585,6 +609,28 @@ def generate_pdf_report(base_url, reports, recipient_email, sender_email, sender
     print(f"Report saved and emailed: {compressed_file_name}")
 
     return compressed_file_name 
+
+def check_html_lang(page_url):
+    """Checks if the HTML <lang> attribute is valid. Returns a list of violations if any."""
+    violations = []
+    try:
+        html_response = requests.get(page_url, timeout=10)
+        html_soup = BeautifulSoup(html_response.text, 'html.parser')
+        html_tag = html_soup.find('html')
+        lang_value = html_tag.get('lang', '').strip().lower() if html_tag else ''
+
+        if not lang_value or '-' not in lang_value:
+            violations.append({
+                "description": "Missing or incomplete 'lang' attribute. Use a valid format like 'en-US'.",
+                "impact": "serious",
+                "tags": ["lang", "wcag311", "wcag2aa"]
+            })
+    except Exception as lang_err:
+        print(f"[Lang Check Failed - {page_url}] {lang_err}")
+    
+    return violations
+
+
 def send_email_with_attachment(to_email, subject, body, file_path, sender_email, sender_password): 
     # Email credentials
 
