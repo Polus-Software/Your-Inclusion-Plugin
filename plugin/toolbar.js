@@ -36,12 +36,150 @@ function InitializePlugIn() {
     this.initSaveFeature(); 
     this.addSettingsButtonListener(); 
     this.addFontSizePopup();
+    this.toggleAccessibility();
     this.easyLangButtonEnabled = false;
     this.elements = document.querySelectorAll('p');
     this.isFetchingEasyLanguage = false;
     this.currentLang = document.documentElement.lang;
-    this.initEasyLanguage();
+    this.apiUrl = "http://103.121.26.82:3040/api/generate";
+    this.model = "llama3.1";
+    this.timeout = 30000;
 }
+
+
+
+/*** Accessibilty added aria tag */
+YourInclusion.prototype.toggleAccessibility = function () {
+    const button = document.getElementById("accessible-add-btn");
+
+    button.addEventListener("click", async () => {
+        button.disabled = true;
+        const originalText = button.innerText;
+        button.innerText = "Processing...";
+
+        this.setActiveButton("accessible-add-btn", true);
+        await this.scanAndLabel();
+
+        button.innerText = originalText;
+        button.disabled = false;
+
+      
+        this.setActiveButton("accessible-add-btn", false);
+    });
+};
+
+
+// Hide original element (useful for some elements you may want to hide after labeling)
+YourInclusion.prototype.hideOriginalElement = function (element) {
+    element.style.display = 'none';
+};
+
+// Function to get AI-generated aria label for the element
+// YourInclusion.prototype.getAIAriaLabel = async function (prompt) {
+//     try {
+//         const response = await fetch(this.apiUrl, {
+//             method: 'POST',
+//             headers: { 'Content-Type': 'application/json' },
+//             body: JSON.stringify({
+//                 model: this.model,
+//                 prompt: prompt,
+//                 stream: false
+//             }),
+//             timeout: this.timeout
+//         });
+
+//         const data = await response.json();
+//         return data?.response?.trim();
+//     } catch (error) {
+//         console.error("AI request failed:", error);
+//         return null;
+//     }
+// };
+
+
+YourInclusion.prototype.getAIAriaLabel = async function (prompt) {
+    const OPENAI_API_KEY = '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'; // <-- replace with your actual key
+    const endpoint = 'https://api.openai.com/v1/chat/completions';
+
+    try {
+        const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${OPENAI_API_KEY}`
+            },
+            body: JSON.stringify({
+                model: 'gpt-4', 
+                messages: [
+                    { role: "system", content: "You are a helpful assistant who writes accessible labels and alt texts for visually impaired users." },
+                    { role: "user", content: prompt }
+                ],
+                temperature: 0.7
+            })
+        });
+
+        const data = await response.json();
+        const label = data.choices?.[0]?.message?.content?.trim();
+        return label;
+    } catch (error) {
+        console.error("OpenAI request failed:", error);
+        return null;
+    }
+};
+
+
+// Process each element by checking if it needs an aria label or alt text and apply it
+YourInclusion.prototype.processElement = async function (element) {
+    const tag = element.tagName.toLowerCase();
+    const outer = element.outerHTML;
+    const context = element.closest('div')?.innerText?.trim() || '';
+    const hasAria = element.hasAttribute('aria-label') || element.hasAttribute('aria-labelledby');
+    const isImg = tag === 'img';
+
+    // Skip if already labeled
+    if ((isImg && element.hasAttribute('alt')) || (!isImg && hasAria)) return;
+
+    // Custom prompt for images vs other elements
+    const prompt = isImg
+        ? `Describe what kind of image this is (e.g. logo, icon, photo of a person, chart) so it can be used as alt text for a blind user:\n\n${outer}\n\nContext: ${context}`
+        : `Generate a short and meaningful aria-label for the following HTML element to help blind users understand it with a screen reader:\n\n${outer}\n\nContext: ${context}`;
+
+    const label = await this.getAIAriaLabel(prompt);
+
+    if (label) {
+        if (isImg) {
+            element.setAttribute('alt', label);
+        } else {
+            element.setAttribute('aria-label', label);
+        }
+        console.log(` Labeled <${tag}>:`, label);
+    } else {
+        console.warn(` No label generated for: ${outer}`);
+    }
+};
+
+// Main function to scan the page and add labels to elements
+YourInclusion.prototype.scanAndLabel = async function () {
+    const allElements = document.querySelectorAll(`
+        img:not([alt]):not(.syi-toolbox *):not(.syi-toolbox),
+        button:not([aria-label]):not([aria-labelledby]):not(.syi-toolbox *):not(.syi-toolbox),
+        a[href]:not([aria-label]):not([aria-labelledby]):not(.syi-toolbox *):not(.syi-toolbox),
+        input:not([aria-label]):not([aria-labelledby]):not([type="hidden"]):not(.syi-toolbox *):not(.syi-toolbox),
+        textarea:not([aria-label]):not([aria-labelledby]):not(.syi-toolbox *):not(.syi-toolbox),
+        select:not([aria-label]):not([aria-labelledby]):not(.syi-toolbox *):not(.syi-toolbox),
+        [role]:not([aria-label]):not([aria-labelledby]):not(.syi-toolbox *):not(.syi-toolbox)
+    `);
+
+    for (let el of allElements) {
+        if (!el.closest('.syi-toolbox')) {
+            await this.processElement(el);
+        }
+    }
+
+    alert(" Screen reader labels applied!");
+};
+
+
 
 /***Easy Language */
 YourInclusion.prototype.initEasyLanguage = function () {
@@ -740,6 +878,7 @@ YourInclusion.prototype.createToolboxBody = function (selectedLanguage = CONFIG.
         { id: 'read-aloud-btn', textKey: 'READ_ALOUD', iconClass: `${CONFIG.URLS.BASE_URL}/assets/read-aloud.svg` },
         { id: 'keyboard-navigation-btn', textKey: 'KEYBOARD-NAVIGATION', iconClass: `${CONFIG.URLS.BASE_URL}/assets/keyboard.svg` },
         { id: 'easy-language-btn', textKey: 'EASY-LANGUAGE', iconClass: `${CONFIG.URLS.BASE_URL}/assets/simplify-new.svg` },
+        { id: "accessible-add-btn", textKey: 'Acessible Button', iconClass: `${CONFIG.URLS.BASE_URL}/assets/simplify-new.svg` },
         { id: 'save-settings-btn', textKey: 'SAVE_SETTINGS', iconClass: `${CONFIG.URLS.BASE_URL}/assets/save-1.svg` },
         { id: 'reset-btn1', textKey: 'RESET', iconClass: `${CONFIG.URLS.BASE_URL}/assets/reset-1.svg` },
         
@@ -4606,8 +4745,12 @@ YourInclusion.prototype.checkToolbarState = function () {
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
+    // const payload = {
+    //     websiteUrl: window.location.origin,
+    // };
+    
     const payload = {
-        websiteUrl: window.location.origin,
+        websiteUrl: "https://yourinclusionweb.polussolutions.com/en-US/home.yourinclusion.com",
     };
   
     try {
