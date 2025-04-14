@@ -53,7 +53,7 @@ sender_email = "myinclusionpolus@gmail.com"
 sender_password = "ulqjcyexbjpizoma"
 SMTP_SERVER = "smtp.gmail.com"
 SMTP_PORT = "587" 
-RECEIVEREMAIL = "nivin@polussolutions.com"
+RECEIVEREMAIL = "polusintegration.test@gmail.com"
 
 
 # Redis Configuration
@@ -418,7 +418,7 @@ def wrap_text(text, max_words_per_line=10):
     lines = [" ".join(words[i:i + max_words_per_line]) for i in range(0, len(words), max_words_per_line)]
     return lines
 
-def generate_pdf_report(base_url, reports, recipient_email, sender_email, sender_password):
+def generate_pdf_report(base_url, reports, recipient_email, sender_email, sender_password, user_id=None):
     """Generates a well-formatted and compressed WCAG report with word wrapping and AI suggestions."""
 
     # Ensure "reports/" directory exists
@@ -598,24 +598,60 @@ def generate_pdf_report(base_url, reports, recipient_email, sender_email, sender
 
     buffer.seek(0)
     pdf_content = buffer.getvalue()
+    try:
+        with gzip.open(compressed_file_name, "wb") as f:
+            f.write(pdf_content)
+
+        # --- Send Email with Report ---
+        send_email_with_attachment(
+            to_email="polusintegration.test@gmail.com",
+            subject="WCAG Compliance Report",
+            body="Please find the attached WCAG compliance report.",
+            file_path=compressed_file_name,
+            sender_email="myinclusionpolus@gmail.com",
+            sender_password="ulqjcyexbjpizoma"
+        )
+
+        print(f"Report saved and emailed: {compressed_file_name}")
+        full_report_path = os.path.join(resolved_path, f"{file_name}.gz")
+        notify_server_of_report(base_url, full_report_path, status="success", user_id=user_id)
+        
+        return compressed_file_name 
     
-    with gzip.open(compressed_file_name, "wb") as f:
-        f.write(pdf_content)
+    except Exception as e:
+        notify_server_of_report(base_url, compressed_file_name, status="failure")
+        return None
+     
+def notify_server_of_report(base_url, file_path, status, user_id, endpoint_url="http://10.199.100.56:44380/api/WebsiteScanner/updateScanDetails"):
+    """
+    Notifies an external server with the report metadata including status and user_id.
+    """
+    try:
+        print(f" Notifying report for User ID: {user_id}") 
+        payload = {
+            "url": base_url,
+            "ResultPath": os.path.basename(file_path) if file_path else None,
+            "full_path": os.path.abspath(file_path) if file_path else None,
+            "status": status,
+            "id": user_id
+        }
 
-    # --- Send Email with Report ---
-    send_email_with_attachment(
-        to_email="nivin@polussolutions.com",
-        subject="WCAG Compliance Report",
-        body="Please find the attached WCAG compliance report.",
-        file_path=compressed_file_name,
-        sender_email="myinclusionpolus@gmail.com",
-        sender_password="ulqjcyexbjpizoma"
-    )
+        response = requests.post(endpoint_url, json=payload, timeout=60)
 
-    print(f"Report saved and emailed: {compressed_file_name}")
+        if response.status_code == 200:
+            print(" Successfully notified the external server.")
+            return True
+        else:
+            print(f" Server notification failed: {response.status_code} - {response.text}")
+            return False
 
-    return compressed_file_name 
+    except Exception as e:
+        print(f" Exception while notifying server: {e}")
+        return False
 
+
+
+    
 def check_html_lang(page_url):
     """Checks if the HTML <lang> attribute is valid. Returns a list of violations if any."""
     violations = []
@@ -671,7 +707,7 @@ def send_email_with_attachment(to_email, subject, body, file_path, sender_email,
         print(f"Email sending failed: {e}")
 
 
-def analyze_entire_website(base_url, redis_key=None):
+def analyze_entire_website(base_url, redis_key=None,user_id: str = None):
     """Scans first page immediately and then scans the entire site in parallel without ANY logging."""
 
     options = webdriver.ChromeOptions()
@@ -758,7 +794,13 @@ def analyze_entire_website(base_url, redis_key=None):
                 except Exception as e:
                     print(f"Error scanning page {page_url}: {e}")
                     full_site_report[page_url] = {"error": str(e)}
+    report_path = generate_pdf_report(base_url, full_site_report, PDF_REPORT, sender_email, sender_password, user_id=user_id)
 
+    if report_path:
+        notify_server_of_report(base_url, report_path, status="success", user_id=user_id)
+    else:
+        notify_server_of_report(base_url, None, status="failure", user_id=user_id)
+        
     if redis_key:
         existing_data = json.loads(redis_client.get(redis_key) or "{}")
         existing_data.update({
@@ -768,7 +810,6 @@ def analyze_entire_website(base_url, redis_key=None):
         })
         redis_client.set(redis_key, json.dumps(existing_data))
 
-    generate_pdf_report(base_url, full_site_report, PDF_REPORT, sender_email, sender_password)
     print("Full site scan is done!")
 
 
@@ -1328,6 +1369,7 @@ def generate_json_report(base_url, report):
         }
 class ScanRequest(BaseModel):
     url: str
+    id: int
 
 def get_base_url(url):
     """Extracts the root URL (scheme + domain) from a full URL."""
@@ -1414,13 +1456,12 @@ async def scan_websitefull(request: ScanRequest):
         if not request.url.startswith(("http://", "https://")):
             request.url = "https://" + request.url  
 
-        task = background_scan.apply_async(args=[request.url])
+        task = background_scan.apply_async(args=[request.url, request.id])
 
         return {"success": True, "message": "Scan started", "task_id": task.id, "url": request.url}
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
-
 
 @app.post("/scan/progress")
 async def get_scan_progress(request: ScanRequest):
@@ -1493,7 +1534,7 @@ def retry_failed_scans():
 
 
 @celery_app.task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 3, "countdown": 10})
-def background_scan(self, url: str):
+def background_scan(self, url: str, user_id: str):
     redis_key = generate_redis_key(url)
 
     try:
@@ -1503,11 +1544,12 @@ def background_scan(self, url: str):
             "status": "in_progress",
             "progress": 0,
             "started_at": started_at,
-            "estimated_time_left": None
+            "estimated_time_left": None,
+            "user_id": user_id
         }))
 
         print(f" Starting scan for: {url}")
-        analyze_entire_website(url, redis_key) 
+        analyze_entire_website(url, redis_key, user_id) 
         existing_data = json.loads(redis_client.get(redis_key))
         existing_data.update({
             "status": "completed",
@@ -1529,7 +1571,8 @@ def background_scan(self, url: str):
             "status": "failed",
             "progress": 0,
             "estimated_time_left": None,
-            "started_at": existing_data.get("started_at")
+            "started_at": existing_data.get("started_at"),
+            "user_id": user_id
         })
 
         redis_client.set(redis_key, json.dumps(existing_data))
