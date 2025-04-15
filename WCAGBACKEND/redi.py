@@ -630,7 +630,7 @@ def notify_server_of_report(base_url, file_path, status, user_id, endpoint_url="
         print(f" Notifying report for User ID: {user_id}") 
         payload = {
             "url": base_url,
-            "ResultPath": os.path.basename(file_path) if file_path else None,
+            "ResultPath": os.path.abspath(file_path) if file_path else None,
             "full_path": os.path.abspath(file_path) if file_path else None,
             "status": status,
             "id": user_id
@@ -1356,7 +1356,7 @@ def generate_json_report(base_url, report):
             "url": base_url,
             "WCAG Score": wcag_score,
             "Compliance Status": "Compliant" if wcag_score >= 95 else "Not Compliant",
-            "AI Suggestions": report.get(base_url, {}).get("suggestions", "No suggestions available"),
+            "AI Suggestions": report.get(base_url, {}).get("suggestions", []),
             "Issues": classified_issues
         }
 
