@@ -58,14 +58,12 @@ YourInclusion.prototype.toggleAccessibility = function () {
                 await this.scanAndLabel(); 
                 this.accessibilityLabelsAdded = true;
                 this.setActiveButton("accessible-add-btn", true);
-
-                this.showToast("Screen reader labels added!");
+                this.showToast(language[CONFIG.LANGUAGE]['SCREEN_READER_ADDED']);
             } else {
                 this.removeAccessibilityLabels(); 
                 this.accessibilityLabelsAdded = false;
                 this.setActiveButton("accessible-add-btn", false);
-                
-                this.showToast("Screen reader labels removed!");
+                this.showToast(language[CONFIG.LANGUAGE]['SCREEN_READER_REMOVED']);
             }
 
             button.disabled = false;
