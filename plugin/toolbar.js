@@ -79,10 +79,11 @@ YourInclusion.prototype.processElement = function (element) {
     const hasAria = element.hasAttribute('aria-label') || element.hasAttribute('aria-labelledby');
     const isImg = tag === 'img';
 
-    // Skip if already labeled
     if ((isImg && element.hasAttribute('alt')) || (!isImg && hasAria)) return;
 
     let label = "";
+    let role = "";
+
     switch (tag) {
         case 'button':
             label = "Button";
@@ -98,18 +99,42 @@ YourInclusion.prototype.processElement = function (element) {
         case 'img':
             label = "Image";
             break;
+        case 'div':
+        case 'span': {
+            const style = window.getComputedStyle(element);
+            const hasClick = typeof element.onclick === 'function' || element.hasAttribute('onclick');
+            const hasTabIndex = element.hasAttribute('tabindex');
+            const looksInteractive = style.cursor === 'pointer';
+
+            if (hasClick || hasTabIndex || looksInteractive) {
+                label = "Button";
+                role = "button";
+            } else {
+                label = "Element";
+            }
+            break;
+        }
         default:
             label = "Element";
     }
 
     if (isImg) {
-        element.setAttribute('data-original-alt', element.getAttribute('alt') || '');
-        element.setAttribute('alt', label);
+        if (!element.hasAttribute('alt')) {
+            element.setAttribute('data-original-alt', '');
+            element.setAttribute('alt', label);
+        }
     } else {
-        element.setAttribute('data-original-aria-label', element.getAttribute('aria-label') || '');
-        element.setAttribute('aria-label', label);
+        if (!hasAria) {
+            element.setAttribute('data-original-aria-label', '');
+            element.setAttribute('aria-label', label);
+        }
+        if (role && !element.hasAttribute('role')) {
+            element.setAttribute('data-original-role', '');
+            element.setAttribute('role', role);
+        }
     }
 };
+
 
 // Scan and label all relevant elements
 YourInclusion.prototype.scanAndLabel = async function () {
@@ -119,7 +144,9 @@ YourInclusion.prototype.scanAndLabel = async function () {
         a[href]:not([aria-label]):not([aria-labelledby]),
         input:not([aria-label]):not([aria-labelledby]):not([type="hidden"]),
         textarea:not([aria-label]):not([aria-labelledby]),
-        select:not([aria-label]):not([aria-labelledby])
+        select:not([aria-label]):not([aria-labelledby]),
+        div[tabindex]:not([aria-label]):not([aria-labelledby]),
+        span[tabindex]:not([aria-label]):not([aria-labelledby])
     `);
 
     for (let el of allElements) {
@@ -856,7 +883,7 @@ YourInclusion.prototype.createToolboxBody = function (selectedLanguage = CONFIG.
         { id: 'read-aloud-btn', textKey: 'READ_ALOUD', iconClass: `${CONFIG.URLS.BASE_URL}/assets/read-aloud.svg` },
         { id: 'keyboard-navigation-btn', textKey: 'KEYBOARD-NAVIGATION', iconClass: `${CONFIG.URLS.BASE_URL}/assets/keyboard.svg` },
         { id: 'easy-language-btn', textKey: 'EASY-LANGUAGE', iconClass: `${CONFIG.URLS.BASE_URL}/assets/simplify-new.svg` },
-        { id: "accessible-add-btn", textKey: 'Acessible Button', iconClass: `${CONFIG.URLS.BASE_URL}/assets/simplify-new.svg` },
+        { id: "accessible-add-btn", textKey: 'SCREEN-READER', iconClass: `${CONFIG.URLS.BASE_URL}/assets/screen.svg` },
         { id: 'save-settings-btn', textKey: 'SAVE_SETTINGS', iconClass: `${CONFIG.URLS.BASE_URL}/assets/save-1.svg` },
         { id: 'reset-btn1', textKey: 'RESET', iconClass: `${CONFIG.URLS.BASE_URL}/assets/reset-1.svg` },
         
@@ -2706,6 +2733,7 @@ YourInclusion.prototype.updateToolbarLanguage = function () {
         { id: 'read-aloud-btn', textKey: 'READ_ALOUD' },
         { id: 'keyboard-navigation-btn', textKey: 'KEYBOARD-NAVIGATION'},
         { id: 'easy-language-btn', textKey: 'EASY-LANGUAGE'},
+        { id: 'accessible-add-btn', textKey: 'SCREEN-READER'},
         { id: 'reset-btn1', textKey: 'RESET' },
         { id: 'save-settings-btn', textKey: 'SAVE_SETTINGS' },
     ];
@@ -4744,14 +4772,11 @@ YourInclusion.prototype.checkToolbarState = function () {
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
-    // const payload = {
-    //     websiteUrl: window.location.origin,
-    // };
-    
     const payload = {
-        websiteUrl: "https://yourinclusionweb.polussolutions.com/en-US/home.yourinclusion.com",
+        websiteUrl: window.location.origin,
     };
-  
+    
+   
     try {
         const response = await fetch(url, {
             method: 'POST',
