@@ -1,0 +1,20 @@
+# config.py
+
+# Lambda API
+LAMBDA_API_URL = "http://10.199.100.80:11434/api/generate"
+
+# Redis Configuration
+REDIS_HOST = "3.128.232.229"
+REDIS_PORT = 6375
+REDIS_PASSWORD = None
+REDIS_DB = 0
+REDIS_SCAN_FLAG_PREFIX = "scan_result:"
+
+# Threading Configuration
+MAX_WORKERS = 10
+
+# CORS Configuration
+ALLOWED_ORIGINS = ["*"]
+ALLOWED_METHODS = ["*"]
+ALLOWED_HEADERS = ["*"]
+ALLOW_CREDENTIALS = True
