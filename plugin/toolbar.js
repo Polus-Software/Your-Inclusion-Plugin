@@ -41,9 +41,7 @@ function InitializePlugIn() {
     this.elements = document.querySelectorAll('p');
     this.isFetchingEasyLanguage = false;
     this.currentLang = document.documentElement.lang;
-    this.apiUrl = "http://103.121.26.82:3040/api/generate";
-    this.model = "llama3.1";
-    this.timeout = 30000;
+    this.initEasyLanguage();
 }
 
 
