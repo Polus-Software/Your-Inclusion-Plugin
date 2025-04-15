@@ -74,6 +74,8 @@ uvicorn wcagscanner:app --host 0.0.0.0 --port 8000
 
 - The FastAPI server will handle incoming requests and provide WCAG compliance reports.
 
+
+
 ## How It Works
 
 ### Redis Integration
@@ -88,12 +90,65 @@ The project sends requests to the **Lambda API** (configured in `config.py` unde
 ### CORS Configuration
 The project includes a **CORS configuration** to allow cross-origin requests from any domain. You can modify the allowed origins, methods, and headers in the `config.py` file if you have specific security requirements.
 
+
+# Umbraco Configuration
+
+## User Manual: Configuring `appsettings.json` for Scan Functionality & Email Notifications
+
+This guide will help you correctly configure the `appsettings.json` file to ensure smooth operation of the scanning features and email notifications in your application.
+
+---
+
+## 5. Scan Endpoints
+
+Locate the section in your `appsettings.json` that looks like this:
+
+```json
+"FullScanUrl": "http://yourdomain.com:8000/scanfullpage",
+"FreeScan": "http://yourdomain.com:8000/scan",
+"ScanWithAI": "http://yourdomain.com:8000/scanwithai"
+```
+
+- FullScanUrl: Endpoint for a comprehensive page scan.
+
+- FreeScan: Endpoint for a limited or trial scan.
+
+- ScanWithAI: Endpoint for an AI-enhanced scan.
+
+- Replace http://yourdomain.com with your actual domain or IP address.
+
+
+## 6. Email Settings
+```json
+"EmailSettings": {
+  "SmtpServer": "smtp.gmail.com",
+  "SmtpPort": 587,
+  "SenderEmail": "myinclusionpolus@gmail.com",
+  "SenderName": "Your Inclusions",
+  "SenderPassword": "password",
+  "ReceiverEmail": "test@polussolutions.com"
+}
+
+```
+
+- Replace the fields with your actual email credentials and SMTP configuration:
+
+- SenderEmail: Email address used to send notifications.
+
+- SenderPassword: App password or actual password (prefer secure handling).
+
+- ReceiverEmail: Default recipient (can be dynamically overridden).
+
+- SmtpServer: SMTP server address (e.g., smtp.gmail.com).
+
+- SmtpPort: SMTP server port (typically 587 for TLS/STARTTLS).
+
 ## Troubleshooting
 
 - If you encounter issues with the **Redis connection**, ensure that Redis is running and that the **host** and **port** are correctly configured in `config.py`.
 - If the **Lambda API** is not reachable, verify that the **Umbraco service** is running and properly configured.
 umbraco
+
 ## Conclusion
 This project provides an efficient way to check WCAG compliance for websites. By using **Celery** for task management and **FastAPI** for serving requests, the system can scale and handle large numbers of requests concurrently.
 
-Feel free to fork this repository and contribute to its development!
