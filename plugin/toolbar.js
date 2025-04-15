@@ -87,17 +87,21 @@ YourInclusion.prototype.processElement = function (element) {
     switch (tag) {
         case 'button':
             label = "Button";
+            role = "Button";
             break;
         case 'a':
             label = "Link";
+            role = "Link";
             break;
         case 'input':
         case 'textarea':
         case 'select':
             label = "Input field";
+            role = "Input field";
             break;
         case 'img':
             label = "Image";
+            role = "Image";
             break;
         case 'div':
         case 'span': {
@@ -133,7 +137,15 @@ YourInclusion.prototype.processElement = function (element) {
             element.setAttribute('role', role);
         }
     }
+
+    // Add tabindex if it's a button, link, or input field and doesn't already have one
+    const needsTabindex = ['button', 'a', 'input', 'textarea', 'select'];
+    if (needsTabindex.includes(tag) && !element.hasAttribute('tabindex')) {
+        element.setAttribute('data-original-tabindex', '');
+        element.setAttribute('tabindex', '0');
+    }
 };
+
 
 
 // Scan and label all relevant elements
@@ -158,11 +170,15 @@ YourInclusion.prototype.scanAndLabel = async function () {
 YourInclusion.prototype.removeAccessibilityLabels = function () {
     const labeledElements = document.querySelectorAll(`
         img[alt],
-        [aria-label]
+        [aria-label],
+        [role],
+        [tabindex]
     `);
 
     for (let el of labeledElements) {
         const tag = el.tagName.toLowerCase();
+
+        // Restore/remove alt
         if (tag === 'img' && el.hasAttribute('data-original-alt')) {
             const originalAlt = el.getAttribute('data-original-alt');
             if (originalAlt) {
@@ -171,7 +187,10 @@ YourInclusion.prototype.removeAccessibilityLabels = function () {
                 el.removeAttribute('alt');
             }
             el.removeAttribute('data-original-alt');
-        } else if (el.hasAttribute('data-original-aria-label')) {
+        }
+
+        // Restore/remove aria-label
+        if (el.hasAttribute('data-original-aria-label')) {
             const originalLabel = el.getAttribute('data-original-aria-label');
             if (originalLabel) {
                 el.setAttribute('aria-label', originalLabel);
@@ -179,6 +198,23 @@ YourInclusion.prototype.removeAccessibilityLabels = function () {
                 el.removeAttribute('aria-label');
             }
             el.removeAttribute('data-original-aria-label');
+        }
+
+        // Restore/remove role
+        if (el.hasAttribute('data-original-role')) {
+            const originalRole = el.getAttribute('data-original-role');
+            if (originalRole) {
+                el.setAttribute('role', originalRole);
+            } else {
+                el.removeAttribute('role');
+            }
+            el.removeAttribute('data-original-role');
+        }
+
+        // Remove tabindex only if we added it
+        if (el.hasAttribute('data-original-tabindex')) {
+            el.removeAttribute('tabindex');
+            el.removeAttribute('data-original-tabindex');
         }
     }
 };
@@ -4774,9 +4810,7 @@ YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
     const payload = {
         websiteUrl: window.location.origin,
-    };
-    
-   
+    };   
     try {
         const response = await fetch(url, {
             method: 'POST',
