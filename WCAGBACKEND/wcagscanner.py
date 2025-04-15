@@ -68,9 +68,10 @@ redis_client = redis.Redis(
 # Check Redis Connection
 try:
     redis_client.ping()
-    print(" Connected to Redis!")
+
 except Exception as e:
-    print(f"Redis connection failed: {e}")
+    pass
+
 
 # CORS
 app.add_middleware(
@@ -127,7 +128,7 @@ def get_all_links(base_url, driver):
             time.sleep(1)
 
         except Exception as e:
-            print(f"[Failed to fetch] {url} — {e}")
+            pass
 
     all_pages = sorted(all_pages, key=lambda x: (x != base_url, x))
     return all_pages
@@ -231,11 +232,11 @@ def analyze_page_with_air(url):
         cached_data = redis_client.get(redis_key)
 
         if cached_data:
-            print(f" Using cached scan result for AI analysis: {url}")
+           
             scan_results = json.loads(cached_data)
-            print(f" Cached scan data: {scan_results}") 
+           
         else:
-            print(f" No cached scan found, performing a fresh scan: {url}")
+          
             scan_results = analyze_page(url)
 
             if not isinstance(scan_results, dict) or "Issues" not in scan_results:
@@ -258,7 +259,7 @@ def analyze_page_with_air(url):
                     })
 
         if not all_issues:
-            print(" No violations detected, skipping AI analysis.")
+            
             scan_results["AI Suggestions"] = "No accessibility issues detected."
             return scan_results
         scan_results["AI Suggestions"] = generate_llama_suggestions(all_issues)
@@ -409,8 +410,7 @@ def wrap_text(text, max_words_per_line=10):
 def generate_pdf_report(base_url, reports, user_id=None):
     """Generates a well-formatted and compressed WCAG report with word wrapping and AI suggestions."""
 
-    # Ensure "reports/" directory exists
-    reports_dir = r"\\Desktop-lmsg2an\d\reports"
+    reports_dir = config.reports_dir
     resolved_path = os.path.abspath(reports_dir)  
     os.makedirs(resolved_path, exist_ok=True)
 
@@ -604,7 +604,7 @@ def notify_server_of_report(base_url, file_path, status, user_id, endpoint_url="
     Notifies an external server with the report metadata including status and user_id.
     """
     try:
-        print(f" Notifying report for User ID: {user_id}") 
+        
         payload = {
             "url": base_url,
             "ResultPath": os.path.abspath(file_path) if file_path else None,
@@ -616,14 +616,12 @@ def notify_server_of_report(base_url, file_path, status, user_id, endpoint_url="
         response = requests.post(endpoint_url, json=payload, timeout=60)
 
         if response.status_code == 200:
-            print(" Successfully notified the external server.")
+           
             return True
         else:
-            print(f" Server notification failed: {response.status_code} - {response.text}")
             return False
 
     except Exception as e:
-        print(f" Exception while notifying server: {e}")
         return False
 
 
@@ -645,7 +643,7 @@ def check_html_lang(page_url):
                 "tags": ["lang", "wcag311", "wcag2aa"]
             })
     except Exception as lang_err:
-        print(f"[Lang Check Failed - {page_url}] {lang_err}")
+        pass
     
     return violations
 
@@ -684,10 +682,7 @@ def analyze_entire_website(base_url, redis_key=None,user_id: str = None):
 
     with open(os.devnull, 'w') as devnull:
         driver = webdriver.Chrome(service=service, options=options)
-
-        print(f" Crawling website: {base_url}")
         pages = get_all_links(base_url, driver)
-        print(f"Found {len(pages)} pages.")
         driver.quit()
 
     full_site_report = {}
@@ -738,7 +733,6 @@ def analyze_entire_website(base_url, redis_key=None,user_id: str = None):
                         redis_client.set(redis_key, json.dumps(existing_data))
 
                 except Exception as e:
-                    print(f"Error scanning page {page_url}: {e}")
                     full_site_report[page_url] = {"error": str(e)}
     report_path = generate_pdf_report(base_url, full_site_report, user_id=user_id)
 
@@ -756,7 +750,7 @@ def analyze_entire_website(base_url, redis_key=None,user_id: str = None):
         })
         redis_client.set(redis_key, json.dumps(existing_data))
 
-    print("Full site scan is done!")
+    
 
 
 def first_page_scan(base_url):
@@ -777,23 +771,21 @@ def first_page_scan(base_url):
 
     driver = webdriver.Chrome(service=service, options=options)
 
-
-    print(f" Crawling website: {base_url}")
     
     parsed_url = urlparse(base_url)
     base_domain = f"{parsed_url.scheme}://{parsed_url.netloc}"  
     
   
     if base_url.rstrip('/') != base_domain.rstrip('/'):
-        print(f"Skipping analysis: {base_url} is not the base domain ({base_domain})")
+       
         driver.quit()
         return
     
-    print(f" Analyzing base domain: {base_url}")
+    
     report = {base_url: analyze_page(base_url)}
  
     json_data = generate_json_report(base_url, report)
-    print(f"First page scan completed!")
+    
 
     driver.quit()
     return json_data  
@@ -814,25 +806,18 @@ def first_page_scan_with_ai(base_url):
     options.set_capability("pageLoadStrategy", "eager")
     options.page_load_strategy = "eager"  
 
-    driver = webdriver.Chrome(service=service, options=options)
-
-
-    print(f" Crawling website: {base_url}")
-    
+    driver = webdriver.Chrome(service=service, options=options)   
     parsed_url = urlparse(base_url)
     base_domain = f"{parsed_url.scheme}://{parsed_url.netloc}"  
     
     # Exact base domain
     if base_url.rstrip('/') != base_domain.rstrip('/'):
-        print(f" Skipping analysis: {base_url} is not the base domain ({base_domain})")
         driver.quit()
         return
     
-    print(f" Analyzing base domain: {base_url}")
     report = {base_url: analyze_page_with_ai(base_url)}
  
     json_data = generate_json_report(base_url, report)
-    print(f"First page scan completed!")
 
     driver.quit()
     return json_data  
@@ -1258,8 +1243,7 @@ def generate_json_report(base_url, report):
             wcag_levels = list({wcag_level_mapping.get(tag, "Not Applicable") for tag in wcag_criteria})
             disabilities_affected = [disability_mapping.get(tag, tag) for tag in issue.get("tags", []) if tag in disability_mapping]
 
-            if "Not Applicable" in wcag_levels:
-                print(f"Missing WCAG Level for issue: {description}")
+           
 
             issue_data = {
                 "Description": description,
@@ -1295,7 +1279,7 @@ def generate_json_report(base_url, report):
                     })
                     wcag_score = max(wcag_score - 5, 0) 
         except Exception as lang_err:
-            print(f"Lang check failed: {lang_err}")
+            pass
 
         extracted_data = {
             "success": True,
@@ -1339,7 +1323,7 @@ async def scan_website(request: Scan):
             request.url = "https://" + request.url  
 
         root_url = get_base_url(request.url)
-        print(f" Crawling website: {request.url}")
+        
 
         scan_task = asyncio.create_task(run_in_executor(first_page_scan, root_url))
         scan_results = await scan_task  
@@ -1365,8 +1349,7 @@ async def scan_websiteai(request: Scan):
             request.url = "https://" + request.url  
 
         root_url = get_base_url(request.url)
-        print(f" Checking scan results for: {request.url}")
-        print(f" Adjusting AI analysis to base domain: {root_url}")
+      
 
         redis_key = generate_redis_key(root_url)
 
@@ -1375,7 +1358,7 @@ async def scan_websiteai(request: Scan):
             scan_complete = redis_client.get(redis_key + "_complete")
 
             if cached_data and scan_complete == b"true":
-                print(f" Scan complete! Proceeding with AI analysis: {root_url}")
+               
                 raw_scan_results = json.loads(cached_data)
                 break
             
@@ -1386,7 +1369,7 @@ async def scan_websiteai(request: Scan):
         results_with_ai = analyze_page_with_air(root_url)
         redis_client.delete(redis_key)
         redis_client.delete(redis_key + "_complete")  
-        print(f" Cache cleared for {root_url}")
+      
 
         return results_with_ai 
 
@@ -1401,7 +1384,7 @@ def generate_redis_key(url):
 async def scan_websitefull(request: ScanRequest):
     """Starts scan and immediately responds with 200 OK."""
     try:
-        print("Received Request:", request.dict())
+    
 
         if not request.url.startswith(("http://", "https://")):
             request.url = "https://" + request.url  
@@ -1472,8 +1455,8 @@ def retry_failed_scans():
     """Restarts failed scans in parallel when the server is back online."""
     while True:
         failed_scans = redis_client.hgetall("failed_scans")
-        if failed_scans:
-            print(f"Retrying {len(failed_scans)} failed scans...")
+       
+            
         
         with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
             for url in failed_scans.keys():
@@ -1498,7 +1481,7 @@ def background_scan(self, url: str, user_id: str):
             "user_id": user_id
         }))
 
-        print(f" Starting scan for: {url}")
+     
         analyze_entire_website(url, redis_key, user_id) 
         existing_data = json.loads(redis_client.get(redis_key))
         existing_data.update({
@@ -1510,7 +1493,7 @@ def background_scan(self, url: str, user_id: str):
         redis_client.set(redis_key, json.dumps(existing_data))
 
     except Exception as e:
-        print(f" Scan failed for {url}: {e}")
+
         redis_client.hset("failed_scans", url, str(e))
 
         # Load existing to retain started_at

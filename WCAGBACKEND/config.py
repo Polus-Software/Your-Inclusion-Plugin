@@ -1,5 +1,8 @@
 # config.py
 
+# Domain Scan result Path
+reports_dir = r"\\Desktop-lmsg2an\d\reports"
+
 # Lambda API
 LAMBDA_API_URL = "http://10.199.100.80:11434/api/generate"
 
