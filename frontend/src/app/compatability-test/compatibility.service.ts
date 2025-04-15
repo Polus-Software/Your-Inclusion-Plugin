@@ -3,6 +3,7 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { AISuggestions, CompatabilityReport } from './Compatibility.model';
 import { SHOW_SPINNER } from '../shared/spinner/spinner.component';
+import apis from '../../../public/assets/api.config';
 
 interface UserProfile {
     id: number;
@@ -16,11 +17,16 @@ interface UserProfile {
     providedIn: 'root',
 })
 export class CompatibilityService {
+    BASE_URL = apis.BASE_URL;
+  
     private http = inject(HttpClient);
 
-    private apiUrl = 'http://10.199.100.54:8000/scan';
-    private AISuggestions = 'http://10.199.100.54:8000/scanwithai';
-    private fullDomain = 'http://10.199.100.54:8000/scanfullpage';
+    private fullDomain =  this.BASE_URL + '/api/WebsiteScanner/fullScanUrl';
+    private freeScanUrl = this.BASE_URL + '/api/WebsiteScanner/freeScanUrl';
+    private freeScanUrlWithAI = this.BASE_URL + '/api/WebsiteScanner/freeScanUrlWithAI';
+
+    
+    
 
     private dataSubject = new BehaviorSubject<CompatabilityReport | null>(null);
     private AIData = new BehaviorSubject<AISuggestions | null>(null);
@@ -30,8 +36,8 @@ export class CompatibilityService {
     fetchData(queryUrl: string) {
         this.clearData();
         const payload = { url: queryUrl };
-        this.http.post<CompatabilityReport>(this.apiUrl, payload).subscribe({
-            next: (response) => {
+        this.http.post<CompatabilityReport>(this.freeScanUrl, payload).subscribe({
+            next: (response: CompatabilityReport) => {
                 this.dataSubject.next(response);
             },
             error: (err) => {
@@ -45,7 +51,7 @@ export class CompatibilityService {
     fetchAISuggestions(queryUrl: string) {
         this.clearAISuggestions();
         const payload = { url: queryUrl };
-        this.http.post<AISuggestions>(this.AISuggestions, payload, {
+        this.http.post<AISuggestions>(this.freeScanUrlWithAI, payload, {
             context: new HttpContext().set(SHOW_SPINNER, false)
         }).subscribe({
             next: (response) => {
@@ -58,10 +64,10 @@ export class CompatibilityService {
         });
     }
 
-    fullDomainScan(url: string, userProfile: UserProfile): Observable<any> {
+    fullDomainScan(url: string, email: string): Observable<any> {
         const payload = {
             url,
-            userProfile
+            email
         };
         return this.http.post(this.fullDomain, payload);
     }

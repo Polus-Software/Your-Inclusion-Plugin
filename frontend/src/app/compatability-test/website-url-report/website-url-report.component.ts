@@ -62,7 +62,9 @@ export class WebsiteURLReportComponent implements OnInit {
     this.activatedRoute.queryParams.subscribe(params => {
       this.queryUrl = params['url'] || ''
       this.compatibilityService.fetchData(this.queryUrl);
-      this.compatibilityService.fetchAISuggestions(this.queryUrl);
+      setTimeout(() => {
+        this.compatibilityService.fetchAISuggestions(this.queryUrl);
+      }, 5000); 
     })
 
     // Get data on Parent
@@ -76,10 +78,10 @@ export class WebsiteURLReportComponent implements OnInit {
           this.complaintChecker.isCompliant = complianceStatus !== "Not Compliant";
 
           const issueCounts: Record<string, number> = {
-            "Critical Issues": data.Issues['Critical Issues'].length,
-            "Serious Issues": data.Issues['Serious Issues'].length,
-            "Moderate Issues": data.Issues['Moderate Issues'].length,
-            "Minor Issues": data.Issues['Minor Issues'].length
+            "Critical Issues": data.issues['Critical Issues'].length,
+            "Serious Issues": data.issues['Serious Issues'].length,
+            "Moderate Issues": data.issues['Moderate Issues'].length,
+            "Minor Issues": data.issues['Minor Issues'].length
           };
 
           const totalIssues = Object.values(issueCounts).reduce((sum, count) => sum + count, 0);
@@ -125,7 +127,8 @@ export class WebsiteURLReportComponent implements OnInit {
   getUserProfile() {
     const userProfile = localStorage.getItem('userProfile');
     if (userProfile) {
-      return JSON.parse(userProfile);
+      const parsedProfile = JSON.parse(userProfile);
+      return parsedProfile.email;
     }
   }
 

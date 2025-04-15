@@ -1,8 +1,9 @@
-import { HttpClient, HttpContext } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import apis from '../../../public/assets/api.config';
 import { SHOW_SPINNER } from '../shared/spinner/spinner.component';
+import { ScanHistoryResponse } from '../scan-history/scan-history.component';
 
 @Injectable({
   providedIn: 'root',
@@ -20,6 +21,8 @@ export class DataService {
   private invoiceBaseURL = this.BASE_URL + '/api/PluginDetail/invoice';
   private adminCounts = this.BASE_URL + '/api/admin/counts';
   private validateDiscountCouponAPI = this.BASE_URL + '/api/Admin/validateDiscountCoupon';
+  private downloadScanResult = this.BASE_URL + '/api/WebsiteScanner/downloadScanResult';
+  private fetchScanHistory = this.BASE_URL + '/api/WebsiteScanner/fetchScanHistory';
 
 
   private http = inject(HttpClient);
@@ -73,5 +76,20 @@ export class DataService {
 
   validateCoupon(coupon: string): Observable<boolean> {
     return this.http.get<boolean>(`${this.validateDiscountCouponAPI}/${coupon}`);
+  }
+
+  fetchScanHistoryDetails(email: string): Observable<ScanHistoryResponse> {
+    const params = new HttpParams().set('email', email);
+    return this.http.get<ScanHistoryResponse>(this.fetchScanHistory, { params });
+  }
+
+  downloadFile(filePath: string, email: string) {
+    const params = new HttpParams()
+      .set('filePath', filePath)
+      .set('email', email);
+    return this.http.get(this.downloadScanResult, {
+      params,
+      responseType: 'blob'
+    });
   }
 }

@@ -117,7 +117,8 @@
     "orderText": "My Orders",
     "profileText": "My Profile",
     "logout": "Logout",
-    "signIn": "Sign In"
+    "signIn": "Sign In",
+    "scanHistory": "Scan History"
   },
   "website-url": {
     "header": "Purchase",
@@ -360,5 +361,18 @@
       "description": "Your site may be at risk of accessibility lawsuits.",
       "button_label": "Show AI Suggestions"
     }
+  },
+  "scan_history": {
+    "header": "Scan History",
+    "table": {
+      "domain": "Domain",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "status": "Status",
+      "result": "Scan Result"
+    },
+    "emptyResult": "No data found.",
+    "nextButton": "Next",
+    "previousButton": "Previous"
   }
 }

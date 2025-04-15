@@ -35,7 +35,6 @@ export class CompliantCheckCardComponent {
     this.CompatibilityService.aiData$.subscribe(Response => {
       if (Response !== null) {
         this.data = Response;
-        console.log(this.data);
         this.loading = false;
       }
     })

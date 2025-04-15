@@ -117,7 +117,8 @@
     "orderText": "Meine Bestellungen",
     "profileText": "Mein Profil",
     "logout": "Abmelden",
-    "signIn": "Einloggen"
+    "signIn": "Einloggen",
+    "scanHistory": "Scanverlauf"
   },
   "website-url": {
     "header": "Kaufen",
@@ -360,5 +361,18 @@
       "description": "Ihre Website könnte von Barrierefreiheitsklagen betroffen sein.",
       "button_label": "KI-Vorschläge anzeigen"
     }
+  },
+  "scan_history": {
+    "header": "Scanverlauf",
+    "table": {
+      "domain": "Domain",
+      "startDate": "Startdatum",
+      "endDate": "Enddatum",
+      "status": "Status",
+      "result": "Scan-Ergebnis"
+    },
+    "emptyResult": "Keine Daten gefunden.",
+    "nextButton": "Nächste",
+    "saveButton": "speichern"
   }
 }

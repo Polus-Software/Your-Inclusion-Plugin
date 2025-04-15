@@ -1,0 +1,53 @@
+<app-header class="p-5" [isVisible]="false"></app-header>
+<div class="container sp-my-orders-parent mt-5">
+    <h4 class="text-center fw-bold mb-3">{{'scan_history.header' | translate}}</h4>
+
+    <div class="table-responsive sp-my-orders-table shadow-sm mt-5">
+        <table class="table table-hover">
+            <thead class="text-start">
+                <tr>
+                    <th scope="col">{{'scan_history.table.domain' | translate}}</th>
+                    <th scope="col">{{'scan_history.table.startDate' | translate}}</th>
+                    <th scope="col">{{'scan_history.table.endDate' | translate}}</th>
+                    <th scope="col">{{'scan_history.table.status' | translate}}</th>
+                    <th scope="col">{{'scan_history.table.result' | translate}}</th>
+                </tr>
+            </thead>
+            <tbody class="text-start">
+                <tr *ngFor="let scan of displayScanHistory">
+                    <td>{{ scan.domain }}</td>
+                    <td>{{ scan.startTime  | date: 'yyyy-MM-dd HH:mm:ss'  }}</td>
+                    <td>{{ scan.endTime  | date: 'yyyy-MM-dd HH:mm:ss'  }}</td>
+                    <td>{{ scanStatus[scan.status] }}</td>
+                    <td>  <a (click)="downloadFile(scan.resultPath)" href="javascript:void(0)">
+                      {{ scan.resultPath }}
+                    </a> </td>                   
+                </tr>
+                <tr *ngIf="scanHistoryList.length === 0">
+                    <td colspan="6" class="text-center">{{'scan_history.emptyResult' | translate}}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <nav aria-label="Orders Pagination" class="sp-pagination mt-3" *ngIf="totalPages > 1">
+        <ul class="pagination justify-content-center">
+            <!-- Previous Button -->
+            <li class="page-item" [class.disabled]="currentPage === 1">
+                <button class="page-link" (click)="previousPage()">{{'scan_history.previousButton' | translate}}</button>
+            </li>
+
+            <!-- Page Numbers -->
+            <li class="page-item" *ngFor="let page of [].constructor(totalPages); let i = index"
+                [class.active]="currentPage === i + 1">
+                <button class="page-link" (click)="goToPage(i + 1)">{{ i + 1 }}</button>
+            </li>
+
+            <!-- Next Button -->
+            <li class="page-item" [class.disabled]="currentPage === totalPages">
+                <button class="page-link" (click)="nextPage()">{{'scan_history.nextButton' | translate}}</button>
+            </li>
+        </ul>
+    </nav>
+</div>

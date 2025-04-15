@@ -19,7 +19,7 @@ export interface CompatabilityReport {
     "WCAG Score": number;
     "Compliance Status": string;
     "AI Suggestions": Suggestion[]
-    Issues: {
+    issues: {
         "Critical Issues": Issue[];
         "Serious Issues": Issue[];
         "Moderate Issues": Issue[];
