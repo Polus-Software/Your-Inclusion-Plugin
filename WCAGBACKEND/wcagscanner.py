@@ -360,7 +360,7 @@ def generate_llama_suggestions(issues):
     }
 
     try:
-        response = requests.post(config.LAMBDA_API_URL, json=payload)
+        response = requests.post(config.AI_SERVER_API_URL, json=payload)
         response_json = response.json()
 
         if "response" in response_json:

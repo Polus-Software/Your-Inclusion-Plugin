@@ -33,7 +33,7 @@ pip install -r requirements.txt
 Inside config.py, you’ll need to configure the following:
 
 ### AI Server API
-AI Server_API_URL = "http://yourdomain/api/generate"  # AI Server API URL for WCAG analysis.
+AI_SERVER_API_URL = "http://yourdomain/api/generate"  # AI Server API URL for WCAG analysis.
 
 ### Domain Scan Result - Target Path
 
