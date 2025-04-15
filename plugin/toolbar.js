@@ -52,132 +52,112 @@ function InitializePlugIn() {
 YourInclusion.prototype.toggleAccessibility = function () {
     const button = document.getElementById("accessible-add-btn");
 
-    button.addEventListener("click", async () => {
-        button.disabled = true;
-        const originalText = button.innerText;
-        button.innerText = "Processing...";
+    if (button) {
+        button.addEventListener("click", async () => {
+            button.disabled = true;
 
-        this.setActiveButton("accessible-add-btn", true);
-        await this.scanAndLabel();
+            if (!this.accessibilityLabelsAdded) {
+                await this.scanAndLabel(); 
+                this.accessibilityLabelsAdded = true;
+                this.setActiveButton("accessible-add-btn", true);
 
-        button.innerText = originalText;
-        button.disabled = false;
+                this.showToast("Screen reader labels added!");
+            } else {
+                this.removeAccessibilityLabels(); 
+                this.accessibilityLabelsAdded = false;
+                this.setActiveButton("accessible-add-btn", false);
+                
+                this.showToast("Screen reader labels removed!");
+            }
 
-      
-        this.setActiveButton("accessible-add-btn", false);
-    });
-};
-
-
-// Hide original element (useful for some elements you may want to hide after labeling)
-YourInclusion.prototype.hideOriginalElement = function (element) {
-    element.style.display = 'none';
-};
-
-// Function to get AI-generated aria label for the element
-// YourInclusion.prototype.getAIAriaLabel = async function (prompt) {
-//     try {
-//         const response = await fetch(this.apiUrl, {
-//             method: 'POST',
-//             headers: { 'Content-Type': 'application/json' },
-//             body: JSON.stringify({
-//                 model: this.model,
-//                 prompt: prompt,
-//                 stream: false
-//             }),
-//             timeout: this.timeout
-//         });
-
-//         const data = await response.json();
-//         return data?.response?.trim();
-//     } catch (error) {
-//         console.error("AI request failed:", error);
-//         return null;
-//     }
-// };
-
-
-YourInclusion.prototype.getAIAriaLabel = async function (prompt) {
-    const OPENAI_API_KEY = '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'; // <-- replace with your actual key
-    const endpoint = 'https://api.openai.com/v1/chat/completions';
-
-    try {
-        const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${OPENAI_API_KEY}`
-            },
-            body: JSON.stringify({
-                model: 'gpt-4', 
-                messages: [
-                    { role: "system", content: "You are a helpful assistant who writes accessible labels and alt texts for visually impaired users." },
-                    { role: "user", content: prompt }
-                ],
-                temperature: 0.7
-            })
+            button.disabled = false;
         });
-
-        const data = await response.json();
-        const label = data.choices?.[0]?.message?.content?.trim();
-        return label;
-    } catch (error) {
-        console.error("OpenAI request failed:", error);
-        return null;
     }
 };
 
-
-// Process each element by checking if it needs an aria label or alt text and apply it
-YourInclusion.prototype.processElement = async function (element) {
+// Add generic labels
+YourInclusion.prototype.processElement = function (element) {
     const tag = element.tagName.toLowerCase();
-    const outer = element.outerHTML;
-    const context = element.closest('div')?.innerText?.trim() || '';
     const hasAria = element.hasAttribute('aria-label') || element.hasAttribute('aria-labelledby');
     const isImg = tag === 'img';
 
     // Skip if already labeled
     if ((isImg && element.hasAttribute('alt')) || (!isImg && hasAria)) return;
 
-    // Custom prompt for images vs other elements
-    const prompt = isImg
-        ? `Describe what kind of image this is (e.g. logo, icon, photo of a person, chart) so it can be used as alt text for a blind user:\n\n${outer}\n\nContext: ${context}`
-        : `Generate a short and meaningful aria-label for the following HTML element to help blind users understand it with a screen reader:\n\n${outer}\n\nContext: ${context}`;
+    let label = "";
+    switch (tag) {
+        case 'button':
+            label = "Button";
+            break;
+        case 'a':
+            label = "Link";
+            break;
+        case 'input':
+        case 'textarea':
+        case 'select':
+            label = "Input field";
+            break;
+        case 'img':
+            label = "Image";
+            break;
+        default:
+            label = "Element";
+    }
 
-    const label = await this.getAIAriaLabel(prompt);
-
-    if (label) {
-        if (isImg) {
-            element.setAttribute('alt', label);
-        } else {
-            element.setAttribute('aria-label', label);
-        }
-        console.log(` Labeled <${tag}>:`, label);
+    if (isImg) {
+        element.setAttribute('data-original-alt', element.getAttribute('alt') || '');
+        element.setAttribute('alt', label);
     } else {
-        console.warn(` No label generated for: ${outer}`);
+        element.setAttribute('data-original-aria-label', element.getAttribute('aria-label') || '');
+        element.setAttribute('aria-label', label);
     }
 };
 
-// Main function to scan the page and add labels to elements
+// Scan and label all relevant elements
 YourInclusion.prototype.scanAndLabel = async function () {
     const allElements = document.querySelectorAll(`
-        img:not([alt]):not(.syi-toolbox *):not(.syi-toolbox),
-        button:not([aria-label]):not([aria-labelledby]):not(.syi-toolbox *):not(.syi-toolbox),
-        a[href]:not([aria-label]):not([aria-labelledby]):not(.syi-toolbox *):not(.syi-toolbox),
-        input:not([aria-label]):not([aria-labelledby]):not([type="hidden"]):not(.syi-toolbox *):not(.syi-toolbox),
-        textarea:not([aria-label]):not([aria-labelledby]):not(.syi-toolbox *):not(.syi-toolbox),
-        select:not([aria-label]):not([aria-labelledby]):not(.syi-toolbox *):not(.syi-toolbox),
-        [role]:not([aria-label]):not([aria-labelledby]):not(.syi-toolbox *):not(.syi-toolbox)
+        img:not([alt]),
+        button:not([aria-label]):not([aria-labelledby]),
+        a[href]:not([aria-label]):not([aria-labelledby]),
+        input:not([aria-label]):not([aria-labelledby]):not([type="hidden"]),
+        textarea:not([aria-label]):not([aria-labelledby]),
+        select:not([aria-label]):not([aria-labelledby])
     `);
 
     for (let el of allElements) {
-        if (!el.closest('.syi-toolbox')) {
-            await this.processElement(el);
+        this.processElement(el);
+    }
+};
+
+// Remove all added labels and revert to original values
+YourInclusion.prototype.removeAccessibilityLabels = function () {
+    const labeledElements = document.querySelectorAll(`
+        img[alt],
+        [aria-label]
+    `);
+
+    for (let el of labeledElements) {
+        const tag = el.tagName.toLowerCase();
+        if (tag === 'img' && el.hasAttribute('data-original-alt')) {
+            const originalAlt = el.getAttribute('data-original-alt');
+            if (originalAlt) {
+                el.setAttribute('alt', originalAlt);
+            } else {
+                el.removeAttribute('alt');
+            }
+            el.removeAttribute('data-original-alt');
+        } else if (el.hasAttribute('data-original-aria-label')) {
+            const originalLabel = el.getAttribute('data-original-aria-label');
+            if (originalLabel) {
+                el.setAttribute('aria-label', originalLabel);
+            } else {
+                el.removeAttribute('aria-label');
+            }
+            el.removeAttribute('data-original-aria-label');
         }
     }
-
-    alert(" Screen reader labels applied!");
 };
+
 
 
 
@@ -1606,8 +1586,16 @@ YourInclusion.prototype.resetToolbox = function () {
     this.progressBarReset();
     this.clearAllSelectionHighlight();
     this.resetExtralargeToolbox();
+    this.resetAccessibility();
     this.showToast(language[CONFIG.LANGUAGE]['RESET_SETTINGS']);
     
+};
+
+YourInclusion.prototype.resetAccessibility = function () {
+    const button = document.getElementById('accessible-add-btn');
+    if (this.accessibilityLabelsAdded && button) {
+        button.click();
+    }
 };
 
 YourInclusion.prototype.resetExtralargeToolbox = function () {
@@ -2243,7 +2231,8 @@ YourInclusion.prototype.saveToolbarState = function () {
         selectedHeaderColor: localStorage.getItem('popupHeaderColor') || null,
         popupLanguage: CONFIG.LANGUAGE || 'en-US',
         popupColor: document.getElementById('syi-color-picker')?.value || this.selectedHeaderColor,
-        isExtraLargeToolboxActive: isExtraLargeToolboxActive
+        isExtraLargeToolboxActive: isExtraLargeToolboxActive,
+        accessibilityLabelsAdded: this.accessibilityLabelsAdded || false
     };
 
     localStorage.setItem('toolbarState', JSON.stringify(state));
@@ -2269,6 +2258,18 @@ YourInclusion.prototype.loadToolbarState = function () {
 
     if (!savedState) { 
         return;
+    }
+
+     // Restore Accessible screen reader
+
+     if (savedState.accessibilityLabelsAdded) {
+        setTimeout(() => {
+            const accessibilityLabelsAddedButton = document.getElementById('accessible-add-btn');
+    
+            if (accessibilityLabelsAddedButton) {
+                accessibilityLabelsAddedButton.click();
+            }
+        }, 2000);
     }
 
     // Easy Language
