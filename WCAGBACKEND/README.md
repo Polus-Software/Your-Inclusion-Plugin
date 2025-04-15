@@ -11,6 +11,11 @@ Before starting the project, make sure to have the following software installed:
 - **Python 3.8+**  
 - **Redis** running on the specified host and port.
 - **Umbraco** should be running for generating reports.
+- **Google Chrome**  
+  - Required for Selenium to control the browser for WCAG scanning  
+  - Make sure **Chrome auto-updates are disabled** to avoid version mismatch with ChromeDriver  
+- **ChromeDriver**  
+  - The version of ChromeDriver must **exactly match** the installed version of Google Chrome  
 
 ## Setup Instructions
 
@@ -28,23 +33,23 @@ pip install -r requirements.txt
 Inside config.py, you’ll need to configure the following:
 
 # Lambda API
-LAMBDA_API_URL = "http://10.199.100.80:11434/api/generate"  # Lambda API URL for WCAG analysis.
+LAMBDA_API_URL = "http://yourdomain/api/generate"  # Lambda API URL for WCAG analysis.
 
 # Redis Configuration
-REDIS_HOST = "3.128.232.229"  # Redis host IP address.
-REDIS_PORT = 6375  # Redis port.
-REDIS_PASSWORD = None  # Set a password for Redis if required.
-REDIS_DB = 0  # Redis database to use.
-REDIS_SCAN_FLAG_PREFIX = "scan_result:"  # Prefix for scan results stored in Redis.
+- REDIS_HOST = "3.128.232.229"  # Redis host IP address.
+- REDIS_PORT = 6375  # Redis port.
+- REDIS_PASSWORD = None  # Set a password for Redis if required.
+- REDIS_DB = 0  # Redis database to use.
+- REDIS_SCAN_FLAG_PREFIX = "scan_result:"  # Prefix for scan results stored in Redis.
 
 # Threading Configuration
 MAX_WORKERS = 10  # Number of concurrent workers for Celery. Adjust based on your system's resources.
 
 # CORS Configuration
-ALLOWED_ORIGINS = ["*"]  # Allowed origins for CORS (Cross-Origin Resource Sharing).
-ALLOWED_METHODS = ["*"]  # Allowed HTTP methods.
-ALLOWED_HEADERS = ["*"]  # Allowed HTTP headers.
-ALLOW_CREDENTIALS = True  # Whether to allow credentials in requests.
+- ALLOWED_ORIGINS = ["*"]  # Allowed origins for CORS (Cross-Origin Resource Sharing).
+- ALLOWED_METHODS = ["*"]  # Allowed HTTP methods.
+- ALLOWED_HEADERS = ["*"]  # Allowed HTTP headers.
+- ALLOW_CREDENTIALS = True  # Whether to allow credentials in requests.
 
 ### 3.Run Celery Worker
 
@@ -79,7 +84,7 @@ uvicorn wcagscanner:app --host 0.0.0.0 --port 8000
 ## How It Works
 
 ### Redis Integration
-Celery uses **Redis** as a broker to manage tasks. The tasks are executed in parallel by **Celery workers**. Make sure **Redis** is running and properly configured in the `config.py` file.
+- Celery uses **Redis** as a broker to manage tasks. The tasks are executed in parallel by **Celery workers**. - Make sure **Redis** is running and properly configured in the `config.py` file.
 
 ### Lambda API
 The project sends requests to the **Lambda API** (configured in `config.py` under `LAMBDA_API_URL`) for WCAG analysis. Ensure that the **Lambda API service** is running and accessible.
@@ -99,7 +104,7 @@ This guide will help you correctly configure the `appsettings.json` file to ensu
 
 ---
 
-## 5. Scan Endpoints
+### 5. Scan Endpoints
 
 Locate the section in your `appsettings.json` that looks like this:
 
@@ -118,7 +123,7 @@ Locate the section in your `appsettings.json` that looks like this:
 - Replace http://yourdomain.com with your actual domain or IP address.
 
 
-## 6. Email Settings
+### 6. Email Settings
 ```json
 "EmailSettings": {
   "SmtpServer": "smtp.gmail.com",
