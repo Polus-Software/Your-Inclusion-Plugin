@@ -73,8 +73,7 @@ YourInclusion.prototype.toggleAccessibility = function () {
 };
 
  
-YourInclusion.prototype.makeInteractiveElementsAccessible = function () {
-    // Select all div and span elements that have onclick handlers
+YourInclusion.prototype.makeInteractiveElementsAccessible = function() {
     const elements = document.querySelectorAll(`
       div[onclick],
       span[onclick],
@@ -85,32 +84,41 @@ YourInclusion.prototype.makeInteractiveElementsAccessible = function () {
     `);
   
     elements.forEach(element => {
-      // Skip if already has accessibility attributes
       if (element.hasAttribute('role') || 
           element.hasAttribute('aria-label') ||
           element.hasAttribute('tabindex')) {
         return;
       }
   
-      // Add accessibility attributes
+      // Store original state before modifying
+      element.setAttribute('data-original-aria-label', 
+        element.hasAttribute('aria-label') ? element.getAttribute('aria-label') : '');
+      element.setAttribute('data-original-role', 
+        element.hasAttribute('role') ? element.getAttribute('role') : '');
+      element.setAttribute('data-original-tabindex', 
+        element.hasAttribute('tabindex') ? element.getAttribute('tabindex') : '');
+  
+      // Add new attributes
       element.setAttribute('tabindex', '0');
       element.setAttribute('role', 'button');
       
-      // Use existing text content as aria-label if available
       const labelText = element.textContent.trim() || 'Interactive element';
       element.setAttribute('aria-label', labelText);
   
-      // Add keyboard support for Enter/Space
-      element.addEventListener('keydown', function(e) {
+      // Add keyboard support with tracking
+      const handler = function(e) {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           element.click();
         }
-      });
-  
-      console.log('Added accessibility to:', element);
+      };
+      element.addEventListener('keydown', handler);
+      
+      // Store reference to handler for later removal
+      const eventKey = '_keydownListener_' + (element.id || Math.random().toString(36).substr(2, 9));
+      element[eventKey] = handler;
     });
-  }
+  };
 // Add generic labels
 YourInclusion.prototype.processElement = function(element) {
     const tag = element.tagName.toLowerCase();
@@ -120,7 +128,7 @@ YourInclusion.prototype.processElement = function(element) {
     // Skip elements that already have proper accessibility attributes
     if ((isImg && element.hasAttribute('alt')) || (!isImg && hasAria)) return;
 
-    // Special handling for button-like divs/spans
+    
     if (tag === 'div' || tag === 'span') {
         const style = window.getComputedStyle(element);
         const hasClick = typeof element.onclick === 'function' || 
@@ -163,7 +171,6 @@ YourInclusion.prototype.processElement = function(element) {
         }
     }
 
-    // Original processing for other element types
     let label = "";
     let role = "";
 
@@ -234,7 +241,7 @@ YourInclusion.prototype.scanAndLabel = async function () {
     }
 };
 
-// Remove all added labels and revert to original values
+
 YourInclusion.prototype.removeAccessibilityLabels = function () {
     const labeledElements = document.querySelectorAll(`
         img[alt],
@@ -4876,13 +4883,11 @@ YourInclusion.prototype.checkToolbarState = function () {
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
-    // const payload = {
-    //     websiteUrl: window.location.origin,
-    // };  
-    
     const payload = {
-        websiteUrl:"https://yourinclusionweb.polussolutions.com/en-US/home",
-    }; 
+        websiteUrl: window.location.origin,
+    };  
+    
+
     try {
         const response = await fetch(url, {
             method: 'POST',
