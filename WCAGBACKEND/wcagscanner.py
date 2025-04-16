@@ -590,13 +590,10 @@ def generate_pdf_report(base_url, reports, user_id=None):
         with gzip.open(compressed_file_name, "wb") as f:
             f.write(pdf_content)
 
-        full_report_path = os.path.join(resolved_path, f"{file_name}.gz")
-        notify_server_of_report(base_url, full_report_path, status="success", user_id=user_id)
-        
+        full_report_path = os.path.join(resolved_path, f"{file_name}.gz")    
         return compressed_file_name 
     
     except Exception as e:
-        notify_server_of_report(base_url, compressed_file_name, status="failure")
         return None
      
 def notify_server_of_report(base_url, file_path, status, user_id, endpoint_url="http://10.199.100.56:44380/api/WebsiteScanner/updateScanDetails"):
