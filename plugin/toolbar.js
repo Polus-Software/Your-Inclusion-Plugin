@@ -2376,17 +2376,22 @@ YourInclusion.prototype.saveToolbarState = function () {
 };
 
 YourInclusion.prototype.showToast = function (message) {
+    const existingToast = document.querySelector('.syi-toast-message');
+    if (existingToast) {
+        existingToast.remove();
+    }
+
     let toast = document.createElement('div');
     toast.classList.add('syi-toast-message');
     toast.innerText = message;
-    
-    document.body.appendChild(toast);
 
+    document.body.appendChild(toast);
     setTimeout(() => {
         toast.classList.add('hide');
         setTimeout(() => toast.remove(), 500);
     }, 2000);
 };
+
 
 // Load Toolbar State
 YourInclusion.prototype.loadToolbarState = function () { 
@@ -4877,17 +4882,13 @@ YourInclusion.prototype.checkToolbarState = function () {
 };
 
 
-  
-  
-
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
     const payload = {
         websiteUrl: window.location.origin,
-    };  
+    };
     
-
     try {
         const response = await fetch(url, {
             method: 'POST',
