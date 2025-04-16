@@ -58,6 +58,7 @@ YourInclusion.prototype.toggleAccessibility = function () {
                 await this.scanAndLabel(); 
                 this.accessibilityLabelsAdded = true;
                 this.setActiveButton("accessible-add-btn", true);
+                this.makeInteractiveElementsAccessible();
                 this.showToast(language[CONFIG.LANGUAGE]['SCREEN_READER_ADDED']);
             } else {
                 this.removeAccessibilityLabels(); 
@@ -71,51 +72,120 @@ YourInclusion.prototype.toggleAccessibility = function () {
     }
 };
 
+ 
+YourInclusion.prototype.makeInteractiveElementsAccessible = function () {
+    // Select all div and span elements that have onclick handlers
+    const elements = document.querySelectorAll(`
+      div[onclick],
+      span[onclick],
+      div[onmousedown],
+      span[onmousedown],
+      div[onmouseup],
+      span[onmouseup]
+    `);
+  
+    elements.forEach(element => {
+      // Skip if already has accessibility attributes
+      if (element.hasAttribute('role') || 
+          element.hasAttribute('aria-label') ||
+          element.hasAttribute('tabindex')) {
+        return;
+      }
+  
+      // Add accessibility attributes
+      element.setAttribute('tabindex', '0');
+      element.setAttribute('role', 'button');
+      
+      // Use existing text content as aria-label if available
+      const labelText = element.textContent.trim() || 'Interactive element';
+      element.setAttribute('aria-label', labelText);
+  
+      // Add keyboard support for Enter/Space
+      element.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          element.click();
+        }
+      });
+  
+      console.log('Added accessibility to:', element);
+    });
+  }
 // Add generic labels
-YourInclusion.prototype.processElement = function (element) {
+YourInclusion.prototype.processElement = function(element) {
     const tag = element.tagName.toLowerCase();
     const hasAria = element.hasAttribute('aria-label') || element.hasAttribute('aria-labelledby');
     const isImg = tag === 'img';
 
+    // Skip elements that already have proper accessibility attributes
     if ((isImg && element.hasAttribute('alt')) || (!isImg && hasAria)) return;
 
+    // Special handling for button-like divs/spans
+    if (tag === 'div' || tag === 'span') {
+        const style = window.getComputedStyle(element);
+        const hasClick = typeof element.onclick === 'function' || 
+                        element.hasAttribute('onclick') || 
+                        element.getAttribute('onmousedown') || 
+                        element.getAttribute('onmouseup');
+        
+        const looksLikeButton = style.cursor === 'pointer' && 
+                              (style.backgroundColor !== 'rgba(0, 0, 0, 0)' || 
+                               style.border !== '0px none rgba(0, 0, 0, 0)');
+
+        // If element behaves like a button but lacks accessibility attributes
+        if ((hasClick || looksLikeButton) && 
+            !element.hasAttribute('role') && 
+            !element.hasAttribute('aria-label')) {
+            
+            // Set default button attributes
+            element.setAttribute('data-original-aria-label', '');
+            element.setAttribute('aria-label', 'Custom button');
+            element.setAttribute('data-original-role', '');
+            element.setAttribute('role', 'button');
+            
+            // Add tabindex if missing
+            if (!element.hasAttribute('tabindex')) {
+                element.setAttribute('data-original-tabindex', '');
+                element.setAttribute('tabindex', '0');
+            }
+            
+            // Add keyboard event support
+            if (hasClick && !element._keydownListenerAdded) {
+                element.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        this.click();
+                    }
+                });
+                element._keydownListenerAdded = true;
+            }
+            return;
+        }
+    }
+
+    // Original processing for other element types
     let label = "";
     let role = "";
 
     switch (tag) {
         case 'button':
             label = "Button";
-            role = "Button";
+            role = "button";
             break;
         case 'a':
             label = "Link";
-            role = "Link";
+            role = "link";
             break;
         case 'input':
         case 'textarea':
         case 'select':
             label = "Input field";
-            role = "Input field";
+            role = tag === 'input' ? element.type || "input" : tag;
             break;
         case 'img':
             label = "Image";
-            role = "Image";
+            role = "img";
             break;
-        case 'div':
-        case 'span': {
-            const style = window.getComputedStyle(element);
-            const hasClick = typeof element.onclick === 'function' || element.hasAttribute('onclick');
-            const hasTabIndex = element.hasAttribute('tabindex');
-            const looksInteractive = style.cursor === 'pointer';
-
-            if (hasClick || hasTabIndex || looksInteractive) {
-                label = "Button";
-                role = "button";
-            } else {
-                label = "Element";
-            }
-            break;
-        }
         default:
             label = "Element";
     }
@@ -126,7 +196,7 @@ YourInclusion.prototype.processElement = function (element) {
             element.setAttribute('alt', label);
         }
     } else {
-        if (!hasAria) {
+        if (!hasAria && label) {
             element.setAttribute('data-original-aria-label', '');
             element.setAttribute('aria-label', label);
         }
@@ -136,9 +206,9 @@ YourInclusion.prototype.processElement = function (element) {
         }
     }
 
-    // Add tabindex if it's a button, link, or input field and doesn't already have one
-    const needsTabindex = ['button', 'a', 'input', 'textarea', 'select'];
-    if (needsTabindex.includes(tag) && !element.hasAttribute('tabindex')) {
+    // Add tabindex if it's an interactive element and doesn't have one
+    const interactiveElements = ['button', 'a', 'input', 'textarea', 'select'];
+    if (interactiveElements.includes(tag) && !element.hasAttribute('tabindex')) {
         element.setAttribute('data-original-tabindex', '');
         element.setAttribute('tabindex', '0');
     }
@@ -4806,9 +4876,13 @@ YourInclusion.prototype.checkToolbarState = function () {
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
+    // const payload = {
+    //     websiteUrl: window.location.origin,
+    // };  
+    
     const payload = {
-        websiteUrl: window.location.origin,
-    };   
+        websiteUrl:"https://yourinclusionweb.polussolutions.com/en-US/home",
+    }; 
     try {
         const response = await fetch(url, {
             method: 'POST',
