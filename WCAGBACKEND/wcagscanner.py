@@ -36,6 +36,7 @@ from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlparse, urljoin, urldefrag
 from fastapi.responses import JSONResponse
 import config
+from fastapi import Header
 
 
 app = FastAPI()
@@ -596,11 +597,15 @@ def generate_pdf_report(base_url, reports, user_id=None):
     except Exception as e:
         return None
      
-def notify_server_of_report(base_url, file_path, status, user_id, endpoint_url="http://10.199.100.56:44380/api/WebsiteScanner/updateScanDetails"):
+def notify_server_of_report(base_url, file_path, status, user_id,accept_language=None, endpoint_url="http://10.199.100.56:44380/api/WebsiteScanner/updateScanDetails"):
     """
     Notifies an external server with the report metadata including status and user_id.
     """
     try:
+        
+        headers = {}
+        if accept_language:
+            headers["Accept-Language"] = accept_language
         
         payload = {
             "url": base_url,
@@ -610,7 +615,7 @@ def notify_server_of_report(base_url, file_path, status, user_id, endpoint_url="
             "id": user_id
         }
 
-        response = requests.post(endpoint_url, json=payload, timeout=60)
+        response = requests.post(endpoint_url, json=payload, headers=headers, timeout=60)
 
         if response.status_code == 200:
            
@@ -648,7 +653,7 @@ def check_html_lang(page_url):
 
 
 
-def analyze_entire_website(base_url, redis_key=None,user_id: str = None):
+def analyze_entire_website(base_url, redis_key=None,user_id: str = None, accept_language: str = None):
     """Scans first page immediately and then scans the entire site in parallel without ANY logging."""
 
     options = webdriver.ChromeOptions()
@@ -734,9 +739,9 @@ def analyze_entire_website(base_url, redis_key=None,user_id: str = None):
     report_path = generate_pdf_report(base_url, full_site_report, user_id=user_id)
 
     if report_path:
-        notify_server_of_report(base_url, report_path, status="success", user_id=user_id)
+        notify_server_of_report(base_url, report_path, status="success", user_id=user_id, accept_language=accept_language)
     else:
-        notify_server_of_report(base_url, None, status="failure", user_id=user_id)
+        notify_server_of_report(base_url, None, status="failure", user_id=user_id, accept_language=accept_language)
         
     if redis_key:
         existing_data = json.loads(redis_client.get(redis_key) or "{}")
@@ -1378,7 +1383,7 @@ def generate_redis_key(url):
     return f"{config.REDIS_SCAN_FLAG_PREFIX}{hashlib.md5(url.encode()).hexdigest()}"
     
 @app.post("/scanfullpage")
-async def scan_websitefull(request: ScanRequest):
+async def scan_websitefull(request: ScanRequest, accept_language: str = Header(None, alias="Accept-Language")):
     """Starts scan and immediately responds with 200 OK."""
     try:
     
@@ -1386,7 +1391,7 @@ async def scan_websitefull(request: ScanRequest):
         if not request.url.startswith(("http://", "https://")):
             request.url = "https://" + request.url  
 
-        task = background_scan.apply_async(args=[request.url, request.id])
+        task = background_scan.apply_async(args=[request.url, request.id, accept_language])
 
         return {"success": True, "message": "Scan started", "task_id": task.id, "url": request.url}
 
@@ -1464,7 +1469,7 @@ def retry_failed_scans():
 
 
 @celery_app.task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 3, "countdown": 10})
-def background_scan(self, url: str, user_id: str):
+def background_scan(self, url: str, user_id: str,accept_language: str = None):
     redis_key = generate_redis_key(url)
 
     try:
@@ -1479,7 +1484,7 @@ def background_scan(self, url: str, user_id: str):
         }))
 
      
-        analyze_entire_website(url, redis_key, user_id) 
+        analyze_entire_website(url, redis_key, user_id, accept_language) 
         existing_data = json.loads(redis_client.get(redis_key))
         existing_data.update({
             "status": "completed",
