@@ -53,6 +53,12 @@ def make_celery():
         backend=f"redis://{config.REDIS_HOST}:{config.REDIS_PORT}/{config.REDIS_DB}",
         include=['wcagscanner'] 
     )
+    
+    celery.conf.update(
+        broker_connection_retry_on_startup=config.CELERY_RETRY_ON_STARTUP,
+        broker_connection_max_retries=config.CELERY_MAX_RETRY,
+        broker_connection_retry_delay=config.CELERY_MAX_RETRY_DELAY
+    )
     return celery
 
 celery_app = make_celery()
@@ -63,7 +69,7 @@ redis_client = redis.Redis(
     port=config.REDIS_PORT,
     password=config.REDIS_PASSWORD,
     db=config.REDIS_DB,
-    decode_responses=True
+    decode_responses=config.REDIS_DECODE_RESPONSE
 )
 
 # Check Redis Connection
@@ -597,7 +603,7 @@ def generate_pdf_report(base_url, reports, user_id=None):
     except Exception as e:
         return None
      
-def notify_server_of_report(base_url, file_path, status, user_id,accept_language=None, endpoint_url="http://10.199.100.56:44380/api/WebsiteScanner/updateScanDetails"):
+def notify_server_of_report(base_url, file_path, status, user_id,accept_language=None, endpoint_url=config.NOTIFY_SERVER_ENDPOINT_URL):
     """
     Notifies an external server with the report metadata including status and user_id.
     """
@@ -648,10 +654,6 @@ def check_html_lang(page_url):
         pass
     
     return violations
-
-
-
-
 
 def analyze_entire_website(base_url, redis_key=None,user_id: str = None, accept_language: str = None):
     """Scans first page immediately and then scans the entire site in parallel without ANY logging."""
@@ -1511,6 +1513,7 @@ def background_scan(self, url: str, user_id: str,accept_language: str = None):
         })
 
         redis_client.set(redis_key, json.dumps(existing_data))
+        notify_server_of_report(url, None, status="failure", user_id=user_id, accept_language=accept_language)
         raise self.retry(exc=e)
 
         

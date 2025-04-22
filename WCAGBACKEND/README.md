@@ -49,6 +49,11 @@ reports_dir = ./reports
 - REDIS_DB = 0  # Redis database to use.
 - REDIS_SCAN_FLAG_PREFIX = "scan_result:"  # Prefix for scan results stored in Redis.
 
+- CELERY_RETRY_ON_STARTUP = True  # Ensures Celery retries tasks if a worker restarts before completing them
+- CELERY_WORKER_CANCEL_LONG_RUNNING_TASKS_ON_CONNECTION_LOSS = False  
+- CELERY_MAX_RETRY = 5            # Maximum number of retries for a failed task.
+- CELERY_MAX_RETRY_DELAY = 5.0    # Delay in seconds before retrying a failed task.
+
 ### Threading Configuration
 MAX_WORKERS = 10  # Number of concurrent workers for Celery. Adjust based on your system's resources.
 
@@ -57,6 +62,10 @@ MAX_WORKERS = 10  # Number of concurrent workers for Celery. Adjust based on you
 - ALLOWED_METHODS = ["*"]  # Allowed HTTP methods.
 - ALLOWED_HEADERS = ["Content-Type", "Authorization"]  # Allowed HTTP headers.
 - ALLOW_CREDENTIALS = True  # Whether to allow credentials in requests.
+
+### Notify Server Configeration
+
+= NOTIFY_SERVER_ENDPOINT_URL = ["http://yourUmbracoDomain/api/WebsiteScanner/updateScanDetails"]
 
 ## 3.Run Celery Worker
 
