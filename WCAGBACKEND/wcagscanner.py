@@ -49,8 +49,8 @@ executor = ThreadPoolExecutor(max_workers=10)
 def make_celery():
     celery = Celery(
         "wcag_scanner",
-        broker=f"redis://{config.REDIS_HOST}:{config.REDIS_PORT}/{config.REDIS_DB}",
-        backend=f"redis://{config.REDIS_HOST}:{config.REDIS_PORT}/{config.REDIS_DB}",
+        broker=f"redis://{config.CELERY_HOST}:{config.CELERY_PORT}/{config.CELERY_DB}",
+        backend=f"redis://{config.CELERY_HOST}:{config.CELERY_PORT}/{config.CELERY_DB}",
         include=['wcagscanner'] 
     )
     
@@ -1464,7 +1464,7 @@ def retry_failed_scans():
         
         with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
             for url in failed_scans.keys():
-                executor.submit(background_scan.apply_async, args=[url])  # 
+                executor.submit(background_scan.apply_async, args=[url, "system", "en"])
                 redis_client.hdel("failed_scans", url)  
 
         time.sleep(60)

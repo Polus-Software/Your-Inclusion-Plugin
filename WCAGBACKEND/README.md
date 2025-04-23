@@ -49,12 +49,17 @@ reports_dir = ./reports
 - REDIS_DB = 0  # Redis database to use.
 - REDIS_SCAN_FLAG_PREFIX = "scan_result:"  # Prefix for scan results stored in Redis.
 
+### Celery Configuration
+- CELERY_HOST = "3.128.232.229"  # CELERY host IP address.
+- CELERY_PORT = 6375  # CELERY port.
+- CELERY_DB = 0  # CELERY database to use.
 - CELERY_RETRY_ON_STARTUP = True  # Ensures Celery retries tasks if a worker restarts before completing them
 - CELERY_WORKER_CANCEL_LONG_RUNNING_TASKS_ON_CONNECTION_LOSS = False  
 - CELERY_MAX_RETRY = 5            # Maximum number of retries for a failed task.
 - CELERY_MAX_RETRY_DELAY = 5.0    # Delay in seconds before retrying a failed task.
 
 ### Threading Configuration
+
 MAX_WORKERS = 10  # Number of concurrent workers for Celery. Adjust based on your system's resources.
 
 ### CORS Configuration
