@@ -45,7 +45,7 @@ lock = threading.Lock()
 executor = ThreadPoolExecutor(max_workers=10)
 
 
-# Celery Setup
+# Celery application setup for background WCAG scanning tasks
 def make_celery():
     celery = Celery(
         "wcag_scanner",
@@ -53,7 +53,7 @@ def make_celery():
         backend=f"redis://{config.CELERY_HOST}:{config.CELERY_PORT}/{config.CELERY_DB}",
         include=['wcagscanner'] 
     )
-    
+    # Configure retry behavior for broker connection
     celery.conf.update(
         broker_connection_retry_on_startup=config.CELERY_RETRY_ON_STARTUP,
         broker_connection_max_retries=config.CELERY_MAX_RETRY,
@@ -61,9 +61,10 @@ def make_celery():
     )
     return celery
 
+# Initialize Celery instance
 celery_app = make_celery()
 
-# Redis Client
+# Redis client used for caching, tracking scan states, and other temporary data storage
 redis_client = redis.Redis(
     host=config.REDIS_HOST,
     port=config.REDIS_PORT,
@@ -80,7 +81,7 @@ except Exception as e:
     pass
 
 
-# CORS
+# CORS middleware configuration for API access control from allowed frontend origins
 app.add_middleware(
     CORSMiddleware,
     allow_origins=config.ALLOWED_ORIGINS,
@@ -89,16 +90,15 @@ app.add_middleware(
     allow_headers=config.ALLOWED_HEADERS,
 )
 
-
-
-
+# To get all internal HTML links from a website starting at the base URL
 def get_all_links(base_url, driver):
-    """Crawl the website and collect all internal HTML links"""
-    visited = set()
-    to_visit = {base_url}
-    all_pages = []
+    """Crawls the given website starting from base_url and returns all internal HTML page links."""
+    
+    visited = set() # Tracks already visited URLs to avoid repetition
+    to_visit = {base_url} # Queue of URLs to visit, initialized with the base URL
+    all_pages = []  # Final list of all collected internal pages
 
-    skip_exts = ['.png', '.jpg', '.jpeg', '.gif', '.svg', '.pdf', '.zip', '.exe']
+    skip_exts = ['.png', '.jpg', '.jpeg', '.gif', '.svg', '.pdf', '.zip', '.exe'] # File types to ignore
 
     while to_visit:
         url = to_visit.pop()
@@ -109,22 +109,26 @@ def get_all_links(base_url, driver):
 
         try:
             driver.get(url)
+            # Wait until <body> is loaded (basic check to confirm page load)
             WebDriverWait(driver, 5).until(EC.presence_of_element_located((By.TAG_NAME, "body")))
             soup = BeautifulSoup(driver.page_source, "html.parser")
 
             for link in soup.find_all("a", href=True):
                 href = link["href"]
-                if href.startswith("#"):
+                if href.startswith("#"): # Skip in-page anchors
                     continue
 
                 full_url = urljoin(base_url, href)
 
-                full_url, _ = urldefrag(full_url)
+                full_url, _ = urldefrag(full_url) # Remove fragment identifiers
+
 
                 parsed = urlparse(full_url)
 
                 if parsed.netloc != urlparse(base_url).netloc:
                     continue
+                
+                 # Skip links to non-HTML resources
                 if any(parsed.path.lower().endswith(ext) for ext in skip_exts):
                     continue
 
@@ -136,11 +140,12 @@ def get_all_links(base_url, driver):
 
         except Exception as e:
             pass
-
+    
+    # Sort pages: base_url appears first, followed by the rest alphabetically
     all_pages = sorted(all_pages, key=lambda x: (x != base_url, x))
     return all_pages
 
-
+# To analyze a single webpage using both axe-core and Lighthouse in parallel
 def analyze_page(url):
     """Runs axe-core and Lighthouse in parallel"""
     try:
@@ -158,13 +163,13 @@ def analyze_page(url):
 
         driver.get(url)
 
-        # Run Axe-core 
+        # Inline function to run axe-core accessibility scan
         def run_axe(driver):
             axe = Axe(driver)
             axe.inject()
             return axe.run()
 
-        # Run Lighthouse 
+        # Run Lighthouse in a separate process to avoid blocking
         with concurrent.futures.ProcessPoolExecutor() as executor:
             lighthouse_future = executor.submit(run_lighthouse, url)
             axe_results = run_axe(driver)   
@@ -180,17 +185,21 @@ def analyze_page(url):
 
     except Exception as e:
         return {"error": str(e)}
+    
+# To analyze a webpage using axe-core and Lighthouse, and enhance results with AI suggestions    
 def analyze_page_with_ai(url):
-    """Runs axe-core and Lighthouse in parallel, then gets Llama AI suggestions."""
+    """Runs axe-core and Lighthouse in parallel, then gets AI suggestions."""
     try:
-        driver = get_driver() 
+        driver = get_driver() # Launch a headless browser instance
         driver.get(url)
 
+        # Inline function to execute axe-core scan
         def run_axe(driver):
             axe = Axe(driver)
             axe.inject()
             return axe.run()
 
+        # Run Lighthouse in parallel while axe-core runs on the main thread
         with concurrent.futures.ThreadPoolExecutor() as executor:
             lighthouse_future = executor.submit(run_lighthouse, url)
             axe_results = run_axe(driver)
@@ -201,10 +210,11 @@ def analyze_page_with_ai(url):
 
         classified_issues, page_score = classify_issues(violations)
         
+         # Get AI-generated suggestions using AI model
         try:
             suggestions = generate_llama_suggestions(violations)
         except Exception as e:
-            suggestions = {"error": str(e)}
+            suggestions = {"error": str(e)} # If Llama fails, return the error in suggestions
 
         return {
             "axe": axe_results,
@@ -217,7 +227,7 @@ def analyze_page_with_ai(url):
         return {"error": str(e)}
 
     
-    
+# Create and return a headless Chrome WebDriver with optimized settings    
 def get_driver():
     options = webdriver.ChromeOptions()
     options.add_argument("--headless=new")  
@@ -231,7 +241,7 @@ def get_driver():
     service = Service(ChromeDriverManager().install())
     return webdriver.Chrome(service=service, options=options)    
 
-
+# To perform a scan using cache (Redis) and append AI-based suggestions
 def analyze_page_with_air(url):
     """Retrieve scan results from Redis or perform a fresh scan, then run AI analysis."""
     try:
@@ -239,19 +249,20 @@ def analyze_page_with_air(url):
         cached_data = redis_client.get(redis_key)
 
         if cached_data:
-           
+            # Use previously cached results
             scan_results = json.loads(cached_data)
            
         else:
-          
+            # Run a fresh scan and validate structure
             scan_results = analyze_page(url)
 
             if not isinstance(scan_results, dict) or "Issues" not in scan_results:
                 return {"error": "Invalid scan results format."}
-
+            
+            # Cache the result for 3 minutes
             redis_client.setex(redis_key, 180, json.dumps(scan_results, ensure_ascii=False))
 
-        # 🔹 Extract all issues from different categories
+        #  Extract all issues from different categories
         all_issues = []
         issues_data = scan_results.get("Issues", {})
 
@@ -269,12 +280,15 @@ def analyze_page_with_air(url):
             
             scan_results["AI Suggestions"] = "No accessibility issues detected."
             return scan_results
+        
+        # Attach AI-generated suggestions to the scan report
         scan_results["AI Suggestions"] = generate_llama_suggestions(all_issues)
         return scan_results
 
     except Exception as e:
         return {"error": str(e)}
 
+# Runs Google Lighthouse accessibility audit for the given URL and returns the results.
 def run_lighthouse(url):
     """Runs Google Lighthouse in an optimized way."""
     try:
@@ -306,6 +320,7 @@ def run_lighthouse(url):
     except Exception as e:
         return {"error": str(e)}
 
+# Classifies accessibility issues by severity and calculates a WCAG score.
 def classify_issues(issues):
     """Classifies issues and calculates a WCAG score for the page."""
     severity_levels = {"critical": [], "serious": [], "moderate": [], "minor": []}
@@ -326,8 +341,7 @@ def classify_issues(issues):
 
     return severity_levels, max(score, 0) 
 
-import requests
-
+# Sends issues to Llama AI and gets suggestions for accessibility fixes.
 def generate_llama_suggestions(issues):
     """Uses a locally hosted Llama model to suggest short WCAG fixes in a structured JSON format."""
     
@@ -336,7 +350,7 @@ def generate_llama_suggestions(issues):
 
     descriptions = "\n".join([
         f"- **Issue:** {issue.get('description', 'No description')}"
-        for issue in issues[:15]  
+        for issue in issues[:15]  # Limit to avoid overwhelming the AI
     ])
 
     prompt = f"""
@@ -382,6 +396,7 @@ def generate_llama_suggestions(issues):
     except Exception as e:
         return [{"error": f" API Request Failed: {str(e)}"}]    
 
+# Parses Llama AI's accessibility suggestions into a structured JSON format.
 def parse_ai_suggestions(ai_text):
     """Parses AI-generated accessibility suggestions into a structured JSON format."""
     
@@ -407,24 +422,25 @@ def parse_ai_suggestions(ai_text):
     return structured_data
 
 
-
+# Wraps the input text into lines, ensuring no more than `max_words_per_line` words per line.
 def wrap_text(text, max_words_per_line=10):
     """Wrap text to ensure no more than `max_words_per_line` words per row."""
     words = text.split()
     lines = [" ".join(words[i:i + max_words_per_line]) for i in range(0, len(words), max_words_per_line)]
     return lines
 
+# Generates a well-formatted PDF WCAG accessibility report, including scores and AI suggestions.
 def generate_pdf_report(base_url, reports, user_id=None):
     """Generates a well-formatted and compressed WCAG report with word wrapping and AI suggestions."""
 
     reports_dir = config.reports_dir
-    resolved_path = os.path.abspath(reports_dir)  
+    resolved_path = os.path.abspath(reports_dir)    # Get the absolute path for the reports directory
     os.makedirs(resolved_path, exist_ok=True)
 
 
     # Generate file name with today's date
     today = datetime.date.today().strftime("%Y-%m-%d")
-    safe_url = re.sub(r'\W+', '_', base_url)  
+    safe_url = re.sub(r'\W+', '_', base_url)   # Clean the base URL to make it a safe filename. 
     timestamp = datetime.datetime.now().strftime("%H%M%S")
     file_name = f"{safe_url}_{today}_{timestamp}.pdf"
     compressed_file_name = os.path.join(reports_dir, f"{file_name}.gz") 
@@ -434,6 +450,7 @@ def generate_pdf_report(base_url, reports, user_id=None):
     margin = 70  
     right_limit = width - margin  
 
+    # Adds text to the PDF with word wrapping, alignment, and URL handling.
     def add_text(text, y, font="Helvetica", size=12, bold=False, center=False, indent=0):
         """Handles text placement, wrapping by visual length, alignment, and long URL handling."""
         c.setFont("Helvetica-Bold" if bold else font, size)
@@ -467,6 +484,7 @@ def generate_pdf_report(base_url, reports, user_id=None):
             if line:
                 wrapped_lines.append(line)
 
+        # Add wrapped lines to the PDF.
         for line in wrapped_lines:
             if y < 80:
                 c.showPage()
@@ -479,9 +497,10 @@ def generate_pdf_report(base_url, reports, user_id=None):
 
         return y
 
+    # Draws a border around the content area of the PDF.
     def add_border():
         """Draws a border around the content with padding."""
-        border_margin = 30
+        border_margin = 30  # Set the border margin.
         c.rect(margin - border_margin, border_margin, width - 2 * (margin - border_margin), height - 2 * border_margin)
 
     
@@ -498,15 +517,16 @@ def generate_pdf_report(base_url, reports, user_id=None):
     page_count = 0
 
     for page, data in reports.items():
-        violations = data.get("axe", {}).get("violations", [])
+        violations = data.get("axe", {}).get("violations", []) # Get WCAG violations.
 
-        violations.extend(check_html_lang(page))
 
-        classified_issues, page_score = classify_issues(violations)
+        violations.extend(check_html_lang(page))  # Add additional issues if the lang attribute is missing.
+
+        classified_issues, page_score = classify_issues(violations)  # Classify issues and calculate page score.
         total_score += page_score
         page_count += 1
 
-    overall_score = total_score // page_count if page_count > 0 else 0
+    overall_score = total_score // page_count if page_count > 0 else 0 # Calculate the overall score.
 
     # Display Overall Score
     y_position -= 50  
@@ -559,7 +579,7 @@ def generate_pdf_report(base_url, reports, user_id=None):
 
 
         # AI Suggestions
-        suggestions = data.get("suggestions", [])
+        suggestions = data.get("suggestions", [])  # Get AI suggestions.
         y_position = add_text("■ AI Suggestions:", y_position - 30, bold=True, size=14, indent=-5)
 
         if isinstance(suggestions, list) and suggestions:
@@ -591,7 +611,7 @@ def generate_pdf_report(base_url, reports, user_id=None):
     # Save the PDF
     c.save()
 
-    buffer.seek(0)
+    buffer.seek(0) # Rewind the buffer to the beginning.
     pdf_content = buffer.getvalue()
     try:
         with gzip.open(compressed_file_name, "wb") as f:
@@ -602,17 +622,19 @@ def generate_pdf_report(base_url, reports, user_id=None):
     
     except Exception as e:
         return None
-     
+
+# Notifies an external server about the completion of a report scan and sends metadata, including the status and user ID.     
 def notify_server_of_report(base_url, file_path, status, user_id,accept_language=None, endpoint_url=config.NOTIFY_SERVER_ENDPOINT_URL):
     """
     Notifies an external server with the report metadata including status and user_id.
     """
     try:
-        
+        # Set up request headers and include the Accept-Language header if provided.
         headers = {}
         if accept_language:
             headers["Accept-Language"] = accept_language
         
+        # Prepare the payload with the scan metadata.
         payload = {
             "url": base_url,
             "ResultPath": os.path.abspath(file_path) if file_path else None,
@@ -621,6 +643,7 @@ def notify_server_of_report(base_url, file_path, status, user_id,accept_language
             "id": user_id
         }
 
+        # Send a POST request to notify the server.
         response = requests.post(endpoint_url, json=payload, headers=headers, timeout=60)
 
         if response.status_code == 200:
@@ -633,7 +656,7 @@ def notify_server_of_report(base_url, file_path, status, user_id,accept_language
         return False
 
 
-
+# Checks if the HTML <lang> attribute is present and valid (e.g., 'en-US'). If not, returns a violation.
     
 def check_html_lang(page_url):
     """Checks if the HTML <lang> attribute is valid. Returns a list of violations if any."""
@@ -655,9 +678,11 @@ def check_html_lang(page_url):
     
     return violations
 
+# Scans the entire website, analyzes each page for accessibility, and generates a report.
 def analyze_entire_website(base_url, redis_key=None,user_id: str = None, accept_language: str = None):
     """Scans first page immediately and then scans the entire site in parallel without ANY logging."""
 
+    # Configure the Chrome WebDriver for headless browsing and performance optimization
     options = webdriver.ChromeOptions()
     options.add_argument("--headless=new")
     options.add_argument("--no-sandbox")
@@ -702,9 +727,10 @@ def analyze_entire_website(base_url, redis_key=None,user_id: str = None, accept_
             "estimated_time_left": None
         }))
 
+    # If there's only one page, analyze it immediately and update the Redis key.
     if total_pages == 1:
         report = analyze_page_with_ai(pages[0])
-        full_site_report[pages[0]] = report
+        full_site_report[pages[0]] = report # Store the report
 
         if redis_key:
             existing_data = json.loads(redis_client.get(redis_key) or "{}")
@@ -715,14 +741,17 @@ def analyze_entire_website(base_url, redis_key=None,user_id: str = None, accept_
             })
             redis_client.set(redis_key, json.dumps(existing_data))
     else:
+         # If there are multiple pages, scan them in parallel using ThreadPoolExecutor
         with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
             futures = {executor.submit(analyze_page_with_ai, page): page for page in pages}
             for future in concurrent.futures.as_completed(futures):
                 page_url = futures[future]
                 try:
+                     # Store the results of the scanned page
                     full_site_report[page_url] = future.result()
-                    pages_scanned += 1
+                    pages_scanned += 1 # Increment the counter for pages scanned
 
+                    # Update Redis with the current progress and estimated time left
                     if redis_key:
                         elapsed = time.time() - scan_start_time
                         avg_time_per_page = elapsed / pages_scanned
@@ -738,13 +767,16 @@ def analyze_entire_website(base_url, redis_key=None,user_id: str = None, accept_
 
                 except Exception as e:
                     full_site_report[page_url] = {"error": str(e)}
+     # Generate a PDF report based on the full site analysis
     report_path = generate_pdf_report(base_url, full_site_report, user_id=user_id)
 
+    # Notify the server with the result of the scan
     if report_path:
         notify_server_of_report(base_url, report_path, status="success", user_id=user_id, accept_language=accept_language)
     else:
         notify_server_of_report(base_url, None, status="failure", user_id=user_id, accept_language=accept_language)
-        
+    
+    # Update Redis with the final status and completion details    
     if redis_key:
         existing_data = json.loads(redis_client.get(redis_key) or "{}")
         existing_data.update({
@@ -754,11 +786,11 @@ def analyze_entire_website(base_url, redis_key=None,user_id: str = None, accept_
         })
         redis_client.set(redis_key, json.dumps(existing_data))
 
-    
-
-
+# Perform WCAG accessibility scan only on the base URL    
 def first_page_scan(base_url):
     """Scans only the exact base URL, ignoring subpages."""
+    
+    # Setup headless Chrome for minimal resource usage
     options = webdriver.ChromeOptions()
     options.add_argument("--headless")
     options.add_argument("--disable-gpu")  
@@ -775,7 +807,7 @@ def first_page_scan(base_url):
 
     driver = webdriver.Chrome(service=service, options=options)
 
-    
+    # Extract base domain from URL (e.g., https://example.com)
     parsed_url = urlparse(base_url)
     base_domain = f"{parsed_url.scheme}://{parsed_url.netloc}"  
     
@@ -794,6 +826,7 @@ def first_page_scan(base_url):
     driver.quit()
     return json_data  
 
+# Perform WCAG accessibility scan only on the base URL but uses AI-enhanced scanning logic
 def first_page_scan_with_ai(base_url):
     """Scans only the exact base URL, ignoring subpages."""
     options = webdriver.ChromeOptions()
@@ -814,26 +847,32 @@ def first_page_scan_with_ai(base_url):
     parsed_url = urlparse(base_url)
     base_domain = f"{parsed_url.scheme}://{parsed_url.netloc}"  
     
-    # Exact base domain
+    # Only proceed if URL is the base domain itself
     if base_url.rstrip('/') != base_domain.rstrip('/'):
         driver.quit()
         return
     
+    # Perform AI-based analysis and generate report
     report = {base_url: analyze_page_with_ai(base_url)}
- 
     json_data = generate_json_report(base_url, report)
 
     driver.quit()
     return json_data  
 
+#Processes WCAG results to classify by severity, map to disabilities and WCAG levels, check <html lang> tag, and return structured first-page JSON report.
 def generate_json_report(base_url, report):
     """Extracts only required details, grouping by issue severity, and saves structured JSON locally."""
     try:
         filename = "wcag_report_first_page.json"
+        
+        # Extract WCAG violations and score from the report
         violations = report.get(base_url, {}).get("axe", {}).get("violations", [])
         wcag_score = report.get(base_url, {}).get("score", 0)
 
+        # Determine compliance status based on WCAG score
         compliance_status = "Compliant" if wcag_score >= 95 else "Not Compliant"
+        
+        # Container to group issues by severity
         classified_issues = {
             "Critical Issues": [],
             "Serious Issues": [],
@@ -1238,6 +1277,7 @@ def generate_json_report(base_url, report):
         "wcag339": "Level AAA",  # Accessible Authentication (Enhanced)
     }
 
+        # Iterate over each issue and classify them
         for issue in violations:
             impact = issue.get("impact", "").lower()
             description = issue.get("description", "No description available")
@@ -1256,7 +1296,8 @@ def generate_json_report(base_url, report):
                 "WCAG Success Criteria": ", ".join(wcag_criteria) if wcag_criteria else "No Specific WCAG Rule",
                 "WCAG Level": ", ".join(wcag_levels) if wcag_levels else "Not Applicable"
             }
-
+            
+               # Append issue to correct severity group
             if impact == "critical":
                 classified_issues["Critical Issues"].append(issue_data)
             elif impact == "serious":
@@ -1265,6 +1306,8 @@ def generate_json_report(base_url, report):
                 classified_issues["Moderate Issues"].append(issue_data)
             elif impact == "minor":
                 classified_issues["Minor Issues"].append(issue_data)
+                
+         # Additional check for HTML <html lang> tag
         try:
             html_response = requests.get(base_url, timeout=10)
             html_soup = BeautifulSoup(html_response.text, 'html.parser')
@@ -1309,6 +1352,7 @@ class Scan(BaseModel):
     url: str
    
 
+# Function to extract the base URL from a full URL
 def get_base_url(url):
     """Extracts the root URL (scheme + domain) from a full URL."""
     parsed_url = urlparse(url)
@@ -1318,7 +1362,7 @@ async def run_in_executor(func, *args):
     """Run a blocking function in a separate thread to avoid blocking the main loop."""
     loop = asyncio.get_running_loop()
     return await loop.run_in_executor(executor, func, *args)
-
+# API call to start a  WCAG scan for a given URL, caches results in Redis, and returns first-page report
 @app.post("/scan")
 async def scan_website(request: Scan):
     """Receives a URL, ensures it has HTTPS, extracts the base domain, and starts scanning."""
@@ -1344,7 +1388,7 @@ async def scan_website(request: Scan):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-
+# API call t0 fetches cached scan results for a URL, waits if needed, analyzes with AI, and returns enhanced report
 @app.post("/scanwithai")
 async def scan_websiteai(request: Scan):
     """Receives a URL, retrieves cached scan results, ensures scan is complete, and sends them to AI."""
@@ -1380,10 +1424,12 @@ async def scan_websiteai(request: Scan):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+# Function to generate a hash-based Redis key for storing scan results
 def generate_redis_key(url):
     """Generate a hash-based Redis key to avoid storing URLs directly."""
     return f"{config.REDIS_SCAN_FLAG_PREFIX}{hashlib.md5(url.encode()).hexdigest()}"
-    
+
+# API call to start a full-page scan for a given URL, caches results in Redis, and returns first-page report    
 @app.post("/scanfullpage")
 async def scan_websitefull(request: ScanRequest, accept_language: str = Header(None, alias="Accept-Language")):
     """Starts scan and immediately responds with 200 OK."""
@@ -1455,6 +1501,7 @@ async def get_scan_progress(request: ScanRequest):
             "message": f"Error: {str(e)}"
         })
 
+# Function to retry failed scans in parallel when the server is back online
 def retry_failed_scans():
     """Restarts failed scans in parallel when the server is back online."""
     while True:
@@ -1469,7 +1516,7 @@ def retry_failed_scans():
 
         time.sleep(60)
 
-
+# Celery task to perform the background scan and update Redis with progress
 @celery_app.task(bind=True, autoretry_for=(Exception,), retry_kwargs={"max_retries": 3, "countdown": 10})
 def background_scan(self, url: str, user_id: str,accept_language: str = None):
     redis_key = generate_redis_key(url)
