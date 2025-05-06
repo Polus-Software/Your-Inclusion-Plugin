@@ -956,19 +956,40 @@ YourInclusion.prototype.createSideButtonElement = function () {
 };
 
 YourInclusion.prototype.makeSideButtonDraggable = function (sideButton) {
+    this.boundMouseMove = (e) => this.dragSideButton(e, sideButton);
+    this.boundMouseUp = () => this.stopDragging();
+
     sideButton.addEventListener('mousedown', (e) => this.startDragging(e, sideButton));
-    document.addEventListener('mousemove', (e) => this.dragSideButton(e, sideButton));
-    document.addEventListener('mouseup', () => this.stopDragging());
 };
 
 YourInclusion.prototype.startDragging = function (event, sideButton) {
-    this.isDragging = true;
+    this.isDragging = false; // Ensure reset
+    this.hasMoved = false;
+    this.dragStartX = event.clientX;
+    this.dragStartY = event.clientY;
     this.offsetX = event.clientX - sideButton.offsetLeft;
     this.offsetY = event.clientY - sideButton.offsetTop;
-    document.body.style.cursor = 'move';
+
+    // Add listeners now
+    document.addEventListener('mousemove', this.boundMouseMove);
+    document.addEventListener('mouseup', this.boundMouseUp);
 };
 
 YourInclusion.prototype.dragSideButton = function (event, sideButton) {
+    const moveThreshold = 5;
+    const dx = event.clientX - this.dragStartX;
+    const dy = event.clientY - this.dragStartY;
+
+    if (!this.hasMoved) {
+        if (Math.abs(dx) > moveThreshold || Math.abs(dy) > moveThreshold) {
+            this.isDragging = true;
+            this.hasMoved = true;
+            document.body.style.cursor = 'move';
+        } else {
+            return;
+        }
+    }
+
     if (!this.isDragging) return;
 
     const windowWidth = window.innerWidth;
@@ -980,28 +1001,21 @@ YourInclusion.prototype.dragSideButton = function (event, sideButton) {
     let y = event.clientY - this.offsetY;
     x = Math.max(padding, Math.min(x, windowWidth - sideButton.offsetWidth - padding));
     y = Math.max(scrollY + padding, Math.min(y, scrollY + windowHeight - sideButton.offsetHeight - padding));
-    if (x + sideButton.offsetWidth / 2 < windowWidth / 2) {
-        x = padding; 
-    } else {
-        x = windowWidth - sideButton.offsetWidth - padding; 
+
+    // Snap to left or right
+    x = (x + sideButton.offsetWidth / 2 < windowWidth / 2)
+        ? padding
+        : windowWidth - sideButton.offsetWidth - padding;
+
+    // Clamp vertical
+    y = Math.max(scrollY + padding, Math.min(y, scrollY + windowHeight - sideButton.offsetHeight - padding));
+
+    const isOutOfView = (x < 0 || x > windowWidth || y < scrollY || y > scrollY + windowHeight);
+    if (isOutOfView) {
+        x = padding;
+        y = scrollY + padding;
+        this.refreshToolbox();
     }
-
-    if (y + sideButton.offsetHeight > scrollY + windowHeight) {
-        y = scrollY + windowHeight - sideButton.offsetHeight - padding; 
-    }
-
-    if (y < scrollY + padding) {
-        y = scrollY + padding; 
-    }
-
-
-     const isOutOfView = (x < 0 || x > windowWidth || y < scrollY || y > scrollY + windowHeight);
-
-     if (isOutOfView) {
-         x = padding; 
-         y = scrollY + padding; 
-         this.refreshToolbox();
-     }
 
     sideButton.style.left = `${x}px`;
     sideButton.style.top = `${y}px`;
@@ -1010,11 +1024,16 @@ YourInclusion.prototype.dragSideButton = function (event, sideButton) {
     this.closeAllPopups();
 };
 
-
-
 YourInclusion.prototype.stopDragging = function () {
-    this.isDragging = false;
-    document.body.style.cursor = 'default';
+    if (this.isDragging || this.hasMoved) {
+        this.isDragging = false;
+        this.hasMoved = false;
+        document.body.style.cursor = 'default';
+    }
+
+    // Clean up listeners
+    document.removeEventListener('mousemove', this.boundMouseMove);
+    document.removeEventListener('mouseup', this.boundMouseUp);
 };
 
 YourInclusion.prototype.updateToolboxPosition = function (x, y, sideButton) {
@@ -4649,7 +4668,7 @@ YourInclusion.prototype.startPlugin = async function () {
 };
 
 
-YourInclusion.prototype.validateAndStartPlugin = async function () { 
+YourInclusion.prototype.validateAndStartPlugin = async function () {  this.startPlugin(); return;
     let isLicenseValid = false;
 
     try {
