@@ -16,10 +16,6 @@ export interface UserCredentials {
   password: string;
   errorMessage: string;
   isAdmin: boolean;
-	title: string;
-	amount: string | number;
-	color: string;
-	number: string | number;
 }
 
 export interface ChangePasswordRequest {
