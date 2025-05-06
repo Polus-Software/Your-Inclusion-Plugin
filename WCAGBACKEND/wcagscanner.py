@@ -1505,10 +1505,7 @@ async def get_scan_progress(request: ScanRequest):
 def retry_failed_scans():
     """Restarts failed scans in parallel when the server is back online."""
     while True:
-        failed_scans = redis_client.hgetall("failed_scans")
-       
-            
-        
+        failed_scans = redis_client.hgetall("failed_scans")    
         with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
             for url in failed_scans.keys():
                 executor.submit(background_scan.apply_async, args=[url, "system", "en"])
@@ -1544,7 +1541,6 @@ def background_scan(self, url: str, user_id: str,accept_language: str = None):
         redis_client.set(redis_key, json.dumps(existing_data))
 
     except Exception as e:
-
         redis_client.hset("failed_scans", url, str(e))
 
         # Load existing to retain started_at
