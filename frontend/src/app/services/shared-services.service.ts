@@ -6,12 +6,17 @@ interface FormData {
   PaymentPeriodId: number;
   LanguageIsoCode: string;
   ColorCode: string;
+  CouponCode: string;
 }
 
 @Injectable({
   providedIn: 'root'
 })
 export class SharedServicesService {
+
+  public redirectFlag = false;
+  public previousUrl: string = '';
+
 
   private userProfile = new BehaviorSubject<any>(this.getProfileFromLocalStorage());
   userProfile$ = this.userProfile.asObservable();
@@ -20,7 +25,8 @@ export class SharedServicesService {
     WebsiteUrl: "",
     PaymentPeriodId: 0,
     LanguageIsoCode: "",
-    ColorCode: ""
+    ColorCode: "",
+    CouponCode: ""
   };
 
   setValue<K extends keyof FormData>(key: K, value: FormData[K]) {

@@ -59,7 +59,7 @@ export class AdminHeaderComponent implements OnDestroy {
 
   resetPassword(): void {
    this.$subscription.add(this._authService.resetPassword(this.changePassword).subscribe({
-      next: (response) => {
+      next: (response: any) => {
         if (response?.success) {
           this._toastService.showToast('toastMessages.myProfile.success', 'success');
         } else {
@@ -91,6 +91,9 @@ export class AdminHeaderComponent implements OnDestroy {
 
   navigateToPurchasePlan(): void {
     this._router.navigateByUrl("admin/dashboard/purchase-plan");
+  }
+  navigateToDiscountCoupon(): void {
+    this._router.navigateByUrl("admin/dashboard/discount-coupon");
   }
 }
 

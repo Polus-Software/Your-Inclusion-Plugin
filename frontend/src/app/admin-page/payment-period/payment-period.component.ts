@@ -119,7 +119,7 @@ export class PaymentPeriodComponent implements OnInit, OnDestroy {
 		if (!this.newPaymentPeriod.name) {
 			this.mandatoryList.set('periodName', 'Please enter Name.');
 		}
-		if (!this.newPaymentPeriod.validityInDays) {
+		if (!this.newPaymentPeriod.validityInDays && this.newPaymentPeriod.period !== 3) {
 			this.mandatoryList.set('periodValidity', 'Please enter Validity.');
 		}
 		if (!this.newPaymentPeriod.amount) {

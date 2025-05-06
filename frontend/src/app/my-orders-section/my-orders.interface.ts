@@ -17,6 +17,7 @@ export interface Invoice {
   totalAmount: number;
   userFullName: string;
   userEmailID: string;
+  discountAmount: number;
 }
 
 export const paymentStatusMap: { [key: number]: string } = {

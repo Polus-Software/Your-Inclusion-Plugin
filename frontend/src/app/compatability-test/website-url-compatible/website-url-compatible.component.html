@@ -1,0 +1,45 @@
+<app-header [isVisible]="false" />
+<div
+  class="sp-website-compatible-parent d-flex flex-column justify-content-center align-items-center w-100 vh-100 gap-3">
+  <div>
+    <h2 class="fw-semibold">
+      {{'compatibility_test.website_url_compatible.header'|translate}}</h2>
+  </div>
+  <div>
+    <p class="fw-semibold">
+      {{'compatibility_test.website_url_compatible.sub_heading'|translate}}
+    </p>
+  </div>
+  <div class="sp-website-URL">
+    <label for="">{{'compatibility_test.website_url_compatible.label'|translate}}</label>
+    <div class="sp-input-wrapper position-relative">
+      <i class="fa-solid fa-globe"></i>
+      <div class="d-flex align-items-center justify-content-center">
+        <input class="form-control" type="text" placeholder="www.google.com" [(ngModel)]="inputUrl">
+
+        <!-- Custom Flag Dropdown -->
+        <!-- <div class="custom-dropdown">
+          <button class="dropdown-button" (click)="toggleDropdown()">
+            <span class="d-flex justify-content-between">
+              <span class="fi" [ngClass]="'fi-' + selectedCountry.code"></span>
+              <span>{{ selectedCountry.name }} </span>
+              <span><i class="fa-solid fa-chevron-down"></i></span>
+            </span>
+          </button>
+          <div class="dropdown-menu" *ngIf="dropdownOpen">
+            <div *ngFor="let country of countries" class="dropdown-item" (click)="selectCountry(country)">
+              <span class="d-flex gap-1">
+                <span class="fi" [ngClass]="'fi-' + country.code"></span>
+                <span> {{ country.name }}</span>
+              </span>
+            </div>
+          </div>
+        </div> -->
+      </div>
+    </div>
+  </div>
+  <div class="sp-check-website-button">
+    <button class="p-3"
+      (click)="navigateToGenerateReport()">{{'compatibility_test.website_url_compatible.button_text'|translate}}</button>
+  </div>
+</div>

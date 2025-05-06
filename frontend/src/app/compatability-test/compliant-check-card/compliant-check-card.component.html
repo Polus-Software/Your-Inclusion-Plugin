@@ -1,0 +1,72 @@
+<div class="sp-compliant-check-parent d-flex flex-column justify-content-center align-items-center gap-5"
+    [ngClass]="compliantChecker.isCompliant?'isComplaint':'notComplaint'">
+    <div>
+        <img src="assets/Images/ellipse-compatability-test.svg" alt="ellipse-compatability-test">
+    </div>
+    <div class="sp-compliant-check-content d-flex flex-column justify-content-center align-items-center gap-2">
+        <div class="sp-compliant-check-heading fw-semibold"
+            [ngClass]="compliantChecker.isCompliant?'isComplaintCheck':''">
+            <i class="fa-solid fa-circle-check" *ngIf="compliantChecker.isCompliant"></i>
+            <!-- {{'compatibility_test.complaint_check_card.header'|translate}} -->
+            {{compliantChecker.header}}
+        </div>
+        <div class="sp-compliant-check-description fw-semibold" *ngIf="!compliantChecker.isCompliant">
+            {{'compatibility_test.complaint_check_card.description'|translate}}</div>
+        <div *ngIf="data?.['AI Suggestions']?.length !== 0; else noSuggestions">
+            <button class="fw-semibold p-3 d-flex justify-content-start align-items-center gap-3" [disabled]="loading"
+                data-bs-target="#myModal" data-bs-toggle="modal">
+                <ng-container *ngIf="loading; else loadedContent">
+                    <span class="spinner-grow spinner-grow-sm" role="status" aria-hidden="true"></span>
+                    Loading AI Suggestions...
+                </ng-container>
+                <ng-template #loadedContent>
+                    <i class="fa-regular fa-hand-pointer"></i>
+                    {{ 'compatibility_test.complaint_check_card.button_label' | translate }}
+                </ng-template>
+            </button>
+        </div>
+
+        <ng-template #noSuggestions>
+            <button class="fw-semibold p-3 d-flex justify-content-start align-items-center gap-3" [disabled]="true"
+                data-bs-target="#myModal" data-bs-toggle="modal">
+                <i class="fa-solid fa-circle-xmark"></i>
+                {{ 'No AI Suggestions Available' }} 
+            </button>
+        </ng-template>
+    </div>
+</div>
+
+<div class="modal fade" id="myModal" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable sp-custom-modal-width">
+        <div class="modal-content">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalLabel">AI Suggestions</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <!-- Modal Body -->
+            <div class="modal-body">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">#</th>
+                            <th scope="col">Issue</th>
+                            <th scope="col">Impact</th>
+                            <th scope="col">Fix</th>
+                            <th scope="col">Affected</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let value of data?.['AI Suggestions']; let i = index;">
+                            <th scope="row">{{(i + 1)}}</th>
+                            <td>{{value.issue}}</td>
+                            <td>{{value.impact}}</td>
+                            <td>{{value.fix}}</td>
+                            <td>{{value.affected}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -132,4 +132,7 @@ export class HeaderComponent implements OnInit {
       this.router.navigate([`/${this.currentLanguage}/sign-IN`]);
     }
   }
+  gotoScanHistory() {
+    this.router.navigate([`/${this.currentLanguage}/scan-history`]);
+  }
 }
