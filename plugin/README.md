@@ -242,7 +242,7 @@ Ensure the following dependencies are installed before setting up the plugin:
 2. Install dependencies using `pip`:  
  
    ```sh
-   pip install requests flask flask_cors hashlib json redis
+   pip install -r requirements.txt
    ```
    ### Redis Setup (Optional):
 

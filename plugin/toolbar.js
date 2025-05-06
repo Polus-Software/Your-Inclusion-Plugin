@@ -176,18 +176,22 @@ YourInclusion.prototype.fetchEasyLanguage = async function (originalText, origin
     try {
         this.createSpinner(originalEl);
         const apiUrl = `${CONFIG.URLS.BACKEND_AI}/api/simplify`;
+        const websiteUrl = window.location.origin;
         const response = await fetch(apiUrl, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify(originalText)
+            body: JSON.stringify({
+                website_url: websiteUrl,
+                text: originalText
+            })
         });
-
+ 
         if (!response.ok) {
             throw new Error('Network response was not ok');
         }
-
+ 
         const data = await response.json();
         this.isFetchingEasyLanguage = false;
         return data.simplified_text;
@@ -4652,7 +4656,7 @@ YourInclusion.prototype.checkToolbarState = function () {
 
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
-    const url = CONFIG.URLS.API_Endpoint;
+    const url = `${CONFIG.URLS.API_Endpoint}/api/PluginDetail/license`;
     const payload = {
         websiteUrl: window.location.origin,
     }; 
