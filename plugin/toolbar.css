@@ -1397,11 +1397,11 @@ input:checked + .switch::after {
   
  
   .syi-extralargebutton{
-    right: 325px;
+    right: 83%;
   }
  
   .syi-extralargebutton.toolbar-left {
-    left: 325px;
+    left: 83%;
   }
 }
 

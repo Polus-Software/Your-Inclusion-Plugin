@@ -1,5 +1,7 @@
 import CONFIG from "./config";
 import language  from './languages.json';
+import './toolbar.css';
+
 
 
 function YourInclusion(init) { 
@@ -41,6 +43,7 @@ function InitializePlugIn() {
     this.isFetchingEasyLanguage = false;
     this.currentLang = document.documentElement.lang;
     this.initEasyLanguage();
+    
 }
 
 /***Easy Language */
@@ -174,18 +177,22 @@ YourInclusion.prototype.fetchEasyLanguage = async function (originalText, origin
     try {
         this.createSpinner(originalEl);
         const apiUrl = `${CONFIG.URLS.BACKEND_AI}/api/simplify`;
+        const websiteUrl = window.location.origin;
         const response = await fetch(apiUrl, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify(originalText)
+            body: JSON.stringify({
+                website_url: websiteUrl,
+                text: originalText
+            })
         });
-
+ 
         if (!response.ok) {
             throw new Error('Network response was not ok');
         }
-
+ 
         const data = await response.json();
         this.isFetchingEasyLanguage = false;
         return data.simplified_text;
@@ -695,6 +702,8 @@ YourInclusion.prototype.closeToolboxFromButton = function () {
     if (popup) {
         popup.remove(); 
     }
+
+    this.toggleSideButtonOnMobile(true);
     
 };
 
@@ -792,9 +801,11 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
         if (isVisible) {
             extra.style.visibility = 'visible';
             extra.style.opacity = '1';
+            this.toggleSideButtonOnMobile(false);
         } else {
             extra.style.visibility = 'hidden';
             extra.style.opacity = '0';
+            this.toggleSideButtonOnMobile(true);
         }
             visibilityCounter++;
             if (visibilityCounter === 1) {
@@ -947,7 +958,7 @@ YourInclusion.prototype.updateSideButtonState = function () {
 YourInclusion.prototype.createSideButtonElement = function () {
     const sideButton = this.createDiv('syi-side-button', 'openToolboxButton');
     const buttonImage = this.createImage(
-        `${CONFIG.URLS.BASE_URL}assets/logoacc.png`,
+        `${CONFIG.URLS.BASE_URL}/assets/logoacc.png`,
         'Open Toolbox',
         'syi-side-button-image'
     );
@@ -955,41 +966,32 @@ YourInclusion.prototype.createSideButtonElement = function () {
     return sideButton;
 };
 
-YourInclusion.prototype.makeSideButtonDraggable = function (sideButton) {
-    this.boundMouseMove = (e) => this.dragSideButton(e, sideButton);
-    this.boundMouseUp = () => this.stopDragging();
 
+YourInclusion.prototype.toggleSideButtonOnMobile = function (show) {
+    const sideButton = document.getElementById('openToolboxButton');
+    if (!sideButton) return;
+
+    const isMobile = window.innerWidth <= 768;
+    if (isMobile) {
+        sideButton.style.display = show ? 'block' : 'none';
+    }
+};
+
+
+YourInclusion.prototype.makeSideButtonDraggable = function (sideButton) {
     sideButton.addEventListener('mousedown', (e) => this.startDragging(e, sideButton));
+    document.addEventListener('mousemove', (e) => this.dragSideButton(e, sideButton));
+    document.addEventListener('mouseup', () => this.stopDragging());
 };
 
 YourInclusion.prototype.startDragging = function (event, sideButton) {
-    this.isDragging = false; // Ensure reset
-    this.hasMoved = false;
-    this.dragStartX = event.clientX;
-    this.dragStartY = event.clientY;
+    this.isDragging = true;
     this.offsetX = event.clientX - sideButton.offsetLeft;
     this.offsetY = event.clientY - sideButton.offsetTop;
-
-    // Add listeners now
-    document.addEventListener('mousemove', this.boundMouseMove);
-    document.addEventListener('mouseup', this.boundMouseUp);
+    document.body.style.cursor = 'move';
 };
 
 YourInclusion.prototype.dragSideButton = function (event, sideButton) {
-    const moveThreshold = 5;
-    const dx = event.clientX - this.dragStartX;
-    const dy = event.clientY - this.dragStartY;
-
-    if (!this.hasMoved) {
-        if (Math.abs(dx) > moveThreshold || Math.abs(dy) > moveThreshold) {
-            this.isDragging = true;
-            this.hasMoved = true;
-            document.body.style.cursor = 'move';
-        } else {
-            return;
-        }
-    }
-
     if (!this.isDragging) return;
 
     const windowWidth = window.innerWidth;
@@ -1001,21 +1003,28 @@ YourInclusion.prototype.dragSideButton = function (event, sideButton) {
     let y = event.clientY - this.offsetY;
     x = Math.max(padding, Math.min(x, windowWidth - sideButton.offsetWidth - padding));
     y = Math.max(scrollY + padding, Math.min(y, scrollY + windowHeight - sideButton.offsetHeight - padding));
-
-    // Snap to left or right
-    x = (x + sideButton.offsetWidth / 2 < windowWidth / 2)
-        ? padding
-        : windowWidth - sideButton.offsetWidth - padding;
-
-    // Clamp vertical
-    y = Math.max(scrollY + padding, Math.min(y, scrollY + windowHeight - sideButton.offsetHeight - padding));
-
-    const isOutOfView = (x < 0 || x > windowWidth || y < scrollY || y > scrollY + windowHeight);
-    if (isOutOfView) {
-        x = padding;
-        y = scrollY + padding;
-        this.refreshToolbox();
+    if (x + sideButton.offsetWidth / 2 < windowWidth / 2) {
+        x = padding; 
+    } else {
+        x = windowWidth - sideButton.offsetWidth - padding; 
     }
+
+    if (y + sideButton.offsetHeight > scrollY + windowHeight) {
+        y = scrollY + windowHeight - sideButton.offsetHeight - padding; 
+    }
+
+    if (y < scrollY + padding) {
+        y = scrollY + padding; 
+    }
+
+
+     const isOutOfView = (x < 0 || x > windowWidth || y < scrollY || y > scrollY + windowHeight);
+
+     if (isOutOfView) {
+         x = padding; 
+         y = scrollY + padding; 
+         this.refreshToolbox();
+     }
 
     sideButton.style.left = `${x}px`;
     sideButton.style.top = `${y}px`;
@@ -1024,16 +1033,11 @@ YourInclusion.prototype.dragSideButton = function (event, sideButton) {
     this.closeAllPopups();
 };
 
-YourInclusion.prototype.stopDragging = function () {
-    if (this.isDragging || this.hasMoved) {
-        this.isDragging = false;
-        this.hasMoved = false;
-        document.body.style.cursor = 'default';
-    }
 
-    // Clean up listeners
-    document.removeEventListener('mousemove', this.boundMouseMove);
-    document.removeEventListener('mouseup', this.boundMouseUp);
+
+YourInclusion.prototype.stopDragging = function () {
+    this.isDragging = false;
+    document.body.style.cursor = 'default';
 };
 
 YourInclusion.prototype.updateToolboxPosition = function (x, y, sideButton) {
@@ -1461,6 +1465,7 @@ YourInclusion.prototype.resetToolbox = function () {
         return;
     }
     this.clearEasyLang();
+    this.resetCursorSize();
     this.closeAllPopups();
     this.removeAllHighlights();
     this.restoreDefaultFontStyles();
@@ -1468,7 +1473,6 @@ YourInclusion.prototype.resetToolbox = function () {
     this.restoreImages();
     this.resetAudioSettings();
     this.resetNightMode();
-    this.resetCursorSize();
     this.resetAccessibleFont();
     this.reEnableAnimations();
     this.resetContrastSettings();
@@ -1559,7 +1563,17 @@ YourInclusion.prototype.resetNightMode = function () {
 
 YourInclusion.prototype.resetCursorSize = function () {
     document.documentElement.style.cursor = 'auto';
-    
+
+    // Get the default color from localStorage or fallback to CONFIG.BACKGROUND_COLOR
+    const defaultColor = (() => {
+        const storedConfig = localStorage.getItem('config');
+        if (storedConfig) {
+            const config = JSON.parse(storedConfig);
+            return config.colorCode || CONFIG.BACKGROUND_COLOR || "#393636";
+        }
+        return CONFIG.BACKGROUND_COLOR || "#393636"; 
+    })();
+
     const button = document.getElementById("cursor-size-btn");
     if (button) {
         const iconWrapper = document.createElement("div");
@@ -1580,11 +1594,19 @@ YourInclusion.prototype.resetCursorSize = function () {
                 label.classList.add("button-label");
                 label.textContent = ` ${language[CONFIG.LANGUAGE]['CURSOR_SIZE']}`;
                 button.appendChild(label);
-                this.updateSvgColor(svgContentElement, this.selectedHeaderColor); 
+
+                // Reset SVG color using the same default color logic
+                this.updateSvgColor(svgContentElement, defaultColor);
+
+                //  Reset button styles
+                button.style.backgroundColor = defaultColor;
+                button.style.borderColor = defaultColor;
+                button.style.color = defaultColor;
             })
             .catch(error => console.error("Error fetching SVG:", error));
     }
 };
+
 
 
 
@@ -1639,10 +1661,12 @@ YourInclusion.prototype.resetButtonStates = function () {
 };
 
 YourInclusion.prototype.resetPopupSettings = function () {
+    const trueDefaultColor = CONFIG.DEFAULT_COLOR || '#393636';
     const defaultSettings = { 
-        color: this.selectedHeaderColor, 
+        color: trueDefaultColor, 
         language: CONFIG.LANGUAGE 
     };
+    this.selectedHeaderColor = trueDefaultColor;
 
     // Reset the popup header color
     if (header) {
@@ -1976,6 +2000,7 @@ YourInclusion.prototype.applyBackgroundColor = function (color) {
         element.style.backgroundColor = color;
     });
     this.customBackgroundColor = color;
+    this.updateContrastFlag(true);
     
 
 };
@@ -2001,6 +2026,7 @@ YourInclusion.prototype.applyCustomTextColor = function (color) {
         });
 
         this.customTextColor = color; 
+        this.updateContrastFlag(true);
     }
 };
 
@@ -2024,6 +2050,7 @@ YourInclusion.prototype.resetContrast = function () {
     if (checkbox) {
         checkbox.checked = false;
     }
+    this.updateContrastFlag(false);
 };
 
 YourInclusion.prototype.toggleContrastMode = function (mode, button) {
@@ -2857,11 +2884,27 @@ YourInclusion.prototype.updateToolboxColor = function (header, color) {
     toolboxButtons.forEach(button => {
         button.style.backgroundColor = selectedColor;
         button.style.borderColor = selectedColor;
+        button.style.color = selectedColor; 
+
+       
+        button.childNodes.forEach(node => {
+            if (node.nodeType === Node.TEXT_NODE) {
+                node.textContent = node.textContent.trim(); 
+            }
+        });
+
+ 
+        const textNode = button.querySelector('.button-text');
+        if (textNode) {
+            textNode.style.color = selectedColor;
+        }
     });
+  
 
     const root = document.documentElement; 
     root.style.setProperty('--bg-color', selectedColor, 'important')
     ;
+    
 
     this.selectedHeaderColor = selectedColor; 
 
@@ -3160,29 +3203,29 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
         },
         {
             size: 'medium',
-            cursor: `url('${CONFIG.URLS.BASE_URL}/assets/medium.svg') 40 40, auto`,
+            cursor: `url('${CONFIG.URLS.BASE_URL}/assets/medium.svg') 0 0, auto`,
             label: language[CONFIG.LANGUAGE]['MEDIUM'],
             icon: `${CONFIG.URLS.BASE_URL}/assets/mediumicon.svg`,
         },
         {
             size: 'large',
-            cursor: `url('${CONFIG.URLS.BASE_URL}/assets/large.svg') 70 70, auto`,
+            cursor: `url('${CONFIG.URLS.BASE_URL}/assets/large.svg') 0 0, auto`,
             label: language[CONFIG.LANGUAGE]['LARGE'],
             icon: `${CONFIG.URLS.BASE_URL}/assets/largeicon.svg`,
         },
         {
             size: 'medium_black',
-            cursor: `url('${CONFIG.URLS.BASE_URL}/assets/black.svg') 20 20, auto`,
+            cursor: `url('${CONFIG.URLS.BASE_URL}/assets/black.svg') 0 0, auto`,
             label: language[CONFIG.LANGUAGE]['MEDIUM_BLACK'],
             icon: `${CONFIG.URLS.BASE_URL}/assets/mediumblackicon.svg`,
         },
         {
             size: 'large_black',
-            cursor: `url('${CONFIG.URLS.BASE_URL}/assets/black_large.svg') 40 40, auto`,
+            cursor: `url('${CONFIG.URLS.BASE_URL}/assets/black_large.svg') 0 0, auto`,
             label: language[CONFIG.LANGUAGE]['LARGE_BLACK'],
             icon: `${CONFIG.URLS.BASE_URL}/assets/largeblackicon.svg`,
         },
-    ];
+    ]
 
     // Keep track of the current cursor size
     if (this.currentCursorSizeIndex === undefined) this.currentCursorSizeIndex = 0;
@@ -3237,44 +3280,50 @@ YourInclusion.prototype.toggleCursorSize = function (buttonId) {
     this.stateManager.updateState({ cursorSizeIncrement: newCursorSizeIncrement });
 
     // Handle the button update with the selected cursor and color
-    const button = document.getElementById(buttonId);
-    if (button) {
-        fetch(selectedCursor.icon)
-            .then(response => {
-                if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
-                return response.text();
-            })
-            .then(svgContent => {
-                const parser = new DOMParser();
-                const svgElementParent = parser.parseFromString(svgContent, "image/svg+xml");
-                const svgElement = svgElementParent.querySelector("svg");
+  // Handle the button update with the selected cursor and color
+const button = document.getElementById(buttonId);
+if (button) {
+    // **Update the label immediately before fetching the new icon**
+    button.textContent = ` ${selectedCursor.label}`;
+    button.style.color = this.selectedHeaderColor; // Ensure text color updates
 
-                if (!svgElement) throw new Error("Invalid SVG content");
+    fetch(selectedCursor.icon)
+        .then(response => {
+            if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+            return response.text();
+        })
+        .then(svgContent => {
+            const parser = new DOMParser();
+            const svgElementParent = parser.parseFromString(svgContent, "image/svg+xml");
+            const svgElement = svgElementParent.querySelector("svg");
 
-                svgElement.setAttribute("width", "27px");
-                svgElement.setAttribute("height", "27px");
-                svgElement.classList.add("button-icon");
+            if (!svgElement) throw new Error("Invalid SVG content");
 
-                //  Fix: Directly apply the stored color to the icon
-                this.updateSvgColor(svgElement, cursorColor);
+            svgElement.setAttribute("width", "27px");
+            svgElement.setAttribute("height", "27px");
+            svgElement.classList.add("button-icon");
 
-                const iconWrapper = document.createElement("div");
-                iconWrapper.classList.add("icon-wrapper");
-                iconWrapper.appendChild(svgElement);
+            // Fix: Directly apply the stored color to the icon
+            this.updateSvgColor(svgElement, this.selectedHeaderColor);
 
-                // Keep the progress bar if present
-                const progressBar = button.querySelector('.syi-progress-bar-container');
+            const iconWrapper = document.createElement("div");
+            iconWrapper.classList.add("icon-wrapper");
+            iconWrapper.appendChild(svgElement);
 
-                button.innerHTML = ''; // Clear old content
-                button.appendChild(iconWrapper);
-                button.appendChild(document.createTextNode(` ${selectedCursor.label}`));
-                if (progressBar) button.appendChild(progressBar);
+            // Keep the progress bar if present
+            const progressBar = button.querySelector('.syi-progress-bar-container');
 
-                // Ensure button text color updates
-                button.style.color = selectedColor; 
-            })
-            .catch(error => console.log("Error fetching SVG:", error));
-    }
+            button.innerHTML = ''; // Clear old content
+            button.appendChild(iconWrapper);
+            button.appendChild(document.createTextNode(` ${selectedCursor.label}`));
+            if (progressBar) button.appendChild(progressBar);
+
+            // Ensure button text color updates
+            button.style.color = this.selectedHeaderColor;
+        })
+        .catch(error => console.log("Error fetching SVG:", error));
+}
+
 
     this.updateCursorSizeProgressBar(buttonId, this.currentCursorSizeIndex);
 };
@@ -4624,11 +4673,11 @@ YourInclusion.prototype.checkToolbarState = function () {
 
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
-    const url = CONFIG.URLS.API_Endpoint;
+    const url = `${CONFIG.URLS.API_Endpoint}/api/PluginDetail/license`;
     const payload = {
         websiteUrl: window.location.origin,
-    };
-  
+    }; 
+
     try {
         const response = await fetch(url, {
             method: 'POST',
@@ -4668,6 +4717,7 @@ YourInclusion.prototype.startPlugin = async function () {
 };
 
 
+    
 YourInclusion.prototype.validateAndStartPlugin = async function () {  this.startPlugin(); return;
     let isLicenseValid = false;
 
@@ -4777,13 +4827,6 @@ YourInclusion.prototype.updateLanguageInConfig = function (apiLanguage) {
 document.addEventListener('DOMContentLoaded', async () => { 
     const plugin = new YourInclusion();
     const isLicenseValid = await plugin.validateAndStartPlugin();
-    console.log("API URL:", process.env.API_URL);
-
-    fetch(process.env.API_URL + "/api-endpoint")
-        .then(response => response.json())
-        .then(data => console.log(data))
-        .catch(error => console.log("Error fetching data:"));
-
 
     if (!isLicenseValid) {
         console.log("Plugin will not function due to invalid license.");
