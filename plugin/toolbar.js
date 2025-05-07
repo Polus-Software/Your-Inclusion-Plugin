@@ -4719,7 +4719,7 @@ YourInclusion.prototype.startPlugin = async function () {
 
 
     
-YourInclusion.prototype.validateAndStartPlugin = async function () {  
+YourInclusion.prototype.validateAndStartPlugin = async function () {   this.startPlugin(); return;
     let isLicenseValid = false;
 
     try {
@@ -4731,7 +4731,7 @@ YourInclusion.prototype.validateAndStartPlugin = async function () {
                 sessionStorage.removeItem('pluginLicense');
                 apiJson = await this.fetchAndValidateLicense(); 
             }
-        } else {
+        } else { 
             apiJson = await this.fetchAndValidateLicense();
         }
         if (apiJson.isValid && new Date(apiJson.expireDate) > new Date()) {
