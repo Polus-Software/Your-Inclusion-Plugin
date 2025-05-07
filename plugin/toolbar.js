@@ -4719,7 +4719,7 @@ YourInclusion.prototype.startPlugin = async function () {
 
 
     
-YourInclusion.prototype.validateAndStartPlugin = async function () {   this.startPlugin(); return;
+YourInclusion.prototype.validateAndStartPlugin = async function () {  
     let isLicenseValid = false;
 
     try {
