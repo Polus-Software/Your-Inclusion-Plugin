@@ -1388,6 +1388,10 @@ input:checked + .switch::after {
 
 /* Mobile */
 @media (max-width: 768px) {
+
+    .syi-toolbox{
+        bottom: 5px;
+    }
  
     .syi-font-size-popup, .syi-contrast-popup, .syi-settings-popup, .keyboard-popup{
         top: 50% !important;

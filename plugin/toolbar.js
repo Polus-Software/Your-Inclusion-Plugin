@@ -823,6 +823,7 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
                 toolbox.classList.remove('visible');
                 extra.classList.remove('visible');
                 extra.style.visibility = 'hidden';
+                this.toggleSideButtonOnMobile(true);
             }
         } else if (!popupsInactive) {
         }
@@ -4673,7 +4674,7 @@ YourInclusion.prototype.checkToolbarState = function () {
 
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
-    const url = `${CONFIG.URLS.API_Endpoint}/api/PluginDetail/license`;
+    const url = CONFIG.URLS.API_Endpoint;
     const payload = {
         websiteUrl: window.location.origin,
     }; 
