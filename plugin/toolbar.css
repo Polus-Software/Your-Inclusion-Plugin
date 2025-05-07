@@ -466,7 +466,6 @@
     margin: 4px;
     border: solid rgba(255, 255, 255, 0.5) 1px;
     border-radius: 8px;
-    padding: 8px;
     width: 35px;
     height: 35px;
 }
@@ -1390,9 +1389,15 @@ input:checked + .switch::after {
 @media (max-width: 768px) {
 
     .syi-toolbox{
-        bottom: 5px;
+        bottom: 5px !important;
     }
- 
+    
+    .syi-info-popup {
+        left: 0% ;
+        right: 0%;
+        top: 5px;
+        width: 100%;
+    }
     .syi-font-size-popup, .syi-contrast-popup, .syi-settings-popup, .keyboard-popup{
         top: 50% !important;
         left: 50% !important;
