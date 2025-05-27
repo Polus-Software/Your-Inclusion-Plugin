@@ -5,7 +5,7 @@
     justify-content: center;
     align-items: center;
     margin: 0;
-    background-color: #f8f9fa;
+    background-color: var(--background-color);
 
     .newUser,
     .forgetPassword {
@@ -35,7 +35,7 @@
     border: 1px solid #000000;
     border-radius: 50px;
     font-weight: 500;
-    background-color: #ffffff;
+    background-color: var(--text-color-button);
     color: #000000;
     gap: 0.5rem;
 
@@ -85,13 +85,13 @@
 
 .sp-sign-up-button {
     height: 55px;
-    background-color: #991109;
+    background-color: var(--primary-color);
     border: none;
     border-radius: 0;
-    color: #ffffff;
+    color: var(--text-color-button);
     font-size: 16px;
 
     &:hover {
-        background-color: #500703;
+        background-color: var(--hover-color);
     }
 }

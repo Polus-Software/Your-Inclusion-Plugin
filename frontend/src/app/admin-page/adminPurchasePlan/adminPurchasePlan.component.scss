@@ -1,0 +1,500 @@
+// Container uses the provided linear gradient background.
+.sp-discount-parent {
+  background: linear-gradient(to left, #F9F9F9 20%, #d49f9c5f 90%);
+
+}
+
+// Container uses the provided linear gradient background.
+.sp-container {
+  margin-top: 2rem;
+  max-width: 800px;
+  padding: 2rem;
+  border-radius: 8px;
+}
+
+// Card styling with subtle shadow and rounded corners.
+.sp-custom-card {
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+  background-color: #fff;
+}
+
+// Card header styling using the deep red theme.
+.sp-card-header {
+  background-color: #991109;
+  color: #fff;
+  padding: 1rem 1rem;
+}
+
+// Input styling with focus effect.
+.sp-input {
+  border-radius: 4px;
+  border: 1px solid #ced4da;
+
+  &:focus {
+    border-color: #991109;
+    box-shadow: 0 0 4px rgba(153, 17, 9, 0.5);
+  }
+
+  // Remove spinner for Chrome, Safari, Edge, Opera.
+  &[type="number"]::-webkit-inner-spin-button,
+  &[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  // Remove spinner for Firefox.
+  &[type="number"] {
+    -moz-appearance: textfield;
+  }
+}
+
+// Checkbox styling.
+.sp-checkbox {
+  margin-right: 0.5rem;
+}
+
+// Base button styling.
+.sp-btn {
+  border-radius: 4px;
+  border: none;
+  padding: 0.5rem 1rem;
+  transition: transform 0.2s ease;
+  background-color: #991109;
+  color: #fff;
+  float: right;
+
+  &:hover {
+    transform: scale(1.03);
+    background-color: #b9130a;
+  }
+}
+
+// Button style for Activate action: a lighter version of the deep red.
+.sp-btn-activate {
+  background-color: lighten(#991109, 20%);
+
+  &:hover {
+    background-color: lighten(#991109, 15%);
+  }
+}
+
+// Button style for Deactivate action: the primary deep red.
+.sp-btn-deactivate {
+  background-color: #991109;
+
+  &:hover {
+    background-color: darken(#991109, 10%);
+  }
+}
+
+// Table styling.
+.sp-table {
+  margin-bottom: 0;
+
+  th,
+  td {
+    vertical-align: middle;
+    padding: 0.75rem;
+  }
+
+  tr:hover {
+    background-color: rgba(153, 17, 9, 0.1);
+  }
+}
+
+// Responsive table wrapper.
+.sp-table-responsive {
+  overflow-x: auto;
+}
+
+// Base button styling.
+.action-btn {
+  border-radius: 4px;
+  border: none;
+  padding: 0.5rem 1rem;
+  transition: transform 0.2s ease;
+  background-color: #991109;
+  color: #fff;
+
+  &:hover {
+    transform: scale(1.03);
+    background-color: #b9130a;
+  }
+}
+
+
+// purchase plan
+
+.sp-purchase-web-site-url-parent {
+  background: linear-gradient(to bottom left, #F9F9F9 50%, #d49f9c5f 100%);
+
+  .sp-purchase-content {
+      p {
+          font-size: 16px;
+      }
+
+      h1 {
+          font-size: 46px;
+      }
+  }
+}
+
+.sp-container-fluid {
+  text-align: center;
+  padding: 0;
+}
+
+
+.sp-purchase-input {
+  width: 30%;
+
+  label {
+      font-size: 16px;
+  }
+
+  input {
+      border: #AAAAAA solid 1px;
+  }
+}
+
+.sp-purchase-theme-configuration {
+  height: 60px;
+  background-color: #ffffff;
+  border: #000000 solid 1px;
+}
+
+.sp-next-button,
+.sp-back-button {
+  width: 100px;
+  height: 55px;
+  background-color: #991109;
+  color: #FFFFFF;
+  border: none;
+
+  &:hover {
+      background-color: #500703;
+  }
+}
+
+.sp-back-button {
+  background-color: #929292;
+
+  &:hover {
+      background-color: #313030;
+  }
+}
+
+/* Wrapper for the color picker */
+.color-picker-wrapper {
+  display: inline-flex;
+  align-items: center;
+  background-color: #e0e0e0;
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  position: relative;
+
+  .color-display {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      border: 1px solid white;
+      cursor: pointer;
+      margin-right: 8px;
+  }
+
+  .color-code {
+      color: #393636;
+      cursor: pointer;
+      user-select: none;
+  }
+
+  input[type="color"] {
+      position: absolute;
+      top: 10px !important;
+      left: 0;
+      opacity: 0;
+      z-index: 1;
+      pointer-events: auto;
+
+      &:focus {
+          outline: none;
+      }
+  }
+  &.disabled {
+      background-color: #e0e0e07a;
+      pointer-events: none;
+  }
+  
+}
+
+.form-check-input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  background-color: white;
+  border: 2px solid #ccc;
+  border-radius: 50%;
+  outline: none;
+  transition: all 0.3s ease;
+
+  &:focus {
+      outline: none;
+      box-shadow: none;
+  }
+
+  &:checked {
+      border-color: var(--primary-color);
+      background-color: white;
+      position: relative;
+
+      &::after {
+          content: '';
+          width: 10px;
+          height: 10px;
+          background-color: var(--primary-color);
+          border-radius: 50%;
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+      }
+  }
+}
+
+@media (max-width: 1024px) {
+  .sp-purchase-input {
+      width: 95%;
+  }
+}
+
+@media (max-width: 767px) {
+  .sp-purchase-web-site-url-parent {
+      .sp-purchase-content {
+          h1 {
+              font-size: 25px;
+          }
+      }
+  }
+}
+
+
+//plugin preview css
+/* Side Button */
+.side-button {
+  background-color: transparent;
+  border: none;
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  width: 50px;
+  height: 50px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.side-button img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.side-button:hover {
+  transform: scale(1.1);
+}
+
+/* Toolbox */
+
+.toolbox {
+  background-color: #EFF1F5;
+  border-radius: 15px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+  position: fixed;
+  left: 20px;
+  bottom: 80px;
+  width: 350px;
+  max-width: 350px;
+  height: 80%; /* Adjusted height */
+  // visibility: hidden;
+  // opacity: 0;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+  z-index: 1000;
+  overflow: hidden; /* Prevent scrolling sideways */
+}
+
+/* Toolbox Visible */
+.toolbox.visible {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Toolbox Header */
+.toolbox-header {
+  background-color: #393636; /* Distinct color for header */
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 15px 15px 0 0;
+  position: relative;
+  height: 10%;
+}
+
+/* Toolbox Header */
+.syi-toolbox-header {
+  background-color: var(--bg-color);
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  padding: 10px;
+  border-radius: 15px 15px 0 0;
+  height: 12%;
+  position: relative;
+}
+.syi-toolbox-header .header-btn{
+  background: black;
+  margin: 2px;
+  border-radius: 5px;
+  color: #fff;
+  padding: 4px 8px;
+  border: 0;
+  font-size: 14px;
+}
+
+
+/* Logo and Title */
+.toolbox-logo {
+  height: 45px; /* Adjusted logo size */
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%); /* Center the logo */
+}
+
+.toolbox-title {
+  font-size: 0.7rem; /* Smaller title */
+  margin: 0;
+  position: absolute;
+  left: 50%;
+  top: 84%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+/* Left Buttons */
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: absolute;
+  top: 10%;
+}
+
+/* Right Buttons */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  position: relative;
+  bottom: 34%;
+}
+
+/* Toolbox Header Buttons */
+.toolbox-btn {
+  background: none;
+  border: 4px solid transparent; 
+  color: white;
+  font-size: 1rem; 
+  cursor: pointer;
+  transition: transform 0.2s, border 0.2s;
+}
+
+.toolbox-btn:hover {
+  transform: scale(1.1); 
+  border-color: black;
+}
+
+/* Toolbox Buttons */
+.toolbox-body {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); 
+  gap: 10px;
+  padding: 10px;
+  text-align: center;
+}
+
+.toolbox-button {
+  background-color: white;
+  border: none;
+  border-radius: 10px; 
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0px 3px 4px rgb(0 0 0 / 3%);
+  cursor: pointer;
+  transition: transform 0.2s, background-color 0.3s;
+  height: 94px;
+  
+}
+
+.toolbox-button i {
+  font-size: 1rem; 
+  color: #393636;
+  margin-bottom: 5px;
+}
+
+.toolbox-button span {
+  font-size: 14px; 
+  color: #333;
+}
+
+.toolbox-button:hover {
+  
+  border: 1px solid black; 
+}
+
+/* Toolbox Scrollable Content */
+.toolbox {
+  overflow-y: auto; 
+  max-height: 80vh; 
+}
+
+::ng-deep .syi-toolboxdiv2 {
+  display: none;
+}
+
+/* --- RESPONSIVE STYLING --- */
+
+/* For very small screens (less than 480px) */
+@media (max-width: 480px) {
+  .toolbox {
+    
+      max-width: 80%; /* Keep original width */
+  }
+
+  .toolbox-body {
+      grid-template-columns: repeat(2, 1fr); /* Keep 2 columns for very small screens */
+  }
+
+  .toolbox-button {
+      height: 70px; /* Smaller buttons */
+  }
+
+  .toolbox-button span {
+      font-size: 11px; /* Smaller text for very small screens */
+  }
+}
+//plugin preview css ends

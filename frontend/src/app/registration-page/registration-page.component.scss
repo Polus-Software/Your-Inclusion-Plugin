@@ -4,7 +4,7 @@
     justify-content: center;
     align-items: center;
     margin: 0;
-    background-color: #f8f9fa;
+    background-color: var(--background-color);
 }
 
 .form-wrapper {
@@ -70,13 +70,13 @@
 
 .sp-sign-up-button {
     height: 55px;
-    background-color: #991109;
+    background-color: var(--primary-color);
     border: none;
     border-radius: 0;
     color: #ffffff;
     font-size: 16px;
 
     &:hover {
-        background-color: #500703;
+        background-color: var(--hover-color);
     }
 }

@@ -1,0 +1,52 @@
+<div>
+    <ul class="nav sp-nav-tabs">
+        <li class="nav-item">
+            <a class="nav-link" [class.active]="selectedTab === 1" (click)="selectTab(1)">
+                <span><i class="fa-solid fa-circle-info"></i></span>
+                <span>{{'compatibility_test.complaint_tab.critical_issues'|translate}} ({{ data?.issues?.['Critical Issues']?.length || 0 }})</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" [class.active]="selectedTab === 2" (click)="selectTab(2)">
+                <span><i class="fa-solid fa-check"></i></span>
+                <span>{{'compatibility_test.complaint_tab.serious_issues'|translate}} ({{ data?.issues?.['Serious Issues']?.length || 0 }})</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" [class.active]="selectedTab === 3" (click)="selectTab(3)">
+                <span><i class="fa-solid fa-file-circle-exclamation"></i></span>
+                <span>{{'compatibility_test.complaint_tab.moderate_issues'|translate}} ({{ data?.issues?.['Moderate Issues']?.length || 0 }})</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" [class.active]="selectedTab === 4" (click)="selectTab(4)">
+                <span><i class="fa-regular fa-flag"></i></span>
+                <span>{{'compatibility_test.complaint_tab.minor_issues'|translate}} ({{ data?.issues?.['Minor Issues']?.length || 0 }})</span>
+            </a>
+        </li>
+    </ul>
+    
+    <!-- Table 1 -->
+    <div *ngIf="selectedTab === 1">
+        <app-compliant-tab-table [issues]="data?.issues?.['Critical Issues'] || []"
+            [mainHeaderTranslationKey]="'compatibility_test.complaint_tab.table_main_header'"
+            [columnHeaders]="tableHeaders" />
+    </div>
+    <!-- Table 2 -->
+    <div *ngIf="selectedTab === 2">
+        <app-compliant-tab-table [issues]="data?.issues?.['Serious Issues'] || []"
+            [mainHeaderTranslationKey]="'compatibility_test.complaint_tab.table_main_header'"
+            [columnHeaders]="tableHeaders" />
+    </div>
+    <!-- Table 2 -->
+    <div *ngIf="selectedTab === 3">
+        <app-compliant-tab-table [issues]="data?.issues?.['Moderate Issues'] || []"
+            [mainHeaderTranslationKey]="'compatibility_test.complaint_tab.table_main_header'"
+            [columnHeaders]="tableHeaders" />
+    </div>
+    <!-- Table 2 -->
+    <div *ngIf="selectedTab === 4">
+        <app-compliant-tab-table [issues]="data?.issues?.['Minor Issues'] || []"
+            [mainHeaderTranslationKey]="'compatibility_test.complaint_tab.table_main_header'"
+            [columnHeaders]="tableHeaders" />
+    </div>

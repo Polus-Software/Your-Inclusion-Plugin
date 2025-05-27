@@ -61,10 +61,13 @@ export class SignINComponent implements AfterViewInit, OnInit, OnDestroy {
       return;
     }
 
+    debugger;
+
     const credentials = { email: this.email, password: this.password, isAdmin: false };
     this.$subscriptions.add(
       this._authService.signIn(credentials).subscribe({
         next: (response) => {
+          console.log(response);
           if (response?.success) {
             const token = response?.data.token;
             const refreshToken = response.data?.refreshToken;

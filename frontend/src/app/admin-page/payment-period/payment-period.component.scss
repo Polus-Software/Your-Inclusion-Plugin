@@ -73,23 +73,6 @@
   }
 }
 
-// Button style for Activate action: a lighter version of the deep red.
-.sp-btn-activate {
-  background-color: lighten(#991109, 20%);
-
-  &:hover {
-    background-color: lighten(#991109, 15%);
-  }
-}
-
-// Button style for Deactivate action: the primary deep red.
-.sp-btn-deactivate {
-  background-color: #991109;
-
-  &:hover {
-    background-color: darken(#991109, 10%);
-  }
-}
 
 // Table styling.
 .sp-table {

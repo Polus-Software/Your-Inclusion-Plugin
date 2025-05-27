@@ -8,7 +8,7 @@ const CONFIG = {
 
     // Language Strings
     LANGUAGE: 'en-US', 
-
+    
     // URLs and Endpoints
     URLS: {
         API_Endpoint: process.env.API_ENDPOINT, 

@@ -6,6 +6,7 @@ import { DataService } from '../services/data.service.service';
 export interface PaymentDetails {
   PaymentId: string;
   PayerId: string;
+  Token: string;
 }
 
 @Component({
@@ -30,14 +31,15 @@ export class PaymentInitializedComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.currentLanguage = localStorage.getItem('language') || 'en-US';
     const queryParams = this._activatedRoute.snapshot.queryParams;
-    const paymentId = queryParams['paymentId'];
-    const PayerID = queryParams['PayerID'];
+    const paymentId = queryParams['paymentId']  || '';
+    const PayerID = queryParams['PayerID']  || '';
+    const Token = queryParams['token'] || '';
 
     this.paymentDetail = {
       PaymentId: paymentId,
-      PayerId: PayerID
+      PayerId: PayerID,
+      Token: Token
     };
-
     this.postPaymentDetails(this.paymentDetail);
   }
 

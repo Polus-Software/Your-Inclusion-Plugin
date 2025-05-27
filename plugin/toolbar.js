@@ -1,5 +1,5 @@
 import CONFIG from "./config";
-import language  from './languages.json';
+import language from './languages.json';
 
 
 function YourInclusion(init) { 
@@ -36,12 +36,266 @@ function InitializePlugIn() {
     this.initSaveFeature(); 
     this.addSettingsButtonListener(); 
     this.addFontSizePopup();
+    this.toggleAccessibility();
     this.easyLangButtonEnabled = false;
     this.elements = document.querySelectorAll('p');
     this.isFetchingEasyLanguage = false;
     this.currentLang = document.documentElement.lang;
     this.initEasyLanguage();
 }
+
+
+
+/*** Accessibilty added aria tag */
+YourInclusion.prototype.toggleAccessibility = function () {
+    const button = document.getElementById("accessible-add-btn");
+
+    if (button) {
+        button.addEventListener("click", async () => {
+            button.disabled = true;
+
+            if (!this.accessibilityLabelsAdded) {
+                await this.scanAndLabel(); 
+                this.accessibilityLabelsAdded = true;
+                this.setActiveButton("accessible-add-btn", true);
+                this.makeInteractiveElementsAccessible();
+                this.showToast(language[CONFIG.LANGUAGE]['SCREEN_READER_ADDED']);
+            } else {
+                this.removeAccessibilityLabels(); 
+                this.accessibilityLabelsAdded = false;
+                this.setActiveButton("accessible-add-btn", false);
+                this.showToast(language[CONFIG.LANGUAGE]['SCREEN_READER_REMOVED']);
+            }
+
+            button.disabled = false;
+        });
+    }
+};
+
+ 
+YourInclusion.prototype.makeInteractiveElementsAccessible = function() {
+    const elements = document.querySelectorAll(`
+      div[onclick],
+      span[onclick],
+      div[onmousedown],
+      span[onmousedown],
+      div[onmouseup],
+      span[onmouseup]
+    `);
+  
+    elements.forEach(element => {
+      if (element.hasAttribute('role') || 
+          element.hasAttribute('aria-label') ||
+          element.hasAttribute('tabindex')) {
+        return;
+      }
+  
+      // Store original state before modifying
+      element.setAttribute('data-original-aria-label', 
+        element.hasAttribute('aria-label') ? element.getAttribute('aria-label') : '');
+      element.setAttribute('data-original-role', 
+        element.hasAttribute('role') ? element.getAttribute('role') : '');
+      element.setAttribute('data-original-tabindex', 
+        element.hasAttribute('tabindex') ? element.getAttribute('tabindex') : '');
+  
+      // Add new attributes
+      element.setAttribute('tabindex', '0');
+      element.setAttribute('role', 'button');
+      
+      const labelText = element.textContent.trim() || 'Interactive element';
+      element.setAttribute('aria-label', labelText);
+  
+      // Add keyboard support with tracking
+      const handler = function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          element.click();
+        }
+      };
+      element.addEventListener('keydown', handler);
+      
+      // Store reference to handler for later removal
+      const eventKey = '_keydownListener_' + (element.id || Math.random().toString(36).substr(2, 9));
+      element[eventKey] = handler;
+    });
+  };
+// Add generic labels
+YourInclusion.prototype.processElement = function(element) {
+    const tag = element.tagName.toLowerCase();
+    const hasAria = element.hasAttribute('aria-label') || element.hasAttribute('aria-labelledby');
+    const isImg = tag === 'img';
+
+    // Skip elements that already have proper accessibility attributes
+    if ((isImg && element.hasAttribute('alt')) || (!isImg && hasAria)) return;
+
+    
+    if (tag === 'div' || tag === 'span') {
+        const style = window.getComputedStyle(element);
+        const hasClick = typeof element.onclick === 'function' || 
+                        element.hasAttribute('onclick') || 
+                        element.getAttribute('onmousedown') || 
+                        element.getAttribute('onmouseup');
+        
+        const looksLikeButton = style.cursor === 'pointer' && 
+                              (style.backgroundColor !== 'rgba(0, 0, 0, 0)' || 
+                               style.border !== '0px none rgba(0, 0, 0, 0)');
+
+        // If element behaves like a button but lacks accessibility attributes
+        if ((hasClick || looksLikeButton) && 
+            !element.hasAttribute('role') && 
+            !element.hasAttribute('aria-label')) {
+            
+            // Set default button attributes
+            element.setAttribute('data-original-aria-label', '');
+            element.setAttribute('aria-label', 'Custom button');
+            element.setAttribute('data-original-role', '');
+            element.setAttribute('role', 'button');
+            
+            // Add tabindex if missing
+            if (!element.hasAttribute('tabindex')) {
+                element.setAttribute('data-original-tabindex', '');
+                element.setAttribute('tabindex', '0');
+            }
+            
+            // Add keyboard event support
+            if (hasClick && !element._keydownListenerAdded) {
+                element.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        this.click();
+                    }
+                });
+                element._keydownListenerAdded = true;
+            }
+            return;
+        }
+    }
+
+    let label = "";
+    let role = "";
+
+    switch (tag) {
+        case 'button':
+            label = "Button";
+            role = "button";
+            break;
+        case 'a':
+            label = "Link";
+            role = "link";
+            break;
+        case 'input':
+        case 'textarea':
+        case 'select':
+            label = "Input field";
+            role = tag === 'input' ? element.type || "input" : tag;
+            break;
+        case 'img':
+            label = "Image";
+            role = "img";
+            break;
+        default:
+            label = "Element";
+    }
+
+    if (isImg) {
+        if (!element.hasAttribute('alt')) {
+            element.setAttribute('data-original-alt', '');
+            element.setAttribute('alt', label);
+        }
+    } else {
+        if (!hasAria && label) {
+            element.setAttribute('data-original-aria-label', '');
+            element.setAttribute('aria-label', label);
+        }
+        if (role && !element.hasAttribute('role')) {
+            element.setAttribute('data-original-role', '');
+            element.setAttribute('role', role);
+        }
+    }
+
+    // Add tabindex if it's an interactive element and doesn't have one
+    const interactiveElements = ['button', 'a', 'input', 'textarea', 'select'];
+    if (interactiveElements.includes(tag) && !element.hasAttribute('tabindex')) {
+        element.setAttribute('data-original-tabindex', '');
+        element.setAttribute('tabindex', '0');
+    }
+};
+
+
+
+// Scan and label all relevant elements
+YourInclusion.prototype.scanAndLabel = async function () {
+    const allElements = document.querySelectorAll(`
+        img:not([alt]),
+        button:not([aria-label]):not([aria-labelledby]),
+        a[href]:not([aria-label]):not([aria-labelledby]),
+        input:not([aria-label]):not([aria-labelledby]):not([type="hidden"]),
+        textarea:not([aria-label]):not([aria-labelledby]),
+        select:not([aria-label]):not([aria-labelledby]),
+        div[tabindex]:not([aria-label]):not([aria-labelledby]),
+        span[tabindex]:not([aria-label]):not([aria-labelledby])
+    `);
+
+    for (let el of allElements) {
+        this.processElement(el);
+    }
+};
+
+
+YourInclusion.prototype.removeAccessibilityLabels = function () {
+    const labeledElements = document.querySelectorAll(`
+        img[alt],
+        [aria-label],
+        [role],
+        [tabindex]
+    `);
+
+    for (let el of labeledElements) {
+        const tag = el.tagName.toLowerCase();
+
+        // Restore/remove alt
+        if (tag === 'img' && el.hasAttribute('data-original-alt')) {
+            const originalAlt = el.getAttribute('data-original-alt');
+            if (originalAlt) {
+                el.setAttribute('alt', originalAlt);
+            } else {
+                el.removeAttribute('alt');
+            }
+            el.removeAttribute('data-original-alt');
+        }
+
+        // Restore/remove aria-label
+        if (el.hasAttribute('data-original-aria-label')) {
+            const originalLabel = el.getAttribute('data-original-aria-label');
+            if (originalLabel) {
+                el.setAttribute('aria-label', originalLabel);
+            } else {
+                el.removeAttribute('aria-label');
+            }
+            el.removeAttribute('data-original-aria-label');
+        }
+
+        // Restore/remove role
+        if (el.hasAttribute('data-original-role')) {
+            const originalRole = el.getAttribute('data-original-role');
+            if (originalRole) {
+                el.setAttribute('role', originalRole);
+            } else {
+                el.removeAttribute('role');
+            }
+            el.removeAttribute('data-original-role');
+        }
+
+        // Remove tabindex only if we added it
+        if (el.hasAttribute('data-original-tabindex')) {
+            el.removeAttribute('tabindex');
+            el.removeAttribute('data-original-tabindex');
+        }
+    }
+};
+
+
+
 
 /***Easy Language */
 YourInclusion.prototype.initEasyLanguage = function () {
@@ -173,7 +427,7 @@ YourInclusion.prototype.fetchEasyLanguage = async function (originalText, origin
 
     try {
         this.createSpinner(originalEl);
-        const apiUrl = `${CONFIG.URLS.BACKEND_AI}/api/simplify`;
+        const apiUrl = `${CONFIG.URLS.BACKEND_AI}/api/SimplifyMiddleware/simplifyText`;
         const response = await fetch(apiUrl, {
             method: "POST",
             headers: {
@@ -695,7 +949,7 @@ YourInclusion.prototype.closeToolboxFromButton = function () {
     if (popup) {
         popup.remove(); 
     }
-    
+    this.toggleSideButtonOnMobile(true);
 };
 
 
@@ -740,6 +994,7 @@ YourInclusion.prototype.createToolboxBody = function (selectedLanguage = CONFIG.
         { id: 'read-aloud-btn', textKey: 'READ_ALOUD', iconClass: `${CONFIG.URLS.BASE_URL}/assets/read-aloud.svg` },
         { id: 'keyboard-navigation-btn', textKey: 'KEYBOARD-NAVIGATION', iconClass: `${CONFIG.URLS.BASE_URL}/assets/keyboard.svg` },
         { id: 'easy-language-btn', textKey: 'EASY-LANGUAGE', iconClass: `${CONFIG.URLS.BASE_URL}/assets/simplify-new.svg` },
+        { id: "accessible-add-btn", textKey: 'SCREEN-READER', iconClass: `${CONFIG.URLS.BASE_URL}/assets/screen.svg` },
         { id: 'save-settings-btn', textKey: 'SAVE_SETTINGS', iconClass: `${CONFIG.URLS.BASE_URL}/assets/save-1.svg` },
         { id: 'reset-btn1', textKey: 'RESET', iconClass: `${CONFIG.URLS.BASE_URL}/assets/reset-1.svg` },
         
@@ -777,13 +1032,18 @@ YourInclusion.prototype.initializeProperties = function () {
 
 /***  Initialize Toolbox */
 YourInclusion.prototype.initializeAccessibilityToolbox = function () {
+    
+    var host = document.querySelector('.sp-yi-toolbar-wrapper')
+    if(host == null){
+        this.createSideButton();
+    }
     this.createToolbox();
-    this.createSideButton();
+
     const toolboxdiv = this.createDiv('syi-toolboxdiv');
     const toolboxdiv1 = this.createDiv('syi-toolboxdiv-wrapper');
     const toolboxdiv2 = this.createDiv('syi-toolboxdiv-container');
     const toolbox = document.getElementById('syi-toolbox');
-    const sideButton = document.getElementById('openToolboxButton');
+    const sideButton = document.getElementById('openToolboxButton') ?? host;
     const extra = this.createExtralargeButton(); 
     let visibilityCounter = 0; 
     sideButton.addEventListener('click', (event) => {
@@ -792,9 +1052,11 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
         if (isVisible) {
             extra.style.visibility = 'visible';
             extra.style.opacity = '1';
+            this.toggleSideButtonOnMobile(false);
         } else {
             extra.style.visibility = 'hidden';
             extra.style.opacity = '0';
+            this.toggleSideButtonOnMobile(true);
         }
             visibilityCounter++;
             if (visibilityCounter === 1) {
@@ -812,6 +1074,7 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
                 toolbox.classList.remove('visible');
                 extra.classList.remove('visible');
                 extra.style.visibility = 'hidden';
+                this.toggleSideButtonOnMobile(true);
             }
         } else if (!popupsInactive) {
         }
@@ -825,6 +1088,7 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
     this.initializeProperties();
     this.listenForControlOne(sideButton);
 };
+
 YourInclusion.prototype.listenForControlOne = function (sideButton) {   // To activate the toolbox using Control key and 1
     document.addEventListener('keydown', (event) => {
         if (event.ctrlKey && event.key === '1') {
@@ -833,6 +1097,7 @@ YourInclusion.prototype.listenForControlOne = function (sideButton) {   // To ac
         }
     });
 };
+
  YourInclusion.prototype.createStateManager= function(storageKey = 'AppState') { // To create a statemanger to store state of popups and function
     const defaultState = {
         isFontSizePopupActive: false,
@@ -892,6 +1157,7 @@ YourInclusion.prototype.createSideButton = function () {
     
 };
 
+
 YourInclusion.prototype.createSideButtonCheckmark = function (svgPath) {
     const wrapper = document.createElement('div');
     wrapper.className = 'syi-side-button-checkmark';
@@ -947,7 +1213,7 @@ YourInclusion.prototype.updateSideButtonState = function () {
 YourInclusion.prototype.createSideButtonElement = function () {
     const sideButton = this.createDiv('syi-side-button', 'openToolboxButton');
     const buttonImage = this.createImage(
-        `${CONFIG.URLS.BASE_URL}assets/logoacc.png`,
+        `${CONFIG.URLS.BASE_URL}/assets/logoacc.png`,
         'Open Toolbox',
         'syi-side-button-image'
     );
@@ -962,57 +1228,56 @@ YourInclusion.prototype.makeSideButtonDraggable = function (sideButton) {
 };
 
 YourInclusion.prototype.startDragging = function (event, sideButton) {
-    this.isDragging = true;
+    this.startX = event.clientX;
+    this.startY = event.clientY;
     this.offsetX = event.clientX - sideButton.offsetLeft;
     this.offsetY = event.clientY - sideButton.offsetTop;
-    document.body.style.cursor = 'move';
+    this.pendingDrag = true;
+    this.isDragging = false;
 };
 
 YourInclusion.prototype.dragSideButton = function (event, sideButton) {
+    const moveX = Math.abs(event.clientX - this.startX);
+    const moveY = Math.abs(event.clientY - this.startY);
+
+    if (this.pendingDrag && (moveX > 15 || moveY > 15)) {
+        this.isDragging = true;
+        this.pendingDrag = false;
+        document.body.style.cursor = 'move';
+    }
+
     if (!this.isDragging) return;
 
     const windowWidth = window.innerWidth;
-    const windowHeight = window.innerHeight;
-    const scrollY = window.scrollY;
     const padding = 20;
 
     let x = event.clientX - this.offsetX;
-    let y = event.clientY - this.offsetY;
     x = Math.max(padding, Math.min(x, windowWidth - sideButton.offsetWidth - padding));
-    y = Math.max(scrollY + padding, Math.min(y, scrollY + windowHeight - sideButton.offsetHeight - padding));
+
+
     if (x + sideButton.offsetWidth / 2 < windowWidth / 2) {
-        x = padding; 
+        x = padding;
     } else {
-        x = windowWidth - sideButton.offsetWidth - padding; 
+        x = windowWidth - sideButton.offsetWidth - padding;
     }
 
-    if (y + sideButton.offsetHeight > scrollY + windowHeight) {
-        y = scrollY + windowHeight - sideButton.offsetHeight - padding; 
-    }
+    // Keep bottom fixed, remove top styling
+    const currentBottom = parseInt(sideButton.style.bottom, 10) || 0;  
+    const currentY = window.innerHeight - currentBottom - sideButton.offsetHeight;
 
-    if (y < scrollY + padding) {
-        y = scrollY + padding; 
-    }
-
-
-     const isOutOfView = (x < 0 || x > windowWidth || y < scrollY || y > scrollY + windowHeight);
-
-     if (isOutOfView) {
-         x = padding; 
-         y = scrollY + padding; 
-         this.refreshToolbox();
-     }
-
+   
+    sideButton.style.top = ''; 
     sideButton.style.left = `${x}px`;
-    sideButton.style.top = `${y}px`;
+    sideButton.style.bottom = `${currentBottom}px`;  
 
-    this.updateToolboxPosition(x, y, sideButton);
+    this.updateToolboxPosition(x, currentY, sideButton);
     this.closeAllPopups();
 };
 
 
 
 YourInclusion.prototype.stopDragging = function () {
+    this.pendingDrag = false;
     this.isDragging = false;
     document.body.style.cursor = 'default';
 };
@@ -1039,8 +1304,6 @@ YourInclusion.prototype.updateToolboxPosition = function (x, y, sideButton) {
 
     toolbox.style.top = `${toolboxTop}px`;
     const sideButtonTop = toolboxTop + toolbox.offsetHeight + 10;
-    sideButton.style.top = `${Math.min(sideButtonTop, scrollY + windowHeight - sideButton.offsetHeight - 10)}px`;
-    
     const extralargeButton = document.querySelector('.syi-extralargebutton');
     if (extralargeButton) {
         if (isToolboxOnLeft) {
@@ -1053,7 +1316,6 @@ YourInclusion.prototype.updateToolboxPosition = function (x, y, sideButton) {
     // Update popup positions
     this.updatePopupPositions(isToolboxOnLeft);
 };
-
 
 
 
@@ -1467,8 +1729,16 @@ YourInclusion.prototype.resetToolbox = function () {
     this.progressBarReset();
     this.clearAllSelectionHighlight();
     this.resetExtralargeToolbox();
+    this.resetAccessibility();
     this.showToast(language[CONFIG.LANGUAGE]['RESET_SETTINGS']);
     
+};
+
+YourInclusion.prototype.resetAccessibility = function () {
+    const button = document.getElementById('accessible-add-btn');
+    if (this.accessibilityLabelsAdded && button) {
+        button.click();
+    }
 };
 
 YourInclusion.prototype.resetExtralargeToolbox = function () {
@@ -2104,7 +2374,8 @@ YourInclusion.prototype.saveToolbarState = function () {
         selectedHeaderColor: localStorage.getItem('popupHeaderColor') || null,
         popupLanguage: CONFIG.LANGUAGE || 'en-US',
         popupColor: document.getElementById('syi-color-picker')?.value || this.selectedHeaderColor,
-        isExtraLargeToolboxActive: isExtraLargeToolboxActive
+        isExtraLargeToolboxActive: isExtraLargeToolboxActive,
+        accessibilityLabelsAdded: this.accessibilityLabelsAdded || false
     };
 
     localStorage.setItem('toolbarState', JSON.stringify(state));
@@ -2112,17 +2383,22 @@ YourInclusion.prototype.saveToolbarState = function () {
 };
 
 YourInclusion.prototype.showToast = function (message) {
+    const existingToast = document.querySelector('.syi-toast-message');
+    if (existingToast) {
+        existingToast.remove();
+    }
+
     let toast = document.createElement('div');
     toast.classList.add('syi-toast-message');
     toast.innerText = message;
-    
-    document.body.appendChild(toast);
 
+    document.body.appendChild(toast);
     setTimeout(() => {
         toast.classList.add('hide');
         setTimeout(() => toast.remove(), 500);
     }, 2000);
 };
+
 
 // Load Toolbar State
 YourInclusion.prototype.loadToolbarState = function () { 
@@ -2130,6 +2406,18 @@ YourInclusion.prototype.loadToolbarState = function () {
 
     if (!savedState) { 
         return;
+    }
+
+     // Restore Accessible screen reader
+
+     if (savedState.accessibilityLabelsAdded) {
+        setTimeout(() => {
+            const accessibilityLabelsAddedButton = document.getElementById('accessible-add-btn');
+    
+            if (accessibilityLabelsAddedButton) {
+                accessibilityLabelsAddedButton.click();
+            }
+        }, 2000);
     }
 
     // Easy Language
@@ -2568,6 +2856,7 @@ YourInclusion.prototype.updateToolbarLanguage = function () {
         { id: 'read-aloud-btn', textKey: 'READ_ALOUD' },
         { id: 'keyboard-navigation-btn', textKey: 'KEYBOARD-NAVIGATION'},
         { id: 'easy-language-btn', textKey: 'EASY-LANGUAGE'},
+        { id: 'accessible-add-btn', textKey: 'SCREEN-READER'},
         { id: 'reset-btn1', textKey: 'RESET' },
         { id: 'save-settings-btn', textKey: 'SAVE_SETTINGS' },
     ];
@@ -4600,16 +4889,13 @@ YourInclusion.prototype.checkToolbarState = function () {
 };
 
 
-  
-  
-
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
     const payload = {
         websiteUrl: window.location.origin,
     };
-  
+    
     try {
         const response = await fetch(url, {
             method: 'POST',
@@ -4718,6 +5004,7 @@ YourInclusion.prototype.validateAndStartPluginReset = async function () {
     try {
         const apiJson = await this.fetchAndValidateLicense();
         if (!apiJson || !apiJson.isValid) {
+            debugger;
             const toolbox = document.querySelector('.syi-toolbox');
             if (toolbox) {
                 toolbox.remove();
@@ -4755,12 +5042,22 @@ YourInclusion.prototype.updateLanguageInConfig = function (apiLanguage) {
     }
 };
 
+YourInclusion.prototype.toggleSideButtonOnMobile = function (show) {
+    const sideButton = document.getElementById('openToolboxButton');
+    if (!sideButton) return;
+
+    const isMobile = window.innerWidth <= 768;
+    if (isMobile) {
+        sideButton.style.display = show ? 'block' : 'none';
+    }
+};
+
 document.addEventListener('DOMContentLoaded', async () => { 
     const plugin = new YourInclusion();
     const isLicenseValid = await plugin.validateAndStartPlugin();
-    console.log("API URL:", process.env.API_URL);
+    console.log("API URL:", CONFIG.URLS.API_Endpoint);
 
-    fetch(process.env.API_URL + "/api-endpoint")
+    fetch(CONFIG.URLS.API_Endpoint + "/api-endpoint")
         .then(response => response.json())
         .then(data => console.log(data))
         .catch(error => console.log("Error fetching data:"));

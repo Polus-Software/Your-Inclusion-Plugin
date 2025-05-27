@@ -11,6 +11,7 @@ import { AuthGuardService } from './services/auth-guard.service';
 import { MyProfileComponent } from './my-profile/my-profile.component';
 import { PaymentConfirmationPageComponent } from './payment-confirmation-page/payment-confirmation-page.component';
 import { ToastComponentComponent } from './shared/toast-component/toast-component.component';
+import { ScanHistoryComponent } from './scan-history/scan-history.component';
 
 export const routes: Routes = [
     { path: '', redirectTo: "en-US/home", pathMatch: 'full' },
@@ -50,7 +51,20 @@ export const routes: Routes = [
         loadComponent: () => import('./admin-page/admin-login/admin-login.component').then(module => module.AdminLoginComponent)
     },
     {
+        path: ':lang/compatibilitytest/websiteURLcompatible',
+        loadComponent: () => import('./compatability-test/website-url-compatible/website-url-compatible.component').then(module => module.WebsiteURLCompatibleComponent)
+    },
+    {
+        path: ':lang/compatibilitytest/websiteURLreport',
+        loadComponent: () => import('./compatability-test/website-url-report/website-url-report.component').then(module => module.WebsiteURLReportComponent)
+    },
+    {
         path: 'admin/dashboard/payment-period',
         loadComponent: () => import('./admin-page/payment-period/payment-period.component').then(module => module.PaymentPeriodComponent), canActivate: [AuthGuardService], data: { role: 'admin' }
-    }
+    },
+    {
+        path: 'admin/dashboard/discount-coupon',
+        loadComponent: () => import('./admin-page/discountCoupon/discountCoupon.component').then(module => module.DiscountCouponComponent), canActivate: [AuthGuardService], data: { role: 'admin' }
+    },
+    { path: ':lang/scan-history', component: ScanHistoryComponent, canActivate: [AuthGuardService], data: { role: 'endUser' } }
 ];

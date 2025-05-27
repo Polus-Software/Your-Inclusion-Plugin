@@ -80,6 +80,7 @@ The **Your-Inclusion Plugin** offers a wide range of accessibility features:
 - 🔄 **Reset Settings** – Restores default values.  
 - ✅ **Backend Validation** – Ensures secure storage of preferences.  
 - 📝 **Easy Language** – Simplifies paragraphs with **LLaMA 3.1 AI**  
+- 🦯 **Blind Mode** – Enhances screen reader compatibility for better navigation and content understanding.
 
 ---
 

@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterModule } from '@angular/router';
+import { Router, RouterModule, ActivatedRoute } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { LanguageService } from '../services/language-service.service';
 import { AuthService } from '../services/auth.service';
@@ -51,4 +51,8 @@ export class LandingPageComponent implements OnInit, OnDestroy {
       this._router.navigate([`/${this.currentLanguage}/sign-IN`]);
     }
   }
+  navigateToCompatabilityTest(){
+    this._router.navigate([`/${this.currentLanguage}/compatibilitytest/websiteURLcompatible`])
+  }
 }
+

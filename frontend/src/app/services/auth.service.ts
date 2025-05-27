@@ -11,7 +11,7 @@ import apis from '../../../public/assets/api.config';
 export class AuthService {
   // Base API URL from configuration
   BASE_URL = apis.BASE_URL;
-  
+
   // Endpoints related to authentication
   private apiUrl = this.BASE_URL + '/api/user/login';
   private registerUrl = this.BASE_URL + '/api/user';

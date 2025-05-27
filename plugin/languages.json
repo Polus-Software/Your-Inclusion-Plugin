@@ -71,7 +71,11 @@
     "LARGE_BLACK" : "Large Black",
     "RESET_SETTINGS" : "Settings have been reset to default.",
     "SAVED_SETTINGS" : "Settings have been saved!",
-    "SERVER_BUSY" : "Server busy. Try again later."
+    "SERVER_BUSY" : "Server busy. Try again later.",
+    "SCREEN-READER" : "Blind People",
+    "SCREEN_READER_ADDED" : "Screen reader assistance is turned ON!",
+    "SCREEN_READER_REMOVED" : "Screen reader assistance is turned OFF!"
+
   },
 
   "de-DE": {
@@ -145,6 +149,9 @@
     "LARGE_BLACK": "Groß Schwarz",
     "RESET_SETTINGS" : "Die Einstellungen wurden auf die Standardwerte zurückgesetzt.",
     "SAVED_SETTINGS" : "Einstellungen wurden gespeichert!",
-    "SERVER_BUSY" : "Server beschäftigt. Versuchen Sie es später noch einmal."
+    "SERVER_BUSY" : "Server beschäftigt. Versuchen Sie es später noch einmal.",
+    "SCREEN-READER": "Bildschirmleser",
+    "SCREEN_READER_ADDED": "Sprachausgabe-Unterstützung ist AKTIVIERT!",
+    "SCREEN_READER_REMOVED": "Sprachausgabe-Unterstützung ist DEAKTIVIERT!"
   }
 }

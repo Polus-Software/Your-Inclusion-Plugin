@@ -1,0 +1,118 @@
+<div class="table-responsive">
+    <table class="mt-3">
+        <thead>
+            <tr class="fw-semibold" style="font-size: 18px !important; border-bottom: none">
+                <th colspan="5" class="text-start">
+                    {{ mainHeaderTranslationKey | translate }}
+                </th>
+            </tr>
+            <tr>
+                <th>#</th>
+                <th>{{ columnHeaders.issues | translate }}</th>
+                <th>{{ columnHeaders.failingElements | translate }}</th>
+                <th>{{ columnHeaders.disabilities | translate }}</th>
+                <th>{{ columnHeaders.criteria | translate }}</th>
+                <th>{{ columnHeaders.level | translate }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let issue of issues; let i = index">
+                <td>{{ i + 1 }}</td>
+                <td>{{ issue.Description }}</td>
+                <td>
+                    <div class="failingElements">
+                        {{ issue?.['Total Failing Elements'] }} Elements
+                    </div>
+                </td>
+                <!-- Disability Affected Column -->
+                <td>
+                    <div class="max-expanding-width-disability">
+                        <ng-container
+                            *ngIf="getItems(issue?.['Disability Affected']).length > 2; else singleDisability">
+                            <ng-container *ngIf="!expandedDisabilities[i]; else showAllDisabilities">
+                                <span class="pill"
+                                    *ngFor="let item of getItems(issue?.['Disability Affected']) | slice:0:2">
+                                    {{ item }}
+                                </span>
+                                <button (click)="toggleDisability(i)" class="expand-btn fw-semibold">
+                                    +{{ getItems(issue?.['Disability Affected']).length - 2 }}
+                                </button>
+                            </ng-container>
+                            <ng-template #showAllDisabilities>
+                                <span class="pill" *ngFor="let item of getItems(issue?.['Disability Affected'])">
+                                    {{ item }}
+                                </span>
+                                <button (click)="toggleDisability(i)" class="collapse-btn fw-semibold">
+                                    Show less
+                                </button>
+                            </ng-template>
+                        </ng-container>
+                        <ng-template #singleDisability>
+                            <span class="pill" *ngFor="let item of getItems(issue?.['Disability Affected'])">
+                                {{ item }}
+                            </span>
+                        </ng-template>
+                    </div>
+                </td>
+                <!-- WCAG Success Criteria -->
+                <td>
+                    <div class="max-expanding-width-WCGA">
+                        <ng-container
+                            *ngIf="getItems(issue?.['WCAG Success Criteria']).length > 2; else singleWcagCriteria">
+                            <ng-container *ngIf="!expandedWcagCriteria[i]; else showAllWcagCriteria">
+                                <span class="pill"
+                                    *ngFor="let item of getItems(issue?.['WCAG Success Criteria']) | slice:0:2">
+                                    {{ item | uppercase }}
+                                </span>
+                                <button (click)="toggleWcagCriteria(i)" class="expand-btn fw-semibold">
+                                    +{{ getItems(issue?.['WCAG Success Criteria']).length - 2 }}
+                                </button>
+                            </ng-container>
+                            <ng-template #showAllWcagCriteria>
+                                <span class="pill" *ngFor="let item of getItems(issue?.['WCAG Success Criteria'])">
+                                    {{ item | uppercase }}
+                                </span>
+                                <button (click)="toggleWcagCriteria(i)" class="collapse-btn fw-semibold">
+                                    Show less
+                                </button>
+                            </ng-template>
+                        </ng-container>
+                        <ng-template #singleWcagCriteria>
+                            <span class="pill" *ngFor="let item of getItems(issue?.['WCAG Success Criteria'])">
+                                {{ item | uppercase }}
+                            </span>
+                        </ng-template>
+                    </div>
+                </td>
+                <!-- WCAG Level -->
+                <td>
+                    <div class="max-expanding-width-WCGA">
+                        <ng-container *ngIf="getItems(issue?.['WCAG Level']).length > 2; else singleWcag">
+                            <ng-container *ngIf="!expandedWcag[i]; else showAllWcag">
+                                <span class="pill" *ngFor="let item of getItems(issue?.['WCAG Level']) | slice:0:2">
+                                    {{ item }}
+                                </span>
+                                <button (click)="toggleWcag(i)" class="expand-btn fw-semibold">
+                                    +{{ getItems(issue?.['WCAG Level']).length - 2 }}
+                                </button>
+                            </ng-container>
+                            <ng-template #showAllWcag>
+                                <span class="pill" *ngFor="let item of getItems(issue?.['WCAG Level'])">
+                                    {{ item }}
+                                </span>
+                                <button (click)="toggleWcag(i)" class="collapse-btn fw-semibold">
+                                    Show less
+                                </button>
+                            </ng-template>
+                        </ng-container>
+                        <ng-template #singleWcag>
+                            <span class="pill" *ngFor="let item of getItems(issue?.['WCAG Level'])">
+                                {{ item }}
+                            </span>
+                        </ng-template>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>

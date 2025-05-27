@@ -15,10 +15,28 @@
                     <app-purchase-plan-card [planDetails]="plan" [isSelected]="selectedPlanId === plan.id"
                         (planSelected)="onPlanSelected(plan)">
                     </app-purchase-plan-card>
-                </div>
+                </div>                
             </div>
+            <div  class="pricing-options mx-auto mt-2">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <label for="coupon-name">Coupon</label>
+                    <input id="coupon-name" type="text" [(ngModel)]="couponCode" class="form-control sp-input" name="coupon-code" placeholder="Enter Coupon Code"  (focusout)="checkCoupon()" />
+                </div>
+                <label class="text-danger coupon-message fw-semibold" *ngIf="couponError">
+                    {{couponError}}
+                </label>
+                <label class="text-success coupon-message fw-semibold" *ngIf="couponSuccess">
+                    {{couponSuccess}}
+                </label>
+            </div>
+            
         </div>
     </div>
+    <div class="w-25">
+       
+    </div>
+    
+    
     <div class="sp-purchase-configuration-buttons d-flex gap-2">
         <button class="mt-5 p-1 sp-back-button" (click)="gobackButton()">{{'purchase_plan.backButton' |
             translate}}</button>

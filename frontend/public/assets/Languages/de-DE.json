@@ -3,7 +3,7 @@
     "Header": "Keine Barrieren, keine Grenzen",
     "Subheader": "Digitale Barrierefreiheit: Für viele unverzichtbar, für alle nützlich!",
     "Button": "Kaufen",
-    "Link": "TERMIN VEREINBAREN"
+    "Link": "Überprüfen Sie die Website-Kompatibilität"
   },
   "services_header": "Unsere Leistungen",
   "services_sub_header": "Digitale Barrierefreiheit leicht gemacht",
@@ -117,7 +117,8 @@
     "orderText": "Meine Bestellungen",
     "profileText": "Mein Profil",
     "logout": "Abmelden",
-    "signIn": "Einloggen"
+    "signIn": "Einloggen",
+    "scanHistory": "Scanverlauf"
   },
   "website-url": {
     "header": "Kaufen",
@@ -315,5 +316,63 @@
   "BACKGROUND": "Hintergrund: ",
   "TEXT_COLOR": "Textfarbe: ",
   "RESET_CONTRAST": "Kontrast zurücksetzen: ",
-  "FONT_SIZE_SETTINGS": "Schriftgrößeneinstellungen"
+  "FONT_SIZE_SETTINGS": "Schriftgrößeneinstellungen",
+"compatibility_test": {
+    "website_url_report": {
+      "website_URL": "Prüfergebnisse für",
+      "notification": "Sie haben bisher 1 Seite gescannt. Scannen Sie Ihre gesamte Domain, um alle kritischen Barrierefreiheitsprobleme aufzudecken.",
+      "notification_Link": "Gesamte Domain scannen",
+      "pie_chart_header": "Prüfungsergebnis",
+      "progress_bar_header": "WCAG 2.2 Kriterien",
+      "issueList": {
+        "critical_issues": "Kritische Probleme",
+        "serious_issues": "Erhebliche Probleme",
+        "moderate_issues": "Moderate Probleme",
+        "minor_issues": "Geringfügige Probleme"
+      }
+    },
+    "website_url_compatible": {
+      "header": "Finden Sie heraus, ob Ihre Website barrierefrei und konform ist",
+      "sub_heading": "Unser kostenloser ADA- und WCAG-Konformitätschecker identifiziert Barrierefreiheitsprobleme und gibt genaue Anweisungen zu deren Behebung. Geben Sie Ihre URL ein, um jetzt zu starten!",
+      "label": "Website-URL",
+      "button_text": "Website prüfen"
+    },
+    "charts": {
+      "pie_chart": {
+        "header": "Websites mit einer Bewertung unter 95 sind von Barrierefreiheitsklagen bedroht",
+        "passedLabel": "Prüfungsergebnis bestanden",
+        "remaininglabel": "Verbleibende Prüfpunktzahl"
+      }
+    },
+    "complaint_tab": {
+      "critical_issues": "Kritische Probleme",
+      "serious_issues": "Erhebliche Probleme",
+      "moderate_issues": "Moderate Probleme",
+      "minor_issues": "Geringfügige Probleme",
+      "table_main_header": "Interaktions- und Navigationstests",
+      "table_header_issues": "Problem",
+      "table_header_failing_elements": "Fehlgeschlagene Elemente insgesamt",
+      "table_header_disabilities": "Betroffene Behinderungen",
+      "table_header_criteria": "WCAG-Erfolgskriterien",
+      "table_header_level": "WCAG-Level"
+    },
+    "complaint_check_card": {
+      "header": "NICHT KONFORM",
+      "description": "Ihre Website könnte von Barrierefreiheitsklagen betroffen sein.",
+      "button_label": "KI-Vorschläge anzeigen"
+    }
+  },
+  "scan_history": {
+    "header": "Scanverlauf",
+    "table": {
+      "domain": "Domain",
+      "startDate": "Startdatum",
+      "endDate": "Enddatum",
+      "status": "Status",
+      "result": "Scan-Ergebnis"
+    },
+    "emptyResult": "Keine Daten gefunden.",
+    "nextButton": "Nächste",
+    "saveButton": "speichern"
+  }
 }
