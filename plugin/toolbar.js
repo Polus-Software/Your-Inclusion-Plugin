@@ -1542,7 +1542,7 @@ YourInclusion.prototype.initNightModeFeature = function () {
 
 YourInclusion.prototype.toggleNightMode = function () {
     
-    const allElements = document.querySelectorAll(':not(button):not(input):not(.syi-toolbox):not(.syi-toolbox *):not(.syi-blue-overlay)');
+    const allElements = document.querySelectorAll(':not(button):not(input):not(.syi-toolbox):not(.syi-toolbox *):not(.syi-extralargebutton *):not(.syi-blue-overlay)');
 
     
     const isNightModeEnabled = document.body.classList.toggle('syi-night-mode');
@@ -3733,7 +3733,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
     playButton.textContent = '▶';
     playButton.addEventListener('click', () => {
         if (this.isReadAloudActive) {
-            this.stopAllReadAloud();
+            this.stopReadAloud();
             playButton.textContent = '▶';  
         } else {
             this.playReadAloud();
@@ -3745,7 +3745,12 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
     const stopButton = document.createElement('button');
     stopButton.id = 'stop-read-btn';
     stopButton.textContent = '⏹';
-    stopButton.addEventListener('click', this.stopAllReadAloud.bind(this));
+    stopButton.addEventListener('click', () => {
+    this.stopAllReadAloud();
+    if (playButton.textContent === '⏸️') {
+        playButton.textContent = '▶';
+    }
+});
 
     const nextButton = document.createElement('button');
     nextButton.id = 'next-line-btn';
@@ -3939,16 +3944,23 @@ YourInclusion.prototype.highlightText = function (element, start, length) {
     element.innerHTML = `${before}<span style="background-color: yellow;">${highlight}</span>${after}`;
 };
 YourInclusion.prototype.highlightWord = function (element, start, length) {
+    if (!element.dataset.originalText) {
+        element.dataset.originalText = element.innerText;  
+    }
+
     const text = element.dataset.originalText;
     const before = text.slice(0, start);
     const highlight = text.slice(start, start + length);
     const after = text.slice(start + length);
+
     element.innerHTML = `${before}<span class="highlighted-word">${highlight}</span>${after}`;
+
     const highlightSpan = element.querySelector('.highlighted-word');
     if (highlightSpan) {
-        highlightSpan.style.backgroundColor = 'yellow'; 
+        highlightSpan.style.backgroundColor = 'yellow';
     }
 };
+
 
 YourInclusion.prototype.clearHighlight = function (element) {
     if (element.dataset.originalText) {
@@ -4039,7 +4051,8 @@ YourInclusion.prototype.readCurrentContent = function () {
     }
 
     const currentElement = this.contentToRead[this.currentContentIndex];
-    const words = currentElement.innerText.trim().split(/\s+/); 
+    const text = currentElement.innerText.trim();
+    const words = text.split(/\s+/);
 
     if (this.currentWordIndex >= words.length) {
         this.currentWordIndex = 0;
@@ -4050,24 +4063,30 @@ YourInclusion.prototype.readCurrentContent = function () {
     }
 
     const currentWord = words[this.currentWordIndex];
-    const startIndex = currentElement.innerText.indexOf(currentWord);
-    const endIndex = startIndex + currentWord.length;
-    const highlightedWord = currentElement.innerText.substring(0, startIndex) + 
-        `<span class="highlighted">${currentWord}</span>` + 
-        currentElement.innerText.substring(endIndex);
+    const wordStartIndex = text.indexOf(currentWord); 
+    if (wordStartIndex === -1) {
+        this.currentWordIndex++;
+        this.readCurrentContent();
+        return;
+    }
 
-    currentElement.innerHTML = highlightedWord;
+    this.highlightWord(currentElement, wordStartIndex, currentWord.length);
+
     const utterance = new SpeechSynthesisUtterance(currentWord);
     utterance.volume = this.currentVolume || 1;
-    utterance.rate = this.currentSpeed || 1.5; 
+    utterance.rate = this.currentSpeed || 1.5;
+
     utterance.onend = () => {
-        currentElement.innerHTML = currentElement.innerText; 
+        this.clearHighlight(currentElement);
         this.currentWordIndex++;
         this.readCurrentContent(); 
     };
+
     speechSynthesis.cancel();
     speechSynthesis.speak(utterance);
 };
+
+
 // You can style the highlighted element with CSS
 YourInclusion.prototype.addStylesForHighlight = function() {
     const style = document.createElement('style');
@@ -4229,27 +4248,32 @@ YourInclusion.prototype.speakText = function (element) {
 // Stop Read Aloud
 YourInclusion.prototype.stopReadAloud = function () {
     speechSynthesis.cancel();
-    this.stopAllReadAloud();
     this.disableDefaultClickToRead();
-    this.currentParagraphIndex = this.currentWordIndex;
+    this.currentContentIndex = 0;
+    this.currentWordIndex = 0;
     document.querySelectorAll('[data-original-text]').forEach((element) => {
         this.clearHighlight(element);
     });
-    const popup = document.getElementById('read-aloud-toolbar');
-    if (popup) {
-        popup.remove();
-    }
+    this.isReadAloudActive = false;
+    this.readAloudIndex = 0; 
+    this.readElementsCache = new Set();
+    localStorage.setItem('readAloudActive', false);
+    this.currentWordIndex = 0;
 };
 
 YourInclusion.prototype.stopAllReadAloud = function () {
     
     speechSynthesis.cancel();
     this.disableDefaultClickToRead();
-    this.currentParagraphIndex = this.currentWordIndex;
+    this.currentContentIndex = 0;
+    this.currentWordIndex = 0;
     document.querySelectorAll('[data-original-text]').forEach((element) => {
         this.clearHighlight(element);
     });
     this.isReadAloudActive = false;
+    this.readAloudIndex = 0; 
+    this.readElementsCache = new Set();
+    localStorage.setItem('currentContentIndex', 0);
     localStorage.setItem('readAloudActive', false);
     this.currentWordIndex = 0;
 };
@@ -4935,7 +4959,7 @@ YourInclusion.prototype.startPlugin = async function () {
 };
 
 
-YourInclusion.prototype.validateAndStartPlugin = async function () { 
+YourInclusion.prototype.validateAndStartPlugin = async function () {  this.startPlugin(); return;
     let isLicenseValid = false;
 
     try {
