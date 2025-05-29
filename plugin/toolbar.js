@@ -4245,25 +4245,12 @@ YourInclusion.prototype.stopReadAloud = function () { // Function changed to all
     this.isReadAloudActive = false;
     this.readAloudIndex = 0; 
     this.readElementsCache = new Set();
-    localStorage.setItem('readAloudActive', false);
-    this.currentWordIndex = 0;
+    localStorage.setItem('readAloudActive', false); 
 };
 
 YourInclusion.prototype.stopAllReadAloud = function () { //  Function changed so that current index reset to 0
-    
-    speechSynthesis.cancel();
-    this.disableDefaultClickToRead();
-    this.currentContentIndex = 0;
-    this.currentWordIndex = 0;
-    document.querySelectorAll('[data-original-text]').forEach((element) => {
-        this.clearHighlight(element);
-    });
-    this.isReadAloudActive = false;
-    this.readAloudIndex = 0; 
-    this.readElementsCache = new Set();
+    this.stopReadAloud();
     localStorage.setItem('currentContentIndex', 0);
-    localStorage.setItem('readAloudActive', false);
-    this.currentWordIndex = 0;
 };
 
 
@@ -4838,7 +4825,7 @@ YourInclusion.prototype.startPlugin = async function () {
 };
 
 
-YourInclusion.prototype.validateAndStartPlugin = async function () {
+YourInclusion.prototype.validateAndStartPlugin = async function () {   
     let isLicenseValid = false;
 
     try {
