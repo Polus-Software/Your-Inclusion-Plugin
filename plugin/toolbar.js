@@ -1542,7 +1542,7 @@ YourInclusion.prototype.initNightModeFeature = function () {
 
 YourInclusion.prototype.toggleNightMode = function () {
     
-    const allElements = document.querySelectorAll(':not(button):not(input):not(.syi-toolbox):not(.syi-toolbox *):not(.syi-extralargebutton *):not(.syi-blue-overlay)');
+    const allElements = document.querySelectorAll(':not(button):not(input):not(.syi-toolbox):not(.syi-toolbox *):not(.syi-extralargebutton *):not(.syi-blue-overlay)'); // Extralarge button added 
 
     
     const isNightModeEnabled = document.body.classList.toggle('syi-night-mode');
@@ -3578,7 +3578,7 @@ YourInclusion.prototype.initReadAloud = function () {
     }
     this.currentSpeed = parseFloat(localStorage.getItem('readAloudSpeed')) || 1;
     this.currentVolume = parseFloat(localStorage.getItem('readAloudVolume')) || 1;
-     this.readElementsCache = new WeakSet();
+    this.readElementsCache = new WeakSet();
     const isReadAloudActive = localStorage.getItem('readAloudActive') === 'true';
     if (isReadAloudActive) {
         this.enableDefaultClickToRead();
@@ -3627,16 +3627,8 @@ YourInclusion.prototype.toggleReadAloud = function (buttonId) {
 };
 
 // Create the Read Aloud Toolbar
-YourInclusion.prototype.createReadAloudToolbar = function () {
-    const toolbox = document.getElementById('syi-toolbox');
-    if (!toolbox || !toolbox.classList.contains('visible')) {
-        const existingToolbar = document.getElementById('read-aloud-toolbar');
-        if (existingToolbar) {
-            existingToolbar.remove();
-        }
-        return; 
-    }
-
+YourInclusion.prototype.createReadAloudToolbar = function () {  // Removed toolbar check 
+    
     // Check if the toolbar already exists
     const existingToolbar = document.getElementById('read-aloud-toolbar');
     if (existingToolbar) {
@@ -3733,7 +3725,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
     playButton.textContent = '▶';
     playButton.addEventListener('click', () => {
         if (this.isReadAloudActive) {
-            this.stopReadAloud();
+            this.stopReadAloud();    // Function changed to stopReadAloud
             playButton.textContent = '▶';  
         } else {
             this.playReadAloud();
@@ -3747,7 +3739,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {
     stopButton.textContent = '⏹';
     stopButton.addEventListener('click', () => {
     this.stopAllReadAloud();
-    if (playButton.textContent === '⏸️') {
+    if (playButton.textContent === '⏸️') { // Added condition to check if stopbutton is clicked and playbutton is changed back
         playButton.textContent = '▶';
     }
 });
@@ -3945,22 +3937,18 @@ YourInclusion.prototype.highlightText = function (element, start, length) {
 };
 YourInclusion.prototype.highlightWord = function (element, start, length) {
     if (!element.dataset.originalText) {
-        element.dataset.originalText = element.innerText;  
+        element.dataset.originalText = element.innerText;  // Store the original text in a data attribute
     }
-
     const text = element.dataset.originalText;
     const before = text.slice(0, start);
     const highlight = text.slice(start, start + length);
     const after = text.slice(start + length);
-
     element.innerHTML = `${before}<span class="highlighted-word">${highlight}</span>${after}`;
-
     const highlightSpan = element.querySelector('.highlighted-word');
     if (highlightSpan) {
         highlightSpan.style.backgroundColor = 'yellow';
     }
 };
-
 
 YourInclusion.prototype.clearHighlight = function (element) {
     if (element.dataset.originalText) {
@@ -4062,7 +4050,7 @@ YourInclusion.prototype.readCurrentContent = function () {
         return;
     }
 
-    const currentWord = words[this.currentWordIndex];
+    const currentWord = words[this.currentWordIndex];  // Changed to find the word’s start index
     const wordStartIndex = text.indexOf(currentWord); 
     if (wordStartIndex === -1) {
         this.currentWordIndex++;
@@ -4072,8 +4060,8 @@ YourInclusion.prototype.readCurrentContent = function () {
 
     this.highlightWord(currentElement, wordStartIndex, currentWord.length);
 
-    const utterance = new SpeechSynthesisUtterance(currentWord);
-    utterance.volume = this.currentVolume || 1;
+    const utterance = new SpeechSynthesisUtterance(currentWord); // To restore element’s original text
+     utterance.volume = this.currentVolume !== undefined ? this.currentVolume : 1;
     utterance.rate = this.currentSpeed || 1.5;
 
     utterance.onend = () => {
@@ -4246,7 +4234,7 @@ YourInclusion.prototype.speakText = function (element) {
 };
 
 // Stop Read Aloud
-YourInclusion.prototype.stopReadAloud = function () {
+YourInclusion.prototype.stopReadAloud = function () { // Function changed to allow pausing of read aloud
     speechSynthesis.cancel();
     this.disableDefaultClickToRead();
     this.currentContentIndex = 0;
@@ -4261,7 +4249,7 @@ YourInclusion.prototype.stopReadAloud = function () {
     this.currentWordIndex = 0;
 };
 
-YourInclusion.prototype.stopAllReadAloud = function () {
+YourInclusion.prototype.stopAllReadAloud = function () { //  Function changed so that current index reset to 0
     
     speechSynthesis.cancel();
     this.disableDefaultClickToRead();
@@ -4280,264 +4268,157 @@ YourInclusion.prototype.stopAllReadAloud = function () {
 
 
 // Keyboard Navigation
+YourInclusion.prototype.initKeyboardNavigation = function () { // function split into two
 
-// Keyboard Navigation Initialization
-YourInclusion.prototype.initKeyboardNavigation = function () {
-    const keyboardNavButton = document.getElementById('keyboard-navigation-btn');
-    
-    if (keyboardNavButton) {
-        // Toggle on button click
-        keyboardNavButton.addEventListener('click', () => {
-            this.keyboardNavigationActive = !this.keyboardNavigationActive;
-            this.setActiveButton('keyboard-navigation-btn', this.keyboardNavigationActive);
+    this._keyboardNavHandler = this.handleKeyboardNavigation.bind(this);
 
-            if (this.keyboardNavigationActive) {
-                this.enableKeyboardNavigation();
-                this.showKeyboardNavigationPopup();
-            } else {
-                this.disableKeyboardNavigation();
-                this.hideKeyboardNavigationPopup();
-                this.clearAllSelectionHighlight();
-            }
-        });
-    }
+    const btn = document.getElementById('keyboard-navigation-btn');
 
-    // Listen for Alt to toggle keyboard navigation
-    document.addEventListener('keydown', (event) => {
-        if (event.altKey && event.key === "7") {
-            event.preventDefault();
-            this.keyboardNavigationActive = !this.keyboardNavigationActive;
-            this.setActiveButton('keyboard-navigation-btn', this.keyboardNavigationActive);
-
-            if (this.keyboardNavigationActive) {
-                this.enableKeyboardNavigation();
-                this.showKeyboardNavigationPopup();
-            } else {
-                this.disableKeyboardNavigation();
-                this.hideKeyboardNavigationPopup();
-                this.clearAllSelectionHighlight();
-            }
+    btn?.addEventListener('click', () => this.toggleKeyboardNavigation());
+    document.addEventListener('keydown', (e) => {
+        if (e.altKey && e.key === '7') {
+            e.preventDefault();
+            this.toggleKeyboardNavigation();
         }
     });
 };
 
+// Shared toggle helper
+YourInclusion.prototype.toggleKeyboardNavigation = function () {
+    this.keyboardNavigationActive = !this.keyboardNavigationActive;
+    this.setActiveButton('keyboard-navigation-btn', this.keyboardNavigationActive);
+
+    if (this.keyboardNavigationActive) {
+        document.addEventListener('keydown', this._kbHandler, true);
+        this.enableKeyboardNavigation();
+        this.showKeyboardNavigationPopup();
+    } else {
+        document.removeEventListener('keydown', this._kbHandler, true);
+        this.disableKeyboardNavigation();
+        this.hideKeyboardNavigationPopup();
+        this.clearAllSelectionHighlight();
+    }
+};
 
 
 // Enable Keyboard Navigation
-YourInclusion.prototype.enableKeyboardNavigation = function () {
-    document.addEventListener('keydown', this.handleKeyboardNavigation.bind(this));
+YourInclusion.prototype.enableKeyboardNavigation = function () {  // Function changed for better reliability
+    document.addEventListener('keydown', this._keyboardNavHandler, true); 
     document.body.classList.add('keyboard-navigation-active');
 };
 
-// Disable Keyboard Navigation
-YourInclusion.prototype.disableKeyboardNavigation = function () {
-    document.removeEventListener('keydown', this.handleKeyboardNavigation.bind(this));
+// Disable Keyboard Navigation 
+YourInclusion.prototype.disableKeyboardNavigation = function () {   // Function changed for better reliability
+    document.removeEventListener('keydown', this._keyboardNavHandler, true); 
     document.body.classList.remove('keyboard-navigation-active');
     this.clearSelectionHighlight();
 };
-
 // Handle Keyboard Navigation
-YourInclusion.prototype.handleKeyboardNavigation = function (event) {
-    if (!this.keyboardNavigationActive) {
-        return; 
-    }
-    const focusableSelectors = 'a, button, input, textarea, select, [tabindex]:not([tabindex="-1"])';
-    const focusableElements = Array.from(document.querySelectorAll(focusableSelectors)).filter(
-        (el) => !el.disabled && el.offsetParent !== null
-    );
+YourInclusion.prototype.handleKeyboardNavigation = function (e) { // removed keys not in use and simplified key ampping
+    if (!this.keyboardNavigationActive) return;
 
-    let currentIndex = focusableElements.indexOf(document.activeElement);
+    const SELECTORS =
+        'a[href], button, input, textarea, select, [tabindex]:not([tabindex="-1"])';
+    const focusable = [...document.querySelectorAll(SELECTORS)]
+        .filter((el) => !el.disabled && el.offsetParent !== null);
 
-    const keyFunctionMap = {
-        ArrowDown: () => {
-            event.preventDefault();
-            currentIndex = (currentIndex + 1) % focusableElements.length;
-            focusableElements[currentIndex].focus();
-            this.highlightSelection(focusableElements[currentIndex]);
-        },
-        ArrowUp: () => {
-            event.preventDefault();
-            currentIndex = (currentIndex - 1 + focusableElements.length) % focusableElements.length;
-            focusableElements[currentIndex].focus();
-            this.highlightSelection(focusableElements[currentIndex]);
-        },
-        ArrowLeft: () => {
-            event.preventDefault();
-           
-        },
-        ArrowRight: () => {
-            event.preventDefault();
-            
-        },
-        Enter: () => {
-            if (document.activeElement) {
-                document.activeElement.click();
-            }
-        },
-        Escape: () => {
-            this.disableKeyboardNavigation();
-            this.hideKeyboardNavigationPopup();
-            this.setActiveButton('keyboard-navigation-btn', false);
-        },
-        F2: () => this.showKeyboardNavigationPopup(),
-        F3: () => this.toggleSpeechOutput(),
-    
-        KeyB: () => {
-            if (event.shiftKey) {
-                document.getElementById('blue-filter-btn')?.click();
-            } else {
-                this.navigateToNextButton();
-            }
-        },
-    
-        KeyK: () => {
-            if (event.shiftKey) {;
-                document.getElementById('accessible-font-btn')?.click();
-            } else {
-                this.navigateToNextLink();
-            }
-        },
-    
-        KeyI: () => {
-            if (event.shiftKey) {
-                document.getElementById('remove-images-btn')?.click();
-            } else {
-                remove-audio-btn
-            }
-        },
-        KeyA: () => {
-            if (event.shiftKey) {
-                document.getElementById('stop-animations-btn')?.click();
-            } else {
-                this.scrollPage('left');
-            }
-        },
-    
-        KeyR: () => {
-            if (event.shiftKey) {
-                document.getElementById('reset-btn1')?.click();
-            } else {
-                document.getElementById('read-aloud-btn')?.click();
-            }
-        },
-    
-        KeyP: () => {
-            if (event.shiftKey) {
-                document.getElementById('highlight-links-btn')?.click();
-            } else {
-                this.increaseFontSize();
-            }
-        },
-    
-        KeyM: () => {
-            if (event.shiftKey) {
-                document.getElementById('highlight-headers-btn')?.click();
-            } else {
-                this.decreaseFontSize();
-            }
-        },
-    
-        KeyC: () => {
-            if (event.shiftKey) {
-                document.getElementById('contrast-btn')?.click();
-            } else {
-                document.getElementById('cursor-size-btn')?.click();
-            }
-        },
-    
-        KeyU: () => this.navigateToStart(),
-    
-        KeyZ: () => {
-            if (event.shiftKey) {
-                document.getElementById('zoom-toggle-btn')?.click();
-            } else {
-                document.getElementById('remove-audio-btn')?.click();
-            }
-        },
-    
-        KeyN: () => {
-            if (event.shiftKey) {
-                document.getElementById('night-mode-btn')?.click();
-            } else {
-            }
-        },
-    
-        KeyT: () => {
-            if (event.shiftKey) {
-                document.getElementById('text-spacing-btn')?.click();
-            } else {
-            }
-        },
-    
-        KeyL: () => {
-            if (event.shiftKey) {
-                document.getElementById('line-height-btn')?.click();
-            } else {
-                this.navigateToNextList();
-            }
-        },
-    
-        KeyS: () => {
-            if (event.shiftKey) {
-                document.getElementById('save-settings-btn')?.click();
-            } else {
-                this.scrollPage('down');
-            }
-        },
-        
-        KeyF: () => {
-            if (event.shiftKey) {
-                this.navigateToNextFormField();
-            } else {
-            }
-        },
+    let idx = focusable.indexOf(document.activeElement);
 
-        KeyE: () => {
-            if (event.shiftKey) {
-            } else {
-                this.navigateToNextInputField();
-            }
-        },
+    const moveFocus = (step) => {
+        if (!focusable.length) return;
+        idx = (idx + step + focusable.length) % focusable.length;
+        focusable[idx].focus();
+        this.highlightSelection(focusable[idx]);
+    };
 
-        KeyD: () => {
-            if (event.shiftKey) {
-                this.navigateToNextJumpTag();
-            } else {
-                this.scrollPage('right');
-            }
-        },
-        KeyW: (event) => {
-            if (event.shiftKey) {
-               
-            } else {
-                event.preventDefault(); 
-                this.scrollPage('up');  
-            }
-        },
+    const key = {
+
+        ArrowDown: () => moveFocus(+1),
+        ArrowUp: ()   => moveFocus(-1),
+        ArrowLeft: () => this.scrollPage('left'),
+        ArrowRight:()=> this.scrollPage('right'),
+
+ 
+        Enter:   () => document.activeElement?.click(),
+        Escape:  () => this.toggleKeyboardNavigation(),
+        F2:      () => this.showKeyboardNavigationPopup(),
+
+        KeyB: () => e.shiftKey
+            ? document.getElementById('blue-filter-btn')?.click()
+            : this.navigateToNextButton(),
+
+        KeyK: () => e.shiftKey
+            ? document.getElementById('accessible-font-btn')?.click()
+            : this.navigateToNextLink(),
+
+        KeyI: () => e.shiftKey
+            ? document.getElementById('remove-images-btn')?.click()
+            : document.getElementById('remove-audio-btn')?.click(),
+
+        KeyA: () => e.shiftKey
+            ? document.getElementById('stop-animations-btn')?.click()
+            : this.scrollPage('left'),
+
+        KeyR: () => e.shiftKey
+            ? document.getElementById('reset-btn1')?.click()
+            : document.getElementById('read-aloud-btn')?.click(),
+
+        KeyP: () => e.shiftKey
+            ? document.getElementById('highlight-links-btn')?.click()
+            : this.increaseFontSize(),
+
+        KeyM: () => e.shiftKey
+            ? document.getElementById('highlight-headers-btn')?.click()
+            : this.decreaseFontSize(),
+
+        KeyC: () => e.shiftKey
+            ? document.getElementById('contrast-btn')?.click()
+            : document.getElementById('cursor-size-btn')?.click(),
+
+        KeyZ: () => e.shiftKey
+            ? document.getElementById('zoom-toggle-btn')?.click()
+            : document.getElementById('remove-audio-btn')?.click(),
+
+        KeyN: () => e.shiftKey && document.getElementById('night-mode-btn')?.click(),
+        KeyT: () => e.shiftKey && document.getElementById('text-spacing-btn')?.click(),
+
+        KeyL: () => e.shiftKey
+            ? document.getElementById('line-height-btn')?.click()
+            : this.navigateToNextList(),
+
+        KeyS: () => e.shiftKey
+            ? document.getElementById('save-settings-btn')?.click()
+            : this.scrollPage('down'),
+
+        KeyF: () => e.shiftKey && this.navigateToNextFormField(),
+        KeyE: () => this.navigateToNextInputField(),
+
+        KeyD: () => e.shiftKey
+            ? this.navigateToNextJumpTag()
+            : this.scrollPage('right'),
+
+        KeyW: () => { if (!e.shiftKey) this.scrollPage('up'); },
 
    
-        KeyG: () => this.navigateToNextImage(), 
+        KeyG: () => this.navigateToNextImage(),
         KeyH: () => this.navigateToNextHeading(),
         KeyJ: () => this.navigateToNextListEntry(),
         KeyO: () => this.navigateToNextCombobox(),
         KeyQ: () => this.navigateToNextEmbedded(),
-       
+
         Digit1: () => this.navigateHeading1(),
         Digit2: () => this.navigateHeading2(),
         Digit3: () => this.navigateHeading3(),
         Digit4: () => this.navigateHeading4(),
         Digit5: () => this.navigateHeading5(),
         Digit6: () => this.navigateHeading6(),
-
     };
-
-    if (keyFunctionMap[event.code]) {
-        keyFunctionMap[event.code]();
+    const fn = key[e.code];
+    if (fn) {
+        e.preventDefault();   
+        fn(e);
     }
 };
-
-
-
 
 
 // Focus on an Element
@@ -4614,7 +4495,7 @@ YourInclusion.prototype.clearAllSelectionHighlight = function () {
 }
 
 // Show Keyboard Shortcuts Popup
-YourInclusion.prototype.showKeyboardNavigationPopup = function () {
+YourInclusion.prototype.showKeyboardNavigationPopup = function () { // F3 key was removed as it was not used and R key asssigned to read aloud
     const existingPopup = document.getElementById('keyboard-navigation-popup');
 
    
@@ -4636,7 +4517,6 @@ YourInclusion.prototype.showKeyboardNavigationPopup = function () {
     const shortcuts = [
         { key: 'Esc', action: language[CONFIG.LANGUAGE]['EXIT_WEB_PAGE_NAVIGATION']},
         { key: 'F2', action: language[CONFIG.LANGUAGE]['SHOW_THIS_GUIDE']},
-        { key: 'F3', action: language[CONFIG.LANGUAGE]['TOGGLE_SPEECH_OUTPUT']},
         { key: 'Tab', action: language[CONFIG.LANGUAGE]['SELECT_NEXT_ITEM']},
         { key: 'Shift + Tab', action: language[CONFIG.LANGUAGE]['SELECT_PREVIOUS_ITEM']},
         { key: 'U', action: language[CONFIG.LANGUAGE]['RESET_FOCUS_TO_START'] },
@@ -4659,11 +4539,11 @@ YourInclusion.prototype.showKeyboardNavigationPopup = function () {
         { key: '5', action: language[CONFIG.LANGUAGE]['HEADING_5'] },
         { key: '6', action: language[CONFIG.LANGUAGE]['HEADING_6'] },
         { key: 'ALT', action: language[CONFIG.LANGUAGE]['START_KEYBOARD_NAVIGATION'] },
+        { key: 'R', action: language[CONFIG.LANGUAGE]['READ_ALOUD'] },
         { key: 'Shift + D', action: language[CONFIG.LANGUAGE]['NEXT_JUMP_TAG'] },
         { key: 'Shift + F', action: language[CONFIG.LANGUAGE]['NEXT_FORM_FIELD'] },
         { key: 'Shift + B', action: language[CONFIG.LANGUAGE]['BLUE_FILTER'] },
         { key: 'Shift + I', action: language[CONFIG.LANGUAGE]['REMOVE_IMAGES'] },
-        { key: 'Shift + R', action: language[CONFIG.LANGUAGE]['READ_ALOUD'] },
         { key: 'Shift + P', action: language[CONFIG.LANGUAGE]['HIGHLIGHT_LINKS'] },
         { key: 'Shift + M', action: language[CONFIG.LANGUAGE]['HIGHLIGHT_HEADERS'] },
         { key: 'Shift + Z', action: language[CONFIG.LANGUAGE]['ZOOM_TOGGLE'] },
@@ -4735,7 +4615,6 @@ YourInclusion.prototype.navigateToNextElement = function (type) {
     const allElements = Array.from(document.querySelectorAll('*:not(.syi-toolbox):not(.syi-toolbox *):not(.font-size-popup):not(.syi-font-size-popup *):not(#keyboard-navigation-popup *)'));
     const current = document.activeElement;
     let currentIndex = allElements.indexOf(current);
-
     let nextIndex = -1;
     const types = Array.isArray(type) ? type : [type];
     const matchesType = (element) => types.includes(element.tagName.toLowerCase());
@@ -4959,7 +4838,7 @@ YourInclusion.prototype.startPlugin = async function () {
 };
 
 
-YourInclusion.prototype.validateAndStartPlugin = async function () {  this.startPlugin(); return;
+YourInclusion.prototype.validateAndStartPlugin = async function () {
     let isLicenseValid = false;
 
     try {

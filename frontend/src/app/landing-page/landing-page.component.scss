@@ -208,6 +208,7 @@ $paragraph-colour: #000000;
     opacity: 0;
     visibility: hidden; /* Hide images initially */
     animation: fadeIn 3s ease-in-out forwards;
+    z-index: 1;
   }
   
   .image-3 {
