@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400&display=swap');
+
 
 /* General Reset */
 * {
@@ -115,10 +115,13 @@
 .syi-toolbox-body::-webkit-scrollbar-track {
     background: rgba(255, 255, 255, 0.2); 
 }
-
+.text-spacing-btn .active-button{
+    border: 1px solid black!important;
+    border-color: var(--bg-color) !important;
+}
 .syi-toolbox-button {
     background-color: white !important;
-    border: none;
+    border: none ;
     border-radius: 10px; 
     padding: 10px;
     display: flex;
@@ -821,11 +824,26 @@ label {
 }
 
 /* Accessible Font Class */
+@font-face {
+    font-family: 'Open Sans Accessible';
+    src: url('fonts/OpenSans-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Open Sans Accessible';
+    src: url('fonts/OpenSans-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+}
+
+/* Apply the accessible font */
 .syi-accessible-font {
-    font-family: 'Open Sans', Arial, sans-serif !important;
-    line-height: 1.6 !important; 
-    letter-spacing: 0.05em !important; 
+    font-family: 'Open Sans Accessible', Arial, sans-serif !important;
     font-size: 18px !important;
+    line-height: 1.6 !important;
+    letter-spacing: 0.05em !important;
 }
 
 /* Check mark */
@@ -927,6 +945,7 @@ label {
     background: none;
     border: none;
     cursor: pointer;
+    margin-right: 6px;
 }
 
 .toolbar-controls {
@@ -1077,7 +1096,14 @@ input:checked + .switch::after {
     border-radius: 4px;
     transition: outline 0.2s ease-in-out;
 }
-
+.keyboard-popup-note {
+    font-size: 14px;
+    padding: 8px 12px;
+    font-weight: bold;
+    color: black;
+    border-bottom: 1px solid #888;
+    margin: 8px 0;
+}
 .keyboard-popup {
     position: fixed;
     top: 12%;
@@ -1369,8 +1395,19 @@ input:checked + .switch::after {
 
 /* Mobile */
 @media (max-width: 768px) {
+
+.syi-toolbox{
+        bottom: 5px !important;
+    }
+    
+.syi-info-popup {
+        left: 0% ;
+        right: 0%;
+        top: 5px;
+        width: 100%;
+    }
  
-    .syi-font-size-popup, .syi-contrast-popup, .syi-settings-popup, .keyboard-popup{
+.syi-font-size-popup, .syi-contrast-popup, .syi-settings-popup, .keyboard-popup{
         top: 50% !important;
         left: 50% !important;
         transform: translateX(-50%) translateY(-50%);
@@ -1378,11 +1415,70 @@ input:checked + .switch::after {
   
  
   .syi-extralargebutton{
-    right: 325px;
+    right: 83%;
   }
  
   .syi-extralargebutton.toolbar-left {
-    left: 325px;
+    left: 83%;
   }
 }
+
+/* Toast */
+.syi-toast-message {
+    position: fixed;
+    top: 20px;
+    right: 50%;
+    background-color: var(--bg-color);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    font-size: 14px;
+    z-index: 1000;
+    opacity: 1;
+    transition: opacity 0.5s ease-in-out;
+}
+
+.syi-toast-message.hide {
+    opacity: 0;
+}
+
+/* Easy Language */
+
+.syi-easy-lang-original {position: relative;}
+/* circle spinner */
+
+  @-webkit-keyframes spin {
+    0% {
+      transform: rotate(0);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+  
+  @keyframes spin {
+    0% {
+      transform: rotate(0);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+  .circle {
+    position: absolute;
+    height: 1em;
+    width: 1em;
+    left: 50%;
+    box-sizing: border-box;
+    margin-left: -0.5em;
+    margin-top: -0.5em;
+    border: 1em solid;
+    border-color: #E67676 #F2F062 #A9E6E6 #7692E4;
+    border-radius: 50%;
+    opacity: 0.9;
+    -webkit-animation: spin 0.6s infinite linear;
+            animation: spin 0.6s infinite linear;
+  }
+
 

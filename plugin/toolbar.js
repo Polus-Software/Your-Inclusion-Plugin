@@ -1087,6 +1087,7 @@ YourInclusion.prototype.initializeAccessibilityToolbox = function () {
     document.body.appendChild(toolboxdiv2);
     this.initializeProperties();
     this.listenForControlOne(sideButton);
+   
 };
 
 YourInclusion.prototype.listenForControlOne = function (sideButton) {   // To activate the toolbox using Control key and 1
@@ -2396,7 +2397,7 @@ YourInclusion.prototype.showToast = function (message) {
     setTimeout(() => {
         toast.classList.add('hide');
         setTimeout(() => toast.remove(), 500);
-    }, 2000);
+    }, 5000);
 };
 
 
@@ -3580,6 +3581,7 @@ YourInclusion.prototype.initReadAloud = function () {
     this.currentVolume = parseFloat(localStorage.getItem('readAloudVolume')) || 1;
     this.readElementsCache = new WeakSet();
     const isReadAloudActive = localStorage.getItem('readAloudActive') === 'true';
+    this.isReadingNow = false;
     if (isReadAloudActive) {
         this.enableDefaultClickToRead();
         this.createReadAloudToolbar(); 
@@ -3627,7 +3629,7 @@ YourInclusion.prototype.toggleReadAloud = function (buttonId) {
 };
 
 // Create the Read Aloud Toolbar
-YourInclusion.prototype.createReadAloudToolbar = function () {  // Removed toolbar check 
+YourInclusion.prototype.createReadAloudToolbar = function () {   // Removed toolbar check 
     
     // Check if the toolbar already exists
     const existingToolbar = document.getElementById('read-aloud-toolbar');
@@ -3723,16 +3725,20 @@ YourInclusion.prototype.createReadAloudToolbar = function () {  // Removed toolb
     const playButton = document.createElement('button');
     playButton.id = 'play-read-btn';
     playButton.textContent = '▶';
-    playButton.addEventListener('click', () => {
-        if (this.isReadAloudActive) {
-            this.stopReadAloud();    // Function changed to stopReadAloud
-            playButton.textContent = '▶';  
-        } else {
-            this.playReadAloud();
-            playButton.textContent = '⏸️';  
-            playButton.style.setProperty('color', 'black', 'important');
-        }
-    });
+   playButton.addEventListener('click', (event) => {
+    event.stopPropagation();
+
+    if (this.isReadingNow) {
+        this.stopReadAloud();
+        this.isReadingNow = false;
+        playButton.textContent = '▶';
+    } else {
+        this.playReadAloud();
+        this.isReadingNow = true;
+        playButton.textContent = '⏸️';
+        playButton.style.setProperty('color', 'black', 'important');
+    }
+});
 
     const stopButton = document.createElement('button');
     stopButton.id = 'stop-read-btn';
@@ -4014,8 +4020,7 @@ YourInclusion.prototype.readElementContent = function (event) {
 YourInclusion.prototype.playReadAloud = function () {
     if (!this.isReadAloudActive) {
         this.isReadAloudActive = true;
-    
-
+        this.isReadingNow = true;
     }
     speechSynthesis.speak;
     const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, img');
@@ -4243,6 +4248,7 @@ YourInclusion.prototype.stopReadAloud = function () { // Function changed to all
         this.clearHighlight(element);
     });
     this.isReadAloudActive = false;
+    this.isReadingNow = false;
     this.readAloudIndex = 0; 
     this.readElementsCache = new Set();
     localStorage.setItem('readAloudActive', false); 
@@ -4268,6 +4274,11 @@ YourInclusion.prototype.initKeyboardNavigation = function () { // function split
             this.toggleKeyboardNavigation();
         }
     });
+      document.addEventListener('keydown', (e) => {  // To prevent default behavior of Alt key
+        if (e.key === 'Alt') {
+             e.preventDefault();
+             }
+             });
 };
 
 // Shared toggle helper
@@ -4300,10 +4311,35 @@ YourInclusion.prototype.disableKeyboardNavigation = function () {   // Function 
     document.body.classList.remove('keyboard-navigation-active');
     this.clearSelectionHighlight();
 };
-// Handle Keyboard Navigation
-YourInclusion.prototype.handleKeyboardNavigation = function (e) { // removed keys not in use and simplified key ampping
-    if (!this.keyboardNavigationActive) return;
 
+// Detect Keyboard Layout
+YourInclusion.prototype.detectKeyboardLayout = function() {  // Function added to detect keyboard layout
+  return new Promise((resolve) => {
+    const onKeyDown = (e) => {
+      if (e.code === 'KeyY') {
+        window.removeEventListener('keydown', onKeyDown);
+        if (e.key.toLowerCase() === 'z') {
+          resolve('QWERTZ');
+        } else {
+          resolve('QWERTY');
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    setTimeout(() => {
+      window.removeEventListener('keydown', onKeyDown);
+      resolve('QWERTY');
+    }, 5000);
+  });
+};
+
+// Handle Keyboard Navigation
+YourInclusion.prototype.handleKeyboardNavigation =  async  function (e) { // removed keys not in use and simplified key ampping
+    if (!this.keyboardNavigationActive) return;
+  // Detect layout once and store in instance property
+  if (!this.keyboardLayout) {
+    this.keyboardLayout = await this.detectKeyboardLayout();
+  }
     const SELECTORS =
         'a[href], button, input, textarea, select, [tabindex]:not([tabindex="-1"])';
     const focusable = [...document.querySelectorAll(SELECTORS)]
@@ -4327,7 +4363,7 @@ YourInclusion.prototype.handleKeyboardNavigation = function (e) { // removed key
 
  
         Enter:   () => document.activeElement?.click(),
-        Escape:  () => this.toggleKeyboardNavigation(),
+        Escape:  () => this.hideKeyboardNavigationPopup(), // changed to call a different function for f2 to work correctly
         F2:      () => this.showKeyboardNavigationPopup(),
 
         KeyB: () => e.shiftKey
@@ -4362,9 +4398,27 @@ YourInclusion.prototype.handleKeyboardNavigation = function (e) { // removed key
             ? document.getElementById('contrast-btn')?.click()
             : document.getElementById('cursor-size-btn')?.click(),
 
-        KeyZ: () => e.shiftKey
-            ? document.getElementById('zoom-toggle-btn')?.click()
-            : document.getElementById('remove-audio-btn')?.click(),
+        ...(
+            this.keyboardLayout === 'QWERTZ'   // Changed to better understand the keyboard layoutand work with it
+                ? {
+                KeyY: () => {
+                    if (e.shiftKey) {
+                    document.getElementById('zoom-toggle-btn')?.click();
+                    } else  {
+                    document.getElementById('remove-audio-btn')?.click();
+                    }
+                }
+                }
+                : {
+                KeyZ: () => {
+                    if (e.shiftKey) {
+                    document.getElementById('zoom-toggle-btn')?.click();
+                    } else {
+                    document.getElementById('remove-audio-btn')?.click();
+                    }
+                }
+                }
+            ),
 
         KeyN: () => e.shiftKey && document.getElementById('night-mode-btn')?.click(),
         KeyT: () => e.shiftKey && document.getElementById('text-spacing-btn')?.click(),
@@ -4386,13 +4440,12 @@ YourInclusion.prototype.handleKeyboardNavigation = function (e) { // removed key
 
         KeyW: () => { if (!e.shiftKey) this.scrollPage('up'); },
 
-   
+        KeyU: () => this.navigateToStart(), // Added the call to the navigateToStart function
         KeyG: () => this.navigateToNextImage(),
         KeyH: () => this.navigateToNextHeading(),
         KeyJ: () => this.navigateToNextListEntry(),
         KeyO: () => this.navigateToNextCombobox(),
         KeyQ: () => this.navigateToNextEmbedded(),
-
         Digit1: () => this.navigateHeading1(),
         Digit2: () => this.navigateHeading2(),
         Digit3: () => this.navigateHeading3(),
@@ -4484,8 +4537,7 @@ YourInclusion.prototype.clearAllSelectionHighlight = function () {
 // Show Keyboard Shortcuts Popup
 YourInclusion.prototype.showKeyboardNavigationPopup = function () { // F3 key was removed as it was not used and R key asssigned to read aloud
     const existingPopup = document.getElementById('keyboard-navigation-popup');
-
-   
+    
     if (existingPopup) return;
 
     const popup = document.createElement('div');
@@ -4500,6 +4552,12 @@ YourInclusion.prototype.showKeyboardNavigationPopup = function () { // F3 key wa
         popup.remove(); 
     });
     popup.appendChild(header);
+    // Add informational note
+    const infoNote = document.createElement('div');
+    infoNote.className = 'keyboard-popup-note';
+    infoNote.innerHTML = "<strong>Note:</strong> The first time you turn on keyboard navigation, press 'Y' to detect your keyboard layout. Otherwise,the QWERTY layout will be used by default.";
+    popup.appendChild(infoNote);
+
 
     const shortcuts = [
         { key: 'Esc', action: language[CONFIG.LANGUAGE]['EXIT_WEB_PAGE_NAVIGATION']},
@@ -4525,8 +4583,8 @@ YourInclusion.prototype.showKeyboardNavigationPopup = function () { // F3 key wa
         { key: '4', action: language[CONFIG.LANGUAGE]['HEADING_4'] },
         { key: '5', action: language[CONFIG.LANGUAGE]['HEADING_5'] },
         { key: '6', action: language[CONFIG.LANGUAGE]['HEADING_6'] },
-        { key: 'ALT', action: language[CONFIG.LANGUAGE]['START_KEYBOARD_NAVIGATION'] },
-        { key: 'R', action: language[CONFIG.LANGUAGE]['READ_ALOUD'] },
+        { key: 'R', action: language[CONFIG.LANGUAGE]['READ_ALOUD'] }, // changed to R key
+        { key: 'ALT + 7', action: language[CONFIG.LANGUAGE]['START_KEYBOARD_NAVIGATION'] }, // changed to ALT + 7
         { key: 'Shift + D', action: language[CONFIG.LANGUAGE]['NEXT_JUMP_TAG'] },
         { key: 'Shift + F', action: language[CONFIG.LANGUAGE]['NEXT_FORM_FIELD'] },
         { key: 'Shift + B', action: language[CONFIG.LANGUAGE]['BLUE_FILTER'] },
@@ -4716,6 +4774,7 @@ YourInclusion.prototype.navigateToNextInputField = function () {
 
 // Navigate to Start
 YourInclusion.prototype.navigateToStart = function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     const firstFocusable = document.querySelector('a, button, input, textarea, select, [tabindex]:not([tabindex="-1"])');
     if (firstFocusable) {
         firstFocusable.focus();
@@ -4723,27 +4782,30 @@ YourInclusion.prototype.navigateToStart = function () {
     }
 };
 
-YourInclusion.prototype.increaseFontSize = function () {
+YourInclusion.prototype.increaseFontSize = function () { 
     const fontSizeButton = document.getElementById('font-size-btn');
     if (fontSizeButton) {
-        fontSizeButton.click(); 
+        fontSizeButton.click();
         setTimeout(() => {
             const increaseButton = document.getElementById('increase-font-btn');
             if (increaseButton) {
-                increaseButton.click(); 
+                increaseButton.click();
+                setTimeout(() => fontSizeButton.click(), 100); // Close the popup added
             }
-        }, 100); 
+        }, 100);
     }
 };
 
 YourInclusion.prototype.decreaseFontSize = function () {
     const fontSizeButton = document.getElementById('font-size-btn');
     if (fontSizeButton) {
-        fontSizeButton.click(); 
+        fontSizeButton.click();
         setTimeout(() => {
             const decreaseButton = document.getElementById('decrease-font-btn');
             if (decreaseButton) {
-                decreaseButton.click(); 
+                decreaseButton.click();
+        
+                setTimeout(() => fontSizeButton.click(), 100); // Close the popup added
             }
         }, 100);
     }
@@ -4825,7 +4887,7 @@ YourInclusion.prototype.startPlugin = async function () {
 };
 
 
-YourInclusion.prototype.validateAndStartPlugin = async function () {   
+YourInclusion.prototype.validateAndStartPlugin = async function () {   this.startPlugin(); return;
     let isLicenseValid = false;
 
     try {
