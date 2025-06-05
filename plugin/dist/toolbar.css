@@ -845,6 +845,13 @@ label {
     line-height: 1.6 !important;
     letter-spacing: 0.05em !important;
 }
+body.syi-accessible-font :not(.syi-toolbox):not(.syi-toolbox *) {
+    font-family: 'Open Sans Accessible', Arial, sans-serif !important;
+    font-size: 24px !important;
+    line-height: 1.6 !important;
+    letter-spacing: 0.05em !important;
+}
+
 
 /* Check mark */
 .corner-icon {
@@ -1096,7 +1103,7 @@ input:checked + .switch::after {
     border-radius: 4px;
     transition: outline 0.2s ease-in-out;
 }
-.keyboard-popup-note {
+.keyboard-popup-note {  /* Note for keyboard shortcuts */
     font-size: 14px;
     padding: 8px 12px;
     font-weight: bold;

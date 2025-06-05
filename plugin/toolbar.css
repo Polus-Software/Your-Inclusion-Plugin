@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400&display=swap');
+
 
 /* General Reset */
 * {
@@ -32,6 +32,7 @@
 }
 
 /* Toolbox Window */
+/* Updated Toolbox Styling */
 .syi-toolbox {
     background-color: #EFF1F5; 
     border-radius: 15px; 
@@ -232,7 +233,7 @@
 }
 
 .syi-night-mode a {
-    color: #ffffff !important; /* color changed */
+    color: #ffffff !important;
     text-decoration: underline;
 }
 
@@ -465,6 +466,7 @@
     margin: 4px;
     border: solid rgba(255, 255, 255, 0.5) 1px;
     border-radius: 8px;
+    padding: 8px;
     width: 35px;
     height: 35px;
 }
@@ -843,6 +845,13 @@ label {
     line-height: 1.6 !important;
     letter-spacing: 0.05em !important;
 }
+body.syi-accessible-font :not(.syi-toolbox):not(.syi-toolbox *) {
+    font-family: 'Open Sans Accessible', Arial, sans-serif !important;
+    font-size: 24px !important;
+    line-height: 1.6 !important;
+    letter-spacing: 0.05em !important;
+}
+
 
 /* Check mark */
 .corner-icon {
@@ -943,7 +952,7 @@ label {
     background: none;
     border: none;
     cursor: pointer;
-    margin-right: 6px; /*margin right added */
+    margin-right: 6px;
 }
 
 .toolbar-controls {
@@ -1094,7 +1103,14 @@ input:checked + .switch::after {
     border-radius: 4px;
     transition: outline 0.2s ease-in-out;
 }
-
+.keyboard-popup-note {  /* Note for keyboard shortcuts */
+    font-size: 14px;
+    padding: 8px 12px;
+    font-weight: bold;
+    color: black;
+    border-bottom: 1px solid #888;
+    margin: 8px 0;
+}
 .keyboard-popup {
     position: fixed;
     top: 12%;
@@ -1387,17 +1403,18 @@ input:checked + .switch::after {
 /* Mobile */
 @media (max-width: 768px) {
 
-    .syi-toolbox{
+.syi-toolbox{
         bottom: 5px !important;
     }
     
-    .syi-info-popup {
+.syi-info-popup {
         left: 0% ;
         right: 0%;
         top: 5px;
         width: 100%;
     }
-    .syi-font-size-popup, .syi-contrast-popup, .syi-settings-popup, .keyboard-popup{
+ 
+.syi-font-size-popup, .syi-contrast-popup, .syi-settings-popup, .keyboard-popup{
         top: 50% !important;
         left: 50% !important;
         transform: translateX(-50%) translateY(-50%);
