@@ -2279,11 +2279,21 @@ YourInclusion.prototype.applyCustomTextColor = function (color) {
 };
 
 YourInclusion.prototype.resetContrast = function () {
-    document.body.classList.remove('bright-contrast', 'reverse-contrast', 'syi-grayscale'); // Name changed to 'syi-grayscale' for consistency
+    document.body.classList.remove('bright-contrast', 'reverse-contrast', 'syi-grayscale');
     document.body.style.background = '';
     document.body.style.backgroundColor = '';
     document.body.style.color = '';
-    this.saveToolbarStateToSession(); // added this function to save state
+
+    // Clear custom background and text color values
+    this.customBackgroundColor = null;
+    this.customTextColor = null;
+
+
+    const bgColorPicker = document.getElementById('syi-bg-color-picker');
+    const textColorPicker = document.getElementById('syi-text-color-picker');
+
+    if (bgColorPicker) bgColorPicker.value = '';
+    if (textColorPicker) textColorPicker.value = '';
 
     const allElements = document.querySelectorAll(
         '*:not(.syi-toolbox):not(.syi-toolbox *):not(.syi-contrast-popup):not(.syi-contrast-popup *)'
@@ -2295,14 +2305,14 @@ YourInclusion.prototype.resetContrast = function () {
     });
 
     this.updateContrastFlag(false);
+
     const checkbox = document.getElementById('mz-switch-rounded');
     if (checkbox) {
         checkbox.checked = false;
-
     }
-    this.saveToolbarStateToSession(); // added this function to save state
-};
 
+    this.saveToolbarStateToSession(); //added this function to save state
+};
 YourInclusion.prototype.toggleContrastMode = function (mode, button) {
     const isActive = document.body.classList.contains(mode);
     document.body.classList.remove('bright-contrast', 'reverse-contrast', 'grayscale');
