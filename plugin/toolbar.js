@@ -1376,47 +1376,65 @@ YourInclusion.prototype.initRemoveImages = function () {
         removeImageButton.addEventListener('click', () => {
             this.toggleImages(); 
             this.setActiveButton('remove-images-btn'); 
-            this.saveToolbarStateToSession(); // added this function to save state
+            this.saveToolbarStateToSession(); 
         });
     }
 };
 
-YourInclusion.prototype.toggleImages = function () {
+YourInclusion.prototype.toggleImages = function () { // Code changed for better reliability
     const images = document.querySelectorAll(
         'img:not(.syi-toolbox-image):not(.syi-side-button-image):not(.syi-toolbox-logo):not(.header-btn img):not(.syi-extralargebutton img):not(.syi-font-size-popup img):not(.read-aloud-toolbar img):not(.syi-settings-popup img):not(#keyboard-navigation-popup img)'
     );
 
-    const bgElements = document.querySelectorAll(
-        '.slider-inner, [style*="background-image"]'
+    const bgElements = document.querySelectorAll('*');
+
+    const elementsWithBgImages = Array.from(bgElements).filter(el => {
+        const style = getComputedStyle(el);
+        return style.backgroundImage && style.backgroundImage.includes('url(');
+    });
+
+    const isAnyImageHidden = Array.from(images).some(img =>
+        img.classList.contains('hidden-image')
     );
 
-    const isAnyImageHidden = Array.from(images).some(img => img.classList.contains('hidden-image'));
-
     if (isAnyImageHidden) {
- 
         images.forEach(img => {
             img.classList.remove('hidden-image');
             img.removeAttribute('aria-hidden');
         });
-        bgElements.forEach(el => {
-            el.classList.remove('hidden-bg');
-            el.removeAttribute('aria-hidden');
+
+        const allWithBgAttr = document.querySelectorAll('[data-original-bg]');
+        allWithBgAttr.forEach(el => {
+            const currentStyle = getComputedStyle(el).backgroundImage;
+            const originalBg = el.getAttribute('data-original-bg');
+            if (originalBg && currentStyle === 'none') {
+                el.style.setProperty('background-image', originalBg, 'important');
+                el.removeAttribute('data-original-bg');
+                el.classList.remove('hidden-bg');
+                el.removeAttribute('aria-hidden');
+            }
         });
+
         this.imagesHidden = false;
     } else {
-
         images.forEach(img => {
             img.classList.add('hidden-image');
             img.setAttribute('aria-hidden', 'true');
         });
-        bgElements.forEach(el => {
-            el.classList.add('hidden-bg');
-            el.setAttribute('aria-hidden', 'true');
+
+        elementsWithBgImages.forEach(el => {
+            const currentBg = getComputedStyle(el).backgroundImage;
+            if (currentBg && currentBg.includes('url(')) {
+                el.setAttribute('data-original-bg', currentBg);
+                el.style.setProperty('background-image', 'none', 'important');
+                el.classList.add('hidden-bg');
+                el.setAttribute('aria-hidden', 'true');
+            }
         });
+
         this.imagesHidden = true;
     }
 };
-
 
 
 /*** Font size setting PopuP */
@@ -1440,13 +1458,13 @@ YourInclusion.prototype.addFontSizePopup = function () {
         
         if (!fontSizePopup) {
             fontSizePopup = document.createElement('div');
-            fontSizePopup.className = 'syi-font-size-popup';
+            fontSizePopup.className = 'syi-font-size-popup'; 
             
-
-            fontSizePopup.innerHTML = `
+            //Tool tips added
+            fontSizePopup.innerHTML = `  
                 <div class="syi-font-popup-header">
                     <span class="font-popup-title">${language[CONFIG.LANGUAGE]['FONT_SIZE_SETTINGS']}</span>
-                    <button id="close-font-popup" class="close-popup-btn"><img src="${CONFIG.URLS.BASE_URL}/assets/xmark.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);"></button>
+                    <button id="close-font-popup" class="close-popup-btn"><img src="${CONFIG.URLS.BASE_URL}/assets/xmark.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);"></button> 
                 </div>
                 <div class="syi-font-popup-content">
                     <button id="decrease-font-btn" class="syi-font-popup-btn" title="Decrease Font Size"><img src="${CONFIG.URLS.BASE_URL}/assets/minus.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);"></button>
@@ -1519,14 +1537,17 @@ YourInclusion.prototype.addFontSizePopup = function () {
                     updateFontSizeDisplay(); 
                 }
             });
-            resetButton.addEventListener('click', () => {
-                this.saveToolbarStateToSession(); // added this function to save state
-                allElements.forEach((element) => {
-                    element.style.fontSize = `${this.originalFontSizes.get(element)}px`;
-                });
-                this.fontSizeChange = 0; 
-                updateFontSizeDisplay(); 
+            resetButton.addEventListener('click', () => {  
+            this.saveToolbarStateToSession(); 
+            allElements.forEach((element) => {      // Reset font size reliability improved
+                const original = this.originalFontSizes.get(element);
+                if (original) {
+                    element.style.fontSize = `${original}px`;
+                }
             });
+            this.fontSizeChange = 0;
+            updateFontSizeDisplay();
+        });
       closeButton.addEventListener('click', () => {
         fontSizePopup.style.display = 'none';
         this.stateManager.updateState({ isFontSizePopupActive: false });
@@ -1630,7 +1651,7 @@ YourInclusion.prototype.applyTextSpacing = function (textSpacingIndex, buttonId 
     );
 
     elementsToAdjust.forEach(element => {
-        element.style.setProperty('letter-spacing', spacingLevel, 'important')
+        element.style.setProperty('letter-spacing', spacingLevel, 'important')  // Added important for better reliability
     });
     this.updateTextSpacingProgressBar(buttonId, textSpacingIndex);
     this.setActiveButton(buttonId, spacingLevel !== 'normal');
@@ -1680,7 +1701,7 @@ YourInclusion.prototype.applyLineHeight = function (lineHeightIndex, buttonId = 
         });
 
     elementsToAdjust.forEach(element => {
-        element.style.setProperty('line-height', lineHeightLevel, 'important');
+        element.style.setProperty('line-height', lineHeightLevel, 'important'); // Added important for better reliability
     });
 
     this.updateLineHeightProgressBar(buttonId, lineHeightIndex);
@@ -1699,7 +1720,7 @@ YourInclusion.prototype.setActiveButton = function (activeButtonId, isActive = n
             button.dataset.active = 'true';
             const checkmark = button.querySelector('.syi-checkmark-wrapper');
             if (checkmark) {
-                checkmark.style.display = 'flex';
+                checkmark.style.display = 'flex';  // Better Checkbox Alignment
             }
         } else {
             button.classList.remove('active-button');
@@ -2159,7 +2180,7 @@ YourInclusion.prototype.addPresetModes = function (container) {  // Grayscale co
     switchContainer.className = 'switch-container';
 
     const label = document.createElement('p');
-    label.textContent = language[CONFIG.LANGUAGE]['UNCOLORED_DISPLAY'];
+    label.textContent = language[CONFIG.LANGUAGE]['UNCOLORED_DISPLAY']; //Updated label text
     label.style.color = "#333333";
     label.style.fontWeight = 'bold';
     switchContainer.appendChild(label);
@@ -2276,10 +2297,30 @@ YourInclusion.prototype.applyBackgroundColor = function (color) {
         element.style.background = color;
         element.style.backgroundColor = color;
     });
+  this.injectGlobalBackgroundColor(color); // Added this function to inject global background color
     this.customBackgroundColor = color;
-    this.saveToolbarStateToSession(); // added this function to save state
+    this.saveToolbarStateToSession(); // Added this function to save state
     
 
+};
+YourInclusion.prototype.injectGlobalBackgroundColor = function (color) { // Added this function to inject global background color
+    const id = 'yourinclusion-bg-style';
+    let style = document.getElementById(id);
+    
+    if (!style) {
+        style = document.createElement('style');
+        style.id = id;
+        document.head.appendChild(style);
+    }
+
+    style.textContent = `
+        app-compliant-tab, 
+        app-compliant-tab *, 
+        app-compliant-tab-table,
+        app-compliant-tab-table * {
+            background-color: ${color} !important;
+        }
+    `;
 };
 
 YourInclusion.prototype.applyCustomTextColor = function (color) {
@@ -2293,7 +2334,7 @@ YourInclusion.prototype.applyCustomTextColor = function (color) {
 
        
         const textElements = document.querySelectorAll(
-            'p, h1, h2, h3, h4, h5, h6, span, li, a,label, input, textarea,div' // added div also
+            'p, h1, h2, h3, h4, h5, h6, span, li, a,label,div' // added div also
         );
 
         textElements.forEach((element) => {
@@ -2332,6 +2373,10 @@ YourInclusion.prototype.resetContrast = function () {
         element.style.backgroundColor = '';
         element.style.color = '';
     });
+      const injectedStyle = document.getElementById('yourinclusion-bg-style');  // Remove the injected style for global background color
+    if (injectedStyle) {
+        injectedStyle.remove();
+    }
 
     this.updateContrastFlag(false);
 
@@ -2565,6 +2610,7 @@ YourInclusion.prototype.initSpaUrlChangeWatcher = function () {
     setInterval(checkUrlChange, 500);
 };
 
+
 // Load Toolbar State
 YourInclusion.prototype.loadToolbarState = function () { //New Function to watch URL changes for better reliability moving between pages
     this.loadToolbarStateGeneric('local');
@@ -2728,6 +2774,7 @@ setTimeout(() => {
     if (savedState.zoomLevel) {
         this.applyZoom(savedState.zoomLevel);
         this.setActiveButton('zoom-toggle-btn', savedState.zoomLevel !== 1);
+        this.updateZoomButtonProgressBar('zoom-toggle-btn'); // Added this function to improve reliability
     }
 
     // Restore Text Spacing
@@ -2759,13 +2806,15 @@ setTimeout(() => {
         '*:not(.syi-toolbox):not(.syi-toolbox *):not(.font-size-popup):not(.syi-font-size-popup *):not(.syi-toolbox label)'
     );
 
+ this.originalFontSizes = new Map();   //Restore Fontsize Reliability improved 
+
     allElements.forEach((element) => {
         const computedStyle = window.getComputedStyle(element);
-        const originalSize = parseFloat(computedStyle.fontSize);
-        const newSize = originalSize + this.fontSizeChange;
-        const clampedSize = Math.min(Math.max(newSize, originalSize - 6), originalSize + 6);
-        element.style.fontSize = `${clampedSize}px`;
+        const currentSize = parseFloat(computedStyle.fontSize);
+        const originalSize = currentSize - this.fontSizeChange;
+        this.originalFontSizes.set(element, originalSize);
     });
+    this.applyFontSizeChange(this.fontSizeChange);
 }
    
 
@@ -2776,13 +2825,33 @@ setTimeout(() => {
     }
 
       // Restore Highlighted Links and Headers
-      if (savedState.highlightedButtons) {
+   if (savedState.highlightedButtons) {  //Retry for better reliability
+    const maxRetries = 5;
+    let retryCount = 0;
+
+    const tryHighlightButtons = () => {
+        let allApplied = true;
+
         savedState.highlightedButtons.forEach((buttonId) => {
             const type = buttonId.includes('links') ? 'links' : 'headers';
-            this.highlightContent(type);
-            this.setActiveButton(buttonId, true);
+            const alreadyApplied = document.body.classList.contains(`syi-highlight-${type}`);
+
+            if (!alreadyApplied) {
+                this.highlightContent(type);
+                this.setActiveButton(buttonId, true);
+                allApplied = false; // May need retry
+            }
         });
-    }
+
+        if (!allApplied && retryCount < maxRetries) {
+            retryCount++;
+            setTimeout(tryHighlightButtons, 400);
+        }
+    };
+
+    tryHighlightButtons();
+}
+
 
    // Restore Contrast Mode
    if (savedState.contrastMode) {
@@ -2794,15 +2863,17 @@ setTimeout(() => {
     this.applyBackgroundColor(savedState.customBackgroundColor);
 }
 
-    // Restore accessible font state
-    if (savedState.accessibleFont) {  
-        const fontToggleButton = document.getElementById('accessible-font-btn');  
-        if (fontToggleButton) { 
-                fontToggleButton.click();  
-        }  
+    // Restore accessible font state  //Added a check for better reliability
+   if (savedState.accessibleFont) {
+    const isFontAlreadyApplied = document.body.classList.contains('syi-accessible-font');
+
+    if (!isFontAlreadyApplied) {
+        const fontToggleButton = document.getElementById('accessible-font-btn');
+        if (fontToggleButton) {
+            fontToggleButton.click();
+        }
     }
-
-
+}
   // Restore Custom Text Color
   if (savedState.customTextColor) {
      const color = savedState.customTextColor; 
@@ -3481,6 +3552,7 @@ YourInclusion.prototype.initHighlightButtons = function () {
         highlightHeadersButton.addEventListener('click', () => {
             this.highlightContent('headers');
             this.setActiveButton('highlight-headers-btn');
+             this.saveToolbarStateToSession(); // added this function to save state
         });
     }
 
@@ -3853,10 +3925,10 @@ YourInclusion.prototype.toggleReadAloud = function (buttonId) {
     const isActive = this.isReadAloudActive || false;
 
     if (isActive) {
-        this.closeReadAloud();
+        this.closeReadAloud(); // Close the read-aloud toolbar and disable read-aloud features
         this.disableDefaultClickToRead(); 
         this.disableCursorReadAloud(); 
-        this.stopAllReadAloud(); 
+        this.stopAllReadAloud();  // Stop any ongoing read-aloud
 
         const popup = document.getElementById('read-aloud-toolbar');
         if (popup) {
@@ -3946,7 +4018,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {   // Removed tool
 
     const cursorSwitch = document.createElement('label');
     cursorSwitch.htmlFor = 'cursor-read-aloud';
-    cursorSwitch.title = 'Enable/Disable Cursor-based Read Aloud'; 
+    cursorSwitch.title = 'Enable/Disable Cursor-based Read Aloud'; // Tooltip added
     cursorSwitch.className = 'switch';
     cursorInput.addEventListener('change', (event) => {
     const isChecked = event.target.checked; 
@@ -3980,13 +4052,13 @@ YourInclusion.prototype.createReadAloudToolbar = function () {   // Removed tool
     const previousButton = document.createElement('button');
     previousButton.id = 'previous-line-btn';
     previousButton.textContent = '⏮';
-    previousButton.title = 'Read Previous Line';
+    previousButton.title = 'Read Previous Line'; // Tooltip added
     previousButton.addEventListener('click', this.readPreviousLine.bind(this));
 
     const playButton = document.createElement('button');
     playButton.id = 'play-read-btn';
     playButton.textContent = '▶';
-    playButton.title = 'Play / Pause Website Read Aloud';
+    playButton.title = 'Play / Pause Website Read Aloud'; // Tooltip added
    playButton.addEventListener('click', (event) => {
     event.stopPropagation();
 
@@ -4002,11 +4074,11 @@ YourInclusion.prototype.createReadAloudToolbar = function () {   // Removed tool
     }
 });
 
-    const stopButton = document.createElement('button');
+    const stopButton = document.createElement('button');  
     stopButton.id = 'stop-read-btn';
     stopButton.textContent = '⏹';
-     stopButton.title = 'Stop Reading'; 
-   stopButton.addEventListener('click', () => {
+     stopButton.title = 'Stop Reading';  // Tooltip added
+   stopButton.addEventListener('click', () => {  // Code to stop reading improved
     this.stopAllReadAloud();
     this.disableCursorReadAloud();
     this.isCursorReadAloudActive = false;
@@ -4024,9 +4096,9 @@ YourInclusion.prototype.createReadAloudToolbar = function () {   // Removed tool
 });
 
     const nextButton = document.createElement('button');
-    nextButton.id = 'next-line-btn';
+    nextButton.id = 'next-line-btn'; 
     nextButton.textContent = '⏭';
-    nextButton.title = 'Read Next Line';
+    nextButton.title = 'Read Next Line'; // Tooltip added
     nextButton.addEventListener('click', this.readNextLine.bind(this));
 
     playbackControls.appendChild(previousButton);
@@ -4050,7 +4122,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {   // Removed tool
 
     const minusButton = document.createElement('button');
     minusButton.className = 'speed-minus';
-    minusButton.title = 'Decrease Reading Speed';
+    minusButton.title = 'Decrease Reading Speed'; // Tooltip added
 
     const minusIcon = document.createElement('img');
     minusIcon.src = `${CONFIG.URLS.BASE_URL}/assets/minus.svg`;
@@ -4072,7 +4144,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {   // Removed tool
 
     const plusButton = document.createElement('button');
     plusButton.className = 'speed-plus';
-    plusButton.title = 'Increase Reading Speed';
+    plusButton.title = 'Increase Reading Speed'; // Tooltip added
 
     const plusIcon = document.createElement('img');
     plusIcon.src = `${CONFIG.URLS.BASE_URL}/assets/plus.svg`;
@@ -4111,7 +4183,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {   // Removed tool
     volumeSlider.step = '0.1';
     volumeSlider.value = this.currentVolume || 1;
     volumeSlider.className = 'volume-slider';
-     volumeSlider.title = 'Adjust Volume';
+     volumeSlider.title = 'Adjust Volume'; // Tooltip added
     const volumeDisplay = document.createElement('span');
     volumeDisplay.className = 'volume-display';
     volumeDisplay.textContent = `${Math.round((this.currentVolume || 1) * 100)}%`;
@@ -4184,6 +4256,8 @@ YourInclusion.prototype.closeReadAloud = function () {
         toolbar.remove()
     }
     this.stopAllReadAloud(); // Function changed to stop all read aloud
+    this.disableDefaultClickToRead(); // Function changed to stop all read aloud
+    this.disableCursorReadAloud(); // Function changed to stop all read aloud
 
 };
 
@@ -4208,78 +4282,8 @@ YourInclusion.prototype.createSliderControl = function (labelText, id, min, max,
 
     return wrapper;
 };
-// Helper Function to Highlight Text
-// YourInclusion.prototype.highlightText = function(element, start, length) {
-//     // Restore original HTML if saved
-//     if (element.dataset.originalHTML) {
-//         element.innerHTML = element.dataset.originalHTML;
-//     } else {
-//         element.dataset.originalHTML = element.innerHTML;
-//     }
 
-//     let charIndex = 0;
-//     const highlightEnd = start + length;
-//     let done = false;
-
-//     const walk = (node) => {
-//         if (done) return;
-
-//         if (node.nodeType === Node.TEXT_NODE) {
-//             const nodeLength = node.textContent.length;
-//             const nodeStart = charIndex;
-//             const nodeEnd = charIndex + nodeLength;
-
-//             if (nodeEnd > start && nodeStart < highlightEnd) {
-//                 // The highlight intersects with this text node
-
-//                 // Calculate local start and end indexes inside this node
-//                 const localStart = Math.max(start - nodeStart, 0);
-//                 const localEnd = Math.min(highlightEnd - nodeStart, nodeLength);
-
-//                 // Split the text node into before, highlight, after parts
-//                 const beforeText = node.textContent.slice(0, localStart);
-//                 const highlightText = node.textContent.slice(localStart, localEnd);
-//                 const afterText = node.textContent.slice(localEnd);
-
-//                 const parent = node.parentNode;
-
-//                 if (beforeText.length) {
-//                     parent.insertBefore(document.createTextNode(beforeText), node);
-//                 }
-
-//                 // Create highlight span
-//                 const span = document.createElement('span');
-//                 span.style.backgroundColor = 'yellow';
-//                 span.textContent = highlightText;
-//                 parent.insertBefore(span, node);
-
-//                 if (afterText.length) {
-//                     parent.insertBefore(document.createTextNode(afterText), node);
-//                 }
-
-//                 parent.removeChild(node);
-
-//                 done = true; // Only highlight one continuous range
-//             }
-//             charIndex += nodeLength;
-//         } else if (node.nodeType === Node.ELEMENT_NODE) {
-//             for (let i = 0; i < node.childNodes.length; i++) {
-//                 walk(node.childNodes[i]);
-//                 if (done) break;
-//             }
-//         }
-//     };
-
-//     walk(element);
-
-//     const highlightSpan = element.querySelector('span');
-//     if (highlightSpan) {
-//         highlightSpan.scrollIntoView({ behavior: 'auto', block: 'center' });
-//         window.scrollBy(0, -50);
-//     }
-// };
-
-YourInclusion.prototype.highlightWord = function (element, start, length) {
+YourInclusion.prototype.highlightWord = function (element, start, length) { //Highlight Text removed and also cleartext also and highlight word reworked
     this.currentlyHighlightedElement = element;
 
 
@@ -4359,17 +4363,15 @@ YourInclusion.prototype.highlightWord = function (element, start, length) {
 };
 
 
-YourInclusion.prototype.clearHighlight = function () {
+YourInclusion.prototype.clearHighlight = function () { // Clear Highlight Functionality reworked
     if (this.currentlyHighlightedElement) {
         const el = this.currentlyHighlightedElement;
 
-        // Restore original HTML if it was stored for word-level highlighting
         if (el.dataset.originalHTML) {
             el.innerHTML = el.dataset.originalHTML;
             delete el.dataset.originalHTML;
         }
 
-        // Always remove inline background color in case block-level highlight was used
         el.style.backgroundColor = '';
 
         this.currentlyHighlightedElement = null;
@@ -4380,40 +4382,52 @@ YourInclusion.prototype.clearHighlight = function () {
 };
 
 
-
-// YourInclusion.prototype.clearHighlightText = function (element) {
-//     if (element.dataset.originalText) {
-//         element.innerHTML = element.dataset.originalText; 
-//         delete element.dataset.originalText;
-//     }
-// };
-
-
 // Enable Default Click-to-Read
-YourInclusion.prototype.enableDefaultClickToRead = function () {
-    this.readElementContentBound = (event) => {
-        const el = event.currentTarget;
-        if (this.readElementsCache && this.readElementsCache.has(el)) {
-            this.readElementsCache.delete(el);
-        }
-        this.readElementContent(event);
-    };
+YourInclusion.prototype.enableDefaultClickToRead = function () { // Code reworked for better reliability and performance
+    if (!this.defaultClickToReadHandler) {
+        this.defaultClickToReadHandler = (event) => {
+            const el = event.currentTarget;
+
+            const now = Date.now();
+            const lastClickTime = el.getAttribute('data-last-click-time');
+            const cooldown = 1000; 
+
+            if (lastClickTime && now - parseInt(lastClickTime, 10) < cooldown) {
+                return;
+            }
+
+            el.setAttribute('data-last-click-time', now); 
+
+            if (this.readElementsCache?.has(el)) {
+                this.readElementsCache.delete(el);
+            }
+
+            this.readElementContent(event);
+        };
+    }
 
     const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, a, button, label, td, th, caption, blockquote, figcaption, article, section, aside');
     elements.forEach((element) => {
-        element.addEventListener('click', this.readElementContentBound);
+        element.addEventListener('click', this.defaultClickToReadHandler);
     });
+
+    this.defaultClickToReadEnabled = true;
 };
 
 
-// Disable Default Click-to-Read
+
 YourInclusion.prototype.disableDefaultClickToRead = function () {
-    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, a, button, label, td, th, caption, blockquote, figcaption, article, section, aside'); // Added more elements to the selector
+    if (!this.defaultClickToReadHandler) return;
+
+    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, a, button, label, td, th, caption, blockquote, figcaption, article, section, aside');
     elements.forEach((element) => {
-        element.removeEventListener('click', this.readElementContentBound);
+        element.removeEventListener('click', this.defaultClickToReadHandler);
     });
-    
+
+    this.defaultClickToReadEnabled = false;
 };
+
+
 
 // Read Element Content with Highlighting
 YourInclusion.prototype.readElementContent = function (event) {
@@ -4438,7 +4452,7 @@ YourInclusion.prototype.readElementContent = function (event) {
         if (boundaryEvent.name === 'word') {
             const wordStart = boundaryEvent.charIndex;
             const wordLength = words[wordIndex]?.length || 0;
-            this.highlightWord(element, wordStart, wordLength);
+            this.highlightWord(element, wordStart, wordLength); //Changed to highlight word instead of text
             wordIndex++;
         }
     };
@@ -4451,7 +4465,7 @@ YourInclusion.prototype.readElementContent = function (event) {
 };
 
 // Play Entire Page Read Aloud with Highlighting
-YourInclusion.prototype.playReadAloud = function () {
+YourInclusion.prototype.playReadAloud = function () {   //Code reworked for better reliability and performance
     if (!this.isReadAloudActive) {
         this.isReadAloudActive = true;
         this.isReadingNow = true;
@@ -4636,7 +4650,7 @@ YourInclusion.prototype.disableCursorReadAloud = function () {
 
     this.isCursorReadAloudActive = false;
 };
-YourInclusion.prototype.singleReadOnHover = function(element) {
+YourInclusion.prototype.singleReadOnHover = function(element) {  // New Function for single read 
     if (!element) return;
 
     // If already reading this element, skip (optional)
@@ -4671,7 +4685,7 @@ YourInclusion.prototype.singleReadOnHover = function(element) {
     speechSynthesis.speak(msg);
 };
 
-YourInclusion.prototype.prepareContentToRead = function () {
+YourInclusion.prototype.prepareContentToRead = function () { // Prepare content to read 
     if (!this.contentToRead) {
         const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, a, button, label, td, th, caption, blockquote, figcaption, article, section, aside');
 
@@ -4733,10 +4747,9 @@ YourInclusion.prototype.readPreviousLine = function () {
                 this.clearHighlight();
             }, 500);
 
-            // Continue only if reading mode is active
             if (this.isReadingNow && this.currentParagraphIndex < this.contentToRead.length - 1) {
                 this.currentParagraphIndex++;
-                this.readNextLine(); // After going back, continue forward reading
+                this.readNextLine(); 
             }
         };
 
@@ -4756,7 +4769,6 @@ YourInclusion.prototype.readNextLine = function () {
         clearTimeout(this.readLineTimeout);
     }
 
-    // Move to the next index before reading
     this.currentParagraphIndex++;
     this.currentContentIndex = this.currentParagraphIndex;
     this.currentWordIndex = 0;
@@ -4765,7 +4777,7 @@ YourInclusion.prototype.readNextLine = function () {
     const text = currentElement.innerText.trim();
 
     if (!text) {
-        this.readNextLine(); // Skip empty lines
+        this.readNextLine();s
         return;
     }
 
@@ -4787,10 +4799,10 @@ YourInclusion.prototype.readNextLine = function () {
                 this.clearHighlight();
             }, 500);
 
-            // Continue only if isReadingNow is true
+           
             if (this.isReadingNow && this.currentParagraphIndex < this.contentToRead.length - 1) {
                 this.currentParagraphIndex++;
-                this.readNextLine(); // Already incremented, so just continue
+                this.readNextLine(); 
             }
         };
 
@@ -4838,8 +4850,8 @@ YourInclusion.prototype.resetReadProgress = function () {
 
 };
 
-YourInclusion.prototype.allowReReadCurrentElement = function () {
-    // Just clear the cache of read elements (or at least the current element) so it can be read again
+YourInclusion.prototype.allowReReadCurrentElement = function () { // Function added to allow re-reading of the current element
+  
     if (!this.readElementsCache) {
         this.readElementsCache = new Set();
     }
@@ -4934,29 +4946,10 @@ YourInclusion.prototype.disableKeyboardNavigation = function () {   // Function 
     this.clearSelectionHighlight();
 };
 
-// Detect Keyboard Layout
-YourInclusion.prototype.detectKeyboardLayout = function() {  // Function added to detect keyboard layout
-  return new Promise((resolve) => {
-    const onKeyDown = (e) => {
-      if (e.code === 'KeyY') {
-        window.removeEventListener('keydown', onKeyDown);
-        if (e.key.toLowerCase() === 'z') {
-          resolve('QWERTZ');
-        } else {
-          resolve('QWERTY');
-        }
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    setTimeout(() => {
-      window.removeEventListener('keydown', onKeyDown);
-      resolve('QWERTY');
-    }, 5000);
-  });
-};
+
 
 // Handle Keyboard Navigation
-YourInclusion.prototype.handleKeyboardNavigation =  async  function (e) { // removed keys not in use and simplified key ampping
+YourInclusion.prototype.handleKeyboardNavigation =  async  function (e) { // Detect keyboard layout removed
     if (!this.keyboardNavigationActive) return;
     const SELECTORS =
         'a[href], button, input, textarea, select, [tabindex]:not([tabindex="-1"])';
@@ -5189,7 +5182,7 @@ YourInclusion.prototype.showKeyboardNavigationPopup = function () { // F3 key wa
         { key: 'P', action: language[CONFIG.LANGUAGE]['INCREASE_FONT_SIZE'] },
         { key: 'M', action: language[CONFIG.LANGUAGE]['DECREASE_FONT_SIZE'] },
         { key: 'C', action: language[CONFIG.LANGUAGE]['CURSOR_SIZE'] },
-        { key: 'V', action: language[CONFIG.LANGUAGE]['REMOVE_AUDIO'] },
+        { key: 'V', action: language[CONFIG.LANGUAGE]['REMOVE_AUDIO'] }, // changed to V key
         { key: '1', action: language[CONFIG.LANGUAGE]['HEADING_1'] },
         { key: '2', action: language[CONFIG.LANGUAGE]['HEADING_2'] },
         { key: '3', action: language[CONFIG.LANGUAGE]['HEADING_3'] },
@@ -5203,7 +5196,7 @@ YourInclusion.prototype.showKeyboardNavigationPopup = function () { // F3 key wa
         { key: 'Shift + I', action: language[CONFIG.LANGUAGE]['REMOVE_IMAGES'] },
         { key: 'Shift + P', action: language[CONFIG.LANGUAGE]['HIGHLIGHT_LINKS'] },
         { key: 'Shift + M', action: language[CONFIG.LANGUAGE]['HIGHLIGHT_HEADERS'] },
-        { key: 'Shift + "+"', action: language[CONFIG.LANGUAGE]['ZOOM_TOGGLE'] },
+        { key: 'Shift + "+"', action: language[CONFIG.LANGUAGE]['ZOOM_TOGGLE'] }, // changed to Shift + "+" for zoom toggle
         { key: 'Shift + N', action: language[CONFIG.LANGUAGE]['NIGHT_MODE'] },
         { key: 'Shift + T', action: language[CONFIG.LANGUAGE]['TEXT_SPACING'] },
         { key: 'Shift + L', action: language[CONFIG.LANGUAGE]['LINE_HEIGHT'] },
@@ -5212,7 +5205,7 @@ YourInclusion.prototype.showKeyboardNavigationPopup = function () { // F3 key wa
         { key: 'Shift + C', action: language[CONFIG.LANGUAGE]['CONTRAST'] },
         { key: 'Shift + S', action: language[CONFIG.LANGUAGE]['SAVE_SETTINGS'] },
         { key: 'Shift + R', action: language[CONFIG.LANGUAGE]['RESET'] },
-        { key: 'CTRL + 7', action: language[CONFIG.LANGUAGE]['START_KEYBOARD_NAVIGATION'] }, // changed to ALT + 7
+        { key: 'CTRL + 7', action: language[CONFIG.LANGUAGE]['START_KEYBOARD_NAVIGATION'] }, // changed to CTRL + 7
             
     ];
 
@@ -5354,9 +5347,10 @@ YourInclusion.prototype.navigateToNextFormField = function () {
     this.navigateToNextElement('form'); 
 };
 
-YourInclusion.prototype.navigateToNextListEntry = function () {
+YourInclusion.prototype.navigateToNextListEntry = function () { // Function changed to improve reliability
     this.navigateToNextElement(['ul', 'li', 'ol', 'li']);
 };
+
 
 YourInclusion.prototype.navigateToNextCombobox = function () {
     this.navigateToNextElement('select');
