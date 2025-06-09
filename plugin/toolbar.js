@@ -1580,6 +1580,20 @@ if (isExtraLargeToolboxActive) {
 });
 };
 
+
+// Apply font size change relative to original font sizes map
+YourInclusion.prototype.applyFontSizeChange = function (change) {
+  if (!this.originalFontSizes) return;
+
+  this.originalFontSizes.forEach((originalSize, element) => {
+    const newSize = originalSize + change;
+    // Clamp to avoid absurd sizes, adjust as needed
+    const clampedSize = Math.min(Math.max(newSize, originalSize - 6), originalSize + 6);
+    element.style.fontSize = `${clampedSize}px`;
+  });
+};
+
+
 /*** Function to check the flag and set the button state  */
 YourInclusion.prototype.checkFontSizeChangeFlag = function () {
     this.setActiveButton('font-size-btn', this.isFontSizeChanged);
@@ -2315,11 +2329,16 @@ YourInclusion.prototype.injectGlobalBackgroundColor = function (color) { // Adde
 
     style.textContent = `
         app-compliant-tab, 
-        app-compliant-tab *, 
-        app-compliant-tab-table,
-        app-compliant-tab-table * {
-            background-color: ${color} !important;
-        }
+    app-compliant-tab *, 
+    app-compliant-tab-table,
+    app-compliant-tab-table *,
+    input, 
+    input[type="text"], 
+    input[type="search"], 
+    input[type="email"], 
+    textarea {
+        background-color: ${color} !important;
+    }
     `;
 };
 
@@ -2771,11 +2790,27 @@ setTimeout(() => {
     setTimeout(applyNightMode, 2000); 
 }
     // Restore Zoom Level
-    if (savedState.zoomLevel) {
-        this.applyZoom(savedState.zoomLevel);
-        this.setActiveButton('zoom-toggle-btn', savedState.zoomLevel !== 1);
-        this.updateZoomButtonProgressBar('zoom-toggle-btn'); // Added this function to improve reliability
+  if (savedState.zoomLevel) {
+    // Ensure zoomStates is initialized
+    this.zoomStates = this.zoomStates || [1, 1.1, 1.2, 1.3];
+
+    const zoomLevel = parseFloat(savedState.zoomLevel);
+    const zoomIndex = this.zoomStates.indexOf(zoomLevel);
+
+    // Safely update zoomIndex if zoomLevel is found in the zoomStates list
+    if (zoomIndex !== -1) {
+        this.zoomIndex = zoomIndex;
+    } else {
+        this.zoomIndex = 0; // Default to 1x zoom
     }
+
+    // Apply zoom, update button state and progress bar
+    this.applyZoom(zoomLevel);
+    this.setActiveButton('zoom-toggle-btn', zoomLevel !== 1);
+    this.updateZoomButtonProgressBar('zoom-toggle-btn');
+}
+
+
 
     // Restore Text Spacing
     if (typeof savedState.textSpacingIndex !== 'undefined') {
@@ -2799,22 +2834,21 @@ setTimeout(() => {
 
 
     // Restore Font Size Logic
-    if (savedState.fontSizeChange && savedState.fontSizeChange !== 0) {
+     if (savedState.fontSizeChange && savedState.fontSizeChange !== 0) {
     this.fontSizeChange = savedState.fontSizeChange;
 
     const allElements = document.body.querySelectorAll(
         '*:not(.syi-toolbox):not(.syi-toolbox *):not(.font-size-popup):not(.syi-font-size-popup *):not(.syi-toolbox label)'
     );
-
- this.originalFontSizes = new Map();   //Restore Fontsize Reliability improved 
+    this.setActiveButton('zoom-font-size-btn');
 
     allElements.forEach((element) => {
         const computedStyle = window.getComputedStyle(element);
-        const currentSize = parseFloat(computedStyle.fontSize);
-        const originalSize = currentSize - this.fontSizeChange;
-        this.originalFontSizes.set(element, originalSize);
+        const originalSize = parseFloat(computedStyle.fontSize);
+        const newSize = originalSize + this.fontSizeChange;
+        const clampedSize = Math.min(Math.max(newSize, originalSize - 6), originalSize + 6);
+        element.style.fontSize = `${clampedSize}px`;
     });
-    this.applyFontSizeChange(this.fontSizeChange);
 }
    
 
@@ -5418,13 +5452,12 @@ YourInclusion.prototype.decreaseFontSize = function () {
     }
 };
 
-YourInclusion.prototype.checkToolbarState = function () { 
+YourInclusion.prototype.checkToolbarState = function () { debugger
     const storedState = localStorage.getItem('toolbarState');
 
     if (!storedState) {
         localStorage.removeItem('syi-nightMode');
         localStorage.removeItem('readAloudActive');
-        localStorage.removeItem('AppState')
         const appState = JSON.parse(localStorage.getItem('AppState')) || {};
         const currentState = this.stateManager.getState() || {};
         delete currentState.isExtraLargeToolboxActive; 
@@ -5478,7 +5511,7 @@ YourInclusion.prototype.fetchAndValidateLicense = async function () {
     }
 };
 
-YourInclusion.prototype.startPlugin = async function () {
+YourInclusion.prototype.startPlugin = async function () { 
     this.checkToolbarState();
     this.initializeAccessibilityToolbox();
 
@@ -5494,7 +5527,7 @@ YourInclusion.prototype.startPlugin = async function () {
 };
 
 
-YourInclusion.prototype.validateAndStartPlugin = async function () {  this.startPlugin(); return;
+YourInclusion.prototype.validateAndStartPlugin = async function () {  
     let isLicenseValid = false;
 
     try {
