@@ -76,8 +76,16 @@
     "SCREEN_READER_ADDED" : "Screen reader assistance is turned ON!",
     "SCREEN_READER_REMOVED" : "Screen reader assistance is turned OFF!",
     "NOTE" : "Note",
-    "MESSAGE": "The first time you turn on keyboard navigation, press 'Y' to detect your keyboard layout. Otherwise, the QWERTY layout will be used by default."
-
+   "CURSOR-SWITCH": "Enable/Disable Cursor-based Read Aloud",
+    "READ PREVIOUS LINE": "Read Previous Line",
+    "PLAY / PAUSE WEBSITE READ ALOUD": "Play / Pause Website Read Aloud",
+    "STOP READING": "Stop Reading",
+    "READ NEXT LINE": "Read Next Line",
+    "DECREASE READING SPEED": "Decrease Reading Speed",
+    "INCREASE READING SPEED": "Increase Reading Speed",
+    "ADJUST VOLUME": "Adjust Volume",
+    "DECREASE FONT SIZE": "Decrease Font Size",
+    "INCREASE FONT SIZE": "Increase Font Size"
   },
 
   "de-DE": {
@@ -156,7 +164,15 @@
     "SCREEN_READER_ADDED": "Sprachausgabe-Unterstützung ist AKTIVIERT!",
     "SCREEN_READER_REMOVED": "Sprachausgabe-Unterstützung ist DEAKTIVIERT!",
     "NOTE": "Hinweis",
-    "MESSAGE": "Wenn Sie die Tastaturnavigation zum ersten Mal aktivieren, drücken Sie 'Y', um Ihr Tastaturlayout zu erkennen. Andernfalls wird standardmäßig das QWERTZ-Layout verwendet."
-
+    "CURSOR-SWITCH": "Cursorbasiertes Vorlesen aktivieren/deaktivieren",
+    "READ PREVIOUS LINE": "Vorherige Zeile vorlesen",
+    "PLAY / PAUSE WEBSITE READ ALOUD": "Vorlesen der Website starten / pausieren",
+    "STOP READING": "Vorlesen stoppen",
+    "READ NEXT LINE": "Nächste Zeile vorlesen",
+    "DECREASE READING SPEED": "Lesegeschwindigkeit verringern",
+    "INCREASE READING SPEED": "Lesegeschwindigkeit erhöhen",
+    "ADJUST VOLUME": "Lautstärke anpassen",
+    "DECREASE FONT SIZE": "Schriftgröße verkleinern",
+    "INCREASE FONT SIZE": "Schriftgröße vergrößern"
   }
 }

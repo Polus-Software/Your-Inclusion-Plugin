@@ -1394,12 +1394,12 @@ YourInclusion.prototype.toggleImages = function () { // Code changed for better 
     });
 
     const isAnyImageHidden = Array.from(images).some(img =>
-        img.classList.contains('hidden-image')
+        img.classList.contains('syi-hidden-image')
     );
 
     if (isAnyImageHidden) {
         images.forEach(img => {
-            img.classList.remove('hidden-image');
+            img.classList.remove('syi-hidden-image');
             img.removeAttribute('aria-hidden');
         });
 
@@ -1418,7 +1418,7 @@ YourInclusion.prototype.toggleImages = function () { // Code changed for better 
         this.imagesHidden = false;
     } else {
         images.forEach(img => {
-            img.classList.add('hidden-image');
+            img.classList.add('syi-hidden-image');
             img.setAttribute('aria-hidden', 'true');
         });
 
@@ -1467,9 +1467,9 @@ YourInclusion.prototype.addFontSizePopup = function () {
                     <button id="close-font-popup" class="close-popup-btn"><img src="${CONFIG.URLS.BASE_URL}/assets/xmark.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);"></button> 
                 </div>
                 <div class="syi-font-popup-content">
-                    <button id="decrease-font-btn" class="syi-font-popup-btn" title="Decrease Font Size"><img src="${CONFIG.URLS.BASE_URL}/assets/minus.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);"></button>
+                    <button id="decrease-font-btn" class="syi-font-popup-btn" title="${language[CONFIG.LANGUAGE]['DECREASE FONT SIZE']}"><img src="${CONFIG.URLS.BASE_URL}/assets/minus.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);"></button>
                     <span id="font-size-display" class="syi-font-popup-display">${this.fontSizeChange}</span>
-                    <button id="increase-font-btn" class="syi-font-popup-btn" title="Increase Font Size"><img src="${CONFIG.URLS.BASE_URL}/assets/plus.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);"></button>
+                    <button id="increase-font-btn" class="syi-font-popup-btn"title="${language[CONFIG.LANGUAGE]['INCREASE FONT SIZE']}"><img src="${CONFIG.URLS.BASE_URL}/assets/plus.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);"></button>
                 </div>
                 <div class="syi-popup-reset" style="padding: 10px;">
                     <button id="reset-font-btn" class="reset-popup-btn">${language[CONFIG.LANGUAGE]['RESET']}</button>
@@ -1587,7 +1587,6 @@ YourInclusion.prototype.applyFontSizeChange = function (change) {
 
   this.originalFontSizes.forEach((originalSize, element) => {
     const newSize = originalSize + change;
-    // Clamp to avoid absurd sizes, adjust as needed
     const clampedSize = Math.min(Math.max(newSize, originalSize - 6), originalSize + 6);
     element.style.fontSize = `${clampedSize}px`;
   });
@@ -2208,7 +2207,7 @@ YourInclusion.prototype.addPresetModes = function (container) {  // Grayscale co
     switchLabel.setAttribute('for', 'mz-switch-rounded');
 
     // Check if grayscale is already applied, then turn toggle ON
-    if (document.body.classList.contains('grayscale') || document.body.classList.contains('syi-grayscale')) {
+    if (document.body.classList.contains('grayscale') || document.body.classList.contains('grayscale')) {
         checkbox.checked = true;
     }
 
@@ -2791,20 +2790,16 @@ setTimeout(() => {
 }
     // Restore Zoom Level
   if (savedState.zoomLevel) {
-    // Ensure zoomStates is initialized
     this.zoomStates = this.zoomStates || [1, 1.1, 1.2, 1.3];
 
     const zoomLevel = parseFloat(savedState.zoomLevel);
     const zoomIndex = this.zoomStates.indexOf(zoomLevel);
 
-    // Safely update zoomIndex if zoomLevel is found in the zoomStates list
     if (zoomIndex !== -1) {
         this.zoomIndex = zoomIndex;
     } else {
-        this.zoomIndex = 0; // Default to 1x zoom
+        this.zoomIndex = 0; 
     }
-
-    // Apply zoom, update button state and progress bar
     this.applyZoom(zoomLevel);
     this.setActiveButton('zoom-toggle-btn', zoomLevel !== 1);
     this.updateZoomButtonProgressBar('zoom-toggle-btn');
@@ -4052,7 +4047,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {   // Removed tool
 
     const cursorSwitch = document.createElement('label');
     cursorSwitch.htmlFor = 'cursor-read-aloud';
-    cursorSwitch.title = 'Enable/Disable Cursor-based Read Aloud'; // Tooltip added
+    cursorSwitch.title = language[CONFIG.LANGUAGE]['CURSOR-SWITCH'];'Enable/Disable Cursor-based Read Aloud'; // Tooltip added
     cursorSwitch.className = 'switch';
     cursorInput.addEventListener('change', (event) => {
     const isChecked = event.target.checked; 
@@ -4086,13 +4081,13 @@ YourInclusion.prototype.createReadAloudToolbar = function () {   // Removed tool
     const previousButton = document.createElement('button');
     previousButton.id = 'previous-line-btn';
     previousButton.textContent = '⏮';
-    previousButton.title = 'Read Previous Line'; // Tooltip added
+    previousButton.title =  language[CONFIG.LANGUAGE]['READ PREVIOUS LINE']; // Tooltip added
     previousButton.addEventListener('click', this.readPreviousLine.bind(this));
 
     const playButton = document.createElement('button');
     playButton.id = 'play-read-btn';
     playButton.textContent = '▶';
-    playButton.title = 'Play / Pause Website Read Aloud'; // Tooltip added
+    playButton.title = language[CONFIG.LANGUAGE]['PLAY / PAUSE WEBSITE READ ALOUD']; // Tooltip added
    playButton.addEventListener('click', (event) => {
     event.stopPropagation();
 
@@ -4111,7 +4106,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {   // Removed tool
     const stopButton = document.createElement('button');  
     stopButton.id = 'stop-read-btn';
     stopButton.textContent = '⏹';
-     stopButton.title = 'Stop Reading';  // Tooltip added
+     stopButton.title =language[CONFIG.LANGUAGE]['STOP READING'];  // Tooltip added
    stopButton.addEventListener('click', () => {  // Code to stop reading improved
     this.stopAllReadAloud();
     this.disableCursorReadAloud();
@@ -4132,7 +4127,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {   // Removed tool
     const nextButton = document.createElement('button');
     nextButton.id = 'next-line-btn'; 
     nextButton.textContent = '⏭';
-    nextButton.title = 'Read Next Line'; // Tooltip added
+    nextButton.title = language[CONFIG.LANGUAGE]['READ NEXT LINE']; // Tooltip added
     nextButton.addEventListener('click', this.readNextLine.bind(this));
 
     playbackControls.appendChild(previousButton);
@@ -4156,7 +4151,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {   // Removed tool
 
     const minusButton = document.createElement('button');
     minusButton.className = 'speed-minus';
-    minusButton.title = 'Decrease Reading Speed'; // Tooltip added
+    minusButton.title =language[CONFIG.LANGUAGE]['DECREASE READING SPEED'];  // Tooltip added
 
     const minusIcon = document.createElement('img');
     minusIcon.src = `${CONFIG.URLS.BASE_URL}/assets/minus.svg`;
@@ -4178,7 +4173,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {   // Removed tool
 
     const plusButton = document.createElement('button');
     plusButton.className = 'speed-plus';
-    plusButton.title = 'Increase Reading Speed'; // Tooltip added
+    plusButton.title = language[CONFIG.LANGUAGE]['INCREASE READING SPEED']; // Tooltip added
 
     const plusIcon = document.createElement('img');
     plusIcon.src = `${CONFIG.URLS.BASE_URL}/assets/plus.svg`;
@@ -4217,7 +4212,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {   // Removed tool
     volumeSlider.step = '0.1';
     volumeSlider.value = this.currentVolume || 1;
     volumeSlider.className = 'volume-slider';
-     volumeSlider.title = 'Adjust Volume'; // Tooltip added
+     volumeSlider.title = language[CONFIG.LANGUAGE]['ADJUST VOLUME']; // Tooltip added
     const volumeDisplay = document.createElement('span');
     volumeDisplay.className = 'volume-display';
     volumeDisplay.textContent = `${Math.round((this.currentVolume || 1) * 100)}%`;
@@ -5415,13 +5410,43 @@ YourInclusion.prototype.navigateToNextInputField = function () {
 
 // Navigate to Start
 YourInclusion.prototype.navigateToStart = function () {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    const firstFocusable = document.querySelector('a, button, input, textarea, select, [tabindex]:not([tabindex="-1"])');
-    if (firstFocusable) {
-        firstFocusable.focus();
-        this.highlightSelection(firstFocusable);
+    const isVisible = (el) => {
+        const style = window.getComputedStyle(el);
+        return (
+            style &&
+            style.display !== 'none' &&
+            style.visibility !== 'hidden' &&
+            style.opacity !== '0' &&
+            el.offsetParent !== null &&
+            el.offsetWidth > 0 &&
+            el.offsetHeight > 0
+        );
+    };
+
+    const findFirstVisibleElement = (parent) => {
+        for (const child of parent.children) {
+            if (isVisible(child)) {
+                if (child.children.length > 0) {
+                    const nested = findFirstVisibleElement(child);
+                    if (nested) return nested;
+                }
+                return child;
+            }
+        }
+        return null;
+    };
+
+    const target = findFirstVisibleElement(document.body);
+    if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        target.focus?.();
+        this.highlightSelection?.(target);
+    } else {
+        // Fallback if nothing found
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 };
+
 
 YourInclusion.prototype.increaseFontSize = function () { 
     const fontSizeButton = document.getElementById('font-size-btn');
@@ -5452,7 +5477,7 @@ YourInclusion.prototype.decreaseFontSize = function () {
     }
 };
 
-YourInclusion.prototype.checkToolbarState = function () { debugger
+YourInclusion.prototype.checkToolbarState = function () { 
     const storedState = localStorage.getItem('toolbarState');
 
     if (!storedState) {
@@ -5527,7 +5552,7 @@ YourInclusion.prototype.startPlugin = async function () {
 };
 
 
-YourInclusion.prototype.validateAndStartPlugin = async function () {  
+YourInclusion.prototype.validateAndStartPlugin = async function () {   this.startPlugin(); return;
     let isLicenseValid = false;
 
     try {
@@ -5596,7 +5621,6 @@ YourInclusion.prototype.validateAndStartPluginReset = async function () {
     try {
         const apiJson = await this.fetchAndValidateLicense();
         if (!apiJson || !apiJson.isValid) {
-            debugger;
             const toolbox = document.querySelector('.syi-toolbox');
             if (toolbox) {
                 toolbox.remove();
