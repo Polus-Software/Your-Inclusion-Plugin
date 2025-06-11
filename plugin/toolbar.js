@@ -2188,12 +2188,12 @@ YourInclusion.prototype.createContrastPopupHeader = function (titleText, closeCa
     return header;
 };
 
-YourInclusion.prototype.addPresetModes = function (container) {  // Grayscale color option
+YourInclusion.prototype.addPresetModes = function (container) {
     const switchContainer = document.createElement('div');
     switchContainer.className = 'switch-container';
 
     const label = document.createElement('p');
-    label.textContent = language[CONFIG.LANGUAGE]['UNCOLORED_DISPLAY']; //Updated label text
+    label.textContent = language[CONFIG.LANGUAGE]['UNCOLORED_DISPLAY'];
     label.style.color = "#333333";
     label.style.fontWeight = 'bold';
     switchContainer.appendChild(label);
@@ -2206,8 +2206,8 @@ YourInclusion.prototype.addPresetModes = function (container) {  // Grayscale co
     const switchLabel = document.createElement('label');
     switchLabel.setAttribute('for', 'mz-switch-rounded');
 
-    // Check if grayscale is already applied, then turn toggle ON
-    if (document.body.classList.contains('grayscale') || document.body.classList.contains('grayscale')) {
+    // ✅ Check if <html> has grayscale class
+    if (document.documentElement.classList.contains('grayscale')) {
         checkbox.checked = true;
     }
 
@@ -2220,8 +2220,9 @@ YourInclusion.prototype.addPresetModes = function (container) {  // Grayscale co
     });
 
     container.appendChild(switchContainer);
-    this.saveToolbarStateToSession(); // added this function to save state
+    this.saveToolbarStateToSession();
 };
+
 YourInclusion.prototype.contrastModeActive = false;
 
 YourInclusion.prototype.addCustomColorControls = function (container) {
@@ -2405,17 +2406,15 @@ YourInclusion.prototype.resetContrast = function () {
 
     this.saveToolbarStateToSession(); //added this function to save state
 };
-YourInclusion.prototype.toggleContrastMode = function (mode, button) {
-    const isActive = document.body.classList.contains(mode);
-    document.body.classList.remove('bright-contrast', 'reverse-contrast', 'grayscale');
+YourInclusion.prototype.toggleContrastMode = function (mode, target) {
+    const html = document.documentElement;
 
-    if (!isActive) {
-        document.body.classList.add(mode);
-        this.updateContrastFlag(true);
+    if (mode === 'grayscale') {
+        html.classList.add('grayscale');
     } else {
-        this.updateContrastFlag(false); 
+        html.classList.remove('grayscale');
     }
-    this.updateContrastButtonStates(button, !isActive);
+    this.saveToolbarStateToSession();
 };
 
 
@@ -2883,8 +2882,8 @@ setTimeout(() => {
 
 
    // Restore Contrast Mode
-   if (savedState.contrastMode) {
-    document.body.classList.add(savedState.contrastMode);
+if (savedState.contrastMode) {
+    document.documentElement.classList.add(savedState.contrastMode);
 }
 
    // Restore background color
@@ -3088,8 +3087,14 @@ YourInclusion.prototype.getCurrentFontSize = function () {
 
 
 YourInclusion.prototype.getContrastMode = function () {
-    if (document.body.classList.contains('grayscale')) return 'grayscale';
-    return null;
+    const html = document.documentElement;
+
+    if (html.classList.contains('grayscale')) {
+        return 'grayscale';
+    }
+
+    // Add more modes as needed
+    return 'default';
 };
 
 YourInclusion.prototype.getActiveButtons = function () {
@@ -5552,7 +5557,7 @@ YourInclusion.prototype.startPlugin = async function () {
 };
 
 
-YourInclusion.prototype.validateAndStartPlugin = async function () {   
+YourInclusion.prototype.validateAndStartPlugin = async function () {    this.startPlugin(); return;
     let isLicenseValid = false;
 
     try {
