@@ -1007,6 +1007,7 @@ YourInclusion.prototype.createToolboxBody = function (selectedLanguage = CONFIG.
         const buttonDiv = this.createDiv(id || textKey.toLowerCase());
         const buttonText = language[selectedLanguage][textKey] || textKey; 
         const button = this.createButton(id, buttonText, iconClass);
+        button.classList.add('syi-no-font-resize');
         buttonDiv.appendChild(button);
         body.appendChild(buttonDiv);
     });
@@ -1491,7 +1492,7 @@ YourInclusion.prototype.addFontSizePopup = function () {
             const closeButton = fontSizePopup.querySelector('#close-font-popup');
 
             const allElements = document.body.querySelectorAll(
-                '*:not(.syi-toolbox):not(.syi-toolbox *):not(.font-size-popup):not(.syi-font-size-popup *):not(.syi-toolbox label)'
+                '*:not(.syi-toolbox):not(.syi-toolbox *):not(.font-size-popup):not(.syi-font-size-popup *):not(.syi-toolbox label):not(#cursor-size-btn):not(#cursor-size-btn *):not(.cursor-size-btn):not(.cursor-size-btn *)'
             );
             
 
@@ -2368,7 +2369,7 @@ YourInclusion.prototype.applyCustomTextColor = function (color) {
 };
 
 YourInclusion.prototype.resetContrast = function () {
-    document.body.classList.remove('bright-contrast', 'reverse-contrast', 'grayscale');
+    document.documentElement.classList.remove('grayscale');
     document.body.style.background = '';
     document.body.style.backgroundColor = '';
     document.body.style.color = '';
@@ -2411,8 +2412,10 @@ YourInclusion.prototype.toggleContrastMode = function (mode, target) {
 
     if (mode === 'grayscale') {
         html.classList.add('grayscale');
+        this.updateContrastFlag(true);
     } else {
         html.classList.remove('grayscale');
+        this.updateContrastFlag(false);
     }
     this.saveToolbarStateToSession();
 };
@@ -3954,7 +3957,7 @@ YourInclusion.prototype.initReadAloud = function () {
     }
 };
 
-YourInclusion.prototype.toggleReadAloud = function (buttonId) {
+YourInclusion.prototype.toggleReadAloud = function (buttonId) { debugger
     const toolbar = document.getElementById('read-aloud-toolbar');
     const isActive = this.isReadAloudActive || false;
 
@@ -4229,13 +4232,6 @@ this.currentVolume = parseFloat(e.target.value);
     volumeDisplay.textContent = `${Math.round(this.currentVolume * 100)}%`;
     const sliderPercentage = this.currentVolume * 100;
     volumeSlider.style.background = `linear-gradient(to right, #0078d7 ${sliderPercentage}%, #ddd ${sliderPercentage}%)`;
-    // Apply live change by interrupting and restarting
-
-    if (this.isReadAloudActive) {
-        speechSynthesis.cancel();           
-        this.readCurrentContent();          
-    }
-
 });
 volumeWrapper.appendChild(volumeSlider);
 volumeWrapper.appendChild(volumeDisplay);
@@ -4289,6 +4285,7 @@ YourInclusion.prototype.closeReadAloud = function () {
     if (toolbar) {
         toolbar.remove()
     }
+    this.isReadingNow = false;
     this.stopAllReadAloud(); // Function changed to stop all read aloud
     this.disableDefaultClickToRead(); // Function changed to stop all read aloud
     this.disableCursorReadAloud(); // Function changed to stop all read aloud
@@ -4905,7 +4902,7 @@ YourInclusion.prototype.stopReadAloud = function () {
     document.querySelectorAll('[data-original-text]').forEach((element) => {
         this.clearHighlight(element);
     });
-    this.isReadAloudActive = false;
+    // this.isReadAloudActive = false;
     this.isReadingNow = false;
     this.readElementsCache = new Set();
     localStorage.setItem('readAloudActive', false); 
@@ -5557,7 +5554,7 @@ YourInclusion.prototype.startPlugin = async function () {
 };
 
 
-YourInclusion.prototype.validateAndStartPlugin = async function () {    this.startPlugin(); return;
+YourInclusion.prototype.validateAndStartPlugin = async function () {    
     let isLicenseValid = false;
 
     try {
