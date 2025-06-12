@@ -1007,7 +1007,7 @@ YourInclusion.prototype.createToolboxBody = function (selectedLanguage = CONFIG.
         const buttonDiv = this.createDiv(id || textKey.toLowerCase());
         const buttonText = language[selectedLanguage][textKey] || textKey; 
         const button = this.createButton(id, buttonText, iconClass);
-        button.classList.add('syi-no-font-resize');
+        button.classList.add('syi-no-font-resize'); // added to prevent font resizing
         buttonDiv.appendChild(button);
         body.appendChild(buttonDiv);
     });
@@ -1455,7 +1455,7 @@ YourInclusion.prototype.addFontSizePopup = function () {
 
     fontSizeDiv.addEventListener('click', () => {
         this.saveToolbarStateToSession(); // added this function to save state
-        let fontSizePopup = document.querySelector('.syi-font-size-popup');
+        let fontSizePopup = document.querySelector('.syi-font-size-popup'); // class name changed to syi-font-size-popup
         
         if (!fontSizePopup) {
             fontSizePopup = document.createElement('div');
@@ -1464,7 +1464,7 @@ YourInclusion.prototype.addFontSizePopup = function () {
             //Tool tips added
             fontSizePopup.innerHTML = `  
                 <div class="syi-font-popup-header">
-                    <span class="font-popup-title">${language[CONFIG.LANGUAGE]['FONT_SIZE_SETTINGS']}</span>
+                    <span class="syi-font-popup-title">${language[CONFIG.LANGUAGE]['FONT_SIZE_SETTINGS']}</span>
                     <button id="close-font-popup" class="close-popup-btn"><img src="${CONFIG.URLS.BASE_URL}/assets/xmark.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);"></button> 
                 </div>
                 <div class="syi-font-popup-content">
@@ -1491,9 +1491,10 @@ YourInclusion.prototype.addFontSizePopup = function () {
             const fontSizeDisplay = fontSizePopup.querySelector('#font-size-display');
             const closeButton = fontSizePopup.querySelector('#close-font-popup');
 
-            const allElements = document.body.querySelectorAll(
-                '*:not(.syi-toolbox):not(.syi-toolbox *):not(.font-size-popup):not(.syi-font-size-popup *):not(.syi-toolbox label):not(#cursor-size-btn):not(#cursor-size-btn *):not(.cursor-size-btn):not(.cursor-size-btn *)'
-            );
+           const allElements = document.body.querySelectorAll(
+  '*:not(.syi-toolbox):not(.syi-toolbox *):not(.font-size-popup):not(.syi-font-size-popup *):not(.syi-toolbox label):not(#cursor-size-btn):not(#cursor-size-btn *):not(.cursor-size-btn):not(.cursor-size-btn *):not(.syi-no-font-resize):not(.syi-no-font-resize *)'
+); // Exclude elements that should not be resized
+
             
 
             if (!this.originalFontSizes) {
@@ -1614,14 +1615,15 @@ YourInclusion.prototype.initNightModeFeature = function () {
 };
 
 YourInclusion.prototype.toggleNightMode = function () {
-    
-    const allElements = document.querySelectorAll(':not(button):not(input):not(.syi-toolbox):not(.syi-toolbox *):not(.syi-extralargebutton *):not(.syi-blue-overlay)'); // Extralarge button added 
+const allElements = document.querySelectorAll(
+  '*:not(button):not(input):not(.syi-toolbox):not(.syi-toolbox *):not(.syi-extralargebutton *):not(.syi-blue-overlay):not(.syi-font-size-popup):not(.syi-font-size-popup *):not(.syi-contrast-popup):not(.syi-contrast-popup *):not(.read-aloud-toolbar):not(.read-aloud-toolbar *):not(.keyboard-navigation-popup):not(.keyboard-navigation-popup *):not(.syi-settings-popup):not(.syi-settings-popup *)' //Elements to exclude from night mode
+);
+
 
     
     const isNightModeEnabled = document.body.classList.toggle('syi-night-mode');
     localStorage.setItem('syi-nightMode', isNightModeEnabled);
 
-   
     allElements.forEach(element => {
         if (isNightModeEnabled) {
             element.classList.add('syi-night-mode');
@@ -2207,8 +2209,7 @@ YourInclusion.prototype.addPresetModes = function (container) {
     const switchLabel = document.createElement('label');
     switchLabel.setAttribute('for', 'mz-switch-rounded');
 
-    // Check if <html> has grayscale class
-    if (document.documentElement.classList.contains('syi-grayscale')) {;
+    if (document.documentElement.classList.contains('syi-grayscale')) {; // checks html 
         checkbox.checked = true;
     }
 
@@ -2369,7 +2370,7 @@ YourInclusion.prototype.applyCustomTextColor = function (color) {
 };
 
 YourInclusion.prototype.resetContrast = function () {
-    document.documentElement.classList.remove('syi-grayscale');
+    document.documentElement.classList.remove('syi-grayscale'); // Remove grayscale class from html element
     document.body.style.background = '';
     document.body.style.backgroundColor = '';
     document.body.style.color = '';
@@ -2407,7 +2408,7 @@ YourInclusion.prototype.resetContrast = function () {
 
     this.saveToolbarStateToSession(); //added this function to save state
 };
-YourInclusion.prototype.toggleContrastMode = function (mode, target) {
+YourInclusion.prototype.toggleContrastMode = function (mode, target) { //Function changed for better reliability
     const html = document.documentElement;
 
     if (mode === 'grayscale') {
@@ -2886,7 +2887,7 @@ setTimeout(() => {
 
    // Restore Contrast Mode
 if (savedState.contrastMode) {
-    document.documentElement.classList.add(savedState.contrastMode);
+    document.documentElement.classList.add(savedState.contrastMode); //changed to document.documentElement for better reliability
 }
 
    // Restore background color
@@ -4232,7 +4233,7 @@ this.currentVolume = parseFloat(e.target.value);
     volumeDisplay.textContent = `${Math.round(this.currentVolume * 100)}%`;
     const sliderPercentage = this.currentVolume * 100;
     volumeSlider.style.background = `linear-gradient(to right, #0078d7 ${sliderPercentage}%, #ddd ${sliderPercentage}%)`;
-});
+}); // Check removed
 volumeWrapper.appendChild(volumeSlider);
 volumeWrapper.appendChild(volumeDisplay);
 volumeSection.appendChild(volumeLabel);
@@ -4285,7 +4286,7 @@ YourInclusion.prototype.closeReadAloud = function () {
     if (toolbar) {
         toolbar.remove()
     }
-    this.isReadingNow = false;
+    this.isReadingNow = false; // added
     this.stopAllReadAloud(); // Function changed to stop all read aloud
     this.disableDefaultClickToRead(); // Function changed to stop all read aloud
     this.disableCursorReadAloud(); // Function changed to stop all read aloud
@@ -4895,7 +4896,7 @@ YourInclusion.prototype.allowReReadCurrentElement = function () { // Function ad
 
 
 // Stop Read Aloud
-YourInclusion.prototype.stopReadAloud = function () { 
+YourInclusion.prototype.stopReadAloud = function () {  //removed some redundant code and improved the function
     speechSynthesis.cancel();
     document.querySelectorAll('[data-original-text]').forEach((element) => {
         this.clearHighlight(element);
@@ -5551,7 +5552,7 @@ YourInclusion.prototype.startPlugin = async function () {
 };
 
 
-YourInclusion.prototype.validateAndStartPlugin = async function () {    this.startPlugin(); return;
+YourInclusion.prototype.validateAndStartPlugin = async function () {  
     let isLicenseValid = false;
 
     try {
