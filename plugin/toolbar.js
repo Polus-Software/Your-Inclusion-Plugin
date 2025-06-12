@@ -2207,8 +2207,8 @@ YourInclusion.prototype.addPresetModes = function (container) {
     const switchLabel = document.createElement('label');
     switchLabel.setAttribute('for', 'mz-switch-rounded');
 
-    // ✅ Check if <html> has grayscale class
-    if (document.documentElement.classList.contains('grayscale')) {
+    // Check if <html> has grayscale class
+    if (document.documentElement.classList.contains('syi-grayscale')) {;
         checkbox.checked = true;
     }
 
@@ -2369,7 +2369,7 @@ YourInclusion.prototype.applyCustomTextColor = function (color) {
 };
 
 YourInclusion.prototype.resetContrast = function () {
-    document.documentElement.classList.remove('grayscale');
+    document.documentElement.classList.remove('syi-grayscale');
     document.body.style.background = '';
     document.body.style.backgroundColor = '';
     document.body.style.color = '';
@@ -2411,10 +2411,10 @@ YourInclusion.prototype.toggleContrastMode = function (mode, target) {
     const html = document.documentElement;
 
     if (mode === 'grayscale') {
-        html.classList.add('grayscale');
+        html.classList.add('syi-grayscale');
         this.updateContrastFlag(true);
     } else {
-        html.classList.remove('grayscale');
+        html.classList.remove('syi-grayscale');
         this.updateContrastFlag(false);
     }
     this.saveToolbarStateToSession();
@@ -3092,8 +3092,8 @@ YourInclusion.prototype.getCurrentFontSize = function () {
 YourInclusion.prototype.getContrastMode = function () {
     const html = document.documentElement;
 
-    if (html.classList.contains('grayscale')) {
-        return 'grayscale';
+    if (html.classList.contains('syi-grayscale')) {
+        return 'syi-grayscale';
     }
 
     // Add more modes as needed
@@ -3957,7 +3957,7 @@ YourInclusion.prototype.initReadAloud = function () {
     }
 };
 
-YourInclusion.prototype.toggleReadAloud = function (buttonId) { debugger
+YourInclusion.prototype.toggleReadAloud = function (buttonId) { 
     const toolbar = document.getElementById('read-aloud-toolbar');
     const isActive = this.isReadAloudActive || false;
 
@@ -4897,12 +4897,9 @@ YourInclusion.prototype.allowReReadCurrentElement = function () { // Function ad
 // Stop Read Aloud
 YourInclusion.prototype.stopReadAloud = function () { 
     speechSynthesis.cancel();
-    // this.currentContentIndex = 0;
-    // this.currentWordIndex = 0;
     document.querySelectorAll('[data-original-text]').forEach((element) => {
         this.clearHighlight(element);
     });
-    // this.isReadAloudActive = false;
     this.isReadingNow = false;
     this.readElementsCache = new Set();
     localStorage.setItem('readAloudActive', false); 
@@ -5554,7 +5551,7 @@ YourInclusion.prototype.startPlugin = async function () {
 };
 
 
-YourInclusion.prototype.validateAndStartPlugin = async function () {    
+YourInclusion.prototype.validateAndStartPlugin = async function () {    this.startPlugin(); return;
     let isLicenseValid = false;
 
     try {

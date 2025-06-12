@@ -147,10 +147,7 @@
     color: var(--bg-color);
 }
 
-/* .syi-toolbox-button:hover {
-    border: 1px solid black; 
-    padding:5px;
-} */
+
 
 .syi-toolbox-button:hover:before {
     border: 1px solid black; 
@@ -556,11 +553,11 @@ html.grayscale {
 }
 
 .syi-settings-popup h3 {
-    margin: 0 !important;
-    font-size: 16px !important;; 
-    text-align: left !important;;
-    color: #ffffff !important;;
-    flex: 1 !important;; 
+    margin: 0;
+    font-size: 16p; 
+    text-align: left;
+    color: #ffffff;
+    flex: 1; 
 }
 
 .popup-close {
