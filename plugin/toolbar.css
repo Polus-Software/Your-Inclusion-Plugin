@@ -234,7 +234,7 @@
 /* Styles for Night Mode */
 .syi-night-mode {
     background: #121212 !important;
-    color: #c9c5c5 !important;
+    color: #c9c5c5 !important;/* color changed */
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
@@ -250,18 +250,17 @@
 .syi-night-mode .syi-toolbox {
     background-color: #1e1e1e;
     color: #ffffff;
-  
 }
 
 .syi-night-mode .syi-toolbox-button {
     background-color: #2e2e2e;
-  
     color: black ;
 }
 
 .syi-night-mode .syi-toolbox-title {
     color: #ffffff !important; /* Ensure title text is white */
 }
+
 
 .syi-night-mode .syi-toolbox-button:hover {
     background-color: #3e3e3e;
@@ -549,7 +548,7 @@ html.syi-grayscale {
 
 .syi-settings-popup h3 {
     margin: 0;
-    font-size: 16p; 
+    font-size: 16px; 
     text-align: left;
     color: #ffffff;
     flex: 1; 
