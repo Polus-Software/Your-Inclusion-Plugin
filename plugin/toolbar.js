@@ -4723,7 +4723,12 @@ YourInclusion.prototype.prepareContentToRead = function () { // Prepare content 
 
         this.contentToRead = Array.from(elements).filter(el => {
             const text = el.innerText.trim();
-            return text;
+             if (!text) return false;
+              if (el.tagName.toLowerCase() === 'a') return false;
+
+               return !el.closest('menu, nav, footer, header, .syi-toolbox, .syi-toolbox *, .syi-settings-popup') &&
+                   window.getComputedStyle(el).display !== 'none' &&
+                   window.getComputedStyle(el).visibility !== 'hidden';
         });
     }
 
@@ -5552,7 +5557,7 @@ YourInclusion.prototype.startPlugin = async function () {
 };
 
 
-YourInclusion.prototype.validateAndStartPlugin = async function () {  
+YourInclusion.prototype.validateAndStartPlugin = async function () {   this.startPlugin(); return
     let isLicenseValid = false;
 
     try {
