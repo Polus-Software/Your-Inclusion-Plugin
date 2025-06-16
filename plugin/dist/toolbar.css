@@ -147,7 +147,6 @@
 .syi-toolbox-button:hover:before {
     border: 1px solid black; 
     border-radius: 8px;
-    padding:5px;
     content: "";
     position: absolute;
     top: 0;
@@ -800,7 +799,6 @@ label {
 /* Button active */
 .active-button::before{
     border: 1px solid black; 
-    padding:5px;
     content: "";
     position: absolute;
     top: 0;
