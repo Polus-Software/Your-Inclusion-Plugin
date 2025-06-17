@@ -1210,12 +1210,12 @@ YourInclusion.prototype.createSideButtonCheckmark = function (svgPath) {
  */
 
 YourInclusion.prototype.updateSideButtonState = function () {  
-    const sideButton = this.shadowRoot.querySelector('#openToolboxButton');
+    const sideButton = document.querySelector('#openToolboxButton');
 
     if (!sideButton) {
         return;
     }
-    const isActive = Array.from(document.querySelectorAll('.syi-toolbox-button'))
+    const isActive = Array.from(this.shadowRoot.querySelectorAll('.syi-toolbox-button'))
         .some(button => button.dataset.active === 'true');
 
     const checkmark = sideButton.querySelector('.syi-side-button-checkmark');
@@ -1226,17 +1226,13 @@ YourInclusion.prototype.updateSideButtonState = function () {
             checkmark.style.visibility = 'visible';
         }
         sideButton.style.border = '2px solid #28a745'; 
-    } else {
-      
+    } else { 
         if (checkmark) {
             checkmark.style.visibility = 'hidden'; 
         }
         sideButton.style.border = 'none';
     }
 };
-
-
-
 
 YourInclusion.prototype.createSideButtonElement = function () {
     const sideButton = document.createElement('button');
