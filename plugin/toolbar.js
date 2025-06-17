@@ -47,8 +47,8 @@ function InitializePlugIn() {
 
 
 /*** Accessibilty added aria tag */
-YourInclusion.prototype.toggleAccessibility = function () {
-    const button = this.shadowRoot.querySelector("accessible-add-btn");
+YourInclusion.prototype.toggleAccessibility = function () { debugger
+    const button = this.shadowRoot.querySelector(".accessible-add-btn");
 
     if (button) {
         button.addEventListener("click", async () => {
@@ -296,13 +296,10 @@ YourInclusion.prototype.removeAccessibilityLabels = function () {
     }
 };
 
-
-
-
 /***Easy Language */
 YourInclusion.prototype.initEasyLanguage = function () {
 
-    const easyLangButton = document.querySelector('#easy-language-btn');
+    const easyLangButton = this.shadowRoot.querySelector('#easy-language-btn');
     if (easyLangButton) {
         easyLangButton.addEventListener('click', () => {
             this.saveToolbarStateToSession(); // added this function to save state
@@ -672,8 +669,6 @@ YourInclusion.prototype.createCheckmarkFromLocal = function (svgPath) {
 };
 
 
-
-
 YourInclusion.prototype.createBaseButton = function (id) {
     const button = document.createElement('button');
     button.className = 'syi-toolbox-button';
@@ -885,7 +880,8 @@ YourInclusion.prototype.createInfoPopup = function () {
     popup.appendChild(body);
     document.body.appendChild(popup);
     const closeButton = header.querySelector('#close-info-popup');
-    closeButton.addEventListener('click', () => {
+    closeButton.addEventListener('click', (event) => {
+        event.stopPropagation();
         popup.remove();
     });
 };
@@ -915,13 +911,13 @@ YourInclusion.prototype.createExtralargeButton = function () {
 
 
 YourInclusion.prototype.toggleExtralargeToolbox = function () {
-    const toolboxBody = document.querySelector('.syi-toolbox-body');
+    const toolboxBody = this.shadowRoot.querySelector('.syi-toolbox-body');
     if (toolboxBody) {
         toolboxBody.classList.toggle('Large-mode');
     }
 
     const toggleClassForElements = (selector, className) => {
-        document.querySelectorAll(selector).forEach(element => {
+        this.shadowRoot.querySelectorAll(selector).forEach(element => {
             element.classList.toggle(className);
         });
     };
@@ -980,10 +976,10 @@ YourInclusion.prototype.closeToolboxFromButton = function () {
         extra.style.visibility = 'hidden';
         this.closeAllPopups();
     }
-    const popup = this.shadowRoot.querySelector('#read-aloud-toolbar');
-    if (popup) {
-        popup.remove(); 
-    }
+    // const popup = this.shadowRoot.querySelector('#read-aloud-toolbar');
+    // if (popup) {
+    //     popup.remove(); 
+    // }
     this.toggleSideButtonOnMobile(true);
 };
 
@@ -1324,40 +1320,28 @@ YourInclusion.prototype.stopDragging = function () {
 
 YourInclusion.prototype.updateToolboxPosition = function (x, y, sideButton) {
     const toolbox = this.shadowRoot.querySelector('#syi-toolbox');
-    if (!toolbox) return;
+    if (!toolbox || !sideButton) return;
 
     const windowWidth = window.innerWidth;
     const windowHeight = window.innerHeight;
     const scrollY = window.scrollY;
+
     let toolboxLeft = x + sideButton.offsetWidth / 2 - toolbox.offsetWidth / 2;
     let toolboxTop = y - toolbox.offsetHeight - 60;
     toolboxLeft = Math.max(10, Math.min(toolboxLeft, windowWidth - toolbox.offsetWidth - 10));
     toolboxTop = Math.max(scrollY + 10, Math.min(toolboxTop, scrollY + windowHeight - toolbox.offsetHeight - 10));
-    const isToolboxOnLeft = toolboxLeft + toolbox.offsetWidth / 2 < windowWidth / 2;
-    if (toolboxLeft + toolbox.offsetWidth / 2 < windowWidth / 2) {
-        toolbox.style.left = '10px';
-        toolbox.style.right = 'auto';
-    } else {
-        toolbox.style.right = '10px';
-        toolbox.style.left = 'auto';
-    }
 
+    const isToolboxOnLeft = toolboxLeft + toolbox.offsetWidth / 2 < windowWidth / 2;
     toolbox.style.top = `${toolboxTop}px`;
-    const sideButtonTop = toolboxTop + toolbox.offsetHeight + 10;
+    toolbox.style.left = isToolboxOnLeft ? '10px' : 'auto';
+    toolbox.style.right = isToolboxOnLeft ? 'auto' : '10px';
+
     const extralargeButton = document.querySelector('.syi-extralargebutton');
     if (extralargeButton) {
-        if (isToolboxOnLeft) {
-            extralargeButton.classList.add('toolbar-left');
-        } else {
-            extralargeButton.classList.remove('toolbar-left');
-        }
+        extralargeButton.classList.toggle('toolbar-left', isToolboxOnLeft);
     }
-
-    // Update popup positions
     this.updatePopupPositions(isToolboxOnLeft);
 };
-
-
 
 /**
  * Updates the positions of all popups dynamically based on the toolbox location.
@@ -1477,7 +1461,6 @@ YourInclusion.prototype.toggleImages = function () { // Code changed for better 
 YourInclusion.prototype.addFontSizePopup = function () {
     const fontSizeDiv = this.shadowRoot.querySelector('.font-size-btn');
     const toolbox = this.shadowRoot.querySelector('.syi-toolbox-body');
-
     if (!fontSizeDiv || !toolbox) return;
 
     this.isFontSizeChanged = false;
@@ -1487,20 +1470,23 @@ YourInclusion.prototype.addFontSizePopup = function () {
     fontSizeDiv.addEventListener('click', () => {
         this.saveToolbarStateToSession();
         let fontSizePopup = this.shadowRoot.querySelector('.syi-font-size-popup');
+        const isVisible = fontSizePopup?.style.display === 'block';
+        this.closeAllPopups();
 
+        // First time creation
         if (!fontSizePopup) {
             fontSizePopup = document.createElement('div');
             fontSizePopup.className = 'syi-font-size-popup';
 
-           fontSizePopup.innerHTML = `  
+            fontSizePopup.innerHTML = `  
                 <div class="syi-font-popup-header">
                     <span class="syi-font-popup-title">${language[CONFIG.LANGUAGE]['FONT_SIZE_SETTINGS']}</span>
                     <button id="close-font-popup" class="close-popup-btn"><img src="${CONFIG.URLS.BASE_URL}/assets/xmark.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);"></button> 
                 </div>
                 <div class="syi-font-popup-content">
-                    <button id="decrease-font-btn" class="syi-font-popup-btn" title="${language[CONFIG.LANGUAGE]['DECREASE FONT SIZE']}"><img src="${CONFIG.URLS.BASE_URL}/assets/minus.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);"></button>
+                    <button id="decrease-font-btn" class="syi-font-popup-btn" title="${language[CONFIG.LANGUAGE]['DECREASE FONT SIZE']}"><img src="${CONFIG.URLS.BASE_URL}/assets/minus.svg" alt="-" style="width: 16px; height: 16px; filter: invert(1);"></button>
                     <span id="font-size-display" class="syi-font-popup-display">${this.fontSizeChange}</span>
-                    <button id="increase-font-btn" class="syi-font-popup-btn"title="${language[CONFIG.LANGUAGE]['INCREASE FONT SIZE']}"><img src="${CONFIG.URLS.BASE_URL}/assets/plus.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);"></button>
+                    <button id="increase-font-btn" class="syi-font-popup-btn" title="${language[CONFIG.LANGUAGE]['INCREASE FONT SIZE']}"><img src="${CONFIG.URLS.BASE_URL}/assets/plus.svg" alt="+" style="width: 16px; height: 16px; filter: invert(1);"></button>
                 </div>
                 <div class="syi-popup-reset" style="padding: 10px;">
                     <button id="reset-font-btn" class="reset-popup-btn">${language[CONFIG.LANGUAGE]['RESET']}</button>
@@ -1508,19 +1494,15 @@ YourInclusion.prototype.addFontSizePopup = function () {
             `;
 
             this.shadowRoot.appendChild(fontSizePopup);
+            fontSizePopup.style.display = 'block'; // default to visible on creation
 
-            const decreaseButton = fontSizePopup.querySelector('#decrease-font-btn');
-            const increaseButton = fontSizePopup.querySelector('#increase-font-btn');
-            const resetButton = fontSizePopup.querySelector('#reset-font-btn');
-            const fontSizeDisplay = fontSizePopup.querySelector('#font-size-display');
-            const closeButton = fontSizePopup.querySelector('#close-font-popup');
+            // Position it after appending
+            const toolboxRect = toolbox.getBoundingClientRect();
+            fontSizePopup.style.top = `${toolboxRect.top + 20}px`;
+            fontSizePopup.style.left = `${toolboxRect.left + 20}px`;
 
-          const pluginRoot = this.shadowRoot.host; 
-
-            const allElements = Array.from(document.body.querySelectorAll('*')).filter(el => {
-                return !pluginRoot.contains(el); 
-            });
-            
+            const pluginRoot = this.shadowRoot.host;
+            const allElements = Array.from(document.body.querySelectorAll('*')).filter(el => !pluginRoot.contains(el));
 
             if (!this.originalFontSizes) {
                 this.originalFontSizes = new Map();
@@ -1542,14 +1524,11 @@ YourInclusion.prototype.addFontSizePopup = function () {
             };
 
             const updateFontSizeDisplay = () => {
-                fontSizeDisplay.textContent = this.fontSizeChange > 0
-                    ? `+${this.fontSizeChange}`
-                    : `${this.fontSizeChange}`;
+                fontSizePopup.querySelector('#font-size-display').textContent = this.fontSizeChange >= 0 ? `+${this.fontSizeChange}` : `${this.fontSizeChange}`;
                 this.isFontSizeChanged = this.fontSizeChange !== 0;
             };
 
-            decreaseButton.addEventListener('click', () => {
-                this.saveToolbarStateToSession();
+            fontSizePopup.querySelector('#decrease-font-btn').addEventListener('click', () => {
                 if (this.fontSizeChange > -6) {
                     this.fontSizeChange -= 1;
                     applyFontSizeChange();
@@ -1557,8 +1536,7 @@ YourInclusion.prototype.addFontSizePopup = function () {
                 }
             });
 
-            increaseButton.addEventListener('click', () => {
-                this.saveToolbarStateToSession();
+            fontSizePopup.querySelector('#increase-font-btn').addEventListener('click', () => {
                 if (this.fontSizeChange < 6) {
                     this.fontSizeChange += 1;
                     applyFontSizeChange();
@@ -1566,54 +1544,46 @@ YourInclusion.prototype.addFontSizePopup = function () {
                 }
             });
 
-            resetButton.addEventListener('click', () => {
-                this.saveToolbarStateToSession();
-                allElements.forEach((element) => {
-                    const original = this.originalFontSizes.get(element);
-                    if (original) {
-                        element.style.fontSize = `${original}px`;
-                    }
+            fontSizePopup.querySelector('#reset-font-btn').addEventListener('click', () => {
+                allElements.forEach((el) => {
+                    const original = this.originalFontSizes.get(el);
+                    if (original) el.style.fontSize = `${original}px`;
                 });
                 this.fontSizeChange = 0;
                 updateFontSizeDisplay();
             });
 
-            closeButton.addEventListener('click', () => {
+            fontSizePopup.querySelector('#close-font-popup').addEventListener('click', (event) => {
+                event.stopPropagation();
                 fontSizePopup.remove();
                 this.stateManager.updateState({ isFontSizePopupActive: false });
             });
-        }
 
-        // Toggle visibility logic
-        if (fontSizePopup.style.display === 'block') {
-            fontSizePopup.style.display = 'none';
-            this.stateManager.updateState({ isFontSizePopupActive: false });
-        } else {
-            this.closeAllPopups();
-            fontSizePopup.style.display = 'block';
-            this.stateManager.updateState({ isFontSizePopupActive: true });
-
-            const toolboxRect = toolbox.getBoundingClientRect();
-            fontSizePopup.style.top = `${toolboxRect.top + 20}px`;
-            fontSizePopup.style.left = `${toolboxRect.left + 20}px`;
-        }
-
-        const isExtraLargeToolboxActive = this.stateManager.getState().isExtraLargeToolboxActive;
-        if (isExtraLargeToolboxActive) {
-            const toggleClassForElements = (selector, className) => {
-                this.shadowRoot.querySelectorAll(selector).forEach(element => {
-                    element.classList.add(className);
+            // Apply large mode if needed
+            if (this.stateManager.getState().isExtraLargeToolboxActive) {
+                ['.syi-font-size-popup', '.syi-font-popup-header', '.syi-font-popup-btn', '.syi-font-popup-display', '.reset-popup-btn'].forEach(sel => {
+                    this.shadowRoot.querySelectorAll(sel).forEach(el => el.classList.add('Large-mode'));
                 });
-            };
+            }
 
-            toggleClassForElements('.syi-font-size-popup', 'Large-mode');
-            toggleClassForElements('.syi-font-popup-header', 'Large-mode');
-            toggleClassForElements('.syi-font-popup-btn', 'Large-mode');
-            toggleClassForElements('.syi-font-popup-display', 'Large-mode');
-            toggleClassForElements('.reset-popup-btn', 'Large-mode');
+            this.stateManager.updateState({ isFontSizePopupActive: true });
+        } else {
+            // Toggle logic for already existing popup
+            if (isVisible) {
+                fontSizePopup.style.display = 'none';
+                this.stateManager.updateState({ isFontSizePopupActive: false });
+            } else {
+                this.closeAllPopups('.syi-font-size-popup'); // close others, keep font popup
+                fontSizePopup.style.display = 'block';
+                const toolboxRect = toolbox.getBoundingClientRect();
+                fontSizePopup.style.top = `${toolboxRect.top + 20}px`;
+                fontSizePopup.style.left = `${toolboxRect.left + 20}px`;
+                this.stateManager.updateState({ isFontSizePopupActive: true });
+            }
         }
     });
 };
+
 
 
 
@@ -2001,66 +1971,70 @@ YourInclusion.prototype.resetButtonStates = function () {
     });
 };
 
-YourInclusion.prototype.resetPopupSettings = function () {
-    const defaultSettings = { 
-        color: this.selectedHeaderColor  , 
-        language: CONFIG.LANGUAGE 
-    };
+// YourInclusion.prototype.resetPopupSettings = function () {
+//     const defaultSettings = { 
+//         color: this.selectedHeaderColor  , 
+//         language: CONFIG.LANGUAGE 
+//     };
 
-    const shadow = this.shadowRoot;
-    if (!shadow) return; 
+//     const shadow = this.shadowRoot;
+//     if (!shadow) return; 
 
-    // Reset the popup header color
-     const header = document.querySelector('.syi-popup-header');
-    if (header) {
-        header.style.backgroundColor = defaultSettings.color;
-    }
+//     // Reset the popup header color
+//      const header = document.querySelector('.syi-popup-header');
+//     if (header) {
+//         header.style.backgroundColor = defaultSettings.color;
+//     }
 
-    // Reset the color picker value
-    const colorPicker = document.querySelector('.syi-color-picker');
-    if (colorPicker) {
-        const colorPickerInput = colorPicker.querySelector('#color-picker');
-        if (colorPickerInput) {
-            colorPickerInput.value = defaultSettings.color;
-        }
-    }
+//     // Reset the color picker value
+//     const colorPicker = shadow.querySelector('.syi-color-picker');
+//     if (colorPicker) {
+//         const colorPickerInput = colorPicker.querySelector('#color-picker');
+//         if (colorPickerInput) {
+//             colorPickerInput.value = defaultSettings.color;
+//         }
+//     }
 
-    // Reset the toolbox header color
-    const toolboxHeader = document.querySelector('.syi-toolbox-header');
-    if (toolboxHeader) {
-        toolboxHeader.style.backgroundColor = defaultSettings.color;
-    }
+//     // Reset the toolbox header color
+//     const toolboxHeader = document.querySelector('.syi-toolbox-header');
+//     if (toolboxHeader) {
+//         toolboxHeader.style.backgroundColor = defaultSettings.color;
+//     }
 
-    // Reset the icons' colors
-    const toolboxIcons = this.shadowRoot.querySelectorAll('#syi-toolbox-body svg');
-    toolboxIcons.forEach(svg => {
-        svg.style.fill = defaultSettings.color;
-        svg.style.stroke = defaultSettings.color;
+//     // Reset the icons' colors
+//     const toolboxIcons = shadow.querySelectorAll('#syi-toolbox-body svg');
+// toolboxIcons.forEach(svg => {
+//     svg.style.fill = defaultSettings.color;
+//     svg.style.stroke = defaultSettings.color;
+//     svg.setAttribute('fill', defaultSettings.color);
+//     svg.setAttribute('stroke', defaultSettings.color);
 
-        const innerElements = svg.querySelectorAll('*');
-        innerElements.forEach(inner => {
-            inner.style.fill = defaultSettings.color;
-            inner.style.stroke = defaultSettings.color;
-        });
-    });
-     this.updateToolboxColor(null, defaultColor);
-    // Reset the toolbox buttons
-    const toolboxButtons = this.shadowRoot.querySelectorAll('.syi-toolbox-body .syi-toolbox-btn, .syi-toolbox-button');
-    toolboxButtons.forEach(button => {
-        button.style.backgroundColor = defaultSettings.color;
-        button.style.borderColor = defaultSettings.color;
-        button.style.color = defaultSettings.color;
-    });
+//     const innerElements = svg.querySelectorAll('*');
+//     innerElements.forEach(inner => {
+//         inner.style.fill = defaultSettings.color;
+//         inner.style.stroke = defaultSettings.color;
+//         inner.setAttribute('fill', defaultSettings.color);
+//         inner.setAttribute('stroke', defaultSettings.color);
+//     });
+// });
+//      this.updateToolboxColor(null, defaultColor);
+//     // Reset the toolbox buttons
+//     const toolboxButtons = this.shadowRoot.querySelectorAll('.syi-toolbox-body .syi-toolbox-btn, .syi-toolbox-button');
+//     toolboxButtons.forEach(button => {
+//         button.style.backgroundColor = defaultSettings.color;
+//         button.style.borderColor = defaultSettings.color;
+//         button.style.color = defaultSettings.color;
+//     });
 
-    // Reset the language selector
-    const languageSelect = this.shadowRoot.querySelector('#language-select');
-    if (languageSelect) {
-        languageSelect.value = defaultSettings.language;
-    }
+//     // Reset the language selector
+//     const languageSelect = this.shadowRoot.querySelector('#language-select');
+//     if (languageSelect) {
+//         languageSelect.value = defaultSettings.language;
+//     }
 
-    // Reset the CSS variable
-    document.documentElement.style.setProperty('--bg-color', defaultSettings.color, 'important');
-};
+//     // Reset the CSS variable
+//     document.documentElement.style.setProperty('--bg-color', defaultSettings.color, 'important');
+// };
 
 YourInclusion.prototype.clearStorage = function () {
     localStorage.clear();
@@ -3193,7 +3167,7 @@ YourInclusion.prototype.addSettingsButtonListener = function () {
 
 YourInclusion.prototype.createSettingsPopup = function () {
     this.closeAllPopups();
-    if (document.querySelector('.syi-settings-popup')) return;
+    if (this.shadowRoot.querySelector('.syi-settings-popup')) return;
 
     const popup = this.createPopupContainer();
     const header = this.createPopupHeader(language[CONFIG.LANGUAGE]['SETTINGS'], popup);
@@ -3202,7 +3176,7 @@ YourInclusion.prototype.createSettingsPopup = function () {
     popup.appendChild(header);
     popup.appendChild(body)
 
-    document.body.appendChild(popup);
+    this.shadowRoot.appendChild(popup);
 
     this.stateManager.updateState({ isSettingsPopupActive: true });
 
@@ -3239,7 +3213,10 @@ YourInclusion.prototype.createPopupHeader = function (titleText, popup) {
 };
 YourInclusion.prototype.updateToolbarLanguage = function () {
     // Update header title
-    const headerTitle = document.querySelector('.syi-toolbox-title');
+    if (!this.shadowRoot) {
+        return;
+    }
+    const headerTitle = this.shadowRoot.querySelector('.syi-toolbox-title');
     if (headerTitle) {
         headerTitle.innerText = language[CONFIG.LANGUAGE]['SITE_TITLE'];
     }
@@ -3269,7 +3246,7 @@ YourInclusion.prototype.updateToolbarLanguage = function () {
     ];
 
     buttonsConfig.forEach(({ id, textKey }) => {
-        const button = this.shadowRoot.querySelector(id);
+        const button = this.shadowRoot.querySelector(`#${id}`)
         if (button) {
             const textWrapper = button.querySelector('.text-wrapper');
             if (textWrapper) {
@@ -3281,7 +3258,7 @@ YourInclusion.prototype.updateToolbarLanguage = function () {
     if (superSizedTitle) {
         superSizedTitle.innerText = language[CONFIG.LANGUAGE]['SUPER_SIZED_WIDGET'] || 'Super Sized Widget';
     }
-    const settingsPopup = document.querySelector('.syi-settings-popup');
+    const settingsPopup = this.shadowRoot.querySelector('.syi-settings-popup');
     if (!settingsPopup) return;
 
     const popupTitle = settingsPopup.querySelector('.syi-settings-popup-title');
@@ -3304,7 +3281,7 @@ YourInclusion.prototype.updateToolbarLanguage = function () {
         resetButton.innerText = language[CONFIG.LANGUAGE]['RESET'];
     }
 
-    const fontSizePopup = document.querySelector('.syi-font-size-popup');
+    const fontSizePopup = this.shadowRoot.querySelector('.syi-font-size-popup');
     if (fontSizePopup) {
         fontSizePopup.remove();
     }
@@ -3314,7 +3291,7 @@ YourInclusion.prototype.updateToolbarLanguage = function () {
         readAloudToolbar.remove();
         this.createReadAloudToolbar(); 
     }
-    const keyboardnavpopup = document.querySelector('#keyboard-navigation-popup');
+    const keyboardnavpopup = this.shadowRoot.querySelector('#keyboard-navigation-popup');
     if (keyboardnavpopup) {
         keyboardnavpopup.remove();
         this.showKeyboardNavigationPopup();
@@ -3413,8 +3390,7 @@ YourInclusion.prototype.createPopupResetButton = function (header, colorPicker) 
 };
 
 // Function to reset the popup settings
-YourInclusion.prototype.resetPopupSettings = function (header, colorPicker) {
-
+YourInclusion.prototype.resetPopupSettings = function () {
     const defaultSettings = (() => {
         const storedConfig = localStorage.getItem('config');
         if (storedConfig) {
@@ -3431,58 +3407,66 @@ YourInclusion.prototype.resetPopupSettings = function (header, colorPicker) {
         }
     })();
 
-    // Reset the popup header color
-    if (header) {
-        header.style.backgroundColor = defaultSettings.color;
+    const shadow = this.shadowRoot;
+    if (!shadow) return;
+
+    const defaultColor = defaultSettings.color;
+
+    // 1. Use your working method to apply color to everything
+    this.updateToolboxColor(null, defaultColor);
+
+    // 2. Reset popup header background
+    const popupHeader = shadow.querySelector('.syi-popup-header');
+    if (popupHeader) {
+        popupHeader.style.backgroundColor = defaultColor;
     }
 
-    // Reset the color picker value
-    if (colorPicker) {
-        const colorPickerInput = colorPicker.querySelector('#syi-color-picker');
-        if (colorPickerInput) {
-            colorPickerInput.value = defaultSettings.color;
-        }
+    // 3. Reset color picker
+    const colorPickerInput = shadow.querySelector('#syi-color-picker');
+    if (colorPickerInput) {
+        colorPickerInput.value = defaultColor;
     }
 
-    // Reset the toolbox header color
-    const toolboxHeader = document.querySelector('.syi-toolbox-header');
-    if (toolboxHeader) {
-        toolboxHeader.style.backgroundColor = defaultSettings.color;
-    }
-
-    // Reset the icons' colors
-    const toolboxIcons = document.querySelectorAll('syi-toolbox-body svg');
-    toolboxIcons.forEach(svg => {
-        svg.style.fill = defaultSettings.color;
-        svg.style.stroke = defaultSettings.color;
-
-        const innerElements = svg.querySelectorAll('*');
-        innerElements.forEach(inner => {
-            inner.style.fill = defaultSettings.color;
-            inner.style.stroke = defaultSettings.color;
-        });
-    });
-
-    // Reset the toolbox buttons
-    const toolboxButtons = this.shadowRoot.querySelectorAll('.syi-toolbox-body #syi-toolbox-btn, #syi-toolbox-button');
-    toolboxButtons.forEach(button => {
-        button.style.backgroundColor = defaultSettings.color;
-        button.style.borderColor = defaultSettings.color;
-        button.style.color = defaultSettings.color;
-    });
-
-    // Reset the language selector
-    const languageSelect = this.shadowRoot.querySelector('#language-select');
+    // 4. Reset language selector
+    const languageSelect = shadow.querySelector('#language-select');
     if (languageSelect) {
         languageSelect.value = defaultSettings.language;
     }
-    const savedState = JSON.parse(localStorage.getItem('toolbarState')) || {};
-    savedState.popupColor = defaultSettings.color;
-    localStorage.setItem('toolbarState', JSON.stringify(savedState));
 
-    // Reset the CSS variable
-    document.documentElement.style.setProperty('--bg-color', defaultSettings.color, 'important');
+    // 5. Reset SVGs
+    const toolboxIcons = shadow.querySelectorAll('.syi-toolbox-body svg');
+    toolboxIcons.forEach(svg => {
+        svg.style.fill = defaultColor;
+        svg.style.stroke = defaultColor;
+        svg.setAttribute('fill', defaultColor);
+        svg.setAttribute('stroke', defaultColor);
+
+        const innerElements = svg.querySelectorAll('*');
+        innerElements.forEach(inner => {
+            inner.style.fill = defaultColor;
+            inner.style.stroke = defaultColor;
+            inner.setAttribute('fill', defaultColor);
+            inner.setAttribute('stroke', defaultColor);
+        });
+    });
+
+    // 6. Reset toolbox buttons
+    const toolboxButtons = shadow.querySelectorAll('.syi-toolbox-body .syi-toolbox-btn, .syi-toolbox-button');
+    toolboxButtons.forEach(button => {
+        button.style.backgroundColor = defaultColor;
+        button.style.borderColor = defaultColor;
+        button.style.color = defaultColor;
+    });
+
+    // 7. Reset root CSS variable
+    document.documentElement.style.setProperty('--bg-color', defaultColor, 'important');
+
+    // 8. Save to localStorage
+    const savedState = JSON.parse(localStorage.getItem('toolbarState')) || {};
+    savedState.popupColor = defaultColor;
+    localStorage.setItem('toolbarState', JSON.stringify(savedState));
 };
+
 
 YourInclusion.prototype.createSettingsPopupCloseButton = function (popup) {
     const closeButton = this.createEle('button', { class: 'popup-close' });
@@ -3547,49 +3531,45 @@ YourInclusion.prototype.updateToolboxColor = function (header, color) {
 
 // Function to determine toolbox position
 YourInclusion.prototype.determineToolboxPosition = function (popup) {
-    const toolbox = this.shadowRoot.querySelector('.syi-toolbox');
-    const toolboxRect = toolbox.getBoundingClientRect();
-    const isToolboxOnLeft = toolboxRect.left < window.innerWidth / 2;
+    const toolbox = this.shadowRoot.querySelector('#syi-toolbox');
+    if (!toolbox || !popup) return false;
 
+    const toolboxRect = toolbox.getBoundingClientRect();
+    const isToolboxOnLeft = toolboxRect.left + toolboxRect.width / 2 < window.innerWidth / 2;
     popup.style.left = isToolboxOnLeft ? '28%' : '71%';
     return isToolboxOnLeft;
 };
 
 
 
+
 // Popup Close
-YourInclusion.prototype.closeAllPopups = function (excludeSelector) {
-    const popupSelectors = ['.syi-settings-popup', '.syi-contrast-popup', '.syi-font-size-popup']; 
-     if (this.isReadAloudActive) {
-        this.closeReadAloud();
-    }
-    popupSelectors.forEach((selector) => {
-        if (selector !== excludeSelector) {
-            const popup = document.querySelector(selector);
-            if (popup) {
-                if (!popup.matches('.syi-toolbox-body') && !popup.closest('.syi-toolbox-body')) {
-                    if (selector === '.syi-font-size-popup') {
-                        const closeButton = popup.querySelector('#close-font-popup');
-                        if (closeButton) {
-                            closeButton.addEventListener('click', (event) => {
-                                event.stopPropagation(); 
-                                popup.style.display = 'none';
-                            });
-                            closeButton.click(); 
-                            this.stateManager.updateState({
-                                    isFontSizePopupActive: false,
-                                    isSettingsPopupActive: false,
-                                    isContrastPopupActive: false,
-                                });
-                        }
-                    } else {
-                        popup.remove(); 
-                    }
-                }
-            }
-        }
+YourInclusion.prototype.closeAllPopups = function (excludeSelector = '') {
+    const popupSelectors = [
+        { selector: '.syi-settings-popup', stateKey: 'isSettingsPopupActive' },
+        { selector: '#syi-contrast-popup', stateKey: 'isContrastPopupActive' },
+        { selector: '.syi-font-size-popup', stateKey: 'isFontSizePopupActive' }
+    ];
+
+    const shadow = this.shadowRoot;
+    if (!shadow) return;
+
+    popupSelectors.forEach(({ selector, stateKey }) => {
+        if (selector === excludeSelector) return;
+
+        const popup = shadow.querySelector(selector);
+        if (!popup) return;
+
+        // Remove or hide the popup
+        popup.remove();  // removes cleanly for all types
+
+        // Update state
+        this.stateManager.updateState({ [stateKey]: false });
     });
 };
+
+
+
 
 /***
  * Remove Audio
@@ -4090,7 +4070,7 @@ YourInclusion.prototype.createReadAloudToolbar = function () {   // Removed tool
     const closeButton = document.createElement('button');
     closeButton.id = 'close-toolbar';
     closeButton.innerHTML = `<img src="${CONFIG.URLS.BASE_URL}/assets/xmark.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);">`;
-    closeButton.addEventListener('click', () => {
+    closeButton.addEventListener('click', (event) => {
         event.stopPropagation();
         this.closeReadAloud();
         this.setActiveButton('read-aloud-btn', false);
@@ -4327,7 +4307,7 @@ volumeSection.appendChild(volumeWrapper);
     controls.appendChild(divider());
     controls.appendChild(volumeSection);
     toolbar.appendChild(controls);
-    document.body.appendChild(toolbar);
+    this.shadowRoot.appendChild(toolbar);
     const isExtraLargeToolboxActive = this.stateManager.getState().isExtraLargeToolboxActive;
 
     if (isExtraLargeToolboxActive) {
@@ -4345,8 +4325,7 @@ volumeSection.appendChild(volumeWrapper);
 
 };
 YourInclusion.prototype.closeReadAloud = function () {
-    // Simulate clicking the Read Aloud button if it exists
-    const readAloudButton = this.shadowRoot.querySelector('#read-aloud-btn');
+    const readAloudButton = this.shadowRoot.querySelector('.read-aloud-btn');
     if (readAloudButton) {
         readAloudButton.click();
     }
@@ -4357,7 +4336,7 @@ YourInclusion.prototype.closeReadAloud = function () {
         element.classList.remove('highlighted');
     });
 
-    const toolbar = this.shadowRoot.querySelector('#read-aloud-toolbar');
+    const toolbar = this.shadowRoot.querySelector('.read-aloud-toolbar');
     if (toolbar) {
         toolbar.remove()
     }
@@ -5586,8 +5565,11 @@ YourInclusion.prototype.checkToolbarState = function () {
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
-    const payload = {
-        websiteUrl: window.location.origin,
+    // const payload = {
+    //     websiteUrl: window.location.origin,
+    // };
+       const payload = {
+        websiteUrl: "https://www.polussolutions.com",
     };
     
     try {
@@ -5629,7 +5611,7 @@ YourInclusion.prototype.startPlugin = async function () {
 };
 
 
-YourInclusion.prototype.validateAndStartPlugin = async function () {    this.startPlugin(); return;
+YourInclusion.prototype.validateAndStartPlugin = async function () {   
     let isLicenseValid = false;
 
     try {
@@ -5680,7 +5662,10 @@ if (isLicenseValid) {
     CONFIG.LANGUAGE = this.defaultLanguage;
     config.BACKGROUND_COLOR = this.selectedHeaderColor;
     config.LANGUAGE = this.defaultLanguage;
+    setTimeout(() => {
     this.updateToolbarLanguage();
+}, 600); 
+
     localStorage.setItem('config', JSON.stringify(config));
 
 
@@ -5746,7 +5731,6 @@ YourInclusion.prototype.toggleSideButtonOnMobile = function (show) {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-    console.log("DOM fully loaded");
 
     // Step 1: Ensure Shadow Host exists before plugin initialization
     if (!document.querySelector('#syi-toolbox-host')) {
@@ -5766,9 +5750,6 @@ async function initializeInclusionPlugin() {
     try {
         const plugin = new YourInclusion();
         const isLicenseValid = await plugin.validateAndStartPlugin();
-        console.log("API URL:", CONFIG.URLS.API_Endpoint);
-
-        // Optional: Test your API connectivity
         fetch(CONFIG.URLS.API_Endpoint + "/api-endpoint")
             .then(response => response.json())
             .then(data => console.log(data))
