@@ -15,6 +15,7 @@ let isFirstInitRun = false;
 function InitializePlugIn() {
     if (isFirstInitRun) return; 
     isFirstInitRun = true; 
+    this.stopAllReadAloud();
 
     this.initRemoveImages();
     this.initNightModeFeature();
@@ -47,32 +48,40 @@ function InitializePlugIn() {
 
 
 /*** Accessibilty added aria tag */
-YourInclusion.prototype.toggleAccessibility = function () { debugger
+YourInclusion.prototype.toggleAccessibility = function () {
     const button = this.shadowRoot.querySelector(".accessible-add-btn");
 
-    if (button) {
+    if (button && !button.dataset.listenerAdded) {
         button.addEventListener("click", async () => {
             button.disabled = true;
-            this.saveToolbarStateToSession(); // added this function to save state
+            this.saveToolbarStateToSession();
 
-            if (!this.accessibilityLabelsAdded) {
-                await this.scanAndLabel(); 
-                this.accessibilityLabelsAdded = true;
-                this.setActiveButton("accessible-add-btn", true);
-                this.makeInteractiveElementsAccessible();
-                this.showToast(language[CONFIG.LANGUAGE]['SCREEN_READER_ADDED']);
-                
-            } else {
-                this.removeAccessibilityLabels(); 
-                this.accessibilityLabelsAdded = false;
-                this.setActiveButton("accessible-add-btn", false);
-                this.showToast(language[CONFIG.LANGUAGE]['SCREEN_READER_REMOVED']);
+            try {
+                if (!this.accessibilityLabelsAdded) {
+                    await this.scanAndLabel(); 
+                    this.accessibilityLabelsAdded = true;
+                    this.setActiveButton("accessible-add-btn", true);
+                    this.makeInteractiveElementsAccessible();
+                    this.showToast(language[CONFIG.LANGUAGE]['SCREEN_READER_ADDED']);
+                } else {
+                    this.removeAccessibilityLabels(); 
+                    this.accessibilityLabelsAdded = false;
+                    this.setActiveButton("accessible-add-btn", false);
+                    this.showToast(language[CONFIG.LANGUAGE]['SCREEN_READER_REMOVED']);
+                }
+
+                this.saveToolbarStateToSession();
+            } catch (_) {
+                this.showToast("An error occurred while toggling accessibility.");
+            } finally {
+                button.disabled = false;
             }
-
-            button.disabled = false;
         });
+
+        button.dataset.listenerAdded = "true";
     }
 };
+
 
  
 YourInclusion.prototype.makeInteractiveElementsAccessible = function() {
@@ -344,6 +353,7 @@ YourInclusion.prototype.toggleEasyLanguage = function () {
 
 YourInclusion.prototype.resetEasyLanguage = function () {
     const originalEls = document.querySelectorAll('.syi-easy-lang-original');
+    this.setActiveButton('easy-language-btn', false);
     originalEls.forEach(el => {
         this.resetEasyLangSingleEl(el);
     });
@@ -521,7 +531,6 @@ YourInclusion.prototype.createButton = function (id, text, icon = '') {
     if (iconWrapper) {
         button.appendChild(iconWrapper); 
     }
-
 
     const checkmark = this.createCheckmarkFromLocal(`${CONFIG.URLS.BASE_URL}/assets/check.svg`); 
     button.appendChild(checkmark);
@@ -767,7 +776,7 @@ YourInclusion.prototype.createToolbox = async function () {
         const shadow = host.attachShadow({ mode: 'open' });
 
         const sheet = new CSSStyleSheet();
-        const cssText = await fetch("https://yourinclusionweb.fibiweb.com/plugin/toolbar.css").then(res => res.text());
+        const cssText = await fetch(`${CONFIG.URLS.BASE_URL}/toolbar.css`).then(res => res.text());
         await sheet.replace(cssText);
 
         // Fallback for unsupported browsers
@@ -976,10 +985,6 @@ YourInclusion.prototype.closeToolboxFromButton = function () {
         extra.style.visibility = 'hidden';
         this.closeAllPopups();
     }
-    // const popup = this.shadowRoot.querySelector('#read-aloud-toolbar');
-    // if (popup) {
-    //     popup.remove(); 
-    // }
     this.toggleSideButtonOnMobile(true);
 };
 
@@ -1036,6 +1041,7 @@ YourInclusion.prototype.createToolboxBody = function (selectedLanguage = CONFIG.
         const buttonDiv = this.createDiv(id || textKey.toLowerCase());
         const buttonText = language[selectedLanguage][textKey] || textKey; 
         const button = this.createButton(id, buttonText, iconClass);
+        button.classList.add('syi-no-font-resize');
         buttonDiv.appendChild(button);
         body.appendChild(buttonDiv);
     });
@@ -1254,6 +1260,7 @@ YourInclusion.prototype.createSideButtonElement = function () {
 
 YourInclusion.prototype.makeSideButtonDraggable = function (sideButton) {
     const shadowRoot = sideButton.getRootNode();
+    sideButton.addEventListener('dragstart', (e) => e.preventDefault());
     sideButton.addEventListener('mousedown', (e) => this.startDragging(e, sideButton));
     document.addEventListener('mousemove', (e) => this.dragSideButton(e, sideButton));
     document.addEventListener('mouseup', () => this.stopDragging());
@@ -1269,6 +1276,12 @@ YourInclusion.prototype.startDragging = function (event, sideButton) {
 };
 
 YourInclusion.prototype.dragSideButton = function (event, sideButton) {
+    
+    if ((event.buttons & 1) === 0) {
+        this.stopDragging();
+        return;
+    }
+
     const moveX = Math.abs(event.clientX - this.startX);
     const moveY = Math.abs(event.clientY - this.startY);
 
@@ -1464,6 +1477,10 @@ YourInclusion.prototype.addFontSizePopup = function () {
     this.fontSizeChange = this.fontSizeChange || 0;
 
     fontSizeDiv.addEventListener('click', () => {
+        let existingPopup = this.shadowRoot.querySelector('.syi-font-size-popup');
+        if (existingPopup) {
+            existingPopup.remove();
+        }
         this.saveToolbarStateToSession();
         let fontSizePopup = this.shadowRoot.querySelector('.syi-font-size-popup');
         const isVisible = fontSizePopup?.style.display === 'block';
@@ -1520,7 +1537,7 @@ YourInclusion.prototype.addFontSizePopup = function () {
             };
 
             const updateFontSizeDisplay = () => {
-                fontSizePopup.querySelector('#font-size-display').textContent = this.fontSizeChange >= 0 ? `+${this.fontSizeChange}` : `${this.fontSizeChange}`;
+                fontSizePopup.querySelector('#font-size-display').textContent = this.fontSizeChange >= 0 ? `${this.fontSizeChange}` : `${this.fontSizeChange}`;
                 this.isFontSizeChanged = this.fontSizeChange !== 0;
             };
 
@@ -1529,6 +1546,7 @@ YourInclusion.prototype.addFontSizePopup = function () {
                     this.fontSizeChange -= 1;
                     applyFontSizeChange();
                     updateFontSizeDisplay();
+                    this.saveToolbarStateToSession();
                 }
             });
 
@@ -1537,17 +1555,14 @@ YourInclusion.prototype.addFontSizePopup = function () {
                     this.fontSizeChange += 1;
                     applyFontSizeChange();
                     updateFontSizeDisplay();
+                    this.saveToolbarStateToSession();
                 }
             });
 
-            fontSizePopup.querySelector('#reset-font-btn').addEventListener('click', () => {
-                allElements.forEach((el) => {
-                    const original = this.originalFontSizes.get(el);
-                    if (original) el.style.fontSize = `${original}px`;
-                });
-                this.fontSizeChange = 0;
-                updateFontSizeDisplay();
-            });
+           fontSizePopup.querySelector('#reset-font-btn').addEventListener('click', () => {
+            this.restoreDefaultFontStyles();
+            this.saveToolbarStateToSession();
+        });
 
             fontSizePopup.querySelector('#close-font-popup').addEventListener('click', (event) => {
                 event.stopPropagation();
@@ -1630,6 +1645,15 @@ YourInclusion.prototype.toggleNightMode = function () {
             element.classList.remove('syi-night-mode');
         }
     });
+
+    const toolboxWrapper = this.shadowRoot.querySelector('.syi-toolbox');
+    if (toolboxWrapper) {
+        if (isNightModeEnabled) {
+            toolboxWrapper.classList.add('syi-night-mode');
+        } else {
+            toolboxWrapper.classList.remove('syi-night-mode');
+        }
+    }
     this.setActiveButton('night-mode-btn', isNightModeEnabled);
 };
 
@@ -1755,14 +1779,29 @@ YourInclusion.prototype.setActiveButton = function (activeButtonId, isActive = n
  * Reset Active button
  */
 YourInclusion.prototype.resetButtonStates = function () {
-    
-    const buttons = document.querySelectorAll('.syi-toolbox-button');
+    const buttons = this.shadowRoot.querySelectorAll('.syi-toolbox-button');
+
     buttons.forEach((button) => {
-        
-        button.classList.remove('active-button'); 
-        button.removeAttribute('data-active'); 
+        button.classList.remove('active-button');
+        button.dataset.active = 'false';
+
+        const checkmark = button.querySelector('.syi-checkmark-wrapper');
+        if (checkmark) {
+            checkmark.style.display = 'none';
+        }
     });
+
+    document.body.classList.remove('syi-highlight-links');
+    document.body.classList.remove('syi-highlight-headers');
+
+    // Reset audio: unmute all
+    document.querySelectorAll('audio, video').forEach(el => el.muted = false);
+    this.isMuted = false;
+
+    this.highlightedLinks = false;
+    this.highlightedHeaders = false;
 };
+
 
 /*** Reset Function */
 
@@ -1831,22 +1870,34 @@ YourInclusion.prototype.removeAllHighlights = function () {
     document.querySelectorAll('.highlight-links, .highlight-headers, .highlight-images').forEach((el) => {
         el.classList.remove('highlight-links', 'highlight-headers', 'highlight-images');
     });
+    this.setActiveButton('highlight-links-btn', false);
+    this.setActiveButton('highlight-headers-btn', false);
 };
 
 YourInclusion.prototype.restoreDefaultFontStyles = function () {
-    const fontPopup = document.querySelector('.syi-font-size-popup');
-    const resetButton = fontPopup ? fontPopup.querySelector('.reset-popup-btn') : null;
+    const pluginRoot = this.shadowRoot.host;
+    const allElements = Array.from(document.body.querySelectorAll('*')).filter(el => !pluginRoot.contains(el));
 
-    if (fontPopup && resetButton) {
-        fontPopup.style.display = 'block';
-        fontPopup.classList.add('visible');
-        resetButton.click();
-        setTimeout(() => {
-            fontPopup.style.display = 'none';
-            fontPopup.classList.remove('visible');
-        }, 10); 
+    if (!this.originalFontSizes) return;
+
+    allElements.forEach((el) => {
+        const original = this.originalFontSizes.get(el);
+        if (original) el.style.fontSize = `${original}px`;
+    });
+
+    this.fontSizeChange = 0;
+    this.isFontSizeChanged = false;
+    this.saveToolbarStateToSession();
+
+    // Optional: if popup is visible, update display
+    const fontSizePopup = this.shadowRoot.querySelector('.syi-font-size-popup');
+    if (fontSizePopup) {
+        const display = fontSizePopup.querySelector('#font-size-display');
+        if (display) display.textContent = '0';
     }
 };
+
+
 
 
 YourInclusion.prototype.removeBlueFilter = function () {
@@ -1864,6 +1915,7 @@ YourInclusion.prototype.restoreImages = function () {
 
 YourInclusion.prototype.resetAudioSettings = function () {
     const audioButton = this.shadowRoot.querySelector('#remove-audio-btn');
+    this.setActiveButton('remove-audio-btn', false);
     if (audioButton) {
         const soundElements = document.querySelectorAll('audio, video');
         const isAlreadyMuted = Array.from(soundElements).every(el => el.muted);
@@ -1889,7 +1941,7 @@ YourInclusion.prototype.resetNightMode = function () {
 YourInclusion.prototype.resetCursorSize = function () {
     document.documentElement.style.cursor = 'auto';
     
-    const button = this.shadowRoot.querySelector("cursor-size-btn");
+    const button = this.shadowRoot.querySelector("#cursor-size-btn");
     if (button) {
         const iconWrapper = document.createElement("div");
         iconWrapper.classList.add("icon-wrapper");
@@ -1910,15 +1962,16 @@ YourInclusion.prototype.resetCursorSize = function () {
                 label.textContent = ` ${language[CONFIG.LANGUAGE]['CURSOR_SIZE']}`;
                 button.appendChild(label);
                 this.updateSvgColor(svgContentElement, this.selectedHeaderColor); 
+                this.updateCursorSizeProgressBar('#cursor-size-btn', 0);
             })
             .catch(error => console.error("Error fetching SVG:", error));
     }
 };
 
-
-
 YourInclusion.prototype.resetAccessibleFont = function () {
     document.body.classList.remove('syi-accessible-font');
+    this.setActiveButton('accessible-font-btn', false);
+
 };
 
 YourInclusion.prototype.reEnableAnimations = function () {
@@ -1951,6 +2004,7 @@ YourInclusion.prototype.resetLineHeight = function () {
 
 YourInclusion.prototype.resetZoomLevel = function () {
     this.applyZoom(1);
+    this.setActiveButton('zoom-toggle-btn', false);
 };
 
 YourInclusion.prototype.resetKeyboardNavigation = function () {
@@ -1967,71 +2021,67 @@ YourInclusion.prototype.resetButtonStates = function () {
     });
 };
 
-// YourInclusion.prototype.resetPopupSettings = function () {
-//     const defaultSettings = { 
-//         color: this.selectedHeaderColor  , 
-//         language: CONFIG.LANGUAGE 
-//     };
+// Function to reset the popup settings
+YourInclusion.prototype.resetPopupSettings = function () {
+    const defaultSettings = (() => {
+        const storedConfig = localStorage.getItem('config');
+        if (storedConfig) {
+            const config = JSON.parse(storedConfig);
+            return { 
+                color: config.colorCode || this.selectedHeaderColor, 
+                language: config.languageIsoCode || CONFIG.LANGUAGE 
+            };
+        } else {
+            return { 
+                color: this.selectedHeaderColor, 
+                language: CONFIG.LANGUAGE 
+            };
+        }
+    })();
 
-//     const shadow = this.shadowRoot;
-//     if (!shadow) return; 
+    const shadow = this.shadowRoot;
+    if (!shadow) return;
 
-//     // Reset the popup header color
-//      const header = document.querySelector('.syi-popup-header');
-//     if (header) {
-//         header.style.backgroundColor = defaultSettings.color;
-//     }
+    const defaultColor = defaultSettings.color;
+    this.updateToolboxColor(null, defaultColor);
+    const popupHeader = shadow.querySelector('.syi-popup-header');
+    if (popupHeader) {
+        popupHeader.style.backgroundColor = defaultColor;
+    }
+    const colorPickerInput = shadow.querySelector('#syi-color-picker');
+    if (colorPickerInput) {
+        colorPickerInput.value = defaultColor;
+    }
+    const languageSelect = shadow.querySelector('#language-select');
+    if (languageSelect) {
+        languageSelect.value = defaultSettings.language;
+    }
+    const toolboxIcons = shadow.querySelectorAll('.syi-toolbox-body svg');
+    toolboxIcons.forEach(svg => {
+        svg.style.fill = defaultColor;
+        svg.style.stroke = defaultColor;
+        svg.setAttribute('fill', defaultColor);
+        svg.setAttribute('stroke', defaultColor);
 
-//     // Reset the color picker value
-//     const colorPicker = shadow.querySelector('.syi-color-picker');
-//     if (colorPicker) {
-//         const colorPickerInput = colorPicker.querySelector('#color-picker');
-//         if (colorPickerInput) {
-//             colorPickerInput.value = defaultSettings.color;
-//         }
-//     }
-
-//     // Reset the toolbox header color
-//     const toolboxHeader = document.querySelector('.syi-toolbox-header');
-//     if (toolboxHeader) {
-//         toolboxHeader.style.backgroundColor = defaultSettings.color;
-//     }
-
-//     // Reset the icons' colors
-//     const toolboxIcons = shadow.querySelectorAll('#syi-toolbox-body svg');
-// toolboxIcons.forEach(svg => {
-//     svg.style.fill = defaultSettings.color;
-//     svg.style.stroke = defaultSettings.color;
-//     svg.setAttribute('fill', defaultSettings.color);
-//     svg.setAttribute('stroke', defaultSettings.color);
-
-//     const innerElements = svg.querySelectorAll('*');
-//     innerElements.forEach(inner => {
-//         inner.style.fill = defaultSettings.color;
-//         inner.style.stroke = defaultSettings.color;
-//         inner.setAttribute('fill', defaultSettings.color);
-//         inner.setAttribute('stroke', defaultSettings.color);
-//     });
-// });
-//      this.updateToolboxColor(null, defaultColor);
-//     // Reset the toolbox buttons
-//     const toolboxButtons = this.shadowRoot.querySelectorAll('.syi-toolbox-body .syi-toolbox-btn, .syi-toolbox-button');
-//     toolboxButtons.forEach(button => {
-//         button.style.backgroundColor = defaultSettings.color;
-//         button.style.borderColor = defaultSettings.color;
-//         button.style.color = defaultSettings.color;
-//     });
-
-//     // Reset the language selector
-//     const languageSelect = this.shadowRoot.querySelector('#language-select');
-//     if (languageSelect) {
-//         languageSelect.value = defaultSettings.language;
-//     }
-
-//     // Reset the CSS variable
-//     document.documentElement.style.setProperty('--bg-color', defaultSettings.color, 'important');
-// };
-
+        const innerElements = svg.querySelectorAll('*');
+        innerElements.forEach(inner => {
+            inner.style.fill = defaultColor;
+            inner.style.stroke = defaultColor;
+            inner.setAttribute('fill', defaultColor);
+            inner.setAttribute('stroke', defaultColor);
+        });
+    });
+    const toolboxButtons = shadow.querySelectorAll('.syi-toolbox-body .syi-toolbox-btn, .syi-toolbox-button');
+    toolboxButtons.forEach(button => {
+        button.style.backgroundColor = defaultColor;
+        button.style.borderColor = defaultColor;
+        button.style.color = defaultColor;
+    });
+    document.documentElement.style.setProperty('--bg-color', defaultColor, 'important');
+    const savedState = JSON.parse(localStorage.getItem('toolbarState')) || {};
+    savedState.popupColor = defaultColor;
+    localStorage.setItem('toolbarState', JSON.stringify(savedState));
+};
 YourInclusion.prototype.clearStorage = function () {
     localStorage.clear();
     sessionStorage.clear();
@@ -2074,9 +2124,9 @@ YourInclusion.prototype.resetActiveButtons = function () {
 };
 YourInclusion.prototype.progressBarReset = function (){
     this.updateZoomButtonProgressBar('zoom-toggle-btn');
-    this.updateTextSpacingProgressBar('text-spacing-btn', 0);
-    this.updateLineHeightProgressBar('line-height-btn', 0);
-    this.updateCursorSizeProgressBar('cursor-size-btn', 0);
+    this.updateTextSpacingProgressBar('#text-spacing-btn', 0);
+    this.updateLineHeightProgressBar('#line-height-btn', 0);
+    this.updateCursorSizeProgressBar('#cursor-size-btn', 0);
 };
 
 
@@ -2087,7 +2137,7 @@ YourInclusion.prototype.initContrastFeature = function () {
     
     if (contrastButton) {
         contrastButton.addEventListener('click', () => { 
-            const existingPopup = document.querySelector('#syi-contrast-popup');
+            const existingPopup = this.shadowRoot.querySelector('#syi-contrast-popup');
 
             if (existingPopup) {
                 existingPopup.remove(); 
@@ -2133,18 +2183,6 @@ YourInclusion.prototype.createContrastPopup = function () {
     resetButton.textContent = language[CONFIG.LANGUAGE]['RESET_CONTRAST'];
     resetButton.addEventListener('click', () => this.resetContrast());
     body.appendChild(resetButton);
-
-    const closeButton = document.createElement('button');
-    closeButton.className = 'syi-contrast-close-button';
-    closeButton.innerHTML = `<img src="${CONFIG.URLS.BASE_URL}/assets/xmark.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);">`;
-    closeButton.addEventListener('click', (event) => { 
-        event.stopPropagation(); 
-        popup.remove();
-        this.saveToolbarStateToSession(); 
-        this.stateManager.updateState({ isContrastPopupActive: false });       
-    });
-    body.appendChild(closeButton);
-
     popup.appendChild(body);
 
     const toolbox = this.shadowRoot.querySelector('.syi-toolbox');
@@ -2189,6 +2227,16 @@ YourInclusion.prototype.createContrastPopupHeader = function (titleText, closeCa
     title.className = 'syi-contrast-popup-title'; 
     title.textContent = titleText;
     header.appendChild(title);
+    const closeButton = document.createElement('button');
+    closeButton.className = 'syi-contrast-close-button';
+    closeButton.innerHTML = `<img src="${CONFIG.URLS.BASE_URL}/assets/xmark.svg" alt="Close" style="width: 16px; height: 16px; filter: invert(1);">`;
+
+    closeButton.addEventListener('click', (event) => {
+        event.stopPropagation();
+        closeCallback(); 
+    });
+
+    header.appendChild(closeButton)
 
     return header;
 };
@@ -2212,7 +2260,6 @@ YourInclusion.prototype.addPresetModes = function (container) {
     switchLabel.setAttribute('for', 'mz-switch-rounded');
     switchLabel.className = 'switch-label';
 
-    // Check if <html> has grayscale class
     if (document.documentElement.classList.contains('grayscale')) {
         checkbox.checked = true;
     }
@@ -2440,8 +2487,10 @@ YourInclusion.prototype.toggleContrastMode = function (mode, target) {
 
     if (mode === 'grayscale') {
         html.classList.add('grayscale');
+        this.updateContrastFlag(true);
     } else {
         html.classList.remove('grayscale');
+        this.updateContrastFlag(false);
     }
     this.saveToolbarStateToSession();
 };
@@ -2588,7 +2637,9 @@ YourInclusion.prototype.initUrlChangeWatcher = function () {  // New Function to
         const currentUrl = location.href;
         if (currentUrl !== lastUrl) {
             lastUrl = currentUrl;
+            this.isReadAloudActive = false;
             this.loadToolbarStateFromSession(); 
+
         }
     };
 
@@ -2613,10 +2664,12 @@ YourInclusion.prototype.initUrlChangeWatcher = function () {  // New Function to
 YourInclusion.prototype.initSpaUrlChangeWatcher = function () {
     let lastUrl = location.href;
 
+
     const checkUrlChange = () => {
         const currentUrl = location.href;
         if (currentUrl !== lastUrl) {
             lastUrl = currentUrl;
+            this.isReadAloudActive = false;
 
             setTimeout(() => {
                 this.loadToolbarStateFromSession();
@@ -2658,7 +2711,10 @@ YourInclusion.prototype.initSpaUrlChangeWatcher = function () {
 
 
 // Load Toolbar State
-YourInclusion.prototype.loadToolbarState = function () { //New Function to watch URL changes for better reliability moving between pages
+YourInclusion.prototype.loadToolbarState = function () {
+     if (sessionStorage.getItem('toolbarState')) {
+        return;
+    }
     this.loadToolbarStateGeneric('local');
 };
 
@@ -2691,23 +2747,16 @@ if (isReadAloudActive) {
 }
      // Restore Accessible screen reader
 
-    if (savedState.accessibilityLabelsAdded) {  // Code changed for better reliability
-  let retryCount = 0;
-  const maxRetries = 10;
-  const retryInterval = 500; // ms
-
-  const tryClickButton = () => {
-    const accessibilityLabelsAddedButton = this.shadowRoot.querySelector('#accessible-add-btn');
-    if (accessibilityLabelsAddedButton) {
-      accessibilityLabelsAddedButton.click();
-    } else if (retryCount < maxRetries) {
-      retryCount++;
-      setTimeout(tryClickButton, retryInterval);
-    } 
-  };
-
-  tryClickButton();
+if (savedState.accessibilityLabelsAdded) {
+    this.accessibilityLabelsAdded = true; // <-- sync actual flag
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            const button = this.shadowRoot.querySelector('#accessible-add-btn');
+            if (button) button.click();
+        }, 1500);
+    });
 }
+
 
 
     // Easy Language
@@ -2742,10 +2791,6 @@ setTimeout(() => {
     }
 }, 1000);
 
-
-
-
-
      // Restore Extra Large Toolbox Mode
      if (savedState.isExtraLargeToolboxActive) {
         this.toggleExtralargeToolbox(); 
@@ -2779,16 +2824,15 @@ setTimeout(() => {
         }
     }
      // Restore Highlight Links
-     if (savedState.highlightedLinks) {
-        this.highlightContent('links');
-        this.setActiveButton('highlight-links-btn', true);
-    }
+   if (savedState.highlightedLinks) {
+    this.highlightContent('links');
+    this.setActiveButton('highlight-links-btn', true);
+}
 
-    // Restore Highlight Headers
-    if (savedState.highlightedHeaders) {
-        this.highlightContent('headers');
-        this.setActiveButton('highlight-headers-btn', true);
-    }
+if (savedState.highlightedHeaders) {
+    this.highlightContent('headers');
+    this.setActiveButton('highlight-headers-btn', true);
+}
     
     // Restore Night Mode 
 
@@ -2857,21 +2901,9 @@ setTimeout(() => {
 
 
     // Restore Font Size Logic
-     if (savedState.fontSizeChange && savedState.fontSizeChange !== 0) {
+    if (savedState.fontSizeChange && savedState.fontSizeChange !== 0) {
     this.fontSizeChange = savedState.fontSizeChange;
-
-    const allElements = document.body.querySelectorAll(
-        '*:not(.syi-toolbox):not(.syi-toolbox *):not(.font-size-popup):not(.syi-font-size-popup *):not(.syi-toolbox label)'
-    );
-    this.setActiveButton('zoom-font-size-btn');
-
-    allElements.forEach((element) => {
-        const computedStyle = window.getComputedStyle(element);
-        const originalSize = parseFloat(computedStyle.fontSize);
-        const newSize = originalSize + this.fontSizeChange;
-        const clampedSize = Math.min(Math.max(newSize, originalSize - 6), originalSize + 6);
-        element.style.fontSize = `${clampedSize}px`;
-    });
+    this.simulateFontSizeAdjustment(this.fontSizeChange);
 }
    
 
@@ -2882,7 +2914,7 @@ setTimeout(() => {
     }
 
       // Restore Highlighted Links and Headers
-   if (savedState.highlightedButtons) {  //Retry for better reliability
+   if (savedState.highlightedButtons) { 
     const maxRetries = 5;
     let retryCount = 0;
 
@@ -2913,11 +2945,16 @@ setTimeout(() => {
    // Restore Contrast Mode
 if (savedState.contrastMode) {
     document.documentElement.classList.add(savedState.contrastMode);
+
+    if (savedState.contrastMode === 'grayscale') {
+        this.setActiveButton('contrast-btn', true);
+    }
 }
 
    // Restore background color
    if (savedState.customBackgroundColor) {
     this.applyBackgroundColor(savedState.customBackgroundColor);
+    this.setActiveButton('contrast-btn', true);
 }
 
     // Restore accessible font state  //Added a check for better reliability
@@ -2941,6 +2978,7 @@ if (savedState.contrastMode) {
     textElements.forEach((element) => {
         if (!element.closest('.syi-toolbox')) { 
             element.style.color = savedState.customTextColor; 
+            this.setActiveButton('contrast-btn', true);
         }
     });
      this.customTextColor = color;
@@ -3008,68 +3046,58 @@ if (savedState.contrastMode) {
 }
 };
 
-
-
 // Helper Functions
-// To apply the saved font size
-YourInclusion.prototype.simulateFontSizeAdjustment = function (change) {
-    const waitForElement = (selector, timeout = 5000) => {
-        return new Promise((resolve, reject) => {
-            const startTime = Date.now();
+YourInclusion.prototype.simulateFontSizeAdjustment = async function (change) {
+    if (!change || change === 0) return;
 
-            const poll = () => {
-                const element = document.querySelector(selector);
-                if (element) {
-                    resolve(element);
-                } else if (Date.now() - startTime > timeout) {
-                    reject(new Error(`Element with selector "${selector}" not found within timeout.`));
-                } else {
-                    setTimeout(poll, 100);
-                }
-            };
+    const steps = Math.abs(change);
+    const isIncrease = change > 0;
+    const fontSizeButton = this.shadowRoot.querySelector('#font-size-btn');
+    if (!fontSizeButton) return;
 
-            poll();
-        });
-    };
+    const host = this.shadowRoot.host;
+    const originalVisibility = host.style.visibility;
+    host.style.visibility = 'hidden';
 
-    const performAdjustment = async () => {
-        try {
-            const toolbox = await waitForElement('.syi-toolbox');
-            const fontSizeButton = await waitForElement('.font-size-btn');
-            fontSizeButton.click();
-            const fontSizePopup = await waitForElement('.syi-font-size-popup');
-            if (fontSizePopup.style.display !== 'block') {
-                throw new Error('Font size popup is not visible.');
-            };
-            const steps = Math.abs(change);
-            const isIncrease = change > 0;
+    // Open the popup invisibly
+    let popup = this.shadowRoot.querySelector('.syi-font-size-popup');
+    if (popup) {
+        popup.style.visibility = 'hidden';
+        popup.style.pointerEvents = 'none';
+    }
 
-            if (steps === 0) {
-                return;
-            }
+    fontSizeButton.click();
+    await new Promise(resolve => setTimeout(resolve, 100));
 
-            const buttonSelector = isIncrease ? '#increase-font-btn' : '#decrease-font-btn';
-            const adjustmentButton = fontSizePopup.querySelector(buttonSelector);
+    const resetButton = this.shadowRoot.querySelector('#reset-font-btn');
+    if (resetButton) {
+        resetButton.click();
+        await new Promise(resolve => setTimeout(resolve, 100));
+    }
 
-            if (!adjustmentButton) {
-                throw new Error(`Button "${buttonSelector}" not found in the popup.`);
-            }
-
-            for (let i = 0; i < steps; i++) {
-                adjustmentButton.click();
-                
-            }
-            fontSizePopup.style.display = 'none';
-            this.isFontSizePopupActive = false;
-            
-        } catch (error) {
-            console.log('Error in simulateFontSizeAdjustment:');
+    const actionSelector = isIncrease ? '#increase-font-btn' : '#decrease-font-btn';
+    for (let i = 0; i < steps; i++) {
+        const actionButton = this.shadowRoot.querySelector(actionSelector);
+        if (actionButton) {
+            actionButton.click();
+            await new Promise(resolve => setTimeout(resolve, 150));
         }
-    };
+    }
 
-    performAdjustment();
+    // Restore visibility
+    if (popup) {
+        popup.style.visibility = '';
+        popup.style.pointerEvents = '';
+    }
+
+    host.style.visibility = originalVisibility || '';
+
+    // Close the popup after 1 second
+    setTimeout(() => {
+        const closeButton = this.shadowRoot.querySelector('#close-font-popup');
+        if (closeButton) closeButton.click();
+    }, 1000);
 };
-
 
 // Helper function to apply font size change
 YourInclusion.prototype.applyFontSizeChange = function (change) {
@@ -3127,17 +3155,17 @@ YourInclusion.prototype.getContrastMode = function () {
 };
 
 YourInclusion.prototype.getActiveButtons = function () {
-    const buttons = Array.from(document.querySelectorAll('.syi-toolbox-button[data-active="true"]'));
+    const buttons = Array.from(this.shadowRoot.querySelectorAll('.syi-toolbox-button[data-active="true"]'));
     return buttons.map(button => button.id);
 };
 
 
 YourInclusion.prototype.getHighlightedButtons = function () {
     const highlighted = [];
-    if (document.querySelectorAll('.highlight-links.active').length > 0) {
+    if (this.shadowRoot.querySelectorAll('.highlight-links.active').length > 0) {
         highlighted.push('highlight-links-btn');
     }
-    if (document.querySelectorAll('.highlight-headers.active').length > 0) {
+    if (this.shadowRoot.querySelectorAll('.highlight-headers.active').length > 0) {
         highlighted.push('highlight-headers-btn');
     }
     return highlighted;
@@ -3385,83 +3413,7 @@ YourInclusion.prototype.createPopupResetButton = function (header, colorPicker) 
     return resetButton;
 };
 
-// Function to reset the popup settings
-YourInclusion.prototype.resetPopupSettings = function () {
-    const defaultSettings = (() => {
-        const storedConfig = localStorage.getItem('config');
-        if (storedConfig) {
-            const config = JSON.parse(storedConfig);
-            return { 
-                color: config.colorCode || this.selectedHeaderColor, 
-                language: config.languageIsoCode || CONFIG.LANGUAGE 
-            };
-        } else {
-            return { 
-                color: this.selectedHeaderColor, 
-                language: CONFIG.LANGUAGE 
-            };
-        }
-    })();
 
-    const shadow = this.shadowRoot;
-    if (!shadow) return;
-
-    const defaultColor = defaultSettings.color;
-
-    // 1. Use your working method to apply color to everything
-    this.updateToolboxColor(null, defaultColor);
-
-    // 2. Reset popup header background
-    const popupHeader = shadow.querySelector('.syi-popup-header');
-    if (popupHeader) {
-        popupHeader.style.backgroundColor = defaultColor;
-    }
-
-    // 3. Reset color picker
-    const colorPickerInput = shadow.querySelector('#syi-color-picker');
-    if (colorPickerInput) {
-        colorPickerInput.value = defaultColor;
-    }
-
-    // 4. Reset language selector
-    const languageSelect = shadow.querySelector('#language-select');
-    if (languageSelect) {
-        languageSelect.value = defaultSettings.language;
-    }
-
-    // 5. Reset SVGs
-    const toolboxIcons = shadow.querySelectorAll('.syi-toolbox-body svg');
-    toolboxIcons.forEach(svg => {
-        svg.style.fill = defaultColor;
-        svg.style.stroke = defaultColor;
-        svg.setAttribute('fill', defaultColor);
-        svg.setAttribute('stroke', defaultColor);
-
-        const innerElements = svg.querySelectorAll('*');
-        innerElements.forEach(inner => {
-            inner.style.fill = defaultColor;
-            inner.style.stroke = defaultColor;
-            inner.setAttribute('fill', defaultColor);
-            inner.setAttribute('stroke', defaultColor);
-        });
-    });
-
-    // 6. Reset toolbox buttons
-    const toolboxButtons = shadow.querySelectorAll('.syi-toolbox-body .syi-toolbox-btn, .syi-toolbox-button');
-    toolboxButtons.forEach(button => {
-        button.style.backgroundColor = defaultColor;
-        button.style.borderColor = defaultColor;
-        button.style.color = defaultColor;
-    });
-
-    // 7. Reset root CSS variable
-    document.documentElement.style.setProperty('--bg-color', defaultColor, 'important');
-
-    // 8. Save to localStorage
-    const savedState = JSON.parse(localStorage.getItem('toolbarState')) || {};
-    savedState.popupColor = defaultColor;
-    localStorage.setItem('toolbarState', JSON.stringify(savedState));
-};
 
 
 YourInclusion.prototype.createSettingsPopupCloseButton = function (popup) {
@@ -3801,11 +3753,28 @@ YourInclusion.prototype.initAccessibleFontToggle = function () {
 };
 
 YourInclusion.prototype.toggleAccessibleFont = function (buttonId) {
-    
     const isFontApplied = document.body.classList.toggle('syi-accessible-font');
     this.setActiveButton(buttonId, isFontApplied);
-   
+
+    const pluginRoot = this.shadowRoot.host;
+    const allElements = Array.from(document.body.querySelectorAll('*')).filter(el => !pluginRoot.contains(el));
+
+    if (isFontApplied) {
+        allElements.forEach((element) => {
+            element.style.fontFamily = "'Open Sans Accessible', Arial, sans-serif";
+            element.setAttribute('data-syi-font', 'true'); // Track it
+        });
+    } else {
+        allElements.forEach((element) => {
+            if (element.getAttribute('data-syi-font') === 'true') {
+                element.style.fontFamily = '';
+                element.removeAttribute('data-syi-font');
+            }
+        });
+    }
 };
+
+
 
 
 /***
@@ -4279,10 +4248,6 @@ this.currentVolume = parseFloat(e.target.value);
     volumeSlider.style.background = `linear-gradient(to right, #0078d7 ${sliderPercentage}%, #ddd ${sliderPercentage}%)`;
     // Apply live change by interrupting and restarting
 
-    if (this.isReadAloudActive) {
-        speechSynthesis.cancel();           
-        this.readCurrentContent();          
-    }
 
 });
 volumeWrapper.appendChild(volumeSlider);
@@ -4336,6 +4301,8 @@ YourInclusion.prototype.closeReadAloud = function () {
     if (toolbar) {
         toolbar.remove()
     }
+    this.isReadAloudActive = false; 
+    this.isReadingNow = false;
     this.stopAllReadAloud(); // Function changed to stop all read aloud
     this.disableDefaultClickToRead(); // Function changed to stop all read aloud
     this.disableCursorReadAloud(); // Function changed to stop all read aloud
@@ -4364,21 +4331,17 @@ YourInclusion.prototype.createSliderControl = function (labelText, id, min, max,
     return wrapper;
 };
 
-YourInclusion.prototype.highlightWord = function (element, start, length) { //Highlight Text removed and also cleartext also and highlight word reworked
-    this.currentlyHighlightedElement = element;
+YourInclusion.prototype.highlightWord = function (element, start, length) {
+    this.clearHighlight(); // Always reset before highlighting
+    this.originalElement = element;
 
-
-    // Save original HTML only once
-    if (!element.dataset.originalHTML) {
-        element.dataset.originalHTML = element.innerHTML;
-    } else {
-        element.innerHTML = element.dataset.originalHTML;
-    }
+    // Clone the original element
+    const clone = element.cloneNode(true);
+    this.highlightedClone = clone;
 
     let charIndex = 0;
     let highlightStart = start;
     let highlightEnd = start + length + 1;
-    let started = false;
     let finished = false;
 
     function walk(node) {
@@ -4390,7 +4353,6 @@ YourInclusion.prototype.highlightWord = function (element, start, length) { //Hi
             const nodeStart = charIndex;
             const nodeEnd = nodeStart + textLength;
 
-            // Check if this node contains the highlight range
             if (highlightEnd > nodeStart && highlightStart < nodeEnd) {
                 const localStart = Math.max(highlightStart - nodeStart, 0);
                 const localEnd = Math.min(highlightEnd - nodeStart, textLength);
@@ -4413,7 +4375,6 @@ YourInclusion.prototype.highlightWord = function (element, start, length) { //Hi
 
                 parent.removeChild(node);
 
-                // Continue walking if word spans multiple nodes
                 if (nodeEnd >= highlightEnd) finished = true;
             }
 
@@ -4426,15 +4387,17 @@ YourInclusion.prototype.highlightWord = function (element, start, length) { //Hi
         }
     }
 
-    walk(element);
+    walk(clone);
+    element.style.display = 'none';
+    element.parentNode.insertBefore(clone, element.nextSibling);
 
-    // Scroll into view if highlighted
-    const highlightSpan = element.querySelector('.syi-highlighted-word');
+    const highlightSpan = clone.querySelector('.syi-highlighted-word');
     if (highlightSpan) {
         highlightSpan.scrollIntoView({ behavior: 'auto', block: 'center' });
         window.scrollBy(0, -50);
     }
 
+    // Set up clear timer if needed
     clearTimeout(this.clearHighlightTimeout);
     if (this.isReadAloudActive) {
         this.clearHighlightTimeout = setTimeout(() => {
@@ -4444,23 +4407,29 @@ YourInclusion.prototype.highlightWord = function (element, start, length) { //Hi
 };
 
 
-YourInclusion.prototype.clearHighlight = function () { // Clear Highlight Functionality reworked
-    if (this.currentlyHighlightedElement) {
-        const el = this.currentlyHighlightedElement;
 
-        if (el.dataset.originalHTML) {
-            el.innerHTML = el.dataset.originalHTML;
-            delete el.dataset.originalHTML;
+YourInclusion.prototype.clearHighlight = function () {
+    // Clear clone-based highlight
+    if (this.originalElement && this.highlightedClone) {
+        this.originalElement.style.display = ''; // Show original
+        if (this.highlightedClone.parentNode) {
+            this.highlightedClone.parentNode.removeChild(this.highlightedClone);
         }
+        this.originalElement = null;
+        this.highlightedClone = null;
+    }
 
-        el.style.backgroundColor = '';
-
+    // Clear background-color-only highlight
+    if (this.currentlyHighlightedElement) {
+        this.currentlyHighlightedElement.style.backgroundColor = '';
         this.currentlyHighlightedElement = null;
     }
 
+    // Clear any scheduled highlight removal
     clearTimeout(this.clearHighlightTimeout);
     this.clearHighlightTimeout = null;
 };
+
 
 
 // Enable Default Click-to-Read
@@ -4487,7 +4456,7 @@ YourInclusion.prototype.enableDefaultClickToRead = function () { // Code reworke
         };
     }
 
-    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, a, button, label, td, th, caption, blockquote, figcaption, article, section, aside');
+    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, a, button, label, td, th, caption, blockquote, figcaption, article, section, aside,li');
     elements.forEach((element) => {
         element.addEventListener('click', this.defaultClickToReadHandler);
     });
@@ -4554,7 +4523,6 @@ YourInclusion.prototype.playReadAloud = function () {   //Code reworked for bett
 
     this.prepareContentToRead();
 
-    // Scroll to current element instead of restarting
     const currentElement = this.contentToRead[this.currentContentIndex ?? 0];
     if (currentElement) {
         currentElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -4654,7 +4622,7 @@ YourInclusion.prototype.enableCursorReadAloud = function () {
     }
 
     const elements = document.querySelectorAll(
-        'h1, h2, h3, h4, h5, h6, p, span, a, button, label, td, th, caption, blockquote, figcaption, article, section, aside'
+        'h1, h2, h3, h4, h5, h6, p, span, a, button, label, td, th, caption, blockquote, figcaption, article, section, aside,li'
     );
     this.cursorReadElements = elements;
 
@@ -4768,11 +4736,11 @@ YourInclusion.prototype.singleReadOnHover = function(element) {  // New Function
 
 YourInclusion.prototype.prepareContentToRead = function () { // Prepare content to read 
     if (!this.contentToRead) {
-        const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, a, button, label, td, th, caption, blockquote, figcaption, article, section, aside');
+        const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, a, button, label, td, th, caption, blockquote, figcaption, article, section, aside,li');
 
+        const filteredElements = Array.from(elements).filter(el => el.innerText.trim());
         this.contentToRead = Array.from(elements).filter(el => {
-            const text = el.innerText.trim();
-            return text;
+             return !filteredElements.some(parent => parent !== el && parent.contains(el));
         });
     }
 
@@ -4811,6 +4779,7 @@ YourInclusion.prototype.readPreviousLine = function () {
     }
 
     this.clearHighlight();
+    currentElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
     this.readLineTimeout = setTimeout(() => {
         this.currentlyHighlightedElement = currentElement;
@@ -4829,7 +4798,6 @@ YourInclusion.prototype.readPreviousLine = function () {
             }, 500);
 
             if (this.isReadingNow && this.currentParagraphIndex < this.contentToRead.length - 1) {
-                this.currentParagraphIndex++;
                 this.readNextLine(); 
             }
         };
@@ -4863,6 +4831,7 @@ YourInclusion.prototype.readNextLine = function () {
     }
 
     this.clearHighlight();
+       currentElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
     this.readLineTimeout = setTimeout(() => {
         this.currentlyHighlightedElement = currentElement;
@@ -4882,7 +4851,6 @@ YourInclusion.prototype.readNextLine = function () {
 
            
             if (this.isReadingNow && this.currentParagraphIndex < this.contentToRead.length - 1) {
-                this.currentParagraphIndex++;
                 this.readNextLine(); 
             }
         };
@@ -4947,12 +4915,9 @@ YourInclusion.prototype.allowReReadCurrentElement = function () { // Function ad
 // Stop Read Aloud
 YourInclusion.prototype.stopReadAloud = function () { 
     speechSynthesis.cancel();
-    // this.currentContentIndex = 0;
-    // this.currentWordIndex = 0;
     document.querySelectorAll('[data-original-text]').forEach((element) => {
         this.clearHighlight(element);
     });
-    this.isReadAloudActive = false;
     this.isReadingNow = false;
     this.readElementsCache = new Set();
     localStorage.setItem('readAloudActive', false); 
@@ -5301,7 +5266,7 @@ YourInclusion.prototype.showKeyboardNavigationPopup = function () { // F3 key wa
     });
 
     popup.appendChild(body);
-    document.body.appendChild(popup);
+    this.shadowRoot.appendChild(popup);
     const isExtraLargeToolboxActive = this.stateManager.getState().isExtraLargeToolboxActive;
 
     if (isExtraLargeToolboxActive) {
@@ -5500,34 +5465,37 @@ YourInclusion.prototype.navigateToStart = function () {
 };
 
 
-YourInclusion.prototype.increaseFontSize = function () { 
+YourInclusion.prototype.increaseFontSize = async function () { 
     const fontSizeButton = this.shadowRoot.querySelector('#font-size-btn');
     if (fontSizeButton) {
         fontSizeButton.click();
-        setTimeout(() => {
-            const increaseButton = this.shadowRoot.querySelector('#increase-font-btn');
-            if (increaseButton) {
-                increaseButton.click();
-                setTimeout(() => fontSizeButton.click(), 100); // Close the popup added
-            }
-        }, 100);
+        await new Promise(resolve => setTimeout(resolve, 100));
+
+        const increaseButton = this.shadowRoot.querySelector('#increase-font-btn');
+        if (increaseButton) {
+            increaseButton.click();
+            await new Promise(resolve => setTimeout(resolve, 100));
+            fontSizeButton.click(); // Close popup
+        }
     }
 };
 
-YourInclusion.prototype.decreaseFontSize = function () {
+
+YourInclusion.prototype.decreaseFontSize = async function () {
     const fontSizeButton = this.shadowRoot.querySelector('#font-size-btn');
     if (fontSizeButton) {
         fontSizeButton.click();
-        setTimeout(() => {
-            const decreaseButton = this.shadowRoot.querySelector('#decrease-font-btn');
-            if (decreaseButton) {
-                decreaseButton.click();
-        
-                setTimeout(() => fontSizeButton.click(), 100); // Close the popup added
-            }
-        }, 100);
+        await new Promise(resolve => setTimeout(resolve, 100));
+
+        const decreaseButton = this.shadowRoot.querySelector('#decrease-font-btn');
+        if (decreaseButton) {
+            decreaseButton.click();
+            await new Promise(resolve => setTimeout(resolve, 100));
+            fontSizeButton.click(); // Close popup
+        }
     }
 };
+
 
 YourInclusion.prototype.checkToolbarState = function () { 
     const storedState = localStorage.getItem('toolbarState');
@@ -5561,13 +5529,10 @@ YourInclusion.prototype.checkToolbarState = function () {
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
-    // const payload = {
-    //     websiteUrl: window.location.origin,
-    // };
-       const payload = {
-        websiteUrl: "https://www.polussolutions.com",
+    const payload = {
+        websiteUrl: window.location.origin,
     };
-    
+
     try {
         const response = await fetch(url, {
             method: 'POST',
@@ -5727,21 +5692,15 @@ YourInclusion.prototype.toggleSideButtonOnMobile = function (show) {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-
-    // Step 1: Ensure Shadow Host exists before plugin initialization
     if (!document.querySelector('#syi-toolbox-host')) {
         const host = document.createElement('div');
         host.id = 'syi-toolbox-host';
         document.body.appendChild(host);
     }
-
-    // Step 2: Safely initialize the plugin AFTER host is added
     setTimeout(() => {
         initializeInclusionPlugin();
-    }, 0); // Optional delay
+    }, 0); 
 });
-
-// Separate init logic for better control
 async function initializeInclusionPlugin() {
     try {
         const plugin = new YourInclusion();
