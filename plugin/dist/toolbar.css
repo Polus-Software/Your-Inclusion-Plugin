@@ -166,10 +166,6 @@
         grid-template-columns: repeat(2, 1fr);
     }
 
-    .syi-toolbox-button {
-        height: 70px;
-    }
-
     .syi-toolbox-button span {
         font-size: 11px;
     }
@@ -485,6 +481,7 @@ html.syi-grayscale {
     padding: 8px;
     width: 35px;
     height: 35px;
+    line-height: 0;
 }
 
 .syi-toolbox-header-left .header-btn:hover,
@@ -864,15 +861,16 @@ label {
 }
 
 /* Apply the accessible font */
-.syi-accessible-font {
+
+body.syi-accessible-font *:not(#syi-toolbox-host):not(#syi-toolbox-host *)  {
     font-family: 'Open Sans Accessible', Arial, sans-serif !important;
     line-height: 1.6 !important;
     letter-spacing: 0.05em !important;
 }
-body.syi-accessible-font :not(.syi-toolbox):not(.syi-toolbox *) {
-    font-family: 'Open Sans Accessible', Arial, sans-serif !important;
-    line-height: 1.6 !important;
-    letter-spacing: 0.05em !important;
+:host {
+    font-family: system-ui, sans-serif !important;
+    line-height: normal;
+    letter-spacing: normal;
 }
 
 
@@ -899,8 +897,8 @@ body.syi-accessible-font :not(.syi-toolbox):not(.syi-toolbox *) {
     position: absolute;
     top: 5px;
     right: 4px;
-    width: 16px;
-    height: 16px;
+    width: 22px;
+    height: 22px;
     pointer-events: none; 
     
 
@@ -1059,6 +1057,9 @@ input:checked + .switch::after {
     transition: background 0.3s, transform 0.2s;
     margin: 5px;
     box-shadow: 1px 5px 10px 0px rgb(0 0 0 / 15%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 
@@ -1067,8 +1068,8 @@ input:checked + .switch::after {
 }
 
 .playback-controls button:hover {
-    background: #333;
-    color: white;
+    background: rgb(201 198 198);
+    color:black;
 }
 
 .speed-wrapper button,
@@ -1305,10 +1306,10 @@ input:checked + .switch::after {
     width: 80%;
     height: 80%;
 }
-.syi-toolbox-button svg.Large-mode {
+/* .syi-toolbox-button svg.Large-mode {
     height: 23px;
     width: 23px;
-}
+} */
 
 .read-aloud-toolbar.Large-mode {
     max-width: 1000px;
@@ -1440,6 +1441,9 @@ input:checked + .switch::after {
         top: 5px;
         width: 100%;
     }
+ .syi-no-font-resize{
+    font-size: 12px !important ;
+ }
  
 .syi-font-size-popup, .syi-contrast-popup, .syi-settings-popup, .keyboard-popup{
         top: 50% !important;
@@ -1447,7 +1451,12 @@ input:checked + .switch::after {
         transform: translateX(-50%) translateY(-50%);
         width: 90% !important;
       }
-  
+  .syi-toolbox-button{
+    padding: 4px;
+  }
+  .syi-contrast-reset-button {
+        width: 55%;
+  }
  
   .syi-extralargebutton{
     right: 83%;

@@ -664,8 +664,6 @@ YourInclusion.prototype.createCheckmarkFromLocal = function (svgPath) {
     wrapper.style.position = 'absolute';
     wrapper.style.top = '5px';
     wrapper.style.right = '5px';
-    wrapper.style.width = '20px';
-    wrapper.style.height = '20px'; 
     wrapper.style.borderRadius = '50%';
     wrapper.style.backgroundColor = '#EDEDED'; 
     wrapper.style.display = 'none'; 
@@ -1684,9 +1682,12 @@ YourInclusion.prototype.applyTextSpacing = function (textSpacingIndex, buttonId 
     const spacingStates = ['normal', '0.1em', '0.2em', '0.3em'];
     const spacingLevel = spacingStates[textSpacingIndex];
 
-    const elementsToAdjust = document.querySelectorAll(
-        'body *:not(.syi-toolbox):not(.syi-toolbox *):not(.syi-checkmark-wrapper):not(.syi-checkmark-wrapper *):not(#keyboard-navigation-popup):not(.syi-extralargebutton *)'
-    );
+    const elementsToAdjust = Array.from(document.querySelectorAll('body *'))
+        .filter(element => {
+            const isExcluded = element.closest('#syi-toolbox, .syi-popup, .syi-header, .syi-button, .syi-checkmark, #keyboard-navigation-popup');
+            const hasTextContent = Array.from(element.childNodes).some(node => node.nodeType === Node.TEXT_NODE);
+            return !isExcluded && hasTextContent;
+        });
 
     elementsToAdjust.forEach(element => {
         element.style.setProperty('letter-spacing', spacingLevel, 'important')  // Added important for better reliability
@@ -1858,7 +1859,7 @@ YourInclusion.prototype.resetAccessibility = function () {
 };
 
 YourInclusion.prototype.resetExtralargeToolbox = function () {
-    const toolboxBody = document.querySelector('.syi-toolbox-body');
+    const toolboxBody = this.shadowRoot.querySelector('.syi-toolbox-body');
     if (toolboxBody && toolboxBody.classList.contains('Large-mode')) {
         this.toggleExtralargeToolbox();
     }
@@ -2366,6 +2367,7 @@ YourInclusion.prototype.applyBackgroundColor = function (color) {
   this.injectGlobalBackgroundColor(color); // Added this function to inject global background color
     this.customBackgroundColor = color;
     this.saveToolbarStateToSession(); // Added this function to save state
+    this.customBgApplied = !!color;
     
 
 };
@@ -2415,6 +2417,7 @@ YourInclusion.prototype.applyCustomTextColor = function (color) {
         });
 
         this.customTextColor = color; 
+        this.customTextApplied = !!color;
         this.saveToolbarStateToSession(); // added this function to save state
     }
 };
@@ -2478,6 +2481,8 @@ YourInclusion.prototype.resetContrast = function () {
     }
 
     this.updateContrastFlag(false);
+    this.customBgApplied = false;
+    this.customTextApplied = false;
     this.saveToolbarStateToSession();
 };
 
@@ -2489,7 +2494,10 @@ YourInclusion.prototype.toggleContrastMode = function (mode, target) {
         this.updateContrastFlag(true);
     } else {
         html.classList.remove('grayscale');
-        this.updateContrastFlag(false);
+        const noCustomContrast = !this.customBgApplied && !this.customTextApplied;
+        if (noCustomContrast) {
+            this.updateContrastFlag(false);
+        }
     }
     this.saveToolbarStateToSession();
 };
@@ -3755,16 +3763,20 @@ YourInclusion.prototype.toggleAccessibleFont = function (buttonId) {
     const isFontApplied = document.body.classList.toggle('syi-accessible-font');
     this.setActiveButton(buttonId, isFontApplied);
 
-    const pluginRoot = this.shadowRoot.host;
-    const allElements = Array.from(document.body.querySelectorAll('*')).filter(el => !pluginRoot.contains(el));
+    const shadowHost = this.shadowRoot?.host;
+    const allElements = Array.from(document.body.querySelectorAll('*')).filter(el => {
+        const isInsideShadowHost = shadowHost && shadowHost.contains(el);
+        const isExcluded = el.closest('.syi-toolbox-header');
+        return !isInsideShadowHost && !isExcluded;
+    });
 
     if (isFontApplied) {
-        allElements.forEach((element) => {
+        allElements.forEach(element => {
             element.style.fontFamily = "'Open Sans Accessible', Arial, sans-serif";
-            element.setAttribute('data-syi-font', 'true'); // Track it
+            element.setAttribute('data-syi-font', 'true');
         });
     } else {
-        allElements.forEach((element) => {
+        allElements.forEach(element => {
             if (element.getAttribute('data-syi-font') === 'true') {
                 element.style.fontFamily = '';
                 element.removeAttribute('data-syi-font');
@@ -3772,7 +3784,6 @@ YourInclusion.prototype.toggleAccessibleFont = function (buttonId) {
         });
     }
 };
-
 
 
 
@@ -4011,7 +4022,6 @@ YourInclusion.prototype.toggleReadAloud = function (buttonId) {
 
 // Create the Read Aloud Toolbar
 YourInclusion.prototype.createReadAloudToolbar = function () {   // Removed toolbar check 
-    
     // Check if the toolbar already exists
     const existingToolbar = this.shadowRoot.querySelector('#read-aloud-toolbar');
     if (existingToolbar) {
@@ -4101,33 +4111,53 @@ YourInclusion.prototype.createReadAloudToolbar = function () {   // Removed tool
 
     const previousButton = document.createElement('button');
     previousButton.id = 'previous-line-btn';
-    previousButton.textContent = '⏮';
+    const previousIcon = document.createElement('img');
+    previousIcon.src = `${CONFIG.URLS.BASE_URL}/assets/previus.svg`;
+    previousIcon.alt = 'Previous';
+    previousIcon.style.width = '16px';
+    previousIcon.style.height = '16px';
+    previousButton.appendChild(previousIcon);
     previousButton.title =  language[CONFIG.LANGUAGE]['READ PREVIOUS LINE']; // Tooltip added
     previousButton.addEventListener('click', this.readPreviousLine.bind(this));
 
     const playButton = document.createElement('button');
     playButton.id = 'play-read-btn';
-    playButton.textContent = '▶';
+    const playIcon = document.createElement('img');
+    playIcon.src = `${CONFIG.URLS.BASE_URL}/assets/play.svg`;
+    playIcon.alt = 'Play';
+    playIcon.style.width = '16px';
+    playIcon.style.height = '16px';
+    playButton.appendChild(playIcon);
+    this.playIcon = playIcon;
     playButton.title = language[CONFIG.LANGUAGE]['PLAY / PAUSE WEBSITE READ ALOUD']; // Tooltip added
    playButton.addEventListener('click', (event) => {
     event.stopPropagation();
 
-    if (this.isReadingNow) { // new flag to check if reading is in progress
+   const icon = playButton.querySelector('img');
+
+    if (this.isReadingNow) {
         this.stopReadAloud();
         this.isReadingNow = false;
-        playButton.textContent = '▶';
+        icon.src = `${CONFIG.URLS.BASE_URL}/assets/play.svg`;
+        icon.alt = 'Play';
     } else {
         this.playReadAloud();
         this.isReadingNow = true;
-        playButton.textContent = '⏸️';
+        icon.src = `${CONFIG.URLS.BASE_URL}/assets/pause.svg`;  // <-- You missed this
+        icon.alt = 'Pause';
         playButton.style.setProperty('color', 'black', 'important');
     }
 });
 
     const stopButton = document.createElement('button');  
     stopButton.id = 'stop-read-btn';
-    stopButton.textContent = '⏹';
-     stopButton.title =language[CONFIG.LANGUAGE]['STOP READING'];  // Tooltip added
+    const stopIcon = document.createElement('img');
+    stopIcon.src = `${CONFIG.URLS.BASE_URL}/assets/stop-12.svg`;
+    stopIcon.alt = 'Stop';
+    stopIcon.style.width = '16px';
+    stopIcon.style.height = '16px';
+    stopButton.appendChild(stopIcon);
+    stopButton.title =language[CONFIG.LANGUAGE]['STOP READING'];  // Tooltip added
    stopButton.addEventListener('click', () => {  // Code to stop reading improved
     this.stopAllReadAloud();
     this.disableCursorReadAloud();
@@ -4140,14 +4170,20 @@ YourInclusion.prototype.createReadAloudToolbar = function () {   // Removed tool
     }
 
     // Reset play button icon if needed
-    if (playButton.textContent === '⏸️') {
-        playButton.textContent = '▶';
-    }
+        if (this.playIcon && this.playIcon.src.endsWith('/pause.svg')) {
+    this.playIcon.src = `${CONFIG.URLS.BASE_URL}/assets/play.svg`;
+    this.playIcon.alt = 'Play';
+}
 });
 
     const nextButton = document.createElement('button');
     nextButton.id = 'next-line-btn'; 
-    nextButton.textContent = '⏭';
+    const nextIcon = document.createElement('img');
+    nextIcon.src = `${CONFIG.URLS.BASE_URL}/assets/next-1.svg`;
+    nextIcon.alt = 'Next';
+    nextIcon.style.width = '16px';
+    nextIcon.style.height = '16px';
+    nextButton.appendChild(nextIcon);
     nextButton.title = language[CONFIG.LANGUAGE]['READ NEXT LINE']; // Tooltip added
     nextButton.addEventListener('click', this.readNextLine.bind(this));
 
@@ -4329,31 +4365,39 @@ YourInclusion.prototype.createSliderControl = function (labelText, id, min, max,
 };
 
 YourInclusion.prototype.highlightWord = function (element) {
-    this.clearHighlight(); // Clear any previous highlights
+    this.clearHighlight();
 
     this.originalElement = element;
     this.currentlyHighlightedElement = element;
 
     element.style.backgroundColor = 'yellow';
-    element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    window.scrollBy(0, -50); // Adjust to center
 
-    // Clear after a short timeout
+    // Only scroll if element is not fully visible
+    const rect = element.getBoundingClientRect();
+    const isInView = (
+        rect.top >= 0 &&
+        rect.bottom <= (window.innerHeight || document.documentElement.clientHeight)
+    );
+
+    if (!isInView) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        window.scrollBy(0, -50); // Optional adjustment
+    }
+
     clearTimeout(this.clearHighlightTimeout);
     this.clearHighlightTimeout = setTimeout(() => {
         this.clearHighlight();
-    }, 2000); // Adjust timing if needed
+    }, 2000);
 };
 
-
 YourInclusion.prototype.clearHighlight = function () {
-    // 1. Remove background highlight
+
     if (this.currentlyHighlightedElement) {
         this.currentlyHighlightedElement.style.backgroundColor = '';
         this.currentlyHighlightedElement = null;
     }
 
-    // 2. Clear clone-based highlight
+
     if (this.originalElement && this.highlightedClone) {
         this.originalElement.style.display = '';
         if (this.highlightedClone.parentNode) {
@@ -4363,7 +4407,6 @@ YourInclusion.prototype.clearHighlight = function () {
         this.highlightedClone = null;
     }
 
-    // 3. Remove inline span highlights
     document.querySelectorAll('.syi-highlighted-word').forEach(span => {
         const parent = span.parentNode;
         if (parent) {
@@ -4372,7 +4415,7 @@ YourInclusion.prototype.clearHighlight = function () {
         }
     });
 
-    // 4. Clear any scheduled removal
+
     if (this.clearHighlightTimeout) {
         clearTimeout(this.clearHighlightTimeout);
         this.clearHighlightTimeout = null;
@@ -4404,7 +4447,7 @@ YourInclusion.prototype.enableDefaultClickToRead = function () { // Code reworke
         };
     }
 
-    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, a, button, label, td, th, caption, blockquote, figcaption, article, section, aside,li');
+    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, a, button, label, td, th, caption, blockquote, figcaption, article, aside,li');
     elements.forEach((element) => {
         element.addEventListener('click', this.defaultClickToReadHandler);
     });
@@ -4417,7 +4460,7 @@ YourInclusion.prototype.enableDefaultClickToRead = function () { // Code reworke
 YourInclusion.prototype.disableDefaultClickToRead = function () {
     if (!this.defaultClickToReadHandler) return;
 
-    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, a, button, label, td, th, caption, blockquote, figcaption, article, section, aside');
+    const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, a, button, label, td, th, caption, blockquote, figcaption, article, aside');
     elements.forEach((element) => {
         element.removeEventListener('click', this.defaultClickToReadHandler);
     });
@@ -4554,6 +4597,7 @@ YourInclusion.prototype.toggleCursorReadAloud = function (toggleState) {
 
 // Enable Cursor Read Aloud
 YourInclusion.prototype.enableCursorReadAloud = function () {
+    this.disableDefaultClickToRead();
     if (this.isCursorReadAloudActive) return;
 
     if (!this.readElementsCache) {
@@ -4561,7 +4605,7 @@ YourInclusion.prototype.enableCursorReadAloud = function () {
     }
 
     const elements = document.querySelectorAll(
-        'h1, h2, h3, h4, h5, h6, p, span, a, button, label, td, th, caption, blockquote, figcaption, article, section, aside,li'
+        'h1, h2, h3, h4, h5, h6, p, span, a, button, label, td, th, caption, blockquote, figcaption, article, aside,li'
     );
     this.cursorReadElements = elements;
 
@@ -4590,7 +4634,7 @@ YourInclusion.prototype.enableCursorReadAloud = function () {
                 this.readCurrentContent();
             }
         } else {
-            // PlayReadAloud not active, only read single element
+         
             this.singleReadOnHover(element);
         }
 
@@ -5505,12 +5549,8 @@ YourInclusion.prototype.checkToolbarState = function () {
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
-    // const payload = {
-    //     websiteUrl: window.location.origin,
-    // };
-
-     const payload = {
-        websiteUrl:"https://www.polussolutions.com/",
+    const payload = {
+        websiteUrl: window.location.origin,
     };
 
     try {
