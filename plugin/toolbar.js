@@ -16,7 +16,6 @@ function InitializePlugIn() {
     if (isFirstInitRun) return; 
     isFirstInitRun = true; 
     this.stopAllReadAloud();
-
     this.initRemoveImages();
     this.initNightModeFeature();
     this.initTextSpacingFeature();
@@ -4246,8 +4245,6 @@ this.currentVolume = parseFloat(e.target.value);
     volumeDisplay.textContent = `${Math.round(this.currentVolume * 100)}%`;
     const sliderPercentage = this.currentVolume * 100;
     volumeSlider.style.background = `linear-gradient(to right, #0078d7 ${sliderPercentage}%, #ddd ${sliderPercentage}%)`;
-    // Apply live change by interrupting and restarting
-
 
 });
 volumeWrapper.appendChild(volumeSlider);
@@ -4331,87 +4328,34 @@ YourInclusion.prototype.createSliderControl = function (labelText, id, min, max,
     return wrapper;
 };
 
-YourInclusion.prototype.highlightWord = function (element, start, length) {
-    this.clearHighlight(); // Always reset before highlighting
+YourInclusion.prototype.highlightWord = function (element) {
+    this.clearHighlight(); // Clear any previous highlights
+
     this.originalElement = element;
+    this.currentlyHighlightedElement = element;
 
-    // Clone the original element
-    const clone = element.cloneNode(true);
-    this.highlightedClone = clone;
+    element.style.backgroundColor = 'yellow';
+    element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    window.scrollBy(0, -50); // Adjust to center
 
-    let charIndex = 0;
-    let highlightStart = start;
-    let highlightEnd = start + length + 1;
-    let finished = false;
-
-    function walk(node) {
-        if (finished) return;
-
-        if (node.nodeType === Node.TEXT_NODE) {
-            const text = node.textContent;
-            const textLength = text.length;
-            const nodeStart = charIndex;
-            const nodeEnd = nodeStart + textLength;
-
-            if (highlightEnd > nodeStart && highlightStart < nodeEnd) {
-                const localStart = Math.max(highlightStart - nodeStart, 0);
-                const localEnd = Math.min(highlightEnd - nodeStart, textLength);
-
-                const beforeText = text.slice(0, localStart);
-                const highlightText = text.slice(localStart, localEnd);
-                const afterText = text.slice(localEnd);
-
-                const parent = node.parentNode;
-
-                if (beforeText) parent.insertBefore(document.createTextNode(beforeText), node);
-
-                const span = document.createElement('span');
-                span.className = 'syi-highlighted-word';
-                span.style.backgroundColor = 'yellow';
-                span.textContent = highlightText;
-                parent.insertBefore(span, node);
-
-                if (afterText) parent.insertBefore(document.createTextNode(afterText), node);
-
-                parent.removeChild(node);
-
-                if (nodeEnd >= highlightEnd) finished = true;
-            }
-
-            charIndex += textLength;
-        } else if (node.nodeType === Node.ELEMENT_NODE) {
-            for (const child of Array.from(node.childNodes)) {
-                walk(child);
-                if (finished) break;
-            }
-        }
-    }
-
-    walk(clone);
-    element.style.display = 'none';
-    element.parentNode.insertBefore(clone, element.nextSibling);
-
-    const highlightSpan = clone.querySelector('.syi-highlighted-word');
-    if (highlightSpan) {
-        highlightSpan.scrollIntoView({ behavior: 'auto', block: 'center' });
-        window.scrollBy(0, -50);
-    }
-
-    // Set up clear timer if needed
+    // Clear after a short timeout
     clearTimeout(this.clearHighlightTimeout);
-    if (this.isReadAloudActive) {
-        this.clearHighlightTimeout = setTimeout(() => {
-            this.clearHighlight();
-        }, 2000);
-    }
+    this.clearHighlightTimeout = setTimeout(() => {
+        this.clearHighlight();
+    }, 2000); // Adjust timing if needed
 };
 
 
-
 YourInclusion.prototype.clearHighlight = function () {
-    // Clear clone-based highlight
+    // 1. Remove background highlight
+    if (this.currentlyHighlightedElement) {
+        this.currentlyHighlightedElement.style.backgroundColor = '';
+        this.currentlyHighlightedElement = null;
+    }
+
+    // 2. Clear clone-based highlight
     if (this.originalElement && this.highlightedClone) {
-        this.originalElement.style.display = ''; // Show original
+        this.originalElement.style.display = '';
         if (this.highlightedClone.parentNode) {
             this.highlightedClone.parentNode.removeChild(this.highlightedClone);
         }
@@ -4419,17 +4363,21 @@ YourInclusion.prototype.clearHighlight = function () {
         this.highlightedClone = null;
     }
 
-    // Clear background-color-only highlight
-    if (this.currentlyHighlightedElement) {
-        this.currentlyHighlightedElement.style.backgroundColor = '';
-        this.currentlyHighlightedElement = null;
+    // 3. Remove inline span highlights
+    document.querySelectorAll('.syi-highlighted-word').forEach(span => {
+        const parent = span.parentNode;
+        if (parent) {
+            const textNode = document.createTextNode(span.textContent);
+            parent.replaceChild(textNode, span);
+        }
+    });
+
+    // 4. Clear any scheduled removal
+    if (this.clearHighlightTimeout) {
+        clearTimeout(this.clearHighlightTimeout);
+        this.clearHighlightTimeout = null;
     }
-
-    // Clear any scheduled highlight removal
-    clearTimeout(this.clearHighlightTimeout);
-    this.clearHighlightTimeout = null;
 };
-
 
 
 // Enable Default Click-to-Read
@@ -4502,7 +4450,7 @@ YourInclusion.prototype.readElementContent = function (event) {
         if (boundaryEvent.name === 'word') {
             const wordStart = boundaryEvent.charIndex;
             const wordLength = words[wordIndex]?.length || 0;
-            this.highlightWord(element, wordStart, wordLength); //Changed to highlight word instead of text
+            this.highlightWord(element); //Changed to highlight word instead of text
             wordIndex++;
         }
     };
@@ -4541,43 +4489,35 @@ YourInclusion.prototype.readCurrentContent = function () {
     if (!this.isReadAloudActive) return;
 
     this.prepareContentToRead();
+     this.preventCancellationOnTouch();
 
     if (this.currentContentIndex >= this.contentToRead.length) return;
 
     const currentElement = this.contentToRead[this.currentContentIndex];
     this.readElementsCache.add(currentElement);
-    this.currentParagraphIndex = this.currentContentIndex; // keep everything in sync
+    this.currentParagraphIndex = this.currentContentIndex;
 
-    const text = currentElement.innerText.trim();
-    const words = text.split(/\s+/);
+    let text = currentElement.textContent || '';
+    text = text.replace(/\s+/g, ' ').trim();
 
-    if (this.currentWordIndex >= words.length) {
-        this.currentWordIndex = 0;
+    if (!text) {
         this.currentContentIndex++;
         this.readCurrentContent();
         return;
     }
 
-    const currentWord = words[this.currentWordIndex];
-    const wordStartIndex = text.indexOf(currentWord);
+    this.clearHighlight();
+    this.currentlyHighlightedElement = currentElement;
+    currentElement.style.backgroundColor = 'yellow';
+    currentElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
-    if (this.currentWordIndex >= words.length) {
-        this.currentWordIndex = 0;
-        this.currentContentIndex++;
-        this.readCurrentContent();
-        return;
-    }
-    
-
-    this.highlightWord(currentElement, wordStartIndex, currentWord.length);
-
-    const utterance = new SpeechSynthesisUtterance(currentWord);
+    const utterance = new SpeechSynthesisUtterance(text);
     utterance.volume = this.currentVolume ?? 1;
     utterance.rate = this.currentSpeed || 1.5;
 
     utterance.onend = () => {
-        this.clearHighlight(currentElement);
-        this.currentWordIndex++;
+         this.clearHighlight();
+        this.currentContentIndex++;
         if (this.isReadAloudActive) {
             this.readCurrentContent();
         }
@@ -4586,7 +4526,6 @@ YourInclusion.prototype.readCurrentContent = function () {
     speechSynthesis.cancel();
     speechSynthesis.speak(utterance);
 };
-
 
 // You can style the highlighted element with CSS
 YourInclusion.prototype.addStylesForHighlight = function() {
@@ -4640,19 +4579,21 @@ YourInclusion.prototype.enableCursorReadAloud = function () {
                 this.prepareContentToRead();
             }
 
-            if (this.isReadingNow === true) {
-                // Continuous reading mode
-                const index = Array.from(this.contentToRead).indexOf(element);
-                if (index !== -1) {
-                    this.currentContentIndex = index;
-                    this.currentWordIndex = 0;
-                    element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    this.readCurrentContent();
-                }
-            } else {
-                // Single read only
-                this.singleReadOnHover(element);
+                    // Decide based on playReadAloud flag
+        if (this.isReadAloudActive === true && this.isReadingNow === true) {
+            // Continuous reading mode is active
+            const index = Array.from(this.contentToRead).indexOf(element);
+            if (index !== -1) {
+                this.currentContentIndex = index;
+                this.currentWordIndex = 0;
+                element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                this.readCurrentContent();
             }
+        } else {
+            // PlayReadAloud not active, only read single element
+            this.singleReadOnHover(element);
+        }
+
 
             hasRead = true;
         };
@@ -4711,7 +4652,9 @@ YourInclusion.prototype.singleReadOnHover = function(element) {  // New Function
     const text = element.innerText || element.value || '';
     if (!text.trim()) return;
 
+    speechSynthesis.cancel(); 
     const msg = new SpeechSynthesisUtterance(text);
+
     msg.volume = this.currentVolume || 1;
     msg.rate = this.currentSpeed || 1;
 
@@ -4722,7 +4665,7 @@ YourInclusion.prototype.singleReadOnHover = function(element) {  // New Function
         if (boundaryEvent.name === 'word') {
             const wordStart = boundaryEvent.charIndex;
             const wordLength = words[wordIndex]?.length || 0;
-            this.highlightWord(element, wordStart, wordLength);
+            this.highlightWord(element)
             wordIndex++;
         }
     };
@@ -4734,14 +4677,40 @@ YourInclusion.prototype.singleReadOnHover = function(element) {  // New Function
     speechSynthesis.speak(msg);
 };
 
-YourInclusion.prototype.prepareContentToRead = function () { // Prepare content to read 
+YourInclusion.prototype.prepareContentToRead = function () {
     if (!this.contentToRead) {
-        const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, a, button, label, td, th, caption, blockquote, figcaption, article, section, aside,li');
+        const candidates = document.querySelectorAll(
+            'h1, h2, h3, h4, h5, h6, p, li, blockquote, label, td, th, caption, figcaption, span, a, button'
+        );
 
-        const filteredElements = Array.from(elements).filter(el => el.innerText.trim());
-        this.contentToRead = Array.from(elements).filter(el => {
-             return !filteredElements.some(parent => parent !== el && parent.contains(el));
+         const visibleAndNonEmpty = Array.from(candidates).filter(el => {
+            const style = window.getComputedStyle(el);
+            const hasText = (el.textContent || '').trim().length > 0;
+            const isVisible = style.display !== 'none' &&
+                            style.visibility !== 'hidden' &&
+                            style.opacity !== '0' &&
+                            el.offsetParent !== null;
+
+            let isInHiddenMenu = false;
+
+            // Only apply this logic for mobile screen widths
+            if (window.innerWidth <= 768) {
+                isInHiddenMenu =
+                    el.closest('nav') ||
+                    el.closest('.mobile-menu') ||
+                    el.closest('.offcanvas') ||
+                    el.closest('[aria-hidden="true"]');
+            }
+
+            return hasText && isVisible && !isInHiddenMenu;
         });
+
+        // Keep only topmost readable elements (avoid inner formatting tags like <span>, <a>)
+        const topLevelOnly = visibleAndNonEmpty.filter(el =>
+            !visibleAndNonEmpty.some(other => other !== el && other.contains(el))
+        );
+
+        this.contentToRead = topLevelOnly;
     }
 
     if (!this.readElementsCache) {
@@ -4754,7 +4723,16 @@ YourInclusion.prototype.prepareContentToRead = function () { // Prepare content 
         this.currentParagraphIndex = 0;
     }
 };
+YourInclusion.prototype.preventCancellationOnTouch = function () {
+    if (this._touchResumeHandlerAdded) return;
+    this._touchResumeHandlerAdded = true;
 
+    document.addEventListener('touchstart', () => {
+        if (speechSynthesis.paused) {
+            speechSynthesis.resume();
+        }
+    }, { passive: true });
+};
 YourInclusion.prototype.readPreviousLine = function () {
     this.prepareContentToRead();
 
@@ -4859,9 +4837,6 @@ YourInclusion.prototype.readNextLine = function () {
     }, 400);
 };
 
-
-
-
 YourInclusion.prototype.readCurrentLine = function () {
     const elements = document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span,  a, button, label, td, th, caption, blockquote, figcaption, article, section, aside'); // Added more elements to the selector
 
@@ -4915,6 +4890,7 @@ YourInclusion.prototype.allowReReadCurrentElement = function () { // Function ad
 // Stop Read Aloud
 YourInclusion.prototype.stopReadAloud = function () { 
     speechSynthesis.cancel();
+    this.clearHighlight();
     document.querySelectorAll('[data-original-text]').forEach((element) => {
         this.clearHighlight(element);
     });
@@ -5529,8 +5505,12 @@ YourInclusion.prototype.checkToolbarState = function () {
 // Initialize on Page Load and Validation
 YourInclusion.prototype.fetchAndValidateLicense = async function () {
     const url = CONFIG.URLS.API_Endpoint;
-    const payload = {
-        websiteUrl: window.location.origin,
+    // const payload = {
+    //     websiteUrl: window.location.origin,
+    // };
+
+     const payload = {
+        websiteUrl:"https://www.polussolutions.com/",
     };
 
     try {
