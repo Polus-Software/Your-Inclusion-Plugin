@@ -1306,10 +1306,6 @@ input:checked + .switch::after {
     width: 80%;
     height: 80%;
 }
-/* .syi-toolbox-button svg.Large-mode {
-    height: 23px;
-    width: 23px;
-} */
 
 .read-aloud-toolbar.Large-mode {
     max-width: 1000px;
