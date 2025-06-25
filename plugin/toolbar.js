@@ -4666,6 +4666,7 @@ YourInclusion.prototype.enableCursorReadAloud = function () {
 
 // Disable Cursor Read Aloud
 YourInclusion.prototype.disableCursorReadAloud = function () {
+    this.stopReadAloud();
     if (!this.isCursorReadAloudActive) return;
 
     if (this.cursorReadElements) {
@@ -4678,8 +4679,6 @@ YourInclusion.prototype.disableCursorReadAloud = function () {
             }
         });
     }
-
-    this.resetReadProgress();              // Optional: reset any current reading state
     this.enableDefaultClickToRead();       // Restore default click reading if needed
 
     this.isCursorReadAloudActive = false;
@@ -4941,6 +4940,10 @@ YourInclusion.prototype.stopReadAloud = function () {
     this.isReadingNow = false;
     this.readElementsCache = new Set();
     localStorage.setItem('readAloudActive', false); 
+        if (this.playIcon && this.playIcon.src.endsWith('/pause.svg')) {
+    this.playIcon.src = `${CONFIG.URLS.BASE_URL}/assets/play.svg`;
+    this.playIcon.alt = 'Play';
+        }
 };
 
 YourInclusion.prototype.stopAllReadAloud = function () { //  Function changed so that current index reset to 0
